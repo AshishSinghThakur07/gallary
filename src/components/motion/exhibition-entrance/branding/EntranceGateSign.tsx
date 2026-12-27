@@ -211,6 +211,15 @@ export function EntranceGateSign({
         </mesh>
       )}
     </group>
+  );
+}
+
+export interface PillarBrandPlateProps {
+  side: 'left' | 'right';
+  columnX: number;
+  columnDepth: number;
+  centerY: number;
+}
 
 /**
  * Mounted vertical identification plates on both navy entrance pillars:
