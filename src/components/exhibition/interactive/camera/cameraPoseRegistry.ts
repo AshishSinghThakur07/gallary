@@ -32,3 +32,36 @@ export function getStallOrbitLimits(themeId: ExhibitionThemeId): StallOrbitLimit
     maxPolarAngle: Math.PI / 2 - 0.14,
   };
 }
+
+/** Computes a safe camera close-up pose looking cleanly at a selected hotspot. */
+export function getHotspotFocusPose(
+  themeId: ExhibitionThemeId,
+  hotspot: ExhibitionHotspot,
+): CameraPreset {
+  const theme = getExhibitionThemeById(themeId);
+  const worldTarget = localToWorld(
+    hotspot.localPosition,
+    theme.transform.position,
+    theme.transform.rotation[1],
+  );
+
+  // Pull camera gently forward (+Z) and slightly up in stall local frame
+  const localCam: Vec3 = [
+    hotspot.localPosition[0] * 0.85,
+    Math.max(1.15, hotspot.localPosition[1] + 0.58),
+    Math.max(1.85, hotspot.localPosition[2] + 1.95),
+  ];
+
+  const worldPos = localToWorld(
+    localCam,
+    theme.transform.position,
+    theme.transform.rotation[1],
+  );
+
+  return {
+    position: worldPos,
+    target: worldTarget,
+    fov: 32,
+    transitionDuration: 0.95,
+  };
+}
