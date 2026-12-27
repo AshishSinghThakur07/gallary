@@ -45,3 +45,27 @@ const CYCLO_FRAG = /* glsl */ `
     gl_FragColor = vec4(col, 1.0);
   }
 `;
+
+/**
+ * Seamless infinite slate-navy architectural photography studio cyclorama.
+ * Pure procedural GLSL gradient dome — zero particles, zero stars, zero grids,
+ * zero exposed rectangular boundaries.
+ */
+export function SceneEnvironment({
+  enableSubtleFog = true,
+  fogNear = 28,
+  fogFar = 64,
+}: SceneEnvironmentProps) {
+  const skyMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: CYCLO_VERT,
+        fragmentShader: CYCLO_FRAG,
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: {
+          uOuterColor: { value: new THREE.Color('#101827') },
+          uMidColor: { value: new THREE.Color('#202C40') },
+          uCenterColor: { value: new THREE.Color('#39475C') },
+          uGlowColor: { value: new THREE.Color('#5A687B') },
+        },
