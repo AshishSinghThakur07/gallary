@@ -77,3 +77,75 @@ export function ExhibitionControls({
         <span className="hidden sm:inline">{isOverview ? 'Hall' : 'Overview'}</span>
       </button>
 
+      <button
+        type="button"
+        onClick={() => setShowHelp((s) => !s)}
+        aria-expanded={showHelp}
+        aria-label="Keyboard shortcuts"
+        title="Keyboard shortcuts"
+        className={cn(btnClass, 'px-2')}
+      >
+        <HelpCircle size={13} aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        onClick={onToggleFullscreen}
+        aria-pressed={isFullscreen}
+        aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+        title={isFullscreen ? 'Exit fullscreen' : 'Expand viewport'}
+        className={btnClass}
+      >
+        {isFullscreen ? (
+          <Minimize2 size={13} aria-hidden="true" />
+        ) : (
+          <Maximize2 size={13} aria-hidden="true" />
+        )}
+      </button>
+
+      {showHelp && (
+        <div
+          role="dialog"
+          aria-label="Keyboard shortcuts"
+          className="absolute right-0 top-11 z-30 w-56 p-3 bg-[#101827]/95 border border-ivory/25 rounded-[2px] text-ivory shadow-lg backdrop-blur-sm"
+        >
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-ivory/15">
+            <span className="type-label text-[0.625rem] tracking-[0.14em] text-orange">
+              Shortcuts
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowHelp(false)}
+              aria-label="Close shortcuts"
+              className="text-ivory/70 hover:text-ivory cursor-pointer border-0 bg-transparent p-0"
+            >
+              <X size={13} aria-hidden="true" />
+            </button>
+          </div>
+          <ul className="m-0 p-0 list-none flex flex-col gap-1.5 text-[0.75rem]">
+            <li className="flex justify-between gap-2">
+              <span className="text-ivory/70">Play / Pause</span>
+              <kbd className="font-mono text-orange">Space</kbd>
+            </li>
+            <li className="flex justify-between gap-2">
+              <span className="text-ivory/70">Seek ±1s</span>
+              <kbd className="font-mono text-orange">← / →</kbd>
+            </li>
+            <li className="flex justify-between gap-2">
+              <span className="text-ivory/70">Replay</span>
+              <kbd className="font-mono text-orange">R</kbd>
+            </li>
+            <li className="flex justify-between gap-2">
+              <span className="text-ivory/70">Fullscreen</span>
+              <kbd className="font-mono text-orange">F</kbd>
+            </li>
+            <li className="flex justify-between gap-2">
+              <span className="text-ivory/70">Exit / Close</span>
+              <kbd className="font-mono text-orange">Esc</kbd>
+            </li>
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
