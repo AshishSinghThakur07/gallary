@@ -58,3 +58,61 @@ export function ExhibitionCanvas({
   onContextLost,
   onContextRestored,
 }: ExhibitionCanvasProps) {
+  return (
+    <Canvas
+      frameloop="demand"
+      dpr={[profile.dpr[0], profile.dpr[1]]}
+      shadows={profile.enableShadows ? 'percentage' : false}
+      camera={{
+        position: [
+          cameraPreset.position[0],
+          cameraPreset.position[1],
+          cameraPreset.position[2],
+        ],
+        fov: cameraPreset.fov,
+        near: 0.25,
+        far: 120,
+      }}
+      gl={{
+        antialias: true,
+        alpha: false,
+        powerPreference: 'high-performance',
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.04,
+      }}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          onContextLost();
+        });
+        gl.domElement.addEventListener('webglcontextrestored', () => {
+          onContextRestored?.();
+        });
+      }}
+      style={{ width: '100%', height: '100%', display: 'block' }}
+    >
+      <ExhibitionScene
+        profile={profile}
+        activeThemeId={activeThemeId}
+        viewMode={viewMode}
+        cameraPreset={cameraPreset}
+        isDemoPlaying={isDemoPlaying}
+        isManualControl={isManualControl}
+        isTourActive={isTourActive}
+        zoomOffset={zoomOffset}
+        selectedHotspotId={selectedHotspotId}
+        hotspotFocusedId={hotspotFocusedId}
+        manualCommand={manualCommand}
+        reducedMotion={reducedMotion}
+        demoTimeRef={demoTimeRef}
+        onSelectTheme={onSelectTheme}
+        onSelectHotspot={onSelectHotspot}
+        onManualInteract={onManualInteract}
+        onTransitionComplete={onTransitionComplete}
+        onSceneReady={onSceneReady}
+      />
+    </Canvas>
+  );
+}
+
+export default ExhibitionCanvas;
