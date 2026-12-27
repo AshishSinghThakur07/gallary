@@ -78,3 +78,88 @@ Implementation scope:
 
 Implementation scope:
 
+- Update the heading to **Seven Disciplines. One Future.**
+- Retain the numbered left-side navigation.
+- Refine active, hover and inactive states.
+- Create a premium architectural viewport.
+- Improve typography and spacing.
+- Add active zone identification.
+- Add a minimal exhibition description panel.
+- Create responsive desktop, tablet and mobile layouts.
+- Preserve the website's existing design language.
+- Remove unnecessary borders and decorative clutter.
+
+**Expected result:** A clean, editorial exhibition interface with a large cinematic 3D viewport.
+
+## Prompt 03 — Shared Seven-Stall 3D Exhibition Environment
+
+**Objective:** Create one connected exhibition environment containing all seven engineering disciplines.
+
+Implementation scope:
+
+- Reuse the approved preloader's architectural design.
+- Create seven individually identifiable stalls.
+- Maintain consistent structural dimensions.
+- Design realistic exhibition pathways.
+- Add physical signage and branded counters.
+- Position exhibits for unobstructed camera access.
+- Create an exhibition overview camera.
+- Define collision-safe camera paths.
+- Maintain navy, ivory and orange branding.
+- Use reusable geometry and shared materials.
+
+**Expected result:** A complete virtual engineering exhibition that visitors can explore interactively.
+
+## Prompt 04 — Cinematic Background, Lighting & Materials
+
+**Objective:** Achieve the same premium visual quality as the refined preloader.
+
+Implementation scope:
+
+- Replace the black background with a seamless studio environment.
+- Remove visible floor boundaries.
+- Introduce soft architectural lighting.
+- Improve contact shadows.
+- Refine PBR materials.
+- Add subtle structural bevels.
+- Improve environmental reflections.
+- Correct overexposed white surfaces.
+- Enhance signage readability.
+- Implement adaptive rendering quality.
+
+**Expected result:** A professionally rendered exhibition environment without generic AI-generated aesthetics.
+
+---
+
+# PHASE 02 — Seven Engineering Stall Demonstrations
+
+## Prompt 05 — Zone 01: Computing & AI
+
+**Demonstration duration:** 8 seconds.
+
+Design a realistic computing exhibition stall containing a motherboard, processor, workstation and server infrastructure.
+
+Animation sequence:
+
+| Time | Animation |
+|---|---|
+| 0–1.5s | Camera approaches the computing workstation |
+| 1.5–3s | Processor and motherboard details become visible |
+| 3–4.5s | CPU assembly demonstration |
+| 4.5–6s | Controlled server status indicators activate |
+| 6–8s | Camera reveals the complete computing stall |
+
+Include realistic hardware geometry, cooling components, processor sockets, physical branding and restrained data visualization.
+
+Avoid floating code, random binary text and excessive holographic effects.
+
+**Stall signage:** COMPUTING & AI
+
+## Prompt 06 — Zone 02: Robotics & Mechatronics
+
+**Demonstration duration:** 10 seconds.
+
+Reuse and enhance the existing industrial robotic arm from the cinematic preloader.
+
+Animation sequence:
+
