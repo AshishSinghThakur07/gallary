@@ -392,3 +392,82 @@ export const CompactFlipCounter = forwardRef<
             onComplete: () => {
               if (ch) ch.textContent = String(finalDigit);
             },
+          })
+          .to(card, {
+            rotationX: 0,
+            duration: 0.26,
+            ease: 'power3.out',
+          });
+      });
+
+      tlRef.current = tl;
+    },
+    settle() {
+      tlRef.current?.kill();
+      settleDigits();
+    },
+  }));
+
+  useEffect(() => () => { tlRef.current?.kill(); }, []);
+
+  return (
+    <div ref={rootRef} aria-hidden="true" className="flex flex-col items-start gap-2.5 select-none">
+      <div className="inline-flex items-center gap-2" style={{ perspective: '420px' }}>
+        {digits.map((d, idx) => (
+          <div
+            key={idx}
+            data-flip-card
+            className="relative flex items-center justify-center w-[3.25rem] h-[4.1rem] sm:w-[3.75rem] sm:h-[4.6rem] bg-ivory border border-navy/25 rounded-[2px] will-change-transform"
+          >
+            <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-navy/12" />
+            <span
+              data-flip-char
+              className="font-display font-bold type-tabular text-navy leading-none text-[clamp(2.25rem,1.9rem+1.2vw,3.35rem)]"
+            >
+              {d}
+            </span>
+          </div>
+        ))}
+      </div>
+      <span className="type-label text-[0.625rem] tracking-[0.14em] text-slate-ink">
+        {microLabel}
+      </span>
+    </div>
+  );
+});
+
+/**
+ * Tile 05 — Compact Segmented Linear Progress Scale (900ms left-to-right fill).
+ */
+export const CompactSegmentedBar = forwardRef<
+  TileVisualHandle,
+  { value: number; perSegment?: number; microLabel?: string; reducedMotion: boolean }
+>(function CompactSegmentedBar({ value, perSegment = 3, microLabel, reducedMotion }, ref) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const numRef = useRef<HTMLSpanElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+
+  const totalSegs = Math.max(1, Math.ceil(value / perSegment));
+  const fullRatio = value / (totalSegs * perSegment);
+
+  const settleVisuals = () => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (numRef.current) numRef.current.textContent = String(Math.round(value));
+    const cells = root.querySelectorAll<HTMLSpanElement>('[data-stall-seg]');
+    cells.forEach((c) => {
+      c.style.backgroundColor = ON_ORANGE;
+      c.style.transform = 'scaleY(1)';
+    });
+  };
+
+  useImperativeHandle(ref, () => ({
+    play() {
+      const root = rootRef.current;
+      if (!root || reducedMotion) return;
+      tlRef.current?.kill();
+      const cells = Array.from(root.querySelectorAll<HTMLSpanElement>('[data-stall-seg]'));
+      cells.forEach((c) => {
+        c.style.backgroundColor = OFF_COLOR;
+        c.style.transform = 'scaleY(0.55)';
+      });
