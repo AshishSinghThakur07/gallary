@@ -1,30 +1,30 @@
 import { TIMELINE_LABELS } from '../animation/timelineLabels';
 
 /**
- * Authoritative 10.00-second master schedule for the Cinematic Industrial
- * Robotics Exhibition Launch (RRGI EXHIBITION 2026).
+ * Authoritative 12.00-second master schedule for the Premium Cinematic
+ * Entrance V3 (RRGI EXHIBITION 2026).
  *
- * Scenes 01–08:
- *   0.00–0.90s  Establishing wide shot (full exhibition lit & ready)
- *   0.90–2.00s  Camera push-in; robotic arm starts approach at 1.00s
- *   2.00–3.25s  Precision CPU pickup & flush clamp (carried=1 at 3.25s)
- *   3.25–5.20s  Mechanical lift & smooth servo transfer across aisle
- *   5.20–6.65s  Alignment, slow descent, PCB placement & symmetrical release
- *   6.65–8.15s  Retract, return to rest, cinematic dolly-out reveal
- *   8.15–9.40s  Premium RRGI EXHIBITION 2026 editorial branding reveal
- *   9.40–10.00s Seamless sliding-gateway handoff into Warm Ivory homepage
+ * Scenes 01–10:
+ *   0.00–0.80s   Cinematic opening (studio & exhibition visible immediately)
+ *   0.80–2.00s   Exhibition establishing shot (slow drift, gate readable)
+ *   2.00–3.20s   Smooth physical dolly approach; arm starts at 2.00s
+ *   3.20–4.60s   Robotic pickup close-up & flush clamp (carried=1 at 4.60s)
+ *   4.60–6.50s   Controlled lift & unwrapped servo transfer tracking shot
+ *   6.50–7.80s   Precision CPU placement, LED confirmation & release
+ *   7.80–9.20s   Exhibition exploration glide past stalls; arm returns to rest
+ *   9.20–10.40s  Smooth cinematic zoom-out revealing complete hall
+ *   10.40–11.40s Final 1.00s brand appreciation hold
+ *   11.40–12.00s Seamless 600ms sliding-gateway homepage transition
  */
 export const MASTER_TIMELINE_CONFIG = {
-  totalDurationSec: 10.0,
-  assembledDurationSec: 8.15,
+  totalDurationSec: 12.0,
+  assembledDurationSec: 10.4,
   devSlowTimeScale: 0.35,
   slots: {
     /** Kept for backward compatibility with dev construction inspector. */
     blueprint: { start: 0.0, duration: 0.5 },
     platform: { start: 0.5, duration: 0.5 },
     stalls: { start: 1.0, duration: 0.8 },
-    /** Primary 10s hero mechanical operation (7.15s active motion). */
-    robotics: { start: 1.0, duration: 7.15 },
     exhibits: { start: 1.8, duration: 0.7 },
     lighting: { start: 0.0, duration: 0.9 },
     branding: { start: 8.15, duration: 1.25 },
