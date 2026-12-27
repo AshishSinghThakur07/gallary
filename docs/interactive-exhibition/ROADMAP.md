@@ -415,3 +415,88 @@ Implementation scope:
 - Allow pause, resume and exit.
 - Return to the exhibition overview after completion.
 
+Suggested total duration: **70–90 seconds**, depending on the final demonstration and transition timings.
+
+The guided tour must be initiated by the visitor, not automatically forced.
+
+**Expected result:** A complete virtual exhibition walkthrough comparable to a short engineering showcase film.
+
+## Prompt 17 — Dynamic Stall Information & Physical Branding
+
+**Objective:** Synchronize the selected theme, physical signage and website information.
+
+Implementation scope:
+
+- Centralized stall names.
+- Zone identifiers.
+- Physical 3D signage.
+- Engineering discipline descriptions.
+- Relevant project categories.
+- Exhibit model labels.
+- Active demonstration status.
+- Smooth text transitions.
+- Optional interactive hotspots.
+- Contextual engineering explanations.
+
+Use the exact seven approved theme names throughout the section.
+
+Avoid floating labels that obscure the engineering models.
+
+**Expected result:** An educational and visually coherent exhibition experience.
+
+---
+
+# PHASE 04 — Production Refinement
+
+## Prompt 18 — Mobile, Tablet & Accessibility Optimization
+
+**Objective:** Deliver an equally polished experience across devices.
+
+Implementation scope:
+
+- Dedicated mobile camera compositions.
+- Horizontal scrollable theme navigation where appropriate.
+- Responsive 3D viewport.
+- Touch-friendly playback controls.
+- Pinch and drag interaction.
+- Reduced-motion support.
+- Keyboard navigation.
+- Accessible button labels.
+- Static fallback for unsupported devices.
+- Fullscreen mobile exploration.
+- Prevention of accidental page-scroll capture.
+
+Maintain readable branding and avoid cropping important exhibit geometry.
+
+**Expected result:** A responsive and accessible virtual exhibition.
+
+## Prompt 19 — WebGL Performance & Animation Smoothness
+
+**Objective:** Ensure seven animated stalls do not create an unnecessarily heavy website.
+
+Implementation scope:
+
+- Shared geometries and materials.
+- Instanced meshes where appropriate.
+- Lazy-loaded demonstration assets.
+- Compressed GLB models.
+- Optimized textures.
+- Adaptive device pixel ratio.
+- Frustum culling.
+- Selective shadow rendering.
+- Demand-based rendering while idle.
+- Pause offscreen demonstrations.
+- Stop unnecessary animation loops.
+- Shader compilation and asset preloading.
+- GPU resource disposal.
+- Frame pacing analysis.
+
+Target:
+
+| Device | Performance target |
+|---|---|
+| High-end desktop | Stable 60 FPS |
+| Mainstream laptop | 45–60 FPS |
+| Mobile | 30–60 FPS |
+| Low-end device | Stable 30 FPS or lightweight fallback |
+
