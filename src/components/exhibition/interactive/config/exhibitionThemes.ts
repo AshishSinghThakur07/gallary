@@ -348,3 +348,72 @@ export const EXHIBITION_THEMES: readonly ExhibitionTheme[] = [
     categories: [
       'Biotechnology',
       'Biological Research',
+      'Biomedical Engineering',
+      'Healthcare Innovation',
+    ],
+    accentColor: EXHIBITION_PALETTE.accentBiotech,
+    position: [-3.95, 0, 3.35],
+    rotationY: 0.34,
+    height: H.front,
+    fov: 38,
+    transitionDuration: 1.6,
+    cameraAngleOffset: -0.14,
+    fasciaLines: ['BIOTECHNOLOGY &', 'HEALTHCARE'],
+    backwallSubtitle: 'MICROSCOPY · DNA · LABORATORY',
+    demoTitle: 'Engineering for Life',
+    demoDuration: 8,
+    modelAnchors: [
+      { id: 'biotechnology.microscopeMount', localPosition: [-0.45, 0.72, 0.08], description: 'Optical microscope bench mount' },
+      { id: 'biotechnology.dnaMount', localPosition: [0.58, 0.72, 0.0], description: 'Molecular double-helix display plinth' },
+    ],
+  }),
+  makeTheme({
+    id: 'energy-sustainability',
+    order: 7,
+    title: 'Energy & Sustainability',
+    shortTitle: 'Energy',
+    description:
+      'Discover wind turbine mechanics, photovoltaic solar tracking, stationary battery storage and clean electric vehicle charging infrastructure.',
+    categories: [
+      'Renewable Energy',
+      'Energy Storage',
+      'Electric Mobility',
+      'Environmental Engineering',
+    ],
+    accentColor: EXHIBITION_PALETTE.accentSustainability,
+    position: [-5.85, 0, -0.15],
+    rotationY: 1.42,
+    height: H.lateral,
+    fov: 38,
+    transitionDuration: 1.7,
+    cameraAngleOffset: 0.16,
+    fasciaLines: ['ENERGY &', 'SUSTAINABILITY'],
+    backwallSubtitle: 'WIND · SOLAR · STORAGE · EV',
+    demoTitle: 'Powering a Sustainable Future',
+    demoDuration: 9,
+    modelAnchors: [
+      { id: 'sustainability.turbineBase', localPosition: [-0.62, 0.08, -0.22], description: 'Wind turbine foundation socket' },
+      { id: 'sustainability.solarArray', localPosition: [0.32, 0.72, 0.08], description: 'Tilted solar array mounting deck' },
+      { id: 'sustainability.evStation', localPosition: [0.95, 0.08, 0.25], description: 'EV charging & storage plinth' },
+    ],
+  }),
+] as const;
+
+export const EXHIBITION_THEME_MAP: Readonly<Record<ExhibitionThemeId, ExhibitionTheme>> =
+  Object.fromEntries(EXHIBITION_THEMES.map((t) => [t.id, t])) as Record<
+    ExhibitionThemeId,
+    ExhibitionTheme
+  >;
+
+export const DEFAULT_EXHIBITION_THEME_ID: ExhibitionThemeId = EXHIBITION_THEMES[0].id;
+
+export function getExhibitionThemeById(id: string): ExhibitionTheme {
+  return (
+    EXHIBITION_THEME_MAP[id as ExhibitionThemeId] ?? EXHIBITION_THEMES[0]
+  );
+}
+
+export function getExhibitionThemeIndex(id: ExhibitionThemeId): number {
+  const idx = EXHIBITION_THEMES.findIndex((t) => t.id === id);
+  return idx >= 0 ? idx : 0;
+}
