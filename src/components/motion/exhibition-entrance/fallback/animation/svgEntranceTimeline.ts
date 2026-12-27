@@ -266,26 +266,27 @@ export function createSvgEntranceTimeline(
   }
 
   const rStart = timing.robotics.start;
+  const rDur = timing.robotics.duration;
   if (cpuEl) {
     tl.fromTo(
       cpuEl,
       { opacity: 0, x: pickupX, y: pickupY },
-      { opacity: 1, x: pickupX, y: pickupY, duration: 0.08, immediateRender: false },
+      { opacity: 1, x: pickupX, y: pickupY, duration: rDur * 0.14, immediateRender: false },
       rStart,
     )
-      .to(cpuEl, { y: pickupY - 26, duration: 0.11, ease: 'power2.out' }, rStart + 0.14)
-      .to(cpuEl, { x: targetX, y: targetY - 22, duration: 0.16, ease: easing.robotics }, rStart + 0.25)
-      .to(cpuEl, { x: targetX, y: targetY, duration: 0.09, ease: 'power2.in' }, rStart + 0.41);
+      .to(cpuEl, { y: pickupY - 26, duration: rDur * 0.22, ease: 'power2.out' }, rStart + rDur * 0.22)
+      .to(cpuEl, { x: targetX, y: targetY - 22, duration: rDur * 0.34, ease: easing.robotics }, rStart + rDur * 0.44)
+      .to(cpuEl, { x: targetX, y: targetY, duration: rDur * 0.18, ease: 'power2.in' }, rStart + rDur * 0.78);
   }
   if (robotArmGroup) {
-    tl.to(robotArmGroup, { rotation: 22, duration: 0.14, ease: easing.robotics }, rStart)
-      .to(robotArmGroup, { rotation: -46, duration: 0.22, ease: easing.robotics }, rStart + 0.18)
-      .to(robotArmGroup, { rotation: -8, duration: 0.14, ease: easing.robotics }, rStart + 0.42);
+    tl.to(robotArmGroup, { rotation: 22, duration: rDur * 0.24, ease: easing.robotics }, rStart)
+      .to(robotArmGroup, { rotation: -46, duration: rDur * 0.44, ease: easing.robotics }, rStart + rDur * 0.28)
+      .to(robotArmGroup, { rotation: -8, duration: rDur * 0.26, ease: easing.robotics }, rStart + rDur * 0.74);
   }
   if (robotForearmGroup) {
-    tl.to(robotForearmGroup, { rotation: 48, duration: 0.14, ease: easing.robotics }, rStart)
-      .to(robotForearmGroup, { rotation: -24, duration: 0.22, ease: easing.robotics }, rStart + 0.18)
-      .to(robotForearmGroup, { rotation: 24, duration: 0.14, ease: easing.robotics }, rStart + 0.42);
+    tl.to(robotForearmGroup, { rotation: 48, duration: rDur * 0.24, ease: easing.robotics }, rStart)
+      .to(robotForearmGroup, { rotation: -24, duration: rDur * 0.44, ease: easing.robotics }, rStart + rDur * 0.28)
+      .to(robotForearmGroup, { rotation: 24, duration: rDur * 0.26, ease: easing.robotics }, rStart + rDur * 0.74);
   }
 
   if (lightingGroup) {
