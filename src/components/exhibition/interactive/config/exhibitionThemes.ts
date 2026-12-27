@@ -137,3 +137,74 @@ function makeTheme(config: {
     config.cameraAngleOffset,
   );
 
+  return {
+    id: config.id,
+    order: config.order,
+    code,
+    slug: config.id,
+    title: config.title,
+    shortTitle: config.shortTitle,
+    description: config.description,
+    categories: config.categories,
+    accentColor: config.accentColor,
+    accessibilityDescription: `Zone ${code}: ${config.title}. ${config.description}`,
+    transform: {
+      position: config.position,
+      rotation: [0, config.rotationY, 0],
+    },
+    dimensions,
+    camera: {
+      position: cameraAnchors.primary.position,
+      target: cameraAnchors.primary.target,
+      fov: cameraAnchors.primary.fov,
+      transitionDuration: cameraAnchors.primary.transitionDuration,
+    },
+    cameraAnchors,
+    modelAnchors: config.modelAnchors,
+    signage: {
+      zoneLabel: `ZONE ${code}`,
+      fasciaTitle: config.title.toUpperCase(),
+      fasciaLines: config.fasciaLines,
+      backwallSubtitle: config.backwallSubtitle,
+      counterLabel: `${code} · ${config.shortTitle.toUpperCase()}`,
+    },
+    demonstration: {
+      id: `demo-${config.id}`,
+      title: config.demoTitle,
+      duration: config.demoDuration,
+      enabled: true,
+    },
+    assets: {
+      fallback: `stall-${config.id}`,
+    },
+  };
+}
+
+const H = EXHIBITION_SCENE_CONFIG.stallHeights;
+
+/**
+ * Single authoritative source of truth for the seven RRGI EXHIBITION 2026
+ * engineering disciplines across navigation, physical signage, camera presets,
+ * anchors, accessibility labels, and fallback views.
+ */
+export const EXHIBITION_THEMES: readonly ExhibitionTheme[] = [
+  makeTheme({
+    id: 'computing-ai',
+    order: 1,
+    title: 'Computing & AI',
+    shortTitle: 'Computing & AI',
+    description:
+      'Explore intelligent software, modern processor architecture, workstations and server infrastructure powering reliable digital systems.',
+    categories: [
+      'Artificial Intelligence',
+      'Software Engineering',
+      'Cloud Computing',
+      'Cybersecurity',
+      'Computing Hardware',
+    ],
+    accentColor: EXHIBITION_PALETTE.accentComputing,
+    position: [-4.15, 0, -3.45],
+    rotationY: 0,
+    height: H.rear,
+    fov: 38,
+    transitionDuration: 1.55,
