@@ -133,3 +133,72 @@ export function ComputingStallBay({
             <boxGeometry args={[0.156, 0.012, 0.156]} />
             <meshStandardMaterial color="#1E4B3B" roughness={0.5} metalness={0.22} />
           </mesh>
+          <mesh position={[0, 0.012, 0]} material={materials.brushedAluminium} castShadow={castShadow}>
+            <boxGeometry args={[0.132, 0.014, 0.132]} />
+          </mesh>
+          <mesh position={[-0.055, 0.02, -0.055]} material={materials.signatureOrange}>
+            <boxGeometry args={[0.018, 0.004, 0.018]} />
+          </mesh>
+        </group>
+
+        {/* Finned Aluminium Cooler + Fan Assembly */}
+        <group ref={coolerRef} position={[-0.05, 0.115, 0.02]}>
+          <mesh position={[0, -0.036, 0]} material={materials.brushedAluminium}>
+            <boxGeometry args={[0.14, 0.016, 0.14]} />
+          </mesh>
+          {Array.from({ length: 6 }, (_, i) => (
+            <mesh
+              key={i}
+              position={[-0.06 + i * 0.024, 0, 0]}
+              material={materials.stainlessSteel}
+              castShadow={castShadow}
+            >
+              <boxGeometry args={[0.008, 0.058, 0.145]} />
+            </mesh>
+          ))}
+          <group ref={fanRef} position={[0, 0.034, 0]}>
+            <mesh material={materials.charcoal}>
+              <cylinderGeometry args={[0.024, 0.024, 0.012, 16]} />
+            </mesh>
+            {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((ang, i) => (
+              <mesh key={i} rotation={[0, ang, 0]} position={[Math.cos(ang) * 0.036, 0, -Math.sin(ang) * 0.036]} material={materials.industrialNavy}>
+                <boxGeometry args={[0.052, 0.006, 0.018]} />
+              </mesh>
+            ))}
+          </group>
+        </group>
+
+        {/* 4 RAM DIMM Modules */}
+        {[0.14, 0.178, 0.216, 0.254].map((rx, idx) => (
+          <group key={rx} position={[rx, 0.024, 0.02]}>
+            <mesh material={materials.charcoal}>
+              <boxGeometry args={[0.018, 0.016, 0.24]} />
+            </mesh>
+            {idx % 2 === 0 && (
+              <mesh position={[0, 0.032, 0]} material={materials.industrialNavy} castShadow={castShadow}>
+                <boxGeometry args={[0.014, 0.058, 0.22]} />
+              </mesh>
+            )}
+          </group>
+        ))}
+
+        {/* PCIe Expansion Slots */}
+        {[0.14, 0.195].map((pz, idx) => (
+          <mesh key={idx} position={[-0.08, 0.028, pz]} material={materials.charcoal}>
+            <boxGeometry args={[0.38, 0.014, 0.02]} />
+          </mesh>
+        ))}
+
+        {/* Chipset Heatsink */}
+        <mesh position={[0.24, 0.034, 0.16]} material={materials.industrialNavy} castShadow={castShadow}>
+          <boxGeometry args={[0.14, 0.028, 0.1]} />
+        </mesh>
+
+        {/* VRM Capacitors & Chokes */}
+        {[-0.22, -0.18, -0.14, -0.1].map((vx, i) => (
+          <mesh key={i} position={[vx, 0.036, -0.15]} material={materials.brushedAluminium}>
+            <cylinderGeometry args={[0.014, 0.014, 0.026, 12]} />
+          </mesh>
+        ))}
+      </group>
+
