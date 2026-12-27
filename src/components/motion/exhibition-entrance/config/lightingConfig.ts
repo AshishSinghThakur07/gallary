@@ -10,51 +10,51 @@ export const LIGHTING_CONFIG = {
   /** Local stage duration (global entrance slot: 2.50–3.00s). */
   stageDurationSec: 0.5,
   devSlowTimeScale: 0.22,
-  /** Renderer exposure tuned to retain ivory detail & prevent orange clipping. */
-  toneMappingExposure: 1.02,
+  /** Renderer exposure tuned for crisp ivory highlights & luminous dark-navy plinths. */
+  toneMappingExposure: 1.22,
   ambient: {
     color: ENTRANCE_COLOR_TOKENS.secondaryIllumination,
-    constructionIntensity: 0.24,
-    finalIntensity: 0.36,
+    constructionIntensity: 0.42,
+    finalIntensity: 0.58,
   },
   hemisphere: {
     skyColor: ENTRANCE_COLOR_TOKENS.secondaryIllumination,
-    groundColor: ENTRANCE_COLOR_TOKENS.exhibitionBase,
-    constructionIntensity: 0.36,
-    finalIntensity: 0.56,
+    groundColor: '#24355B',
+    constructionIntensity: 0.6,
+    finalIntensity: 0.92,
   },
   keyLight: {
     color: '#FFF9F0',
     position: [11.5, 16.5, 10.2] as Vec3,
-    constructionIntensity: 1.05,
-    finalIntensity: 1.78,
+    constructionIntensity: 1.55,
+    finalIntensity: 2.35,
     shadowBounds: 10.5,
     shadowBias: -0.00035,
     shadowNormalBias: 0.028,
   },
   rimLight: {
-    color: '#D8E2F0',
-    position: [-10.5, 8.8, -9.2] as Vec3,
-    constructionIntensity: 0.32,
-    finalIntensity: 0.72,
+    color: '#DCE7F8',
+    position: [-10.5, 9.2, -9.2] as Vec3,
+    constructionIntensity: 0.62,
+    finalIntensity: 1.08,
   },
   /** Single restrained local accent light illuminating the entrance gateway & front aisle. */
   gatewayAccentLight: {
     color: ENTRANCE_COLOR_TOKENS.activeIllumination,
     position: [0, 2.35, 5.15] as Vec3,
-    distance: 7.2,
+    distance: 8.5,
     decay: 2,
-    constructionIntensity: 0,
-    finalIntensity: 1.45,
+    constructionIntensity: 0.35,
+    finalIntensity: 2.4,
   },
   /** Single subtle interior warm bounce over central exhibit aisle (HIGH/BALANCED). */
   aisleWarmLight: {
     color: '#FFF1DE',
-    position: [0, 3.6, -0.4] as Vec3,
-    distance: 11.5,
+    position: [0, 3.8, -0.4] as Vec3,
+    distance: 13.0,
     decay: 2,
-    constructionIntensity: 0,
-    finalIntensity: 0.65,
+    constructionIntensity: 0.25,
+    finalIntensity: 1.15,
   },
   /** Overlapping relative activation windows (within local 0.00–0.50s). */
   windows: {
