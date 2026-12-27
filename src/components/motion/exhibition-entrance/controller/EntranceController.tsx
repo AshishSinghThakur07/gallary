@@ -99,9 +99,11 @@ export function EntranceController({
   const stateRef = useRef<ControllerLifecycleState>(state);
   const modeRef = useRef<EntranceRendererMode>(activeMode);
   const generationRef = useRef(1);
+  const isMountedRef = useRef(true);
   const terminatedRef = useRef(initialTerminal);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const prevOverflowRef = useRef<string | null>(null);
+  const prevHtmlOverflowRef = useRef<string | null>(null);
   const appliedOverflowRef = useRef<string | null>(null);
   const restoreInertRef = useRef<(() => void) | null>(null);
 
@@ -122,7 +124,14 @@ export function EntranceController({
     if (document.body.style.overflow === appliedOverflowRef.current) {
       document.body.style.overflow = prevOverflowRef.current;
     }
+    if (
+      prevHtmlOverflowRef.current !== null &&
+      document.documentElement.style.overflow === appliedOverflowRef.current
+    ) {
+      document.documentElement.style.overflow = prevHtmlOverflowRef.current;
+    }
     prevOverflowRef.current = null;
+    prevHtmlOverflowRef.current = null;
     appliedOverflowRef.current = null;
   }, []);
 
@@ -229,8 +238,10 @@ export function EntranceController({
     }
     if (typeof document !== 'undefined' && prevOverflowRef.current === null) {
       prevOverflowRef.current = document.body.style.overflow;
+      prevHtmlOverflowRef.current = document.documentElement.style.overflow;
       appliedOverflowRef.current = 'hidden';
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
     }
     return () => {
       restoreScroll();
@@ -287,17 +298,25 @@ export function EntranceController({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isExternalDialogOpen, state, finalize]);
 
-  // Invalidate any pending async callbacks on unmount
+  // Invalidate any pending async callbacks STRICTLY on true unmount (never on re-render)
+  const restoreScrollRef = useRef(restoreScroll);
+  const clearTimersRef = useRef(timeouts.clearAllTimers);
   useEffect(() => {
+    restoreScrollRef.current = restoreScroll;
+    clearTimersRef.current = timeouts.clearAllTimers;
+  });
+  useEffect(() => {
+    isMountedRef.current = true;
     return () => {
-      generationRef.current += 1;
-      restoreScroll();
-      timeouts.clearAllTimers();
+      isMountedRef.current = false;
+      restoreScrollRef.current();
+      clearTimersRef.current();
     };
-  }, [restoreScroll, timeouts]);
+  }, []);
 
   const isGenerationCurrent = useCallback(
-    (gen: number) => gen === generationRef.current && !terminatedRef.current,
+    (gen: number) =>
+      isMountedRef.current && gen === generationRef.current && !terminatedRef.current,
     [],
   );
 
@@ -376,7 +395,12 @@ export function EntranceController({
       data-entrance-state={state}
       data-entrance-mode={activeMode}
       className="fixed inset-0 z-[var(--z-entrance)] pointer-events-auto overflow-hidden"
-      style={{ backgroundColor: TRANSITION_CONFIG.colors.panelSurface }}
+      style={{
+        backgroundColor:
+          state === 'TRANSITIONING'
+            ? 'transparent'
+            : TRANSITION_CONFIG.colors.panelSurface,
+      }}
     >
       <EntranceSlotContext.Provider value={slotApi}>
         <div className="relative w-full h-full">
