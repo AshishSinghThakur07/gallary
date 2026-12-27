@@ -13,8 +13,8 @@ export interface SceneEnvironmentProps {
  */
 export function SceneEnvironment({
   enableSubtleFog = true,
-  fogNear = 28,
-  fogFar = 58,
+  fogNear = 34,
+  fogFar = 74,
 }: SceneEnvironmentProps) {
   return (
     <group name="EnvironmentGroup">
