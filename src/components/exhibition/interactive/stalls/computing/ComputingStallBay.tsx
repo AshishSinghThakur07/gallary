@@ -202,3 +202,69 @@ export function ComputingStallBay({
         ))}
       </group>
 
+      {/* Workstation Monitor + Keyboard on left side floor pedestal */}
+      <group position={[-1.02, 0.08, -0.16]} rotation={[0, 0.26, 0]}>
+        <mesh position={[0, 0.34, 0]} material={materials.navyFrame} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.62, 0.68, 0.48]} />
+        </mesh>
+        {/* Tower enclosure beside desk */}
+        <mesh position={[-0.18, 0.86, -0.1]} material={materials.charcoal} castShadow={castShadow}>
+          <boxGeometry args={[0.18, 0.36, 0.26]} />
+        </mesh>
+        {/* Display stand & frame */}
+        <mesh position={[0.08, 0.78, -0.08]} material={materials.brushedAluminium}>
+          <boxGeometry args={[0.04, 0.2, 0.04]} />
+        </mesh>
+        <mesh position={[0.08, 0.96, -0.06]} material={materials.charcoal} castShadow={castShadow}>
+          <boxGeometry args={[0.5, 0.32, 0.03]} />
+        </mesh>
+        <mesh position={[0.08, 0.96, -0.043]}>
+          <planeGeometry args={[0.46, 0.28]} />
+          <meshStandardMaterial map={screenTex} roughness={0.38} metalness={0.08} />
+        </mesh>
+        {/* Conceptual workflow sliding marker */}
+        <mesh ref={workflowBeaconRef} position={[0.08, 0.84, -0.04]}>
+          <boxGeometry args={[0.09, 0.012, 0.008]} />
+          <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.45} />
+        </mesh>
+        {/* Keyboard */}
+        <mesh position={[0.06, 0.7, 0.12]} material={materials.charcoal}>
+          <boxGeometry args={[0.3, 0.018, 0.1]} />
+        </mesh>
+      </group>
+
+      {/* Server Rack Cabinet with 3 rack units & sequential status indicators */}
+      <group position={[1.04, 0.08, -0.26]} rotation={[0, -0.22, 0]}>
+        <mesh position={[0, 0.66, 0]} material={materials.charcoal} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.56, 1.32, 0.48]} />
+        </mesh>
+        {[0.32, 0.64, 0.96].map((ry, idx) => (
+          <group key={ry} position={[0, ry, 0.244]}>
+            <mesh material={materials.industrialNavy}>
+              <boxGeometry args={[0.46, 0.22, 0.016]} />
+            </mesh>
+            {/* Ventilation louver bars */}
+            {[-0.14, -0.06, 0.02].map((lx, li) => (
+              <mesh key={li} position={[lx, 0, 0.01]} material={materials.charcoal}>
+                <boxGeometry args={[0.05, 0.14, 0.008]} />
+              </mesh>
+            ))}
+            {/* Controlled status LED */}
+            <mesh position={[0.16, 0.05, 0.012]}>
+              <boxGeometry args={[0.065, 0.02, 0.008]} />
+              <meshStandardMaterial
+                ref={(el) => {
+                  ledRefs.current[idx] = el;
+                }}
+                color={accentColor}
+                emissive={accentColor}
+                emissiveIntensity={0}
+                roughness={0.3}
+              />
+            </mesh>
+          </group>
+        ))}
+      </group>
+    </group>
+  );
+}
