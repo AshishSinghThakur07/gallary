@@ -179,8 +179,6 @@ export function ManifestoSection({
                       </span>
                     </h2>
                   </div>
-                    </h2>
-                  </div>
 
                   <div className="col-span-4 md:col-span-8 lg:col-span-2 flex lg:justify-end">
                     <div className="relative inline-flex items-center justify-center w-20 h-20" aria-hidden="true">
@@ -260,6 +258,8 @@ export function ManifestoSection({
                   >
                     <MiniatureModelStage />
                   </Suspense>
+                </PaperSceneFrame>
+              </div>
                 </PaperSceneFrame>
               </div>
             </aside>
