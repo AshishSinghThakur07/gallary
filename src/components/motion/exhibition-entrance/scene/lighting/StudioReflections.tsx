@@ -57,21 +57,12 @@ export function StudioReflections({ tier }: StudioReflectionsProps) {
       <ContactShadows
         position={[0, 0.008, 0]}
         opacity={isHigh ? 0.48 : 0.34}
-          rotation={[0, 0, 0]}
-          scale={5}
-        />
-      </Environment>
-
-      {/* Soft grounded ambient contact shadow under plinth & workstation */}
-      <ContactShadows
-        position={[0, 0.008, 0]}
-        opacity={isHigh ? 0.44 : 0.32}
         scale={22}
-        blur={2.2}
-        far={6}
+        blur={2.4}
+        far={5.5}
         frames={1}
         resolution={isHigh ? 512 : 256}
-        color="#091022"
+        color="#070C17"
       />
     </group>
   );
