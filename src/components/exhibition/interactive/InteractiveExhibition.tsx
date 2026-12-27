@@ -83,3 +83,88 @@ export function InteractiveExhibition() {
     if (!canUseWebGL) {
       controller.markFallback('Schematic architectural preview active');
     }
+  }, [canUseWebGL, controller]);
+
+  // Visibility suspension (viewport exit + document hidden)
+  useEffect(() => {
+    if (!isVisible) {
+      controller.suspend();
+    } else {
+      controller.restore();
+    }
+  }, [isVisible, controller]);
+
+  useEffect(() => {
+    const onVisChange = () => {
+      if (document.hidden) controller.suspend();
+      else controller.restore();
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+    return () => document.removeEventListener('visibilitychange', onVisChange);
+  }, [controller]);
+
+  // Lock page scroll only during in-page expanded fullscreen fallback (e.g., iOS Safari)
+  useEffect(() => {
+    if (!isExpandedFallback) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isExpandedFallback]);
+
+  // Fullscreen state sync
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(document.fullscreenElement === viewportRef.current);
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  // Auto-scroll active theme pill into view on mobile/tablet horizontal rail
+  useEffect(() => {
+    const list = mobileListRef.current;
+    if (!list) return;
+    const btn = list.querySelector<HTMLButtonElement>(
+      `[data-theme-pill="${snapshot.activeThemeId}"]`,
+    );
+    btn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [snapshot.activeThemeId]);
+
+  const handleToggleFullscreen = useCallback(async () => {
+    const el = viewportRef.current;
+    if (!el || typeof document === 'undefined') return;
+    if (isExpandedFallback) {
+      setIsExpandedFallback(false);
+      return;
+    }
+    try {
+      if (document.fullscreenElement === el) {
+        await document.exitFullscreen();
+      } else if (typeof el.requestFullscreen === 'function') {
+        await el.requestFullscreen();
+      } else {
+        setIsExpandedFallback(true);
+      }
+    } catch {
+      // Fallback expanded in-page viewport for browsers rejecting element fullscreen (e.g. iOS Safari)
+      setIsExpandedFallback(true);
+    }
+  }, [isExpandedFallback]);
+
+  // Scoped viewer keyboard shortcuts (Space, Left/Right seek, R replay, F fullscreen, Esc exit)
+  const handleSectionKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName ?? '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === ' ' && !isOverview && canUseWebGL) {
+        e.preventDefault();
+        if (snapshot.isTourActive) {
+          if (snapshot.tourPaused) controller.resumeTour();
+          else controller.pauseTour();
+        } else if (snapshot.isDemoPlaying) {
+          controller.pause();
+        } else {
