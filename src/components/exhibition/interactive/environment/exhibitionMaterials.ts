@@ -81,3 +81,81 @@ export function createExhibitionMaterialLibrary(): ExhibitionMaterialLibrary {
     roughness: 0.2,
     metalness: 0.94,
   });
+
+  const walkwayFloor = new THREE.MeshStandardMaterial({
+    color: '#222E44',
+    roughness: 0.86,
+    metalness: 0.08,
+  });
+
+  const concrete = new THREE.MeshStandardMaterial({
+    color: EXHIBITION_PALETTE.concrete,
+    roughness: 0.88,
+    metalness: 0.02,
+  });
+
+  const labWhite = new THREE.MeshStandardMaterial({
+    color: EXHIBITION_PALETTE.labWhite,
+    roughness: 0.26,
+    metalness: 0.04,
+  });
+
+  const pcbEmerald = new THREE.MeshStandardMaterial({
+    color: EXHIBITION_PALETTE.pcbEmerald,
+    roughness: 0.48,
+    metalness: 0.16,
+  });
+
+  const timber = new THREE.MeshStandardMaterial({
+    color: '#B18B5E',
+    roughness: 0.74,
+    metalness: 0.03,
+  });
+
+  const darkGlass = new THREE.MeshPhysicalMaterial({
+    color: '#B8CBD9',
+    roughness: 0.12,
+    metalness: 0.05,
+    transparent: true,
+    opacity: 0.42,
+  });
+
+  const all: THREE.Material[] = [
+    ivoryPanel,
+    ivoryWall,
+    counterLaminate,
+    navyFrame,
+    industrialNavy,
+    charcoal,
+    signatureOrange,
+    brushedAluminium,
+    stainlessSteel,
+    walkwayFloor,
+    concrete,
+    labWhite,
+    pcbEmerald,
+    timber,
+    darkGlass,
+  ];
+
+  return {
+    ivoryPanel,
+    ivoryWall,
+    counterLaminate,
+    navyFrame,
+    industrialNavy,
+    charcoal,
+    signatureOrange,
+    brushedAluminium,
+    stainlessSteel,
+    walkwayFloor,
+    concrete,
+    labWhite,
+    pcbEmerald,
+    timber,
+    darkGlass,
+    dispose: () => {
+      all.forEach((m) => m.dispose());
+    },
+  };
+}
