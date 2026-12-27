@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Container,
   PaperTexture,
-  SectionChapter,
   TextLink,
   VisitButton,
 } from '@/components';
@@ -52,30 +51,31 @@ export function HeroSection() {
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
     const ctx = gsap.context(() => {
-      const metaItems = hero.querySelectorAll<HTMLElement>('[data-hero-meta]');
       const headlineLines = hero.querySelectorAll<HTMLElement>('[data-hero-line]');
       const supporting = hero.querySelectorAll<HTMLElement>('[data-hero-support]');
 
       const tl = gsap.timeline({ defaults: { ease: GSAP_EASE.entrance } });
       tl.fromTo(
-        metaItems,
-        { opacity: 0, y: 10 },
-        { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, clearProps: 'transform,opacity' },
+        headlineLines,
+        { yPercent: 106, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: isMobile ? 0.5 : 0.65,
+          stagger: 0.07,
+          clearProps: 'transform,opacity',
+        },
         0,
-      )
-        .fromTo(
-          headlineLines,
-          { yPercent: 106, opacity: 0 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            duration: isMobile ? 0.5 : 0.65,
-            stagger: 0.07,
-            clearProps: 'transform,opacity',
-          },
-          0.08,
-        )
-        .fromTo(
+      ).fromTo(
+        supporting,
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, duration: 0.48, stagger: 0.06, clearProps: 'transform,opacity' },
+        0.18,
+      );
+    }, hero);
+
+    return () => ctx.revert();
+  }, [hasEntranceSettled, prefersReducedMotion]);
           supporting,
           { opacity: 0, y: 14 },
           { opacity: 1, y: 0, duration: 0.48, stagger: 0.06, clearProps: 'transform,opacity' },
