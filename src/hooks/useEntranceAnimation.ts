@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   clearEntranceSession,
+  isReloadNavigation,
   readEntranceSession,
   writeEntranceSession,
 } from '@/components/motion/exhibition-entrance/utils/sessionStorageUtils';
@@ -37,6 +38,10 @@ export function useEntranceAnimation(): UseEntranceAnimationResult {
     if (!isRouteEligibleForEntrance(window.location.pathname)) return false;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       return false;
+    }
+    if (isReloadNavigation()) {
+      clearEntranceSession();
+      return true;
     }
     return !readEntranceSession();
   });
