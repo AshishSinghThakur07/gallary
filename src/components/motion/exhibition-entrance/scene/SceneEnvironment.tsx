@@ -69,3 +69,25 @@ export function SceneEnvironment({
           uCenterColor: { value: new THREE.Color('#39475C') },
           uGlowColor: { value: new THREE.Color('#5A687B') },
         },
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    return () => {
+      skyMat.dispose();
+    };
+  }, [skyMat]);
+
+  return (
+    <group name="EnvironmentGroup">
+      <color attach="background" args={['#101827']} />
+      {enableSubtleFog && (
+        <fog attach="fog" args={['#1B2638', fogNear, fogFar]} />
+      )}
+      <mesh name="StudioCycloramaDome" material={skyMat} renderOrder={-10}>
+        <sphereGeometry args={[72, 48, 28]} />
+      </mesh>
+    </group>
+  );
+}
