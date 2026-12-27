@@ -1,34 +1,34 @@
-import { ENTRANCE_COLOR_TOKENS } from '../config/materialTokens';
+import { useEffect, useMemo } from 'react';
+import * as THREE from 'three';
 import { SCENE_DIMENSIONS } from '../config/sceneConfig';
 
 export interface SceneGroundProps {
-  /** Whether the matte ground plane receives shadows under the active quality profile. */
+  /** Whether the seamless studio floor receives grounding shadows. */
   receiveShadow?: boolean;
 }
 
-/**
- * Foundational matte environment ground plane anchoring the future raised
- * exhibition platform (constructed later in AN-05).
- */
-export function SceneGround({ receiveShadow = true }: SceneGroundProps) {
-  return (
-    <group name="GroundGroup">
-      <mesh
-        name="EnvironmentGroundPlane"
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, SCENE_DIMENSIONS.groundPlaneY - 0.004, 0]}
-        receiveShadow={receiveShadow}
-      >
-        <planeGeometry args={[64, 64]} />
-        <meshStandardMaterial
-          color={ENTRANCE_COLOR_TOKENS.sceneBackground}
-          roughness={0.96}
-          metalness={0.02}
-        />
-      </mesh>
+const FLOOR_VERT = /* glsl */ `
+  varying vec2 vXZ;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vXZ = wp.xz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
 
-      {/* Subtle architectural plinth-zone mat distinguishing the world center */}
-      <mesh
+const FLOOR_FRAG = /* glsl */ `
+  varying vec2 vXZ;
+  uniform vec3 uInner;
+  uniform vec3 uOuter;
+
+  void main() {
+    float r = length(vXZ);
+    // Soft seamless radial studio floor gradient fading invisibly into cyclorama
+    float t = smoothstep(5.5, 28.0, r);
+    float fade = 1.0 - smoothstep(22.0, 52.0, r);
+    vec3 col = mix(uInner, uOuter, t);
+    gl_FragColor = vec4(col, fade * 0.92);
+  }
         name="EnvironmentCenterMat"
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, SCENE_DIMENSIONS.groundPlaneY - 0.002, 0]}
