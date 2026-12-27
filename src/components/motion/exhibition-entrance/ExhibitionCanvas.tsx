@@ -15,7 +15,10 @@ import type { ExhibitsHandoffHandle } from './scene/exhibits/ScientificExhibits'
 import type { RoboticsHandoffHandle } from './scene/robotics/RoboticAssembly';
 import type { LightingHandoffHandle } from './scene/lighting/ExhibitionLighting';
 import type { CameraHandoffHandle } from './scene/camera/CinematicCameraRig';
-import type { MasterEntranceController } from './animation/masterEntranceTimeline';
+import type {
+  ExperienceMode,
+  MasterEntranceController,
+} from './animation/masterEntranceTimeline';
 import type { MasterStageName } from './config/timelineConfig';
 import type { RoboticAssemblyState } from './config/roboticsConfig';
 import type {
@@ -57,6 +60,8 @@ class CanvasErrorBoundary extends Component<
 export interface ExhibitionCanvasProps {
   /** Selected AN-02 rendering quality profile (defaults to BALANCED for safe embedding). */
   profile?: QualityProfile;
+  /** 'cinematic10s' enables physical perspective spline camera & pre-built lit exhibition. */
+  experienceMode?: ExperienceMode;
   /** Initial camera preset ID from sceneConfig.ts. */
   cameraPresetId?: CameraPresetId;
   /** 'demand' renders only when invalidated (idle-safe); 'always' during active animation. */
@@ -177,6 +182,7 @@ export interface ExhibitionCanvasProps {
  */
 export function ExhibitionCanvas({
   profile = ENTRANCE_CONFIG.qualityProfiles.BALANCED,
+  experienceMode = 'construction',
   cameraPresetId = 'establishing',
   frameloop = 'demand',
   enableDevControls = false,
@@ -281,16 +287,26 @@ export function ExhibitionCanvas({
         onError={(message) => markFailure('render-error', message)}
       >
         <Canvas
-          orthographic
+          key={experienceMode}
+          orthographic={experienceMode !== 'cinematic10s'}
           frameloop={frameloop}
           dpr={[dprMin, dprMax]}
           shadows={profile.shadowsEnabled ? 'percentage' : false}
-          camera={{
-            position: [13.5, 10.2, 13.8],
-            zoom: 42,
-            near: -20,
-            far: 90,
-          }}
+          camera={
+            experienceMode === 'cinematic10s'
+              ? {
+                  position: [10.6, 6.4, 12.8],
+                  fov: 46,
+                  near: 0.2,
+                  far: 110,
+                }
+              : {
+                  position: [13.5, 10.2, 13.8],
+                  zoom: 42,
+                  near: -20,
+                  far: 90,
+                }
+          }
           gl={{
             antialias: profile.antialias,
             alpha: false,
@@ -313,6 +329,7 @@ export function ExhibitionCanvas({
         >
           <ExhibitionScene
             profile={profile}
+            experienceMode={experienceMode}
             cameraPresetId={cameraPresetId}
             enableDevControls={enableDevControls}
             showBoundaries={showBoundaries}
