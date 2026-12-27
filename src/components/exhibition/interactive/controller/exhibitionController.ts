@@ -541,3 +541,115 @@ export function createExhibitionController(
       if (state !== 'FALLBACK' && state !== 'ERROR') {
         setLifecycle('READY');
       }
+      emit(true);
+    },
+
+    seek(progress: number): void {
+      if (destroyed) return;
+      const clamped = Math.max(0, Math.min(1, progress));
+      const duration = getActiveDuration();
+      controller.seekSeconds(clamped * duration);
+    },
+
+    seekSeconds(seconds: number): void {
+      if (destroyed) return;
+      const duration = getActiveDuration();
+      const clamped = Math.max(0, Math.min(duration, seconds));
+      const wasPlaying = isDemoPlaying;
+      stopDemoTimeline();
+
+      if (viewMode === 'overview') {
+        viewMode = 'stall';
+      }
+      hotspotFocusedId = null;
+      demoTimeRef.current = clamped;
+      playbackProgress = duration > 0 ? clamped / duration : 0;
+
+      if (clamped >= duration - 0.005) {
+        playbackState = 'COMPLETED';
+        setLifecycle('COMPLETED');
+        statusMessage = `${getExhibitionThemeById(activeThemeId).signage.zoneLabel} Complete`;
+      } else if (wasPlaying && state !== 'FALLBACK' && state !== 'ERROR') {
+        createDemoTimeline(clamped);
+        return;
+      } else if (state !== 'FALLBACK' && state !== 'ERROR') {
+        playbackState = 'PAUSED';
+        if (!isManualControl) cameraState = 'FOCUSED';
+        setLifecycle('PAUSED');
+        statusMessage = `${getExhibitionThemeById(activeThemeId).signage.zoneLabel} · Scrubbing`;
+      }
+      emit(true);
+    },
+
+    beginScrub(): void {
+      wasPlayingBeforeScrub = isDemoPlaying;
+      if (isDemoPlaying) {
+        controller.pause();
+      }
+    },
+
+    endScrub(): void {
+      if (wasPlayingBeforeScrub) {
+        wasPlayingBeforeScrub = false;
+        if (playbackProgress < 0.995) {
+          controller.play();
+        }
+      }
+    },
+
+    setPlaybackRate(rate: number): void {
+      playbackRate = Math.max(0.5, Math.min(2, rate));
+      if (activeDemoTween) {
+        activeDemoTween.timeScale(playbackRate);
+      }
+      emit(true);
+    },
+
+    getDemoTimeRef(): { current: number } {
+      return demoTimeRef;
+    },
+
+    // IE-15 Manual 3D Exploration
+    enableManualMode(): void {
+      if (destroyed || state === 'FALLBACK' || state === 'ERROR') return;
+      transitionGen += 1;
+      exitTourSilently();
+      hotspotFocusedId = null;
+      if (viewMode === 'overview') {
+        viewMode = 'stall';
+      }
+      // Pause demo on entering manual orbit (visitor can resume explicitly if desired)
+      if (isDemoPlaying) {
+        stopDemoTimeline();
+        playbackState = 'PAUSED';
+      }
+      isManualControl = true;
+      experienceMode = 'MANUAL_EXPLORATION';
+      cameraState = 'MANUAL';
+      setLifecycle('MANUAL_MODE');
+      statusMessage = 'Manual 3D Exploration';
+      emit(true);
+    },
+
+    disableManualMode(): void {
+      if (destroyed || !isManualControl) return;
+      isManualControl = false;
+      experienceMode = 'INDIVIDUAL';
+      cameraState = 'TRANSITIONING';
+      hotspotFocusedId = null;
+      setLifecycle('READY');
+      statusMessage = `${getExhibitionThemeById(activeThemeId).signage.zoneLabel} · Cinematic View`;
+      emit(true);
+    },
+
+    // IE-16 Guided Exhibition Tour
+    startTour(): void {
+      if (destroyed || state === 'FALLBACK' || state === 'ERROR') return;
+      transitionGen += 1;
+      isManualControl = false;
+      hotspotFocusedId = null;
+      selectedHotspotId = null;
+      zoomOffset = 0;
+      stopDemoTimeline();
+      clearTourTimer();
+
