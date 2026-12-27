@@ -168,3 +168,89 @@ export function InteractiveExhibition() {
         } else if (snapshot.isDemoPlaying) {
           controller.pause();
         } else {
+          controller.play();
+        }
+      } else if (e.key === 'ArrowRight' && !isOverview && canUseWebGL && tag !== 'BUTTON') {
+        e.preventDefault();
+        controller.seekSeconds(snapshot.demoTimeSec + 1);
+      } else if (e.key === 'ArrowLeft' && !isOverview && canUseWebGL && tag !== 'BUTTON') {
+        e.preventDefault();
+        controller.seekSeconds(snapshot.demoTimeSec - 1);
+      } else if ((e.key === 'r' || e.key === 'R') && canUseWebGL) {
+        e.preventDefault();
+        controller.replay();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        void handleToggleFullscreen();
+      } else if (e.key === 'Escape') {
+        if (isExpandedFallback) setIsExpandedFallback(false);
+        else if (snapshot.selectedHotspotId) controller.selectHotspot(null);
+        else if (snapshot.isTourActive) controller.stopTour();
+        else if (snapshot.isManualControl) controller.disableManualMode();
+      }
+    },
+    [controller, snapshot, isOverview, isExpandedFallback, canUseWebGL, handleToggleFullscreen],
+  );
+
+  const handleSelectTheme = useCallback(
+    (id: ExhibitionThemeId) => {
+      controller.selectTheme(id);
+    },
+    [controller],
+  );
+
+  const handleToggleOverview = useCallback(() => {
+    if (snapshot.viewMode === 'overview') {
+      controller.focusTheme(snapshot.activeThemeId, 'stall');
+    } else {
+      controller.resetCamera();
+    }
+  }, [controller, snapshot.viewMode, snapshot.activeThemeId]);
+
+  const handleToggleTour = useCallback(() => {
+    if (snapshot.isTourActive) {
+      controller.stopTour();
+    } else {
+      controller.startTour();
+    }
+  }, [controller, snapshot.isTourActive]);
+
+  const handleSceneReady = useCallback(() => {
+    setSceneReady(true);
+    controller.markReady();
+  }, [controller]);
+
+  const handleTransitionComplete = useCallback(() => {
+    controller.notifyTransitionComplete();
+  }, [controller]);
+
+  const handleTabKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        controller.nextTheme();
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        controller.previousTheme();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        controller.selectTheme(EXHIBITION_THEMES[0].id);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        controller.selectTheme(EXHIBITION_THEMES[EXHIBITION_THEMES.length - 1].id);
+      }
+    },
+    [controller],
+  );
+
+  const fallbackNode = (
+    <ExhibitionFallback
+      activeTheme={activeTheme}
+      mode={canUseWebGL && !sceneReady ? 'loading' : 'static'}
+      message={
+        canUseWebGL && !sceneReady
+          ? 'Preparing exhibition...'
+          : `${activeTheme.signage.zoneLabel} · ${activeTheme.title}`
+      }
+    />
+  );
