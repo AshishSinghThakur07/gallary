@@ -76,3 +76,82 @@ export const CompactSegmentReadout = forwardRef<
         {
           step: shuffleFrames.length - 1,
           duration: 0.72,
+          ease: 'power2.out',
+          onUpdate: () => {
+            const idx = Math.min(shuffleFrames.length - 1, Math.round(proxy.step));
+            applyDigits(shuffleFrames[idx]);
+          },
+          onComplete: () => applyDigits(finalStr),
+        },
+        0,
+      );
+
+      if (lineRef.current) {
+        tl.fromTo(
+          lineRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.85, ease: 'power3.out' },
+          0,
+        );
+      }
+      tlRef.current = tl;
+    },
+    settle() {
+      tlRef.current?.kill();
+      applyDigits(finalStr);
+      if (lineRef.current) {
+        gsap.set(lineRef.current, { scaleX: 1 });
+      }
+    },
+  }));
+
+  useEffect(() => () => { tlRef.current?.kill(); }, []);
+
+  return (
+    <div ref={rootRef} aria-hidden="true" className="flex flex-col items-start gap-2 select-none">
+      <div className="inline-flex items-end gap-2">
+        {chars.map((ch, idx) => {
+          const mask = SEGMENT_MAP[ch] ?? SEGMENT_MAP['0'];
+          return (
+            <svg
+              key={idx}
+              viewBox="0 0 56 96"
+              fill="none"
+              className="h-[3.1rem] sm:h-[3.65rem] lg:h-[4.15rem] w-auto shrink-0"
+            >
+              <g data-seg-g>
+                {SEGMENT_POLYGONS.map((pts, sIdx) => (
+                  <polygon key={sIdx} points={pts} fill={mask[sIdx] === 1 ? ON_COLOR : OFF_COLOR} />
+                ))}
+              </g>
+            </svg>
+          );
+        })}
+      </div>
+      <div className="flex flex-col gap-1 w-full max-w-[144px]">
+        <span className="type-label text-[0.625rem] tracking-[0.14em] text-slate-ink">
+          {microLabel}
+        </span>
+        <span
+          ref={lineRef}
+          className="block h-[2px] w-full bg-orange origin-left"
+        />
+      </div>
+    </div>
+  );
+});
+
+const REEL_DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+/**
+ * Tile 02 — Staggered Mechanical Odometer Counter (900ms hover roll).
+ */
+export const CompactOdometer = forwardRef<
+  TileVisualHandle,
+  { value: number; microLabel?: string; reducedMotion: boolean }
+>(function CompactOdometer({ value, microLabel, reducedMotion }, ref) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+
+  const chars = useMemo(() => String(Math.round(value)).split(''), [value]);
+  const wheel = useMemo(() => [...REEL_DIGITS, ...REEL_DIGITS], []);
