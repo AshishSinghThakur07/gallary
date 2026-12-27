@@ -202,3 +202,72 @@ export function ExhibitionCameraRig({
       invalidate();
       return;
     }
+
+    const from: [number, number, number] = [cam.position.x, cam.position.y, cam.position.z];
+    splineRef.current = buildSafeTransitionSpline(from, destPos);
+    splineStartTargetRef.current?.copy(curTarget);
+    splineDurationRef.current = computeTransitionDuration(from, destPos, reducedMotion);
+    splineProgressRef.current = 0;
+    invalidate();
+  }, [
+    isManualControl,
+    viewMode,
+    activeThemeId,
+    hotspotFocusedId,
+    preset,
+    reducedMotion,
+    get,
+    demoTimeRef,
+    invalidate,
+  ]);
+
+  useFrame((_state, delta) => {
+    if (isManualControl) return;
+
+    const cam = get().camera;
+    const curTarget = targetRef.current;
+    const goalPos = goalPosRef.current;
+    const goalTarget = goalTargetRef.current;
+    if (!(cam instanceof THREE.PerspectiveCamera) || !curTarget || !goalPos || !goalTarget) {
+      return;
+    }
+
+    let desiredFov: number;
+
+    if (viewMode === 'overview') {
+      goalPos.set(preset.position[0], preset.position[1], preset.position[2]);
+      goalTarget.set(preset.target[0], preset.target[1], preset.target[2]);
+      desiredFov = preset.fov;
+    } else {
+      const hs = getHotspotById(hotspotFocusedId);
+      if (hs && hs.themeId === activeThemeId) {
+        const hsPose = getHotspotFocusPose(activeThemeId, hs);
+        goalPos.set(...hsPose.position);
+        goalTarget.set(...hsPose.target);
+        desiredFov = hsPose.fov;
+      } else {
+        const theme = getExhibitionThemeById(activeThemeId);
+        const camFrame = evaluateDemoCamera(theme, demoTimeRef.current);
+        goalPos.set(...camFrame.position);
+        goalTarget.set(...camFrame.target);
+        desiredFov = camFrame.fov;
+      }
+    }
+
+    // Apply physical dolly zoom offset along view vector (zero per-frame Vector3 allocation)
+    if (Math.abs(zoomOffset) > 0.01 && scratchDirRef.current) {
+      scratchDirRef.current.copy(goalTarget).sub(goalPos).normalize();
+      goalPos.addScaledVector(scratchDirRef.current, zoomOffset);
+      clampCameraAboveFloor(goalPos);
+    }
+
+    const responsiveFov = getResponsiveFov(desiredFov, aspect);
+    const dt = Math.min(0.05, Math.max(0.001, delta));
+
+    if (splineRef.current && splineProgressRef.current < 1) {
+      const dur = Math.max(0.25, splineDurationRef.current);
+      splineProgressRef.current = Math.min(1, splineProgressRef.current + dt / dur);
+      // Cubic smooth ease-in-out along spline
+      const t = splineProgressRef.current;
+      const u = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
