@@ -168,86 +168,86 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
   };
 
   return (
-          y: 0,
-          duration: 0.56,
-          stagger: 0.06,
-          ease: GSAP_EASE.content,
-          clearProps: 'transform,opacity',
-        },
-        0,
-      );
+    <div
+      ref={gridRef}
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 border-t border-l border-navy/20"
+    >
+      {metrics.map((metric, idx) => (
+        <article
+          key={metric.id}
+          data-impact-tile
+          onMouseEnter={() => handleEnter(idx)}
+          onMouseLeave={() => handleLeave(idx)}
+          onFocusCapture={() => handleEnter(idx)}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              handleLeave(idx);
+            }
+          }}
+          className={cn(
+            'group relative flex flex-col justify-between gap-4 min-w-0 min-h-[192px] lg:min-h-[208px] p-4 sm:p-5 lg:p-6',
+            'border-r border-b border-navy/20 rounded-none',
+            idx % 2 === 0 ? 'bg-ivory' : 'bg-white',
+            'hover:bg-[#F3EFE5] focus-within:bg-[#F3EFE5] transition-colors duration-200',
+            getSpanClass(idx),
+          )}
+        >
+          {/* Thin top orange reveal accent bar on active hover/focus */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-orange origin-left scale-x-0 group-hover:scale-x-100 group-focus-within:scale-x-100 transition-transform duration-300"
+          />
 
-      tl.to(
-        bars,
-        {
-          scaleY: 1,
-          duration: 0.68,
-          stagger: 0.055,
-          ease: GSAP_EASE.entrance,
-          clearProps: 'transform',
-        },
-        0.18,
-      );
+          {/* Screen-reader static verified equivalent */}
+          <span className="sr-only">
+            {metric.value} {metric.label}. {metric.description}
+          </span>
 
-      tl.call(() => setIsInView(true), [], 0.1);
-    },
-    { scope: gridRef, dependencies: [prefersReducedMotion] },
-  );
+          {/* Top compact index row + mobile tap-to-replay icon */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="type-label type-tabular text-[0.6875rem] font-bold text-red tracking-[0.12em]">
+              {metric.index}
+            </span>
+            <button
+              type="button"
+              onClick={() => handleEnter(idx)}
+              aria-label={`Replay ${metric.label} animation`}
+              title="Replay animation"
+              className="sm:hidden inline-flex items-center justify-center w-8 h-8 border border-navy/15 bg-white text-navy rounded-[2px] cursor-pointer"
+            >
+              <RotateCcw size={12} aria-hidden="true" />
+            </button>
+          </div>
 
-  // Subtle cross-fade slide whenever active metric changes or replays
-  useGSAP(
-    () => {
-      const stage = stageBodyRef.current;
-      if (!stage || prefersReducedMotion || !isInView) return;
+          {/* Distinctive Interactive Engineering Visualization */}
+          <div className="flex-1 flex items-center py-1 min-w-0">
+            {renderVisual(metric, idx)}
+          </div>
 
-      gsap.fromTo(
-        stage,
-        { opacity: 0, y: 10 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.36,
-          ease: GSAP_EASE.content,
-          clearProps: 'transform,opacity',
-        },
-      );
-    },
-    { scope: gridRef, dependencies: [activeIndex, replayCount, runNonce, isInView, prefersReducedMotion] },
-  );
-
-  // Subtle micro-transition when active zone changes
-  useGSAP(
-    () => {
-      const el = zoneDetailRef.current;
-      if (!el || prefersReducedMotion || !isInView) return;
-
-      gsap.fromTo(
-        el,
-        { opacity: 0.45, y: 4 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.24,
-          ease: GSAP_EASE.content,
-          clearProps: 'transform,opacity',
-        },
-      );
-    },
-    { scope: gridRef, dependencies: [activeZoneId, isInView, prefersReducedMotion] },
-  );
-
-  // Synchronized auto-cycle progress bar + metric advance
-  const cyclePaused = isPointerPaused || isFocusPaused || !isAutoPlaying || !isInView || prefersReducedMotion;
-
-  useEffect(() => {
-    const bar = progressRef.current;
-    if (!bar) return;
-
-    if (cyclePaused) {
-      gsap.killTweensOf(bar);
-      return;
-    }
-
+          {/* Compact Title, 2-Line Description & Direct Navigation Link */}
+          <div className="flex flex-col gap-1.5 pt-2.5 border-t border-navy/10">
+            <div className="flex items-baseline justify-between gap-3">
+              <h4 className="m-0 font-display font-bold text-navy text-[1.0625rem] lg:text-[1.125rem] leading-tight tracking-[-0.02em]">
+                {metric.label}
+              </h4>
+              {metric.ctaTo && metric.ctaLabel && (
+                <Link
+                  to={metric.ctaTo}
+                  className="inline-flex items-center gap-1 type-label text-[0.6875rem] text-navy hover:text-red no-underline whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
+                >
+                  <span>{metric.ctaLabel}</span>
+                  <ArrowUpRight
+                    size={13}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </Link>
+              )}
+            </div>
+            {metric.description && (
+              <p className="m-0 text-[0.8125rem] lg:text-[0.875rem] text-slate-ink leading-snug line-clamp-2 max-w-[44ch]">
+                {metric.description}
+              </p>
     gsap.killTweensOf(bar);
     gsap.set(bar, { scaleX: 0, transformOrigin: 'left center' });
     const tween = gsap.to(bar, {
