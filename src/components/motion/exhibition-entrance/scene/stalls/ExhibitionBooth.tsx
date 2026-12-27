@@ -1,5 +1,12 @@
 import { useEffect, useRef } from 'react';
 import type * as THREE from 'three';
+import { ExhibitCounterLabel } from '../../branding/ExhibitCounterLabel';
+import {
+  exhibitionBranding,
+  type StallBrandingSpec,
+} from '../../branding/ExhibitionBranding';
+import { StallBackwallGraphics } from '../../branding/StallBackwallGraphics';
+import { StallHeaderSign } from '../../branding/StallHeaderSign';
 import { STALL_QUALITY_DETAILS, STALL_VARIANTS } from '../../config/stallConfig';
 import type { BoothAssemblyRefs } from '../../animation/stallAssemblyTimeline';
 import type { RenderingQualityTier } from '../../types/entrance.types';
@@ -80,6 +87,7 @@ export function ExhibitionBooth({
 
   const [pw, ph, pd] = variant.pedestalSize;
   const [cw, ch, cd] = variant.counterSize;
+  const brandSpec: StallBrandingSpec = exhibitionBranding.stalls[booth.id];
 
   return (
     <group
@@ -127,17 +135,14 @@ export function ExhibitionBooth({
           </mesh>
         )}
 
-        {/* Minimal empty display panel mounted on rear wall (zero fake text/charts) */}
-        {detail.showDisplayPanels && variant.hasDisplayPanel && booth.row === 'rear' && (
-          <mesh
-            name={`DisplayPanel-${booth.code}`}
-            position={[0, h * 0.56, spec.rearLocalZ + wt / 2 + 0.015]}
-            material={materials.displayPanelMat}
-            receiveShadow={detail.receiveShadows}
-          >
-            <boxGeometry args={[spanX * 0.68, h * 0.42, 0.024]} />
-          </mesh>
-        )}
+        {/* Printed exhibition vinyl backwall graphic (category + technical schematic) */}
+        <StallBackwallGraphics
+          boothId={booth.id}
+          row={booth.row}
+          spanX={spanX}
+          wallHeight={wallHeight}
+          rearWallFrontZ={spec.rearLocalZ + wt / 2}
+        />
       </group>
 
       {/* 3. OVERHEAD ARCHITECTURAL FRAME */}
@@ -173,6 +178,17 @@ export function ExhibitionBooth({
           >
             <boxGeometry args={[bt, bt, spanZ]} />
           </mesh>
+
+          {/* Physical stall department header sign (plus outward twin on front row) */}
+          <StallHeaderSign
+            boothId={booth.id}
+            row={booth.row}
+            spanX={spanX}
+            frameY={h}
+            frontZ={spec.frontLocalZ}
+            rearZ={spec.rearLocalZ}
+            tier={tier}
+          />
         </group>
       )}
 
@@ -211,6 +227,21 @@ export function ExhibitionBooth({
           <boxGeometry args={[pw, ph, pd]} />
         </mesh>
 
+        {/* Pedestal identification plate facing central aisle (e.g. D01 / MICROPROCESSOR ASSEMBLY) */}
+        <ExhibitCounterLabel
+          name={`PedestalLabel-${booth.code}`}
+          cacheKey={`pedestal-label-${booth.id}`}
+          stallId={brandSpec.stallId}
+          title={brandSpec.exhibitPlateTitle}
+          width={Math.min(0.68, pw * 0.8)}
+          height={Math.min(0.145, ph * 0.34)}
+          position={[
+            spec.pedestalLocalPos[0],
+            ph * 0.44,
+            spec.pedestalLocalPos[2] + pd / 2 + 0.01,
+          ]}
+        />
+
         {detail.showCounters && variant.hasCounter && (
           <group name={`DisplayCounter-${booth.code}`} position={spec.counterLocalPos}>
             <mesh
@@ -226,6 +257,17 @@ export function ExhibitionBooth({
             >
               <boxGeometry args={[cw + 0.02, 0.03, cd + 0.02]} />
             </mesh>
+            {brandSpec.counterPlateTitle && (
+              <ExhibitCounterLabel
+                name={`CounterLabel-${booth.code}`}
+                cacheKey={`counter-label-${booth.id}`}
+                stallId={brandSpec.stallId}
+                title={brandSpec.counterPlateTitle}
+                width={cw * 0.72}
+                height={0.14}
+                position={[0, ch * 0.06, cd / 2 + 0.01]}
+              />
+            )}
           </group>
         )}
       </group>
