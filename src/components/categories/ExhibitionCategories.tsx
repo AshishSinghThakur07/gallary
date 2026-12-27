@@ -1,159 +1,228 @@
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Container, EditorialLabel } from '@/components';
+import { lazy, Suspense, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import {
+  Container,
+  PaperEdge,
+  PaperTexture,
+  SectionChapter,
+} from '@/components';
+import { PaperSceneFrame } from '@/components/internal-exhibition/PaperSceneFrame';
+import { StaticSceneFallback } from '@/components/internal-exhibition/StaticSceneFallback';
 import {
   CATEGORIES_INTRO,
   EXHIBITION_CATEGORIES,
 } from '@/config/categories';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { GSAP_EASE } from '@/lib/motion';
-import { CategoryProgress } from './CategoryProgress';
-import { EditorialCategoryPanel } from './EditorialCategoryPanel';
+import { cn } from '@/lib/cn';
 
-gsap.registerPlugin(ScrollTrigger);
+const CategoryStallsStage = lazy(() =>
+  import('@/components/internal-exhibition/scenes/CategoryStallsScene'),
+);
 
 /**
- * "Explore the Exhibition" chapter pairing an oversized editorial introduction
- * with visually diverse sticky-stacking category panels (desktop) and natural
- * vertical flow (mobile / reduced motion).
+ * Section 03 (`#exhibition`) — Explore the Exhibition.
+ * Single shared interactive 3D exhibition hall containing six genuinely
+ * distinct department stalls (`Science`, `Technology`, `Mathematics`,
+ * `Creative Arts`, `Environment`, `Culture & Heritage`). Selecting any zone
+ * smoothly glides the shared camera straight to that stall.
  */
 export function ExhibitionCategories() {
-  const prefersReducedMotion = useReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const active = EXHIBITION_CATEGORIES[activeIndex] ?? EXHIBITION_CATEGORIES[0];
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || prefersReducedMotion) return;
-
-    const ctx = gsap.context(() => {
-      const headingLines = section.querySelectorAll<HTMLElement>('[data-cat-heading]');
-      gsap.fromTo(
-        headingLines,
-        { yPercent: 106, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.7,
-          stagger: 0.08,
-          ease: GSAP_EASE.entrance,
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 78%',
-            once: true,
-          },
-        },
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % EXHIBITION_CATEGORIES.length);
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      setActiveIndex(
+        (prev) => (prev - 1 + EXHIBITION_CATEGORIES.length) % EXHIBITION_CATEGORIES.length,
       );
-    }, section);
-
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-      const panels = Array.from(
-        section.querySelectorAll<HTMLElement>('[data-category-panel]'),
-      );
-
-      panels.forEach((panel, idx) => {
-        ScrollTrigger.create({
-          trigger: panel,
-          start: 'top 42%',
-          end: 'bottom 42%',
-          onEnter: () => setActiveIndex(idx),
-          onEnterBack: () => setActiveIndex(idx),
-        });
-
-        // Subtle previous-panel depth scale as next panel approaches (no excessive distortion)
-        const nextPanel = panels[idx + 1];
-        if (nextPanel) {
-          gsap.to(panel, {
-            scale: 0.975,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: nextPanel,
-              start: 'top 95%',
-              end: 'top 25%',
-              scrub: true,
-            },
-          });
-        }
-      });
-    });
-
-    return () => {
-      mm.revert();
-      ctx.revert();
-    };
-  }, [prefersReducedMotion]);
-
-  const activeCategory = EXHIBITION_CATEGORIES[activeIndex] ?? EXHIBITION_CATEGORIES[0];
+    }
+  };
 
   return (
     <section
-      ref={sectionRef}
-      id="explore-exhibition"
+      id="exhibition"
       data-surface="white"
       aria-labelledby="explore-exhibition-heading"
-      className="w-full bg-white text-navy border-b border-ivory-rule"
-      style={{ paddingBlock: 'var(--section-space)' }}
+      className="relative w-full bg-white text-navy overflow-x-clip scroll-mt-[var(--header-height-mobile-scrolled)] lg:scroll-mt-[var(--header-height-desktop-scrolled)]"
     >
-      <Container>
-        {/* SECTION INTRO */}
-        <div className="editorial-grid items-end gap-y-6 pb-10 md:pb-14 border-b border-navy/20">
-          <div className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-5 min-w-0">
-            <EditorialLabel variant="asterisk">
-              {CATEGORIES_INTRO.chapterIndex} / {CATEGORIES_INTRO.chapterLabel}
-            </EditorialLabel>
+      {/* S02 -> S03 Layered Deckled Paper Edge */}
+      <PaperEdge
+        variant="layered"
+        fill="var(--palette-white)"
+        backFill="var(--palette-ivory)"
+        layerFill="#E6E0D3"
+        position="top"
+      />
+      <PaperTexture tone="light" />
 
-            <h2
-              id="explore-exhibition-heading"
-              className="m-0 font-display font-semibold text-navy leading-[0.98] tracking-[-0.032em] text-[clamp(2.25rem,1.1rem+4.5vw,6rem)]"
-            >
-              <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
-                <span data-cat-heading className="inline-block">
-                  {CATEGORIES_INTRO.heading.line1}
+      <Container className="relative z-[1]" as="div">
+        <div style={{ paddingBlock: 'var(--section-space)' }}>
+          {/* INTRO HEADER */}
+          <div className="editorial-grid items-end gap-y-5 pb-10 border-b border-navy/20">
+            <div className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-4 min-w-0">
+              <SectionChapter index="03" label="Explore the Exhibition" />
+              <h2
+                id="explore-exhibition-heading"
+                className="m-0 font-display font-semibold text-navy leading-[0.98] tracking-[-0.032em] text-[clamp(2.25rem,1.1rem+4.2vw,5.5rem)]"
+              >
+                {CATEGORIES_INTRO.heading.line1}{' '}
+                <span className="type-editorial-italic font-normal text-red tracking-[-0.02em]">
+                  {CATEGORIES_INTRO.heading.line2Emphasis}
                 </span>
-              </span>
-              <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pt-[0.04em] -mt-[0.04em]">
-                <span data-cat-heading className="inline-block">
-                  <span className="type-editorial-italic font-normal text-red tracking-[-0.02em]">
-                    {CATEGORIES_INTRO.heading.line2Emphasis}
+                {CATEGORIES_INTRO.heading.line2Rest}
+              </h2>
+            </div>
+
+            <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-2 lg:items-end lg:text-right">
+              <p className="type-body text-slate-ink max-w-sm lg:ml-auto m-0">
+                {CATEGORIES_INTRO.description}
+              </p>
+            </div>
+          </div>
+
+          {/* MOBILE & TABLET HORIZONTAL ZONE TABS */}
+          <div
+            role="tablist"
+            aria-label="Exhibition zones"
+            onKeyDown={handleKeyDown}
+            className="flex lg:hidden gap-2 overflow-x-auto py-5 border-b border-ivory-rule -mx-[var(--grid-margin)] px-[var(--grid-margin)]"
+          >
+            {EXHIBITION_CATEGORIES.map((cat, idx) => {
+              const selected = idx === activeIndex;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveIndex(idx)}
+                  className={cn(
+                    'shrink-0 px-3.5 py-2 border rounded-none type-label type-tabular cursor-pointer transition-colors whitespace-nowrap',
+                    selected
+                      ? 'bg-navy text-ivory border-navy'
+                      : 'bg-ivory text-navy border-navy/20 hover:border-navy',
+                  )}
+                >
+                  <span className={selected ? 'text-orange mr-1.5' : 'text-red mr-1.5'}>
+                    {cat.index}
                   </span>
-                  {CATEGORIES_INTRO.heading.line2Rest}
-                </span>
-              </span>
-            </h2>
+                  {cat.title}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-6 lg:items-end lg:text-right">
-            <p className="type-body text-slate-ink max-w-sm lg:ml-auto">
-              {CATEGORIES_INTRO.description}
-            </p>
-          </div>
-        </div>
+          {/* DESKTOP INTERACTIVE WALKTHROUGH + SINGLE SHARED 3D HALL */}
+          <div className="editorial-grid items-start gap-y-10 pt-8 lg:pt-12">
+            {/* LEFT — Six Numbered Zone Selectors */}
+            <div
+              role="tablist"
+              aria-label="Exhibition zones directory"
+              aria-orientation="vertical"
+              onKeyDown={handleKeyDown}
+              className="hidden lg:flex lg:col-span-4 lg:sticky lg:top-28 flex-col divide-y divide-ivory-rule border-y border-navy/20"
+            >
+              {EXHIBITION_CATEGORIES.map((cat, idx) => {
+                const selected = idx === activeIndex;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    id={`zone-tab-${cat.id}`}
+                    aria-selected={selected}
+                    aria-controls={`zone-panel-${cat.id}`}
+                    onClick={() => setActiveIndex(idx)}
+                    className={cn(
+                      'group w-full flex items-baseline justify-between gap-4 py-4 px-3 text-left border-l-[3px] rounded-none cursor-pointer transition-colors bg-transparent',
+                      selected
+                        ? 'border-l-orange bg-ivory/75 text-navy'
+                        : 'border-l-transparent text-slate-ink hover:text-navy hover:bg-ivory/40',
+                    )}
+                  >
+                    <span className="flex items-baseline gap-4 min-w-0">
+                      <span
+                        className={cn(
+                          'type-label type-tabular shrink-0',
+                          selected ? 'text-orange font-bold' : 'text-slate-ink',
+                        )}
+                      >
+                        {cat.index}
+                      </span>
+                      <span className="font-display font-semibold text-[clamp(1.15rem,0.95rem+0.7vw,1.5rem)] tracking-[-0.02em] leading-tight">
+                        {cat.title}
+                      </span>
+                    </span>
+                    <ArrowUpRight
+                      size={16}
+                      aria-hidden="true"
+                      className={cn(
+                        'shrink-0 transition-transform duration-200',
+                        selected
+                          ? 'text-orange translate-x-0.5 -translate-y-0.5'
+                          : 'text-navy/30 group-hover:text-navy',
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </div>
 
-        {/* Sticky Minimal Progress Bar (Desktop only) */}
-        {!prefersReducedMotion && (
-          <div className="hidden lg:block sticky top-[var(--header-height-desktop-scrolled)] z-30 bg-white py-3.5 border-b border-ivory-rule">
-            <CategoryProgress
-              currentIndex={activeIndex}
-              total={EXHIBITION_CATEGORIES.length}
-              activeTitle={activeCategory.title}
-            />
-          </div>
-        )}
+            {/* RIGHT — Single Shared 3D Hall + Active Stall Details */}
+            <div
+              role="tabpanel"
+              id={`zone-panel-${active.id}`}
+              aria-labelledby={`zone-tab-${active.id}`}
+              className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-5 min-w-0"
+            >
+              <PaperSceneFrame
+                stampLabel={active.media.figureNumber}
+                stampSublabel="Interactive 3D Stall"
+                caption="Select any zone tab to glide the camera directly across the six-stall exhibition hall."
+                tone="ivory"
+                aspectClass="aspect-[16/10]"
+                foldedCorner
+              >
+                <Suspense
+                  fallback={
+                    <StaticSceneFallback
+                      title={active.title}
+                      subtitle={active.media.figureNumber}
+                      variant="stall"
+                    />
+                  }
+                >
+                  <CategoryStallsStage activeIndex={activeIndex} />
+                </Suspense>
+              </PaperSceneFrame>
 
-        {/* STACKING EDITORIAL PANELS (Desktop sticky / Mobile normal flow) */}
-        <div className="pt-10 md:pt-14 flex flex-col gap-8 lg:gap-12">
-          {EXHIBITION_CATEGORIES.map((category, index) => (
-            <EditorialCategoryPanel
-              key={category.id}
-              category={category}
-              panelIndex={index}
-              totalPanels={EXHIBITION_CATEGORIES.length}
-              stackable={!prefersReducedMotion}
-            />
-          ))}
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pt-2 border-t border-ivory-rule">
+                <div className="flex flex-col gap-2 max-w-2xl">
+                  <span className="type-label type-tabular text-red">
+                    {active.index} / 06 — RRGI Exhibition 2026
+                  </span>
+                  <h3 className="m-0 font-display font-bold text-navy text-[clamp(1.75rem,1.25rem+1.6vw,2.75rem)] leading-[1.04] tracking-[-0.03em]">
+                    {active.title}
+                  </h3>
+                  <p className="type-body text-slate-ink leading-[1.65] m-0">
+                    {active.description}
+                  </p>
+                </div>
+
+                <Link
+                  to={active.to}
+                  className="group inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 py-2.5 bg-navy text-ivory border border-navy hover:bg-orange hover:text-navy transition-colors rounded-none font-sans font-semibold text-[0.875rem] no-underline shrink-0 whitespace-nowrap"
+                >
+                  <span>{active.ctaLabel}</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          </div>
         </div>
       </Container>
     </section>
