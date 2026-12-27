@@ -99,8 +99,6 @@ export function ManifestoSection({
     if (curiosityFrameRef.current && curiosityImgRef.current && !curiosityImgError) {
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
         gsap.fromTo(
-      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(
           curiosityImgRef.current,
           { y: -18, scale: 1.07 },
           {
@@ -179,6 +177,8 @@ export function ManifestoSection({
                       <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
                         <span data-mf-line className="inline-block">{statement.line3}</span>
                       </span>
+                    </h2>
+                  </div>
                     </h2>
                   </div>
 
