@@ -62,3 +62,59 @@ export const EXHIBITION_SCENE_CONFIG = {
     centerZ: 0.35,
     floorTopY: 0,
   },
+  walkway: {
+    mainWidth: 2.8,
+    mainStartZ: 5.55,
+    mainEndZ: -2.0,
+    crossWidth: 10.6,
+    crossDepth: 2.1,
+    crossZ: -0.65,
+    elevation: 0.014,
+  },
+  entranceGate: {
+    position: [0, 0, 5.45] as Vec3,
+    spanWidth: 3.16,
+    columnWidth: 0.18,
+    columnDepth: 0.2,
+    clearanceHeight: 2.24,
+    fasciaHeight: 0.44,
+    fasciaDepth: 0.24,
+  },
+  stallHeights: {
+    rear: 2.18,
+    lateral: 2.02,
+    front: 1.88,
+  },
+  floorEnvironment: {
+    cycloramaRadius: 72,
+    floorRadius: 58,
+    shadowCatcherRadius: 30,
+    fogColor: '#1C283B',
+    fogNear: 30,
+    fogFar: 68,
+  },
+  overviewCamera: {
+    position: [0.0, 8.8, 16.2] as Vec3,
+    target: [0.0, 0.95, 0.0] as Vec3,
+    fov: 44,
+    transitionDuration: 1.2,
+  } satisfies CameraPreset,
+  cameraBounds: {
+    minDistance: 2.4,
+    maxDistance: 22.0,
+    minY: 0.75,
+    maxY: 14.0,
+  },
+  fontFamilies: {
+    display:
+      '"Space Grotesk Variable", "Space Grotesk", "Manrope Variable", system-ui, sans-serif',
+    body: '"Manrope Variable", "Manrope", system-ui, sans-serif',
+  },
+} as const;
+
+export const QUALITY_TIER_ORDER: readonly ExhibitionQualityTier[] = [
+  'HIGH',
+  'BALANCED',
+  'LOW',
+  'FALLBACK',
+] as const;
