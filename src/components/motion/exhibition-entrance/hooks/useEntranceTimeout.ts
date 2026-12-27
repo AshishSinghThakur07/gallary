@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { ENTRANCE_POLICY } from '../config/entrancePolicy';
 
 export interface UseEntranceTimeoutOptions {
@@ -90,11 +90,20 @@ export function useEntranceTimeout({
     };
   }, [clearAllTimers]);
 
-  return {
-    startInitTimer,
-    clearInitTimer,
-    startTotalDeadline,
-    clearAllTimers,
-    getRemainingBudgetMs,
-  };
+  return useMemo(
+    () => ({
+      startInitTimer,
+      clearInitTimer,
+      startTotalDeadline,
+      clearAllTimers,
+      getRemainingBudgetMs,
+    }),
+    [
+      startInitTimer,
+      clearInitTimer,
+      startTotalDeadline,
+      clearAllTimers,
+      getRemainingBudgetMs,
+    ],
+  );
 }
