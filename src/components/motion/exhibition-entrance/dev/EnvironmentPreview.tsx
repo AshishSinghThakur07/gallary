@@ -1,7 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
 import { SITE_BRAND } from '@/config/navigation';
 import type { BrandingRevealState } from '../animation/brandingTimeline';
-import type { MasterEntranceController } from '../animation/masterEntranceTimeline';
+import type {
+  ExperienceMode,
+  MasterEntranceController,
+} from '../animation/masterEntranceTimeline';
 import type { CameraShotId } from '../config/cameraPaths';
 import { ENTRANCE_CONFIG } from '../config/entranceConfig';
 import { ENTRANCE_POLICY } from '../config/entrancePolicy';
@@ -81,6 +84,7 @@ export function EnvironmentPreview() {
   const [devStats, setDevStats] = useState<RendererStatsSnapshot | null>(null);
   const [viewportPresetId, setViewportPresetId] = useState<string>('live');
   const [previewMode, setPreviewMode] = useState<'3D' | 'SVG' | 'STATIC'>('3D');
+  const [experienceMode, setExperienceMode] = useState<ExperienceMode>('cinematic10s');
   const [svgStage, setSvgStage] = useState<SvgEntranceStage>('IDLE');
   const [sessionText, setSessionText] = useState<string>(() => {
     const rec = readEntranceSession();
@@ -182,6 +186,31 @@ export function EnvironmentPreview() {
             </button>
           ))}
           <span className="h-4 w-px bg-ivory-rule mx-1" aria-hidden="true" />
+          {previewMode === '3D' && (
+            <>
+              {(['cinematic10s', 'construction'] as const).map((exp) => (
+                <button
+                  key={exp}
+                  type="button"
+                  onClick={() => {
+                    setExperienceMode(exp);
+                    setCompletionReason(null);
+                    setCanvasConcealed(false);
+                    setScrubValue(0);
+                  }}
+                  className={cn(
+                    'px-2.5 py-1.5 type-label border rounded-none cursor-pointer transition-colors',
+                    experienceMode === exp
+                      ? 'bg-orange text-navy border-navy'
+                      : 'bg-transparent text-navy border-navy/25 hover:border-navy',
+                  )}
+                >
+                  {exp === 'cinematic10s' ? '10s Persp' : 'Build Iso'}
+                </button>
+              ))}
+              <span className="h-4 w-px bg-ivory-rule mx-1" aria-hidden="true" />
+            </>
+          )}
           {SELECTABLE_TIERS.map((option) => (
             <button
               key={option}
@@ -553,12 +582,13 @@ export function EnvironmentPreview() {
             >
               <ExhibitionCanvas
                 profile={profile}
+                experienceMode={experienceMode}
                 cameraPresetId="establishing"
-                frameloop="demand"
+                frameloop={experienceMode === 'cinematic10s' ? 'always' : 'demand'}
                 enableDevControls={enableOrbit}
                 showBoundaries={false}
                 showValidationObjects={false}
-                showBlueprint
+                showBlueprint={experienceMode !== 'cinematic10s'}
                 showPlatform
                 showStalls
                 showExhibits
