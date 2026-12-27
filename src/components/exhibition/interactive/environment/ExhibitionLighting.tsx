@@ -57,3 +57,61 @@ export function ExhibitionLighting({ profile }: ExhibitionLightingProps) {
             decay={2}
             position={[0, 2.5, 5.75]}
           />
+          <pointLight
+            color="#FFF0DA"
+            intensity={0.75}
+            distance={15.0}
+            decay={2}
+            position={[0, 4.2, -0.4]}
+          />
+        </>
+      )}
+
+      {/* Procedural softbox reflections (zero network requests) */}
+      <Environment
+        resolution={profile.envResolution}
+        frames={1}
+        environmentIntensity={profile.envIntensity}
+      >
+        <Lightformer
+          form="rect"
+          intensity={1.8}
+          color="#F7F5F0"
+          position={[0, 14, 0]}
+          rotation={[Math.PI / 2, 0, 0]}
+          scale={[20, 14, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.45}
+          color="#FFF0DA"
+          position={[12, 6, 10]}
+          rotation={[0, -Math.PI / 4, 0]}
+          scale={[9, 4.2, 1]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.6}
+          color="#C9DAF2"
+          position={[-11, 6, -10]}
+          rotation={[0, (Math.PI * 3) / 4, 0]}
+          scale={[11, 4.6, 1]}
+        />
+      </Environment>
+
+      {/* Plinth grounding contact shadows */}
+      {profile.enableContactShadows && (
+        <ContactShadows
+          position={[0, floorY + 0.008, EXHIBITION_SCENE_CONFIG.platform.centerZ]}
+          opacity={0.42}
+          scale={24}
+          blur={2.3}
+          far={6}
+          frames={1}
+          resolution={profile.contactShadowRes}
+          color="#070C17"
+        />
+      )}
+    </group>
+  );
+}
