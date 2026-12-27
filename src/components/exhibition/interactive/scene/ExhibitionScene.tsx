@@ -83,3 +83,86 @@ export function ExhibitionScene({
   // Show interactive 3D hotspots only on active stall when NOT actively playing / touring
   const showHotspots = viewMode !== 'overview' && !isDemoPlaying && !isTourActive;
 
+  const renderBay = (id: ExhibitionThemeId, accentColor: string) => {
+    const props = {
+      materials,
+      accentColor,
+      castShadow: profile.enableShadows,
+      isActive: id === activeThemeId && viewMode !== 'overview',
+      demoTimeRef,
+    };
+
+    switch (id) {
+      case 'computing-ai':
+        return <ComputingStallBay {...props} />;
+      case 'robotics-mechatronics':
+        return <RoboticsStallBay {...props} />;
+      case 'mechanical-engineering':
+        return <MechanicalStallBay {...props} />;
+      case 'electronics-communication':
+        return <ElectronicsStallBay {...props} />;
+      case 'civil-engineering':
+        return <CivilStallBay {...props} />;
+      case 'biotechnology-healthcare':
+        return <BiotechnologyStallBay {...props} />;
+      case 'energy-sustainability':
+        return <SustainabilityStallBay {...props} />;
+    }
+  };
+
+  return (
+    <group name="RRGIInteractiveExhibitionRoot">
+      <ExhibitionEnvironment profile={profile} />
+      <ExhibitionLighting profile={profile} />
+      <AdaptiveDprMonitor
+        minDpr={profile.tier === 'LOW' ? 0.75 : 0.9}
+        maxDpr={profile.dpr[1]}
+        enabled={profile.tier !== 'FALLBACK'}
+      />
+      <ExhibitionCameraRig
+        preset={cameraPreset}
+        activeThemeId={activeThemeId}
+        viewMode={viewMode}
+        isDemoPlaying={isDemoPlaying}
+        isManualControl={isManualControl}
+        zoomOffset={zoomOffset}
+        hotspotFocusedId={hotspotFocusedId}
+        manualCommand={manualCommand}
+        reducedMotion={reducedMotion}
+        demoTimeRef={demoTimeRef}
+        onManualInteract={onManualInteract}
+        onTransitionComplete={onTransitionComplete}
+      />
+
+      {/* Connected U-plan architectural plinth & T-walkway */}
+      <ExhibitionPlatform profile={profile} materials={materials} />
+
+      {/* Main Entrance Gate displaying RRGI EXHIBITION 2026 */}
+      <ExhibitionGateSign profile={profile} materials={materials} />
+
+      {/* All seven physical engineering discipline stalls */}
+      {EXHIBITION_THEMES.map((theme) => (
+        <ExhibitionStall
+          key={theme.id}
+          theme={theme}
+          profile={profile}
+          materials={materials}
+          isActive={theme.id === activeThemeId && viewMode !== 'overview'}
+          onSelect={onSelectTheme}
+        >
+          {renderBay(theme.id, theme.accentColor)}
+        </ExhibitionStall>
+      ))}
+
+      {/* Active-stall educational component hotspots */}
+      <StallHotspots
+        theme={activeTheme}
+        selectedHotspotId={selectedHotspotId}
+        visible={showHotspots}
+        onSelectHotspot={onSelectHotspot}
+      />
+    </group>
+  );
+}
+
+export default ExhibitionScene;
