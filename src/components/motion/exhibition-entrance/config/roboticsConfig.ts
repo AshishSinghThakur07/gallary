@@ -113,12 +113,12 @@ export const ROBOTICS_TIMING = {
     alignPickup: { start: 1.2, duration: 0.65 },   // 3.20–3.85s
     grip: { start: 1.85, duration: 0.75 },         // 3.85–4.60s
     lift: { start: 2.6, duration: 0.75 },          // 4.60–5.35s
-    transfer: { start: 2.9, duration: 1.3 },        // 3.90–5.20s
-    alignTarget: { start: 4.2, duration: 0.45 },    // 5.20–5.65s
-    place: { start: 4.65, duration: 0.65 },         // 5.65–6.30s
-    release: { start: 5.3, duration: 0.35 },        // 6.30–6.65s
-    retract: { start: 5.65, duration: 0.8 },        // 6.65–7.45s
-    returnRest: { start: 6.45, duration: 0.7 },     // 7.45–8.15s
+    transfer: { start: 3.35, duration: 1.15 },     // 5.35–6.50s
+    alignTarget: { start: 4.5, duration: 0.45 },   // 6.50–6.95s
+    place: { start: 4.95, duration: 0.55 },        // 6.95–7.50s
+    release: { start: 5.5, duration: 0.3 },        // 7.50–7.80s
+    retract: { start: 5.8, duration: 0.7 },        // 7.80–8.50s
+    returnRest: { start: 6.5, duration: 0.7 },     // 8.50–9.20s
   },
 } as const;
 
