@@ -33,7 +33,7 @@ export const ENTRANCE_POLICY = {
    * Bounded total fail-open deadline (ms) covering initialization +
    * 12.00s cinematic sequence + transition safety margin.
    */
-  totalDeadlineMs: 14500,
+  totalDeadlineMs: 17000,
 
   /** Bounded fail-open ceiling (ms) for lightweight SVG fallback playback. */
   svgDeadlineMs: 4800,
