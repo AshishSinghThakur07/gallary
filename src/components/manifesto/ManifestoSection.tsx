@@ -340,8 +340,6 @@ export function ManifestoSection({
                 <p className="m-0 type-editorial-italic text-navy leading-[1.2] tracking-[-0.015em] text-[clamp(1.5rem,1.05rem+1.6vw,2.5rem)] max-w-[26ch]">
                   {editorialInterlude.prefix}
                   <span className="text-red">{editorialInterlude.emphasis}</span>
-                  {editorialInterlude.prefix}
-                  <span className="text-red">{editorialInterlude.emphasis}</span>
                 </p>
               </div>
 
@@ -365,54 +363,46 @@ export function ManifestoSection({
             </div>
           </div>
 
-          {/* INTEGRATED SHOWCASE SCALE IMPACT REPORT (merged inside S02 #about) */}
+          {/* COMPACT INTERACTIVE EXHIBITION IMPACT REPORT (merged inside S02 #about) */}
           {showStatistics && (
-            <div className="mt-16 md:mt-20 pt-12 md:pt-16 border-t border-navy/25">
-              <div className="editorial-grid items-end gap-y-4 pb-6">
-                <div className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-2 min-w-0">
-                  <span className="type-label type-tabular text-red">Exhibition Impact Report</span>
-                  <h3 className="m-0 font-display font-bold text-navy leading-[0.98] tracking-[-0.032em] text-[clamp(1.875rem,1.2rem+2.2vw,3.375rem)]">
+            <div className="mt-12 md:mt-14 pt-10 md:pt-12 border-t border-navy/25">
+              <div className="flex flex-col gap-3 pb-6">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="type-label type-tabular text-red tracking-[0.16em]">
+                    {STATISTICS_CONTENT.chapter.eyebrow}
+                  </span>
+                  <span className="type-label type-tabular text-slate-ink tracking-[0.16em]">
+                    {STATISTICS_CONTENT.chapter.institutionTag}
+                  </span>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <h3 className="m-0 font-display font-bold text-navy leading-[1.04] tracking-[-0.03em] text-[clamp(1.75rem,1.4rem+1.4vw,2.75rem)]">
                     {statsHeading.line1}{' '}
                     <span className="type-editorial-italic font-normal text-red tracking-[-0.02em]">
                       {statsHeading.line2Emphasis}
                     </span>
-                    {statsHeading.line2Rest}
                   </h3>
-                </div>
-                <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-2.5 lg:items-end lg:text-right">
-                  <p className="text-[0.875rem] text-slate-ink leading-snug max-w-sm m-0">
-                    {statsIntro}
-                  </p>
-                  <div className="inline-flex items-center gap-2 self-start lg:self-end">
-                    {!prefersReducedMotion && (
-                      <button
-                        type="button"
-                        onClick={() => setIsAutoPlaying((prev) => !prev)}
-                        aria-pressed={isAutoPlaying}
-                        className={cn(
-                          'inline-flex items-center gap-1.5 px-3 py-1 border type-label text-[0.6875rem] rounded-none cursor-pointer transition-colors',
-                          isAutoPlaying
-                            ? 'bg-navy text-ivory border-navy'
-                            : 'bg-white text-navy border-navy/25 hover:border-navy',
-                        )}
-                      >
-                        {isAutoPlaying ? <Pause className="w-3 h-3" aria-hidden="true" /> : <Play className="w-3 h-3" aria-hidden="true" />}
-                        <span>{isAutoPlaying ? 'Auto On' : 'Auto Off'}</span>
-                      </button>
-                    )}
+
+                  <div className="flex items-center gap-3 sm:text-right">
+                    <p className="text-[0.875rem] text-slate-ink leading-snug max-w-xs m-0">
+                      {statsIntro}
+                    </p>
                     <button
                       type="button"
                       onClick={() => setReplayCount((n) => n + 1)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 border border-navy/25 bg-white text-navy hover:border-navy type-label text-[0.6875rem] rounded-none cursor-pointer transition-colors"
+                      aria-label="Replay all impact report animations"
+                      title="Replay animations"
+                      className="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 border border-navy/20 bg-white text-navy hover:border-navy hover:bg-ivory-subtle type-label text-[0.6875rem] rounded-[2px] cursor-pointer shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
                     >
                       <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                      <span>Replay</span>
+                      <span className="hidden sm:inline">Replay</span>
                     </button>
                   </div>
                 </div>
               </div>
 
-              <ShowcaseScaleGrid isAutoPlaying={isAutoPlaying} replayCount={replayCount} />
+              <ShowcaseScaleGrid replayCount={replayCount} />
             </div>
           )}
         </Container>
