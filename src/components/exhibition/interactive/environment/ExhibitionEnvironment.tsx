@@ -74,3 +74,87 @@ export function ExhibitionEnvironment({ profile }: ExhibitionEnvironmentProps) {
   const floorY =
     platform.floorTopY - platform.deckThickness - platform.baseThickness;
 
+  const skyMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: CYCLO_VERT,
+        fragmentShader: CYCLO_FRAG,
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: {
+          uOuterColor: { value: new THREE.Color(EXHIBITION_PALETTE.deepNavy) },
+          uMidColor: { value: new THREE.Color(EXHIBITION_PALETTE.slateNavy) },
+          uCenterColor: { value: new THREE.Color(EXHIBITION_PALETTE.mutedBlueGrey) },
+          uGlowColor: { value: new THREE.Color(EXHIBITION_PALETTE.softSlate) },
+        },
+      }),
+    [],
+  );
+
+  const floorMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: FLOOR_VERT,
+        fragmentShader: FLOOR_FRAG,
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uInner: { value: new THREE.Color('#2A374E') },
+          uOuter: { value: new THREE.Color(EXHIBITION_PALETTE.deepNavy) },
+        },
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    return () => {
+      skyMat.dispose();
+      floorMat.dispose();
+    };
+  }, [skyMat, floorMat]);
+
+  return (
+    <group name="InteractiveExhibitionEnvironment">
+      <color attach="background" args={[EXHIBITION_PALETTE.deepNavy]} />
+      {profile.enableFog && (
+        <fog
+          attach="fog"
+          args={[
+            floorEnvironment.fogColor,
+            floorEnvironment.fogNear,
+            floorEnvironment.fogFar,
+          ]}
+        />
+      )}
+
+      {/* Seamless studio dome */}
+      <mesh name="InteractiveCycloramaDome" material={skyMat} renderOrder={-10}>
+        <sphereGeometry args={[floorEnvironment.cycloramaRadius, 48, 28]} />
+      </mesh>
+
+      {/* Infinite radial gradient studio floor */}
+      <mesh
+        name="InteractiveStudioFloor"
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, floorY - 0.008, platform.centerZ]}
+        material={floorMat}
+        renderOrder={-2}
+      >
+        <circleGeometry args={[floorEnvironment.floorRadius, 72]} />
+      </mesh>
+
+      {/* Soft transparent floor shadow catcher under entire exhibition plinth */}
+      {profile.enableShadows && (
+        <mesh
+          name="InteractiveShadowCatcher"
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, floorY - 0.002, platform.centerZ]}
+          receiveShadow
+        >
+          <circleGeometry args={[floorEnvironment.shadowCatcherRadius, 64]} />
+          <shadowMaterial transparent opacity={0.34} color="#080D18" />
+        </mesh>
+      )}
+    </group>
+  );
+}
