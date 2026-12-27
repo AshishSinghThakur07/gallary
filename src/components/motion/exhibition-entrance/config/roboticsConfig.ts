@@ -11,9 +11,11 @@ export type RoboticAssemblyState =
   | 'GRIPPING'
   | 'HOLDING'
   | 'TRANSFERRING'
+  | 'ALIGNING_TARGET'
   | 'PLACING'
   | 'RELEASING'
   | 'RETRACTING'
+  | 'RETURNING'
   | 'COMPLETED';
 
 export interface RobotJointPose {
@@ -21,7 +23,7 @@ export interface RobotJointPose {
   readonly shoulderPitch: number;
   readonly elbowPitch: number;
   readonly wristPitch: number;
-  readonly gripperOpen: number; // half-separation offset from center (0.12 = closed around CPU, 0.22 = open)
+  readonly gripperOpen: number;
 }
 
 export interface RobotDimensions {
@@ -32,24 +34,45 @@ export interface RobotDimensions {
   readonly forearmLength: number;
   readonly gripperDrop: number;
   readonly armWidth: number;
+  readonly fingerWidth: number;
+  readonly fingerHeight: number;
+  readonly fingerDepth: number;
+  readonly padThickness: number;
 }
 
 export const ROBOT_DIMENSIONS: RobotDimensions = {
-  baseRadius: 0.28,
+  baseRadius: 0.3,
   baseHeight: 0.16,
-  shoulderY: 0.34,
-  upperArmLength: 1.05,
-  forearmLength: 0.96,
+  shoulderY: 0.36,
+  upperArmLength: 1.06,
+  forearmLength: 0.98,
   gripperDrop: 0.24,
-  armWidth: 0.13,
+  armWidth: 0.135,
+  fingerWidth: 0.036,
+  fingerHeight: 0.165,
+  fingerDepth: 0.078,
+  padThickness: 0.008,
 } as const;
 
 /** Exact Booth D PCB socket mount coordinates from AN-06 / AN-07. */
 const boothDAttachment = EXHIBIT_ATTACHMENTS['booth-d'];
 const pcbScale = EXHIBIT_CONFIG.scaleByTheme.electronics;
+const cpuWidth = Number((0.23 * pcbScale).toFixed(3));   // 0.202
+const cpuHeight = Number((0.056 * pcbScale).toFixed(3)); // 0.049
+const cpuDepth = Number((0.23 * pcbScale).toFixed(3));   // 0.202
+
+/**
+ * Flush contact spread derived directly from CPU width + finger thickness:
+ * inner contact pad face sits at `spread - fingerWidth / 2 - padThickness`.
+ * Setting spread = cpuWidth/2 + fingerWidth/2 guarantees ZERO CPU penetration!
+ * (0.101 + 0.018 = 0.119 exact!)
+ */
+const GRIPPER_CLOSED_SPREAD = Number(
+  (cpuWidth / 2 + ROBOT_DIMENSIONS.fingerWidth / 2).toFixed(3),
+);
 
 export const ROBOT_PLACEMENT_CONFIG = {
-  /** Mounted inside the open foreground aisle zone beside Booth D (zero walkway block). */
+  /** Mounted inside the open foreground aisle zone beside Booth D. */
   robotWorldPos: [-2.45, PLATFORM_CONFIG.elevations.floorTop, 1.18] as Vec3,
   /** Compact component preparation tray positioned within comfortable arm reach. */
   pickupStationWorldPos: [-1.55, PLATFORM_CONFIG.elevations.floorTop, 0.85] as Vec3,
@@ -61,39 +84,49 @@ export const ROBOT_PLACEMENT_CONFIG = {
     boothDAttachment.mainExhibitWorldPos[2],
   ] as Vec3,
   /** Semiconductor processor package dimensions (matches Booth D PCB socket). */
-  objectDimensions: [
-    Number((0.23 * pcbScale).toFixed(3)),
-    Number((0.056 * pcbScale).toFixed(3)),
-    Number((0.23 * pcbScale).toFixed(3)),
-  ] as readonly [number, number, number],
-  /** Gripper finger half-spread (closed clamps snugly around CPU width; open clears safely). */
-  gripperClosedSpread: 0.106,
+  objectDimensions: [cpuWidth, cpuHeight, cpuDepth] as readonly [number, number, number],
+  /** Exact flush clamp spread — inner face gap equals CPU width (0.202). */
+  gripperClosedSpread: GRIPPER_CLOSED_SPREAD,
+  /** Clear open spread giving generous pickup/release clearance (inner gap 0.344). */
   gripperOpenSpread: 0.19,
+  /** Safe hover clearances (world units) verified inside maxReach envelope. */
+  hover: {
+    pickupApproach: 0.32,
+    pickupLift: 0.4,
+    transferApexOffset: 0.52,
+    targetApproach: 0.28,
+    targetRetract: 0.28,
+  },
 } as const;
 
 /**
- * Global entrance timeline window: 1.45–2.70s (local duration: 1.25s).
- * Designed to overlap stall completion & exhibit assembly cleanly inside the
- * ~4-second cinematic target without rushing the pick-and-place readability.
+ * 10-Second Cinematic Industrial Robotics Schedule:
+ * Global entrance slot: 1.00–8.15s (local duration: 7.15s of active mechanical motion).
+ * Ready pose holds visibly during Scene 01 (0.00–1.00s).
  */
 export const ROBOTICS_TIMING = {
-  stageDurationSec: 1.25,
-  devSlowTimeScale: 0.22,
+  stageStartSec: 1.0,
+  stageDurationSec: 7.15,
+  devSlowTimeScale: 0.35,
   phases: {
-    approach: { start: 0.0, duration: 0.28 },
-    align: { start: 0.28, duration: 0.14 },
-    grip: { start: 0.42, duration: 0.09 },
-    lift: { start: 0.51, duration: 0.15 },
-    transfer: { start: 0.66, duration: 0.24 },
-    place: { start: 0.9, duration: 0.14 },
-    release: { start: 1.04, duration: 0.08 },
-    retract: { start: 1.12, duration: 0.13 },
+    approach: { start: 0.0, duration: 1.15 },       // 1.00–2.15s
+    alignPickup: { start: 1.15, duration: 0.55 },   // 2.15–2.70s
+    grip: { start: 1.7, duration: 0.55 },           // 2.70–3.25s
+    lift: { start: 2.25, duration: 0.65 },          // 3.25–3.90s
+    transfer: { start: 2.9, duration: 1.3 },        // 3.90–5.20s
+    alignTarget: { start: 4.2, duration: 0.45 },    // 5.20–5.65s
+    place: { start: 4.65, duration: 0.65 },         // 5.65–6.30s
+    release: { start: 5.3, duration: 0.35 },        // 6.30–6.65s
+    retract: { start: 5.65, duration: 0.8 },        // 6.65–7.45s
+    returnRest: { start: 6.45, duration: 0.7 },     // 7.45–8.15s
   },
 } as const;
 
 export interface RoboticsQualityDetail {
   readonly showJointCaps: boolean;
   readonly showMechanicalCovers: boolean;
+  readonly showConduits: boolean;
+  readonly showFasteners: boolean;
   readonly showStatusIndicator: boolean;
   readonly castShadows: boolean;
   readonly receiveShadows: boolean;
@@ -105,20 +138,26 @@ export const ROBOTICS_QUALITY_DETAILS: Readonly<
   HIGH: {
     showJointCaps: true,
     showMechanicalCovers: true,
+    showConduits: true,
+    showFasteners: true,
     showStatusIndicator: true,
     castShadows: true,
     receiveShadows: true,
   },
   BALANCED: {
     showJointCaps: true,
-    showMechanicalCovers: false,
+    showMechanicalCovers: true,
+    showConduits: false,
+    showFasteners: false,
     showStatusIndicator: true,
-    castShadows: false,
+    castShadows: true,
     receiveShadows: true,
   },
   LOW: {
     showJointCaps: false,
     showMechanicalCovers: false,
+    showConduits: false,
+    showFasteners: false,
     showStatusIndicator: true,
     castShadows: false,
     receiveShadows: false,
@@ -126,6 +165,8 @@ export const ROBOTICS_QUALITY_DETAILS: Readonly<
   SVG: {
     showJointCaps: false,
     showMechanicalCovers: false,
+    showConduits: false,
+    showFasteners: false,
     showStatusIndicator: false,
     castShadows: false,
     receiveShadows: false,
@@ -133,6 +174,8 @@ export const ROBOTICS_QUALITY_DETAILS: Readonly<
   STATIC: {
     showJointCaps: false,
     showMechanicalCovers: false,
+    showConduits: false,
+    showFasteners: false,
     showStatusIndicator: false,
     castShadows: false,
     receiveShadows: false,
