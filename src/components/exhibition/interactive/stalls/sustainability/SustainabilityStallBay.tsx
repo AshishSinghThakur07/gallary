@@ -82,3 +82,93 @@ export function SustainabilityStallBay({
   isActive,
   demoTimeRef,
 }: SustainabilityStallBayProps) {
+  const rotorRef = useRef<THREE.Group>(null);
+  const solarTiltRef = useRef<THREE.Group>(null);
+  const flowBeadRef = useRef<THREE.Mesh>(null);
+  const storageLedMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const evLedMatRef = useRef<THREE.MeshStandardMaterial>(null);
+
+  const solarTex = useMemo(() => createCanvasTexture(512, 320, drawSolarCellTexture, 8), []);
+  const storageTex = useMemo(() => createCanvasTexture(384, 180, drawStorageLabel, 8), []);
+
+  const cableGeo = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.06, 0.56, 0.08),
+      new THREE.Vector3(0.18, 0.42, 0.2),
+      new THREE.Vector3(0.28, 0.28, 0.14),
+    ]);
+    return new THREE.TubeGeometry(curve, 18, 0.012, 8, false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      solarTex.dispose();
+      storageTex.dispose();
+      cableGeo.dispose();
+    };
+  }, [solarTex, storageTex, cableGeo]);
+
+  useFrame(() => {
+    const t = isActive ? Math.max(0, Math.min(9, demoTimeRef.current)) : 9;
+
+    // Wind turbine local Z rotor angle with smooth ramp-up (1.3–2.6s) & ramp-down (7.8–9.0s)
+    if (rotorRef.current) {
+      const spinU = range01(t, 1.3, 9.0);
+      const speedMod = easeInOutCubic(range01(t, 1.3, 2.6)) * (1 - 0.55 * easeInOutCubic(range01(t, 7.8, 9.0)));
+      rotorRef.current.rotation.z = -spinU * 18.0 * (0.45 + 0.55 * speedMod);
+    }
+
+    // Single-axis solar tracker pivot (2.6–3.8s, clear of mounting mast)
+    if (solarTiltRef.current) {
+      const tiltU = easeInOutCubic(range01(t, 2.6, 3.8));
+      solarTiltRef.current.rotation.x = lerp(0.28, 0.62, tiltU);
+    }
+
+    // Conceptual energy distribution bead traveling along conduit path (3.8–6.6s)
+    if (flowBeadRef.current) {
+      const u = easeInOutCubic(range01(t, 3.8, 6.2));
+      flowBeadRef.current.visible = t >= 3.7 && t <= 6.4;
+      flowBeadRef.current.position.set(lerp(-0.1, 0.92, u), 0.785, lerp(0.08, 0.14, u));
+    }
+
+    // Battery storage status indicator (5.2–9.0s)
+    if (storageLedMatRef.current) {
+      storageLedMatRef.current.emissiveIntensity = easeOutCubic(range01(t, 5.2, 5.8)) * 0.72;
+    }
+
+    // EV charger status indicator (6.5–9.0s)
+    if (evLedMatRef.current) {
+      evLedMatRef.current.emissiveIntensity = easeOutCubic(range01(t, 6.5, 7.1)) * 0.78;
+    }
+  });
+
+  return (
+    <group name="SustainabilityBayInteractive">
+      {/* Wind Turbine Assembly on left pedestal */}
+      <group position={[-1.02, 0.08, -0.22]}>
+        <mesh position={[0, 0.05, 0]} material={materials.concrete} receiveShadow>
+          <cylinderGeometry args={[0.18, 0.22, 0.1, 22]} />
+        </mesh>
+        <mesh position={[0, 0.72, 0]} material={materials.labWhite} castShadow={castShadow}>
+          <cylinderGeometry args={[0.032, 0.062, 1.32, 18]} />
+        </mesh>
+        {/* Nacelle */}
+        <mesh position={[0, 1.38, 0.04]} material={materials.labWhite} castShadow={castShadow}>
+          <boxGeometry args={[0.095, 0.085, 0.22]} />
+        </mesh>
+        {/* Rotating 3-blade hub strictly around local Z */}
+        <group ref={rotorRef} position={[0, 1.38, 0.165]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.042, 0.042, 0.06, 16]} />
+            <meshStandardMaterial color={accentColor} roughness={0.38} />
+          </mesh>
+          {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((ang, idx) => (
+            <group key={idx} rotation={[0, 0, ang]}>
+              <mesh position={[0, 0.23, 0]} rotation={[0, 0.18, 0]} material={materials.labWhite} castShadow={castShadow}>
+                <boxGeometry args={[0.036, 0.44, 0.016]} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      </group>
+
