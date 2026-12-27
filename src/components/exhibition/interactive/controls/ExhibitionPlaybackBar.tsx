@@ -76,3 +76,81 @@ export function ExhibitionPlaybackBar({
             </span>
           </>
         ) : (
+          <>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.002}
+              disabled={!canUseWebGL}
+              value={snapshot.playbackProgress}
+              aria-label="Demonstration timeline scrubber"
+              onPointerDown={() => controller.beginScrub()}
+              onPointerUp={() => controller.endScrub()}
+              onPointerCancel={() => controller.endScrub()}
+              onChange={(e) => controller.seek(parseFloat(e.target.value))}
+              className="flex-1 h-1.5 accent-orange cursor-pointer disabled:cursor-not-allowed"
+            />
+            <span className="type-label type-tabular text-[0.6875rem] text-navy shrink-0 w-[86px] text-right">
+              {formatClock(snapshot.demoTimeSec)} / {formatClock(snapshot.demoDurationSec)}
+            </span>
+          </>
+        )}
+      </div>
+
+      {/* Control Buttons Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Transport Controls */}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={isFirst}
+            onClick={() => controller.previousTheme()}
+            aria-label={snapshot.isTourActive ? 'Previous tour zone' : 'Previous stall'}
+            title={snapshot.isTourActive ? 'Previous zone' : 'Previous stall'}
+            className={btnCls}
+          >
+            <ChevronLeft size={15} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            disabled={!canUseWebGL}
+            onClick={() => (isPlaying ? controller.pause() : controller.play())}
+            aria-label={isPlaying ? 'Pause demonstration' : 'Play demonstration'}
+            title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
+            className={cn(
+              btnCls,
+              canUseWebGL &&
+                'bg-navy text-ivory border-navy hover:bg-orange hover:text-navy hover:border-orange',
+            )}
+          >
+            {isPlaying ? (
+              <Pause size={14} aria-hidden="true" />
+            ) : (
+              <Play size={14} aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            disabled={!canUseWebGL}
+            onClick={() => controller.replay()}
+            aria-label="Replay current demonstration"
+            title="Replay (R)"
+            className={btnCls}
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            disabled={isLast}
+            onClick={() => controller.nextTheme()}
+            aria-label={snapshot.isTourActive ? 'Next tour zone' : 'Next stall'}
+            title={snapshot.isTourActive ? 'Next zone' : 'Next stall'}
+            className={btnCls}
+          >
+            <ChevronRight size={15} aria-hidden="true" />
+          </button>
+
