@@ -20,18 +20,18 @@ export const TRANSITION_CONFIG = {
   heroStrategy: 'settled-under-mask' as HeroCoordinationStrategy,
 
   /**
-   * Relative 0.00–0.50s schedule mapped 1:1 to
-   * `MASTER_TIMELINE_CONFIG.slots.transition` (3.50–4.00s).
+   * Relative 0.00–0.60s schedule mapped 1:1 to
+   * `MASTER_TIMELINE_CONFIG.slots.transition` (9.40–10.00s).
    */
   timing: {
     masterStartSec: MASTER_TIMELINE_CONFIG.slots.transition.start,
     totalDurationSec: MASTER_TIMELINE_CONFIG.slots.transition.duration,
-    approach: { start: 0.0, duration: 0.16 },
-    brandingExit: { start: 0.0, duration: 0.16 },
-    maskClose: { start: 0.08, duration: 0.15 },
-    canvasConcealPointSec: 0.23,
-    maskOpen: { start: 0.24, duration: 0.22 },
-    settleFade: { start: 0.42, duration: 0.08 },
+    approach: { start: 0.0, duration: 0.18 },
+    brandingExit: { start: 0.0, duration: 0.18 },
+    maskClose: { start: 0.08, duration: 0.18 },
+    canvasConcealPointSec: 0.26,
+    maskOpen: { start: 0.28, duration: 0.25 },
+    settleFade: { start: 0.5, duration: 0.1 },
     reducedMotionFadeSec: 0.12,
   },
 
