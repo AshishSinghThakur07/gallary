@@ -1,7 +1,7 @@
 import type { Vec3 } from '../types/scene.types';
 
 export interface CinematicCameraWaypoint {
-  /** Exact normalized time in the 10.00s master sequence (0.00..1.00). */
+  /** Exact normalized time in the 12.00s master sequence (0.00..1.00). */
   readonly t: number;
   readonly label: string;
   readonly position: Vec3;
@@ -11,59 +11,59 @@ export interface CinematicCameraWaypoint {
 }
 
 /**
- * 11-waypoint centripetal Catmull-Rom camera trajectory across the 10.00s
- * industrial robotics commercial sequence.
+ * 12-waypoint centripetal Catmull-Rom camera trajectory across the 12.00s
+ * Premium Cinematic Entrance V3.
  *
- * Shot map:
- *   0.00–0.90s  Establishing wide shot (46°)
- *   0.90–2.00s  Smooth dolly-in toward robotic workstation (43° → 35°)
- *   2.00–3.25s  Medium close-up of CPU grip & symmetrical clamp (30°)
- *   3.25–5.20s  Restrained tracking arc during lift & servo transfer (34° → 37°)
- *   5.20–6.65s  Precision PCB placement close-up on Booth D (32° → 34°)
- *   6.65–8.15s  Smooth dolly-out revealing full exhibition hall (45°)
- *   8.15–9.40s  Balanced hero framing with upper branding safe zone (45° → 44°)
- *   9.40–10.00s Controlled forward settle into gateway transition (42°)
+ * Balances opening/closing shots symmetrically around world X = 0 so the entire
+ * pavilion, entrance gate, and six stalls fill ~75–85% of the frame with calm
+ * negative space and zero wide-angle distortion.
  */
 export const CINEMATIC_CAMERA_WAYPOINTS: readonly CinematicCameraWaypoint[] = [
   {
     t: 0.0,
-    label: 'Scene 01 — Establishing Wide',
-    position: [10.6, 6.4, 12.8],
-    target: [-0.25, 0.95, 0.2],
-    fov: 46,
+    label: 'Scene 01 — Studio Opening',
+    position: [8.4, 6.2, 16.4],
+    target: [0.0, 1.35, 0.35],
+    fov: 40,
   },
   {
-    t: 0.09,
-    label: 'Scene 01→02 — Start Dolly-In',
-    position: [7.6, 5.1, 9.7],
-    target: [-1.15, 1.02, 0.82],
-    fov: 43,
+    t: 0.067,
+    label: 'Scene 01→02 — Soft Settle',
+    position: [7.9, 5.9, 15.6],
+    target: [0.0, 1.38, 0.35],
+    fov: 40,
   },
   {
-    t: 0.2,
-    label: 'Scene 02→03 — Elevated Approach',
-    position: [0.55, 3.35, 4.45],
-    target: [-1.9, 1.02, 1.0],
-    fov: 35,
+    t: 0.167,
+    label: 'Scene 02 — Centered Establishing Hold',
+    position: [6.8, 5.3, 14.3],
+    target: [0.0, 1.32, 0.55],
+    fov: 39,
   },
   {
-    t: 0.285,
-    label: 'Scene 03 — CPU Grip Close-Up',
-    position: [-1.62, 2.32, 3.25],
-    target: [-1.62, 0.96, 0.9],
-    fov: 31,
-  },
-  {
-    t: 0.36,
-    label: 'Scene 03→04 — Lift Follow',
-    position: [-1.82, 2.58, 3.92],
-    target: [-2.12, 1.24, 1.18],
+    t: 0.267,
+    label: 'Scene 03 — Motorized Dolly Approach',
+    position: [0.45, 3.35, 4.45],
+    target: [-1.85, 1.0, 0.98],
     fov: 34,
   },
   {
-    t: 0.47,
-    label: 'Scene 04 — Transfer Tracking Arc',
-    position: [-1.32, 2.54, 3.92],
+    t: 0.35,
+    label: 'Scene 04 — CPU Pickup Close-Up',
+    position: [-1.62, 2.28, 3.25],
+    target: [-1.62, 0.96, 0.9],
+    fov: 30,
+  },
+  {
+    t: 0.445,
+    label: 'Scene 05 — Lift & Transfer Tracking',
+    position: [-1.32, 2.52, 3.92],
+    target: [-2.88, 1.28, 1.72],
+    fov: 35,
+  },
+  {
+    t: 0.555,
+    label: 'Scene 06 — PCB Placement Close-Up',
     target: [-2.88, 1.28, 1.72],
     fov: 36,
   },
