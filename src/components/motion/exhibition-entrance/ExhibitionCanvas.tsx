@@ -295,10 +295,10 @@ export function ExhibitionCanvas({
           camera={
             experienceMode === 'cinematic10s'
               ? {
-                  position: [10.6, 6.4, 12.8],
-                  fov: 46,
+                  position: [8.4, 6.2, 16.4],
+                  fov: 40,
                   near: 0.2,
-                  far: 110,
+                  far: 120,
                 }
               : {
                   position: [13.5, 10.2, 13.8],
