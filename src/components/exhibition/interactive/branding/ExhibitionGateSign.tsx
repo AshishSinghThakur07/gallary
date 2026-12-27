@@ -74,3 +74,80 @@ export function ExhibitionGateSign({ profile, materials }: ExhibitionGateSignPro
       Object.values(textures).forEach((t) => t.dispose());
     };
   }, [textures]);
+
+  useEffect(() => {
+    return () => {
+      bezelGeo?.dispose();
+    };
+  }, [bezelGeo]);
+
+  return (
+    <group
+      name="InteractiveMainEntranceGate"
+      position={[
+        entranceGate.position[0],
+        entranceGate.position[1],
+        entranceGate.position[2],
+      ]}
+    >
+      {/* Left and Right Navy Entrance Pillars */}
+      {(['left', 'right'] as const).map((side) => {
+        const x = side === 'left' ? -colX : colX;
+        const plateTex = side === 'left' ? textures.leftPillar : textures.rightPillar;
+        return (
+          <group key={side} position={[x, 0, 0]}>
+            <mesh
+              position={[0, clearanceHeight / 2, 0]}
+              material={materials.navyFrame}
+              castShadow={profile.enableShadows}
+              receiveShadow
+            >
+              <boxGeometry args={[columnWidth, clearanceHeight, columnDepth]} />
+            </mesh>
+            {/* Base anchor shoe */}
+            <mesh
+              position={[0, 0.03, 0]}
+              material={materials.charcoal}
+              receiveShadow
+            >
+              <boxGeometry args={[columnWidth + 0.08, 0.06, columnDepth + 0.08]} />
+            </mesh>
+            {/* Vertical pillar graphic plate */}
+            <mesh position={[0, clearanceHeight * 0.56, columnDepth / 2 + 0.008]}>
+              <planeGeometry args={[0.145, 0.94]} />
+              <meshStandardMaterial
+                map={plateTex}
+                roughness={0.6}
+                metalness={0.08}
+                polygonOffset
+                polygonOffsetFactor={-1}
+              />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* Overhead Gate Fascia Header */}
+      <group position={[0, fasciaY, 0]}>
+        {bezelGeo ? (
+          <mesh
+            geometry={bezelGeo}
+            material={materials.navyFrame}
+            castShadow={profile.enableShadows}
+            receiveShadow
+          />
+        ) : (
+          <mesh material={materials.navyFrame}>
+            <boxGeometry args={[totalWidth + 0.06, fasciaHeight + 0.05, fasciaDepth - 0.02]} />
+          </mesh>
+        )}
+
+        {/* Matte ivory fascia slab */}
+        <mesh
+          material={materials.ivoryPanel}
+          castShadow={profile.enableShadows}
+          receiveShadow
+        >
+          <boxGeometry args={[totalWidth, fasciaHeight, fasciaDepth]} />
+        </mesh>
+
