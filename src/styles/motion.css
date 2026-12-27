@@ -1,0 +1,379 @@
+/* ==========================================================================
+   MOTION FOUNDATION
+   Reusable CSS foundations for masked text reveals, staggered entrances,
+   image mask reveals, parallax prep, animated underlines/arrows, surface
+   colour transitions, sticky layouts & reduced-motion compliance.
+   ========================================================================== */
+
+@keyframes maskRevealUp {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes imageClipReveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes editorialShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes editorialSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hairlineProgress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+/* Masked text reveal wrapper */
+.motion-text-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em; /* prevents clipping italic descenders */
+  margin-bottom: -0.08em;
+}
+
+.motion-text-mask > .motion-text-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+.motion-text-mask[data-state='visible'] > .motion-text-inner {
+  animation: maskRevealUp var(--duration-reveal) var(--ease-editorial) both;
+  animation-delay: calc(var(--stagger-index, 0) * var(--stagger-base));
+}
+
+.motion-text-mask[data-state='hidden'] > .motion-text-inner {
+  transform: translateY(110%);
+  opacity: 0;
+}
+
+/* Staggered entrance utility */
+.motion-stagger-item {
+  animation: fadeSlideUp var(--duration-reveal) var(--ease-editorial) both;
+  animation-delay: calc(var(--stagger-index, 0) * var(--stagger-base));
+}
+
+.motion-stagger-item[data-state='hidden'] {
+  animation: none;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* Image mask reveal wrapper */
+.motion-image-mask {
+  clip-path: inset(0 0 0 0);
+}
+
+.motion-image-mask[data-state='hidden'] {
+  clip-path: inset(0 0 100% 0);
+}
+
+.motion-image-mask[data-state='visible'] {
+  animation: imageClipReveal var(--duration-cinematic) var(--ease-editorial) both;
+}
+
+/* Parallax container hook (driven by GSAP ScrollTrigger in later phases) */
+.motion-parallax-frame {
+  overflow: hidden;
+}
+
+.motion-parallax-media {
+  will-change: transform;
+  transform: translate3d(0, var(--parallax-offset, 0px), 0) scale(1.04);
+}
+
+/* Animated editorial underline */
+.motion-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.motion-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: var(--stroke-hairline);
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--duration-micro) var(--ease-editorial);
+}
+
+.motion-underline:hover::after,
+.motion-underline:focus-visible::after,
+.group:hover .motion-underline::after,
+.group:focus-visible .motion-underline::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Always-visible underline that sweeps cleanly on hover */
+.motion-underline-persistent {
+  position: relative;
+  display: inline-block;
+}
+
+.motion-underline-persistent::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: var(--stroke-hairline);
+  background-color: currentColor;
+  transform-origin: left center;
+  transition:
+    transform var(--duration-micro) var(--ease-editorial),
+    background-color var(--duration-hover) var(--ease-standard);
+}
+
+.motion-underline-persistent:hover::after,
+.motion-underline-persistent:focus-visible::after {
+  transform: scaleY(2);
+}
+
+/* Restrained directional arrow translation */
+.motion-arrow {
+  transition: transform var(--duration-hover) var(--ease-editorial);
+}
+
+.motion-arrow-trigger:hover .motion-arrow,
+.motion-arrow-trigger:focus-visible .motion-arrow,
+.group:hover .motion-arrow,
+.group:focus-visible .motion-arrow {
+  transform: translateX(4px);
+}
+
+.motion-arrow-diagonal {
+  transition: transform var(--duration-hover) var(--ease-editorial);
+}
+
+.motion-arrow-trigger:hover .motion-arrow-diagonal,
+.motion-arrow-trigger:focus-visible .motion-arrow-diagonal,
+.group:hover .motion-arrow-diagonal,
+.group:focus-visible .motion-arrow-diagonal {
+  transform: translate(3px, -3px);
+}
+
+/* Section colour transition helper */
+.motion-surface-transition {
+  transition:
+    background-color var(--duration-page) var(--ease-standard),
+    color var(--duration-page) var(--ease-standard),
+    border-color var(--duration-page) var(--ease-standard);
+}
+
+/* Sticky editorial layout utility */
+.editorial-sticky {
+  position: sticky;
+  top: var(--space-12);
+}
+
+/* Page transition entrance helper */
+.motion-page-enter {
+  animation: fadeSlideUp var(--duration-page) var(--ease-editorial) both;
+}
+
+/* Loading & skeleton utilities */
+.motion-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--palette-ivory-subtle) 25%,
+    var(--palette-ivory) 50%,
+    var(--palette-ivory-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: editorialShimmer 1.6s linear infinite;
+}
+
+.motion-skeleton-dark {
+  background: linear-gradient(
+    90deg,
+    var(--palette-navy-elevated) 25%,
+    var(--palette-navy-muted) 50%,
+    var(--palette-navy-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: editorialShimmer 1.6s linear infinite;
+}
+
+.motion-spin-slow {
+  animation: editorialSpin 4.8s linear infinite;
+}
+
+.motion-progress-bar {
+  animation: hairlineProgress 1.5s var(--ease-standard) infinite;
+}
+
+/* Native dialog entrance */
+dialog.editorial-dialog[open] {
+  animation: fadeSlideUp var(--duration-micro-slow) var(--ease-editorial) both;
+}
+
+dialog.editorial-dialog::backdrop {
+  background-color: var(--color-backdrop);
+  transition: opacity var(--duration-micro) var(--ease-standard);
+}
+
+/* Menu trigger line-to-X minimalist micro-interaction (pure CSS) */
+.menu-trigger-line {
+  transform-origin: center center;
+  transition:
+    transform var(--duration-micro) var(--ease-editorial),
+    opacity var(--duration-hover-fast) var(--ease-standard),
+    background-color var(--duration-hover) var(--ease-standard);
+}
+
+/* Header navigation link animated underline (left-to-right reveal, natural retract) */
+.nav-link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nav-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition:
+    transform var(--duration-hover-slow) var(--ease-editorial),
+    background-color var(--duration-hover) var(--ease-standard);
+}
+
+.nav-link-underline:hover::after,
+.nav-link-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.nav-link-underline[aria-current='page']::after {
+  background-color: var(--color-accent-brand);
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Restrained fullscreen menu link hover reveal */
+.fs-menu-link:hover .fs-menu-link-label,
+.fs-menu-link:focus-visible .fs-menu-link-label {
+  color: var(--color-accent-brand);
+  transform: translateX(0.18em);
+}
+
+.fs-menu-link-label {
+  transition:
+    color var(--duration-hover-slow) var(--ease-standard),
+    transform var(--duration-micro) var(--ease-editorial);
+}
+
+/* Kinetic editorial typography marquee */
+@keyframes marqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 34s linear infinite;
+}
+
+.marquee-track[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* --------------------------------------------------------------------------
+   PREFERS-REDUCED-MOTION: Mandatory accessibility foundation
+   All essential content remains immediately legible and interactive.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .motion-text-mask[data-state='hidden'] > .motion-text-inner,
+  .motion-stagger-item[data-state='hidden'] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .motion-image-mask[data-state='hidden'] {
+    clip-path: inset(0 0 0 0) !important;
+  }
+
+  .motion-parallax-media {
+    transform: none !important;
+  }
+
+  .motion-spin-slow,
+  .motion-progress-bar,
+  .motion-skeleton,
+  .motion-skeleton-dark,
+  .marquee-track {
+    animation: none !important;
+  }
+}

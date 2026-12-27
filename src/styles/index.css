@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css";
+@import "./motion.css";
+
+/* Bind Tailwind v4 design utilities directly to our centralized CSS variables
+   so zero duplicate hex codes, font stacks, or spacing values exist. */
+@theme inline {
+  --color-ivory: var(--palette-ivory);
+  --color-ivory-subtle: var(--palette-ivory-subtle);
+  --color-ivory-rule: var(--palette-ivory-rule);
+  --color-navy: var(--palette-navy);
+  --color-navy-elevated: var(--palette-navy-elevated);
+  --color-navy-muted: var(--palette-navy-muted);
+  --color-navy-rule: var(--palette-navy-rule);
+  --color-orange: var(--palette-orange);
+  --color-orange-hover: var(--palette-orange-hover);
+  --color-orange-active: var(--palette-orange-active);
+  --color-red: var(--palette-red);
+  --color-red-hover: var(--palette-red-hover);
+  --color-slate: var(--palette-slate);
+  --color-slate-ink: var(--palette-slate-ink);
+  --color-white: var(--palette-white);
+
+  --font-display: var(--font-display);
+  --font-editorial: var(--font-editorial);
+  --font-sans: var(--font-sans);
+
+  --radius-none: var(--radius-none);
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+}

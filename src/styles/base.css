@@ -1,0 +1,418 @@
+/* ==========================================================================
+   BASE STYLES, TYPOGRAPHY RULES, ACCESSIBILITY & EDITORIAL SURFACES
+   ========================================================================== */
+
+@layer base {
+  html {
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    overflow-x: clip;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-heading);
+    line-height: var(--leading-heading);
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  img,
+  picture,
+  svg,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: var(--font-sans);
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  section[id],
+  [data-anchor] {
+    scroll-margin-top: calc(var(--header-height-desktop) + 0.75rem);
+  }
+
+  @media (max-width: 1023px) {
+    section[id],
+    [data-anchor] {
+      scroll-margin-top: calc(var(--header-height-mobile) + 0.75rem);
+    }
+  }
+
+  ::selection {
+    background-color: var(--color-accent-brand);
+    color: var(--color-accent-brand-ink);
+  }
+
+  /* Consistent high-contrast focus indicators on light and dark surfaces */
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  [data-surface='ivory'] :focus-visible,
+  [data-surface='white'] :focus-visible,
+  [data-surface='subtle'] :focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring-dark);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: 0 0 0 4px rgba(255, 133, 0, 0.55);
+  }
+
+  [data-surface='navy'] :focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: 0 0 0 4px rgba(247, 244, 236, 0.25);
+  }
+
+  [data-surface='orange'] :focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus-ring-dark);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   TYPOGRAPHIC UTILITY CLASSES
+   Consistent font assignments across every page and component.
+   -------------------------------------------------------------------------- */
+.type-hero {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-hero);
+  letter-spacing: var(--tracking-hero);
+}
+
+.type-statement {
+  font-family: var(--font-display);
+  font-size: var(--text-statement);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-statement);
+  letter-spacing: var(--tracking-display);
+}
+
+.type-section {
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.type-subsection {
+  font-family: var(--font-display);
+  font-size: var(--text-subsection);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+.type-project {
+  font-family: var(--font-display);
+  font-size: var(--text-project);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-heading);
+}
+
+.type-subheading {
+  font-family: var(--font-display);
+  font-size: var(--text-subheading);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-tight);
+}
+
+.type-editorial {
+  font-family: var(--font-editorial);
+  font-variation-settings: 'SOFT' 50, 'WONK' 0;
+}
+
+.type-editorial-italic {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: var(--weight-regular);
+  font-variation-settings: 'SOFT' 50, 'WONK' 1;
+}
+
+.type-lead {
+  font-family: var(--font-sans);
+  font-size: var(--text-lead);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+}
+
+.type-body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+
+.type-nav {
+  font-family: var(--font-sans);
+  font-size: var(--text-nav);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-label);
+}
+
+.type-label {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.type-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--outline-stroke, var(--palette-ivory));
+}
+
+.type-outline-dark {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--palette-navy);
+}
+
+.type-outline-light {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--palette-ivory);
+}
+
+@media (max-width: 767px) {
+  .type-outline,
+  .type-outline-dark,
+  .type-outline-light {
+    -webkit-text-stroke-width: 1px;
+  }
+}
+
+.type-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   EDITORIAL SURFACES & SUBTLE STATIC PAPER TEXTURE
+   -------------------------------------------------------------------------- */
+.surface-paper {
+  position: relative;
+  isolation: isolate;
+}
+
+.surface-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: var(--texture-paper);
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  opacity: var(--texture-paper-opacity-light);
+}
+
+.surface-paper[data-surface='navy']::before {
+  opacity: var(--texture-paper-opacity-dark);
+  mix-blend-mode: screen;
+}
+
+.surface-paper > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   SWISS EDITORIAL GRID
+   -------------------------------------------------------------------------- */
+.editorial-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--grid-margin);
+}
+
+.editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  row-gap: var(--grid-gap);
+}
+
+/* --------------------------------------------------------------------------
+   DOCUMENTARY PHOTOGRAPHY TREATMENT
+   -------------------------------------------------------------------------- */
+.editorial-photo {
+  filter: contrast(1.03) saturate(0.94);
+  transition: transform var(--duration-reveal) var(--ease-editorial);
+}
+
+/* --------------------------------------------------------------------------
+   EDITORIAL FORM CONTROLS
+   Consistent sharp rectangular inputs with clear focus, error & disabled states
+   -------------------------------------------------------------------------- */
+.editorial-input,
+.editorial-select,
+.editorial-textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.4;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-secondary);
+  border: var(--stroke-hairline) solid var(--color-border-strong);
+  border-radius: var(--radius-none);
+  transition:
+    border-color var(--duration-hover) var(--ease-standard),
+    background-color var(--duration-hover) var(--ease-standard),
+    box-shadow var(--duration-hover) var(--ease-standard);
+}
+
+.editorial-input::placeholder,
+.editorial-textarea::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.85;
+}
+
+.editorial-input:hover:not(:disabled),
+.editorial-select:hover:not(:disabled),
+.editorial-textarea:hover:not(:disabled) {
+  border-color: var(--color-accent-brand-ink);
+  background-color: var(--color-bg-primary);
+}
+
+.editorial-input[aria-invalid='true'],
+.editorial-select[aria-invalid='true'],
+.editorial-textarea[aria-invalid='true'] {
+  border-color: var(--color-accent-editorial);
+  border-width: var(--stroke-brand);
+}
+
+.editorial-input:disabled,
+.editorial-select:disabled,
+.editorial-textarea:disabled {
+  background-color: var(--color-disabled-bg);
+  color: var(--color-disabled-fg);
+  border-color: var(--color-disabled-border);
+  cursor: not-allowed;
+}
+
+.editorial-checkbox,
+.editorial-radio {
+  appearance: none;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: var(--stroke-brand) solid var(--color-border-strong);
+  background-color: var(--color-bg-secondary);
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition:
+    background-color var(--duration-hover-fast) var(--ease-standard),
+    border-color var(--duration-hover-fast) var(--ease-standard);
+}
+
+.editorial-checkbox {
+  border-radius: var(--radius-none);
+}
+
+.editorial-radio {
+  border-radius: var(--radius-full);
+}
+
+.editorial-checkbox::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  transform: scale(0);
+  background-color: var(--color-accent-brand-ink);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transition: transform var(--duration-hover-fast) var(--ease-sharp);
+}
+
+.editorial-radio::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  transform: scale(0);
+  background-color: var(--color-accent-brand-ink);
+  transition: transform var(--duration-hover-fast) var(--ease-sharp);
+}
+
+.editorial-checkbox:checked,
+.editorial-radio:checked {
+  background-color: var(--color-accent-brand);
+  border-color: var(--color-accent-brand-ink);
+}
+
+.editorial-checkbox:checked::before,
+.editorial-radio:checked::before {
+  transform: scale(1);
+}
+
+.editorial-checkbox:disabled,
+.editorial-radio:disabled {
+  background-color: var(--color-disabled-bg);
+  border-color: var(--color-disabled-border);
+  cursor: not-allowed;
+}
+
+/* Print-friendly exhibition programme presentation */
+@media print {
+  header,
+  .marquee-wrapper,
+  [data-surface='orange'] {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #101b35 !important;
+  }
+}
