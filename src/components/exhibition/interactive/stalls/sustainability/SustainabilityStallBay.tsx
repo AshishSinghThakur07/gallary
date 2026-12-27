@@ -172,3 +172,88 @@ export function SustainabilityStallBay({
         </group>
       </group>
 
+      {/* Single-Axis Tracking Photovoltaic Solar Array on central counter */}
+      <group position={[0.04, 0.77, 0.08]}>
+        <mesh position={[0, 0.025, 0]} material={materials.concrete} receiveShadow>
+          <boxGeometry args={[0.32, 0.05, 0.28]} />
+        </mesh>
+        <mesh position={[0, 0.1, 0]} material={materials.brushedAluminium}>
+          <cylinderGeometry args={[0.028, 0.034, 0.12, 14]} />
+        </mesh>
+        <group ref={solarTiltRef} position={[0, 0.17, 0]} rotation={[0.28, 0, 0]}>
+          <mesh material={materials.navyFrame} castShadow={castShadow}>
+            <boxGeometry args={[0.92, 0.032, 0.48]} />
+          </mesh>
+          <mesh position={[0, 0.018, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.86, 0.42]} />
+            <meshStandardMaterial map={solarTex} roughness={0.28} metalness={0.48} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* Subtle conceptual energy conduit strip & routing pulse */}
+      <mesh position={[0.42, 0.775, 0.11]} material={materials.charcoal}>
+        <boxGeometry args={[1.1, 0.008, 0.026]} />
+      </mesh>
+      <mesh ref={flowBeadRef} position={[-0.1, 0.785, 0.08]} visible={false}>
+        <sphereGeometry args={[0.02, 10, 10]} />
+        <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.85} />
+      </mesh>
+
+      {/* Battery Storage Unit + EV Charging Bollard + Simplified EV */}
+      <group position={[1.02, 0.08, 0.12]}>
+        {/* Battery Cabinet */}
+        <mesh position={[-0.16, 0.44, -0.22]} material={materials.ivoryPanel} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.44, 0.88, 0.28]} />
+        </mesh>
+        <mesh position={[-0.16, 0.62, -0.078]}>
+          <planeGeometry args={[0.38, 0.18]} />
+          <meshStandardMaterial map={storageTex} roughness={0.55} />
+        </mesh>
+        <mesh position={[-0.16, 0.46, -0.075]}>
+          <boxGeometry args={[0.28, 0.036, 0.01]} />
+          <meshStandardMaterial
+            ref={storageLedMatRef}
+            color={accentColor}
+            emissive={accentColor}
+            emissiveIntensity={0}
+          />
+        </mesh>
+
+        {/* EV Charging Bollard */}
+        <mesh position={[0.06, 0.36, 0.08]} material={materials.navyFrame} castShadow={castShadow}>
+          <boxGeometry args={[0.16, 0.72, 0.14]} />
+        </mesh>
+        <mesh position={[0.06, 0.54, 0.152]}>
+          <boxGeometry args={[0.1, 0.06, 0.01]} />
+          <meshStandardMaterial
+            ref={evLedMatRef}
+            color={accentColor}
+            emissive={accentColor}
+            emissiveIntensity={0}
+          />
+        </mesh>
+
+        {/* Physical charging cable */}
+        <mesh geometry={cableGeo} material={materials.charcoal} />
+
+        {/* Simplified Electric Vehicle silhouette */}
+        <group position={[0.34, 0.08, 0.14]}>
+          <mesh position={[0, 0.09, 0]} material={materials.labWhite} castShadow={castShadow}>
+            <boxGeometry args={[0.24, 0.14, 0.44]} />
+          </mesh>
+          <mesh position={[0, 0.19, -0.02]} material={materials.navyFrame} castShadow={castShadow}>
+            <boxGeometry args={[0.2, 0.1, 0.26]} />
+          </mesh>
+          {[-0.125, 0.125].map((wx) =>
+            [-0.13, 0.13].map((wz) => (
+              <mesh key={`${wx}-${wz}`} position={[wx, 0.04, wz]} rotation={[0, 0, Math.PI / 2]} material={materials.charcoal}>
+                <cylinderGeometry args={[0.05, 0.05, 0.032, 14]} />
+              </mesh>
+            )),
+          )}
+        </group>
+      </group>
+    </group>
+  );
+}
