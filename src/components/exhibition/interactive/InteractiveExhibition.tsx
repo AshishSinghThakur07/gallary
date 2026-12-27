@@ -595,3 +595,88 @@ export function InteractiveExhibition() {
             </div>
           )}
 
+          {/* Concise Dynamic Theme Information Panel + Keyboard-Accessible Hotspot Directory */}
+          <div
+            key={activeTheme.id}
+            className="flex flex-col gap-3 pt-3 border-t border-ivory-rule transition-opacity duration-300"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="type-label type-tabular text-red font-bold">
+                  {activeTheme.signage.zoneLabel} / 07
+                </span>
+                <span aria-hidden="true" className="h-px w-5 bg-navy/25 self-center" />
+                <span className="type-label text-slate-ink text-[0.6875rem]">
+                  {activeTheme.demonstration.title} · {activeTheme.demonstration.duration}s sequence
+                </span>
+              </div>
+              <span className="type-label text-[0.625rem] tracking-[0.14em] text-slate-ink">
+                Tier: {qualityProfile.tier}
+              </span>
+            </div>
+
+            <h3 className="m-0 font-display font-bold text-navy text-[clamp(1.625rem,1.2rem+1.35vw,2.375rem)] leading-[1.06] tracking-[-0.03em]">
+              {activeTheme.title}
+            </h3>
+
+            <p className="type-body text-slate-ink leading-[1.65] max-w-[66ch] m-0">
+              {activeTheme.description}
+            </p>
+
+            {/* Relevant Categories */}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-0.5">
+              {activeTheme.categories.map((cat, idx) => (
+                <span key={cat} className="inline-flex items-center gap-2.5">
+                  {idx > 0 && (
+                    <span aria-hidden="true" className="text-orange text-xs">
+                      ·
+                    </span>
+                  )}
+                  <span className="type-label text-[0.6875rem] tracking-[0.12em] text-navy/80">
+                    {cat}
+                  </span>
+                </span>
+              ))}
+            </div>
+
+            {/* Keyboard-Accessible Component Hotspots List */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-2">
+              <span className="type-label text-[0.625rem] tracking-[0.14em] text-slate-ink mr-1">
+                Components:
+              </span>
+              {activeHotspots.map((hs, idx) => {
+                const active = hs.id === snapshot.selectedHotspotId;
+                return (
+                  <button
+                    key={hs.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      controller.selectHotspot(active ? null : hs.id)
+                    }
+                    className={cn(
+                      'inline-flex items-center gap-1.5 px-2.5 py-1 border rounded-[2px] type-label text-[0.6875rem] cursor-pointer transition-colors',
+                      'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
+                      active
+                        ? 'bg-navy text-ivory border-navy'
+                        : 'bg-ivory/60 text-navy border-navy/15 hover:border-navy',
+                    )}
+                  >
+                    <span className={active ? 'text-orange' : 'text-red'}>
+                      {idx + 1}
+                    </span>
+                    <span>{hs.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-[0.8125rem] text-slate-ink/85 italic m-0 pt-1">
+              {demoMeta.educationalNote}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
