@@ -89,73 +89,35 @@ export function ExhibitionStatistics() {
             <span data-stat-meta className="type-label type-tabular text-slate-ink tracking-[0.16em]">
               {chapter.institutionTag}
             </span>
-              </EditorialLabel>
-            </div>
-
-            <h2
-              id="in-numbers-heading"
-              className="m-0 font-display font-bold text-navy leading-[0.96] tracking-[-0.032em] text-[clamp(2rem,1.25rem+2.35vw,3.625rem)]"
-            >
-              <span className="block lg:inline-block overflow-hidden pb-[0.05em] -mb-[0.05em] lg:mr-[0.26em]">
-                <span data-stat-heading className="inline-block">
-                  {heading.line1}
-                </span>
-              </span>
-              <span className="block lg:inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] pt-[0.03em] -mt-[0.03em]">
-                <span data-stat-heading className="inline-block">
-                  <span className="type-editorial-italic font-normal text-red tracking-[-0.02em]">
-                    {heading.line2Emphasis}
-                  </span>
-                  {heading.line2Rest}
-                </span>
-              </span>
-            </h2>
           </div>
 
-          <div
-            data-stat-meta
-            className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-2.5 lg:items-end lg:text-right"
-          >
-            <p className="text-[0.875rem] xl:text-[0.9375rem] text-slate-ink leading-snug max-w-sm lg:ml-auto m-0">
-              {intro}
-            </p>
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <h2
+              id="in-numbers-heading"
+              className="m-0 font-display font-bold text-navy leading-[1.04] tracking-[-0.03em] text-[clamp(1.75rem,1.4rem+1.4vw,2.75rem)]"
+            >
+              <span data-stat-heading className="inline-block mr-[0.26em]">
+                {heading.line1}
+              </span>
+              <span
+                data-stat-heading
+                className="inline-block type-editorial-italic font-normal text-red tracking-[-0.02em]"
+              >
+                {heading.line2Emphasis}
+              </span>
+            </h2>
 
-            {/* Playback & Replay controls */}
-            <div className="inline-flex items-center gap-2 self-start lg:self-end">
-              {!prefersReducedMotion && (
-                <button
-                  type="button"
-                  onClick={() => setIsAutoPlaying((prev) => !prev)}
-                  aria-pressed={isAutoPlaying}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 px-3 py-1 border type-label text-[0.6875rem] rounded-none cursor-pointer',
-                    'transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
-                    isAutoPlaying
-                      ? 'bg-navy text-ivory border-navy hover:bg-navy/90'
-                      : 'bg-white text-navy border-navy/25 hover:border-navy',
-                  )}
-                >
-                  {isAutoPlaying ? (
-                    <>
-                      <Pause className="w-3 h-3" aria-hidden="true" />
-                      <span>Auto On</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-3 h-3" aria-hidden="true" />
-                      <span>Auto Off</span>
-                    </>
-                  )}
-                </button>
-              )}
-
+            <div data-stat-meta className="flex items-center gap-3 sm:text-right">
+              <p className="text-[0.875rem] text-slate-ink leading-snug max-w-xs m-0">
+                {intro}
+              </p>
               <button
                 type="button"
                 onClick={() => setReplayCount((n) => n + 1)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 border border-navy/25 bg-white text-navy hover:border-navy hover:bg-ivory-subtle type-label text-[0.6875rem] rounded-none cursor-pointer transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
+                className="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 border border-navy/20 bg-white text-navy hover:border-navy hover:bg-ivory-subtle type-label text-[0.6875rem] rounded-[2px] cursor-pointer shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                <span>Replay</span>
+                <span className="hidden sm:inline">Replay</span>
               </button>
             </div>
           </div>
@@ -163,11 +125,8 @@ export function ExhibitionStatistics() {
 
         <AnimatedDivider tone="navy" />
 
-        {/* SINGLE-PAGE INTERACTIVE INSTRUMENT DECK */}
-        <ShowcaseScaleGrid
-          isAutoPlaying={isAutoPlaying}
-          replayCount={replayCount}
-        />
+        {/* COMPACT 6-COLUMN INTERACTIVE IMPACT GRID */}
+        <ShowcaseScaleGrid replayCount={replayCount} />
       </Container>
     </section>
   );
