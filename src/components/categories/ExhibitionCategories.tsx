@@ -1,47 +1,13 @@
-import { lazy, Suspense, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight } from 'lucide-react';
-import {
-  Container,
-  PaperEdge,
-  PaperTexture,
-  SectionChapter,
-} from '@/components';
-import { PaperSceneFrame } from '@/components/internal-exhibition/PaperSceneFrame';
-import { StaticSceneFallback } from '@/components/internal-exhibition/StaticSceneFallback';
-import {
-  CATEGORIES_INTRO,
-  EXHIBITION_CATEGORIES,
-} from '@/config/categories';
-import { cn } from '@/lib/cn';
-
-const CategoryStallsStage = lazy(() =>
-  import('@/components/internal-exhibition/scenes/CategoryStallsScene'),
-);
+import { Container, PaperEdge, PaperTexture } from '@/components';
+import { InteractiveExhibition } from '@/components/exhibition/interactive';
 
 /**
- * Section 03 (`#exhibition`) — Explore the Exhibition.
- * Single shared interactive 3D exhibition hall containing six genuinely
- * distinct department stalls (`Science`, `Technology`, `Mathematics`,
- * `Creative Arts`, `Environment`, `Culture & Heritage`). Selecting any zone
- * smoothly glides the shared camera straight to that stall.
+ * Section 03 (`#exhibition`) — Seven Disciplines. One Future.
+ * Mounts the interactive seven-stall 3D engineering exhibition module inside
+ * the existing paper-edged catalogue shell (preserving all other homepage
+ * sections, navigation links, and `/projects` category filters untouched).
  */
 export function ExhibitionCategories() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const active = EXHIBITION_CATEGORIES[activeIndex] ?? EXHIBITION_CATEGORIES[0];
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
-      event.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % EXHIBITION_CATEGORIES.length);
-    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      setActiveIndex(
-        (prev) => (prev - 1 + EXHIBITION_CATEGORIES.length) % EXHIBITION_CATEGORIES.length,
-      );
-    }
-  };
-
   return (
     <section
       id="exhibition"
@@ -61,20 +27,13 @@ export function ExhibitionCategories() {
 
       <Container className="relative z-[1]" as="div">
         <div style={{ paddingBlock: 'var(--section-space)' }}>
-          {/* INTRO HEADER */}
-          <div className="editorial-grid items-end gap-y-5 pb-10 border-b border-navy/20">
-            <div className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-4 min-w-0">
-              <SectionChapter index="03" label="Explore the Exhibition" />
-              <h2
-                id="explore-exhibition-heading"
-                className="m-0 font-display font-semibold text-navy leading-[0.98] tracking-[-0.032em] text-[clamp(2.25rem,1.1rem+4.2vw,5.5rem)]"
-              >
-                {CATEGORIES_INTRO.heading.line1}{' '}
-                <span className="type-editorial-italic font-normal text-red tracking-[-0.02em]">
-                  {CATEGORIES_INTRO.heading.line2Emphasis}
-                </span>
-                {CATEGORIES_INTRO.heading.line2Rest}
-              </h2>
+          <InteractiveExhibition />
+        </div>
+      </Container>
+    </section>
+  );
+}
+
             </div>
 
             <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-2 lg:items-end lg:text-right">
