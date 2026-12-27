@@ -313,3 +313,82 @@ export const CompactZoneSegments = forwardRef<
           const theme = EXHIBITION_THEMES[idx];
           return (
             <span
+              key={idx}
+              data-zone-seg
+              title={theme ? `${theme.code} — ${theme.title}` : `Zone ${idx + 1}`}
+              className={cn(
+                'block flex-1 h-4 rounded-none origin-bottom transition-colors',
+                idx === total - 1 ? 'bg-orange' : 'bg-navy',
+              )}
+            />
+          );
+        })}
+      </div>
+
+      <span className="type-label text-[0.625rem] tracking-[0.14em] text-slate-ink">
+        {microLabel}
+      </span>
+    </div>
+  );
+});
+
+/**
+ * Tile 04 — Modular Mechanical Flip Counter (850ms staggered flip/shuffle).
+ */
+export const CompactFlipCounter = forwardRef<
+  TileVisualHandle,
+  { value: number; microLabel?: string; reducedMotion: boolean }
+>(function CompactFlipCounter({ value, microLabel, reducedMotion }, ref) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const digits = useMemo(() => String(Math.round(value)).padStart(2, '0').split(''), [value]);
+
+  const settleDigits = () => {
+    const root = rootRef.current;
+    if (!root) return;
+    const cells = root.querySelectorAll<HTMLSpanElement>('[data-flip-char]');
+    cells.forEach((c, i) => {
+      c.textContent = digits[i] ?? '0';
+      gsap.set(c.parentElement, { rotationX: 0 });
+    });
+  };
+
+  useImperativeHandle(ref, () => ({
+    play() {
+      const root = rootRef.current;
+      if (!root || reducedMotion) return;
+      tlRef.current?.kill();
+      const cards = root.querySelectorAll<HTMLDivElement>('[data-flip-card]');
+      const chars = root.querySelectorAll<HTMLSpanElement>('[data-flip-char]');
+      const tl = gsap.timeline();
+
+      cards.forEach((card, idx) => {
+        const ch = chars[idx];
+        const finalDigit = Number(digits[idx] ?? '0');
+        const tempDigit = (finalDigit + 7) % 10;
+        const delay = idx * 0.14;
+
+        tl.to(
+          card,
+          {
+            rotationX: -85,
+            duration: 0.18,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (ch) ch.textContent = String(tempDigit);
+            },
+          },
+          delay,
+        )
+          .to(card, {
+            rotationX: 0,
+            duration: 0.22,
+            ease: 'power2.out',
+          })
+          .to(card, {
+            rotationX: -85,
+            duration: 0.16,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (ch) ch.textContent = String(finalDigit);
+            },
