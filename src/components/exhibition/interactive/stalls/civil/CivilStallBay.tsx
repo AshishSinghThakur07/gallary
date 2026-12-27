@@ -76,3 +76,80 @@ export function CivilStallBay({
       piersRef.current.position.y = lerp(0.32, 0, u);
       piersRef.current.visible = t >= 2.4 || !isActive;
     }
+
+    if (girdersRef.current) {
+      const u = easeOutCubic(range01(t, 3.1, 4.0));
+      girdersRef.current.position.y = lerp(0.36, 0, u);
+      girdersRef.current.visible = t >= 3.0 || !isActive;
+    }
+
+    if (deckRef.current) {
+      const u = easeOutCubic(range01(t, 4.0, 5.4));
+      deckRef.current.position.y = lerp(0.42, 0, u);
+      deckRef.current.visible = t >= 3.9 || !isActive;
+    }
+
+    // Illustrative load path arrows (5.4–6.8s)
+    if (loadArrowsRef.current) {
+      const show = t >= 5.35 && t <= 7.4;
+      loadArrowsRef.current.visible = show;
+      if (show) {
+        const cycle = (range01(t, 5.4, 6.8) * 1.4) % 1;
+        loadArrowsRef.current.position.y = lerp(0.38, 0.14, cycle);
+      }
+    }
+
+    // Multi-storey structural frame rises floor by floor (6.8–7.8s)
+    floorRefs.current.forEach((grp, idx) => {
+      if (!grp) return;
+      const start = 6.75 + idx * 0.25;
+      const u = easeOutCubic(range01(t, start, start + 0.45));
+      grp.scale.set(1, Math.max(0.01, u), 1);
+      grp.visible = u > 0.02 || !isActive;
+    });
+  });
+
+  return (
+    <group name="CivilBayInteractive">
+      {/* Coherent Girder Bridge Model on central counter (y = 0.77) */}
+      <group position={[-0.02, 0.77, 0.08]}>
+        {/* Stage 01: Concrete Foundations & End Abutments */}
+        <group ref={foundationsRef}>
+          {[-0.54, 0.54].map((ax, i) => (
+            <mesh key={`abut-${i}`} position={[ax, 0.06, 0]} material={materials.concrete} castShadow={castShadow} receiveShadow>
+              <boxGeometry args={[0.16, 0.12, 0.4]} />
+            </mesh>
+          ))}
+          {[-0.22, 0.22].map((fx, i) => (
+            <mesh key={`foot-${i}`} position={[fx, 0.025, 0]} material={materials.concrete} receiveShadow>
+              <boxGeometry args={[0.18, 0.05, 0.36]} />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Stage 02: Piers, Pier Caps & Steel Bearings */}
+        <group ref={piersRef}>
+          {[-0.22, 0.22].map((px, i) => (
+            <group key={`pier-${i}`} position={[px, 0, 0]}>
+              <mesh position={[0, 0.11, 0]} material={materials.ivoryPanel} castShadow={castShadow}>
+                <boxGeometry args={[0.08, 0.14, 0.28]} />
+              </mesh>
+              <mesh position={[0, 0.19, 0]} material={materials.navyFrame}>
+                <boxGeometry args={[0.1, 0.032, 0.34]} />
+              </mesh>
+              {[-0.1, 0.1].map((bz, bi) => (
+                <mesh key={bi} position={[0, 0.212, bz]} material={materials.charcoal}>
+                  <boxGeometry args={[0.05, 0.016, 0.05]} />
+                </mesh>
+              ))}
+            </group>
+          ))}
+        </group>
+
+        {/* Stage 03: Steel I-Beam Girders & Cross Bracing */}
+        <group ref={girdersRef}>
+          {[-0.1, 0.1].map((gz, i) => (
+            <mesh key={`g-${i}`} position={[0, 0.24, gz]} material={materials.navyFrame} castShadow={castShadow}>
+              <boxGeometry args={[1.18, 0.045, 0.035]} />
+            </mesh>
+          ))}
