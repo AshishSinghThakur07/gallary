@@ -13,10 +13,15 @@ import {
   ExhibitionLighting,
   type LightingHandoffHandle,
 } from './scene/lighting/ExhibitionLighting';
+import { StudioReflections } from './scene/lighting/StudioReflections';
 import {
   CinematicCameraRig,
   type CameraHandoffHandle,
 } from './scene/camera/CinematicCameraRig';
+import {
+  PerspectiveCameraRig,
+  type PerspectiveCameraHandle,
+} from './camera/PerspectiveCameraRig';
 import { ValidationObjects } from './scene/ValidationObjects';
 import {
   BlueprintScene,
@@ -40,6 +45,7 @@ import {
 } from './scene/robotics/RoboticAssembly';
 import {
   createMasterEntranceTimeline,
+  type ExperienceMode,
   type MasterEntranceController,
 } from './animation/masterEntranceTimeline';
 import type { MasterStageName } from './config/timelineConfig';
@@ -50,6 +56,8 @@ import type { CameraPresetId } from './types/scene.types';
 export interface ExhibitionSceneProps {
   /** Active AN-02 rendering quality profile. */
   profile: QualityProfile;
+  /** 'cinematic10s' launches the pre-built 10s perspective industrial robotics commercial. */
+  experienceMode?: ExperienceMode;
   /** Active camera preset ID from sceneConfig.ts. */
   cameraPresetId?: CameraPresetId;
   /** Development-only OrbitControls toggle (ignored in production). */
@@ -164,6 +172,7 @@ export interface ExhibitionSceneProps {
  */
 export function ExhibitionScene({
   profile,
+  experienceMode = 'construction',
   cameraPresetId = 'establishing',
   enableDevControls = false,
   showBoundaries = true,
@@ -228,10 +237,14 @@ export function ExhibitionScene({
   const rbHandleRef = useRef<RoboticsHandoffHandle | null>(null);
   const ltHandleRef = useRef<LightingHandoffHandle | null>(null);
   const camHandleRef = useRef<CameraHandoffHandle | null>(null);
+  const perspCamHandleRef = useRef<PerspectiveCameraHandle | null>(null);
   const masterRef = useRef<MasterEntranceController | null>(null);
   const masterStageCbRef = useRef(onMasterStageChange);
   const masterCompleteCbRef = useRef(onMasterComplete);
   const masterReadyCbRef = useRef(onMasterControllerReady);
+  const cameraReadyCbRef = useRef(onCameraReady);
+
+  const isCinematic10s = experienceMode === 'cinematic10s';
 
   useEffect(() => {
     mountedCallbackRef.current = onSceneMounted;
@@ -239,6 +252,7 @@ export function ExhibitionScene({
     masterStageCbRef.current = onMasterStageChange;
     masterCompleteCbRef.current = onMasterComplete;
     masterReadyCbRef.current = onMasterControllerReady;
+    cameraReadyCbRef.current = onCameraReady;
   });
 
   useEffect(() => {
@@ -258,11 +272,16 @@ export function ExhibitionScene({
           exhibits: exHandleRef.current,
           robotics: rbHandleRef.current,
           lighting: ltHandleRef.current,
-          cameraSlot: useCinematicCamera ? camHandleRef.current?.timeline : null,
+          cameraSlot: isCinematic10s
+            ? perspCamHandleRef.current?.timeline
+            : useCinematicCamera
+              ? camHandleRef.current?.timeline
+              : null,
           brandingSlot,
           transitionSlot,
         },
         {
+          experienceMode,
           onStageChange: (stage) => masterStageCbRef.current?.(stage),
           onComplete: () => masterCompleteCbRef.current?.(),
         },
@@ -277,6 +296,8 @@ export function ExhibitionScene({
     };
   }, [
     enableMasterTimeline,
+    experienceMode,
+    isCinematic10s,
     profile.tier,
     showBlueprint,
     showPlatform,
@@ -305,27 +326,40 @@ export function ExhibitionScene({
 
       {import.meta.env.DEV && onDevStats && <DevRendererStats onStats={onDevStats} />}
 
-      <SceneCamera
-        presetId={cameraPresetId}
-        enableDevControls={enableDevControls && !useCinematicCamera}
-        onCameraReady={onCameraReady}
-      />
-
-      {useCinematicCamera && (
-        <CinematicCameraRig
-          tier={profile.tier}
-          showPathHelper={showCameraPath}
+      {isCinematic10s ? (
+        <PerspectiveCameraRig
           onControllerReady={(h) => {
-            camHandleRef.current = h;
-            onCameraControllerReady?.(h);
+            perspCamHandleRef.current = h;
+            cameraReadyCbRef.current?.();
           }}
         />
+      ) : (
+        <>
+          <SceneCamera
+            presetId={cameraPresetId}
+            enableDevControls={enableDevControls && !useCinematicCamera}
+            onCameraReady={onCameraReady}
+          />
+
+          {useCinematicCamera && (
+            <CinematicCameraRig
+              tier={profile.tier}
+              showPathHelper={showCameraPath}
+              onControllerReady={(h) => {
+                camHandleRef.current = h;
+                onCameraControllerReady?.(h);
+              }}
+            />
+          )}
+        </>
       )}
+
+      {isCinematic10s && <StudioReflections tier={profile.tier} />}
 
       {useCinematicLighting ? (
         <ExhibitionLighting
           tier={profile.tier}
-          startCompleted={lightingStartCompleted}
+          startCompleted={isCinematic10s || lightingStartCompleted}
           onControllerReady={(h) => {
             ltHandleRef.current = h;
             onLightingControllerReady?.(h);
@@ -339,7 +373,7 @@ export function ExhibitionScene({
 
       <group name="ArchitectureGroup">
         <SceneBoundaries visible={showBoundaries} />
-        {showBlueprint && (
+        {!isCinematic10s && showBlueprint && (
           <BlueprintScene
             tier={profile.tier}
             autoPlay={blueprintAutoPlay}
@@ -356,7 +390,7 @@ export function ExhibitionScene({
             tier={profile.tier}
             autoPlay={platformAutoPlay}
             timeScale={platformTimeScale}
-            startCompleted={platformStartCompleted}
+            startCompleted={isCinematic10s || platformStartCompleted}
             onComplete={onPlatformComplete}
             onControllerReady={(h) => {
               pfHandleRef.current = h;
@@ -369,7 +403,7 @@ export function ExhibitionScene({
             tier={profile.tier}
             autoPlay={stallsAutoPlay}
             timeScale={stallsTimeScale}
-            startCompleted={stallsStartCompleted}
+            startCompleted={isCinematic10s || stallsStartCompleted}
             onComplete={onStallsComplete}
             onControllerReady={(h) => {
               stHandleRef.current = h;
@@ -389,7 +423,7 @@ export function ExhibitionScene({
             tier={profile.tier}
             autoPlay={exhibitsAutoPlay}
             timeScale={exhibitsTimeScale}
-            startCompleted={exhibitsStartCompleted}
+            startCompleted={isCinematic10s || exhibitsStartCompleted}
             showRoboticTargets={showRoboticTargets}
             onComplete={onExhibitsComplete}
             onControllerReady={(h) => {
