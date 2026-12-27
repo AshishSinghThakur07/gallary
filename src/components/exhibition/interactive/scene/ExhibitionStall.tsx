@@ -95,3 +95,100 @@ export function ExhibitionStall({
           <boxGeometry args={[0.095, height, 0.095]} />
         </mesh>
       ))}
+
+      {/* Matte ivory structural backwall */}
+      <mesh
+        position={[0, height / 2 + 0.08, -hd + 0.06]}
+        material={materials.ivoryWall}
+        castShadow={profile.enableShadows}
+        receiveShadow
+      >
+        <boxGeometry args={[width - 0.1, height - 0.04, 0.085]} />
+      </mesh>
+
+      {/* Side architectural wing fins */}
+      {[-hw + 0.06, hw - 0.06].map((wx, idx) => (
+        <mesh
+          key={`fin-${idx}`}
+          position={[wx, height * 0.5 + 0.08, -hd + 0.36]}
+          material={materials.navyFrame}
+          receiveShadow
+        >
+          <boxGeometry args={[0.045, height - 0.04, 0.56]} />
+        </mesh>
+      ))}
+
+      {/* Overhead perimeter tie beams */}
+      <mesh position={[0, height + 0.08, -hd + 0.06]} material={materials.navyFrame} castShadow={profile.enableShadows}>
+        <boxGeometry args={[width, 0.085, 0.095]} />
+      </mesh>
+      <mesh position={[0, height + 0.08, hd - 0.06]} material={materials.navyFrame} castShadow={profile.enableShadows}>
+        <boxGeometry args={[width, 0.085, 0.095]} />
+      </mesh>
+      <mesh position={[-hw + 0.06, height + 0.08, 0]} material={materials.navyFrame}>
+        <boxGeometry args={[0.095, 0.085, depth]} />
+      </mesh>
+      <mesh position={[hw - 0.06, height + 0.08, 0]} material={materials.navyFrame}>
+        <boxGeometry args={[0.095, 0.085, depth]} />
+      </mesh>
+
+      {/* Restrained overhead architectural canopy slats (rear & lateral bays) */}
+      {height >= 2.0 &&
+        [-0.96, -0.48, 0, 0.48, 0.96].map((sx, idx) => (
+          <mesh
+            key={`slat-${idx}`}
+            position={[sx, height + 0.08, -0.18]}
+            material={materials.charcoal}
+          >
+            <boxGeometry args={[0.04, 0.04, depth * 0.62]} />
+          </mesh>
+        ))}
+
+      {/* Primary central display counter / pedestal */}
+      {counterGeo ? (
+        <mesh
+          geometry={counterGeo}
+          position={[0, counterHeight / 2 + 0.08, 0.08]}
+          material={materials.counterLaminate}
+          castShadow={profile.enableShadows}
+          receiveShadow
+        />
+      ) : (
+        <mesh
+          position={[0, counterHeight / 2 + 0.08, 0.08]}
+          material={materials.counterLaminate}
+          receiveShadow
+        >
+          <boxGeometry args={[counterWidth, counterHeight, counterDepth]} />
+        </mesh>
+      )}
+      {/* Brushed aluminum countertop inset lip */}
+      <mesh
+        position={[0, counterHeight + 0.085, 0.08]}
+        material={materials.brushedAluminium}
+      >
+        <boxGeometry args={[counterWidth + 0.02, 0.018, counterDepth + 0.02]} />
+      </mesh>
+
+      {/* Physical signage suite */}
+      <StallSignage
+        theme={theme}
+        profile={profile}
+        materials={materials}
+        isActive={isActive}
+      />
+
+      {/* Named empty anchors for Phase 02 demonstration attachments */}
+      {theme.modelAnchors.map((anchor) => (
+        <group
+          key={anchor.id}
+          name={`anchor:${anchor.id}`}
+          position={[anchor.localPosition[0], anchor.localPosition[1], anchor.localPosition[2]]}
+        />
+      ))}
+
+      {/* Architectural model placeholders / silhouettes (Phase 01 foundation) */}
+      <group name={`ExhibitBay-${theme.code}`}>{children}</group>
+    </group>
+  );
+}
