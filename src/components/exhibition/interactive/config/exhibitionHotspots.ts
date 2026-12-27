@@ -73,3 +73,88 @@ export const EXHIBITION_HOTSPOTS: readonly ExhibitionHotspot[] = [
       'High-torque bearing housing driving the upper arm forward and upward toward the intake and placement stations.',
     localPosition: [-0.26, 1.05, 0.14],
   },
+  {
+    id: 'rob-elbow',
+    themeId: 'robotics-mechatronics',
+    label: 'Elbow Joint',
+    functionSummary: 'Articulated forearm hinge',
+    description:
+      'Coordinates with the shoulder joint via analytical inverse kinematics so the wrist stays clear of obstacles during transfer.',
+    localPosition: [-0.14, 1.38, 0.1],
+  },
+  {
+    id: 'rob-effector',
+    themeId: 'robotics-mechatronics',
+    label: 'End-Effector Wrist',
+    functionSummary: 'Vertical orientation compensation',
+    description:
+      'Counter-rotates against shoulder and elbow pitch so carried components remain level throughout pickup, transfer, and placement.',
+    localPosition: [0.12, 1.18, 0.08],
+  },
+  {
+    id: 'rob-gripper',
+    themeId: 'robotics-mechatronics',
+    label: 'Parallel-Jaw Gripper',
+    functionSummary: 'Precision clamping mechanism',
+    description:
+      'Linearly opposes both jaws flush against the payload dimensions to grasp and release without penetrating the component.',
+    localPosition: [0.28, 0.9, 0.16],
+  },
+
+  // ZONE 03 — Mechanical Engineering (4)
+  {
+    id: 'mech-piston',
+    themeId: 'mechanical-engineering',
+    label: 'Piston & Rings',
+    functionSummary: 'Reciprocating chamber element',
+    description:
+      'Travels vertically inside the cylinder sleeve with compression rings sealing the upper chamber in the cutaway model.',
+    localPosition: [-0.15, 1.06, 0.06],
+  },
+  {
+    id: 'mech-rod',
+    themeId: 'mechanical-engineering',
+    label: 'Connecting Rod',
+    functionSummary: 'Motion-conversion linkage',
+    description:
+      'Links the reciprocating piston wrist pin to the offset crankpin, maintaining a rigid mechanical distance at every angle.',
+    localPosition: [-0.01, 0.96, 0.08],
+  },
+  {
+    id: 'mech-crank',
+    themeId: 'mechanical-engineering',
+    label: 'Crankshaft',
+    functionSummary: 'Rotational power shaft',
+    description:
+      'Converts linear piston movement into smooth rotational motion paired with a heavy flywheel for momentum continuity.',
+    localPosition: [0.24, 0.89, 0.08],
+  },
+  {
+    id: 'mech-gears',
+    themeId: 'mechanical-engineering',
+    label: 'Gear Transmission',
+    functionSummary: '18:12 external spur mesh',
+    description:
+      'Paired toothed gears rotating in opposite directions at a fixed speed ratio determined strictly by their tooth counts.',
+    localPosition: [1.02, 1.04, -0.06],
+  },
+
+  // ZONE 04 — Electronics & Communication (4)
+  {
+    id: 'elec-pcb',
+    themeId: 'electronics-communication',
+    label: 'Printed Circuit Board',
+    functionSummary: 'Copper bus & mounting plane',
+    description:
+      'Routes electrical traces between connectors, passive components, regulator hardware, and the central microcontroller.',
+    localPosition: [-0.28, 0.91, 0.22],
+  },
+  {
+    id: 'elec-mcu',
+    themeId: 'electronics-communication',
+    label: 'Microcontroller',
+    functionSummary: 'Embedded logic stage',
+    description:
+      'Coordinates input signals and prepares outgoing messages for transmission through the conceptual RF link.',
+    localPosition: [-0.08, 0.94, 0.08],
+  },
