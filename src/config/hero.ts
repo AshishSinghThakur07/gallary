@@ -20,8 +20,8 @@ export const HERO_CONTENT = {
   introduction:
     'Experience live science experiments, bold engineering prototypes, studio art, and the brilliant young minds shaping RRGI Exhibition 2026.',
   primaryCta: {
-    label: 'Explore Highlights',
-    to: '/#highlights',
+    label: 'Explore Exhibition',
+    to: '/#exhibition',
   },
   secondaryCta: {
     label: 'Plan Your Visit',
