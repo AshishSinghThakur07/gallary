@@ -27,15 +27,15 @@ export const BRANDING_CONFIG = {
   },
 
   /**
-   * Local 0.00–1.25s choreography synced 1:1 with
-   * `MASTER_TIMELINE_CONFIG.slots.branding` (8.15–9.40s) so the official
-   * wordmark holds cleanly over the balanced wide exhibition reveal.
+   * Local 0.00–1.00s choreography synced 1:1 with
+   * `MASTER_TIMELINE_CONFIG.slots.branding` (10.40–11.40s) for a calm
+   * one-second final brand appreciation hold.
    */
   timing: {
     masterStartSec: MASTER_TIMELINE_CONFIG.slots.branding.start,
     totalDurationSec: MASTER_TIMELINE_CONFIG.slots.branding.duration,
-    accent: { start: 0.0, duration: 0.24 },
-    primary: { start: 0.08, duration: 0.42 },
+    accent: { start: 0.0, duration: 0.22 },
+    primary: { start: 0.06, duration: 0.38 },
     year: { start: 0.24, duration: 0.36 },
     tagline: { start: 0.36, duration: 0.34 },
     reducedMotionFadeSec: 0.14,
