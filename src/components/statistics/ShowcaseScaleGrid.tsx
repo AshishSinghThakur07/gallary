@@ -1,91 +1,91 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { STATISTICS_CONTENT, type ExhibitionMetric } from '@/config/statistics';
-import { EXHIBITION_CATEGORIES } from '@/config/categories';
-import { ALL_PROJECTS } from '@/config/projects';
-import { PROGRAMME_SESSIONS } from '@/config/programme';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { GSAP_EASE } from '@/lib/motion';
 import { cn } from '@/lib/cn';
-import { AnimatedCounter } from './AnimatedCounter';
-import { AnimatedGauge } from './AnimatedGauge';
-import { DigitalStopwatch } from './DigitalStopwatch';
-import { RadialDial } from './RadialDial';
-import { RollingDigits } from './RollingDigits';
-import { SegmentedProgress } from './SegmentedProgress';
-import { SevenSegmentDisplay } from './SevenSegmentDisplay';
+import {
+  CompactFlipCounter,
+  CompactOdometer,
+  CompactSegmentedBar,
+  CompactSegmentReadout,
+  CompactZoneSegments,
+  type TileVisualHandle,
+} from './ImpactTileVisuals';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const CYCLE_DURATION_SECONDS = 5.5;
-
-const SHORT_CATEGORY_LABELS: Record<string, string> = {
-  science: 'SCI',
-  technology: 'TECH',
-  mathematics: 'MATH',
-  'creative-arts': 'ARTS',
-  environment: 'ENV',
-  'culture-heritage': 'HER',
-};
-
 export interface ShowcaseScaleGridProps {
-  /** Whether automatic metric cycling is enabled. */
-  isAutoPlaying: boolean;
-  /** Incremented by parent Replay control to re-run the active instrument animation. */
-  replayCount: number;
-  /** Callback invoked when user manually interacts so status UI stays truthful. */
-  onManualChange?: () => void;
+  /** Incremented by parent Replay control to trigger all five animations together. */
+  replayCount?: number;
 }
 
 /**
- * Compact single-viewport interactive 12-column scientific instrument deck
- * for 03 / Showcase Scale.
+ * Compact 6-column interactive Exhibition Impact Report grid.
  *
- * - All counts are derived from centralized configs (no invented statistics).
- * - Desktop layout fits comfortably alongside the section heading in one screen.
- * - Live auto-cycling pauses smoothly on hover, focus, manual pause, or reduced motion.
+ * Desktop layout:
+ *   Row 1: 01 (2 cols) + 02 (2 cols) + 03 (2 cols) = 6 cols
+ *   Row 2: 04 (3 cols) + 05 (3 cols) = 6 cols
+ * Tablet / Mobile:
+ *   Compact 2-column grid with tile 05 spanning full width on small screens.
+ *
+ * Hovering or focusing anywhere inside a tile triggers its dedicated animation;
+ * leaving settles deterministically to the exact verified value (never stuck mid-shuffle).
  */
-export function ShowcaseScaleGrid({
-  isAutoPlaying,
-  replayCount,
-  onManualChange,
-}: ShowcaseScaleGridProps) {
+export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
   const prefersReducedMotion = useReducedMotion();
   const gridRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLSpanElement>(null);
-  const stageBodyRef = useRef<HTMLDivElement>(null);
-  const zoneDetailRef = useRef<HTMLDivElement>(null);
+  const visualRefs = useRef<(TileVisualHandle | null)[]>([]);
+  const playedEntranceRef = useRef(false);
 
-  const [isInView, setIsInView] = useState(prefersReducedMotion);
-  const [isPointerPaused, setIsPointerPaused] = useState(false);
-  const [isFocusPaused, setIsFocusPaused] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [runNonce, setRunNonce] = useState(0);
+  const metrics: ExhibitionMetric[] = useMemo(() => {
+    const { featured, secondary, supporting } = STATISTICS_CONTENT;
+    return [featured, secondary, ...supporting];
+  }, []);
 
-  // Derived zone coverage & breakdown straight from centralized configs
-  const { zones, totalZonesCount, coveredZonesCount, maxZoneCount } = useMemo(() => {
-    const counts = new Map<string, number>();
-    EXHIBITION_CATEGORIES.forEach((cat) => counts.set(cat.id, 0));
-    ALL_PROJECTS.forEach((proj) => {
-      counts.set(proj.categoryId, (counts.get(proj.categoryId) ?? 0) + 1);
+  // One-shot staggered entrance animation on viewport arrival
+  useGSAP(
+    () => {
+      const grid = gridRef.current;
+      if (!grid || prefersReducedMotion || playedEntranceRef.current) return;
+
+      const tiles = grid.querySelectorAll<HTMLElement>('[data-impact-tile]');
+      gsap.set(tiles, { opacity: 0, y: 12 });
+
+      gsap.to(tiles, {
+        opacity: 1,
+        y: 0,
+        duration: 0.45,
+        stagger: 0.065,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: grid,
+          start: 'top 88%',
+          once: true,
+          onEnter: () => {
+            playedEntranceRef.current = true;
+            visualRefs.current.forEach((h, i) => {
+              if (!h) return;
+              gsap.delayedCall(i * 0.06, () => h.play());
+            });
+          },
+        },
+      });
+    },
+    { scope: gridRef, dependencies: [prefersReducedMotion] },
+  );
+
+  // Trigger all five together whenever parent Replay increments
+  useEffect(() => {
+    if (replayCount === 0 || prefersReducedMotion) return;
+    visualRefs.current.forEach((h, i) => {
+      if (!h) return;
+      gsap.delayedCall(i * 0.045, () => h.play());
     });
-
-    const mapped = EXHIBITION_CATEGORIES.map((cat, idx) => {
-      const count = counts.get(cat.id) ?? 0;
-      return {
-        id: cat.id,
-        index: cat.index,
-        title: cat.title,
-        shortLabel: SHORT_CATEGORY_LABELS[cat.id] ?? cat.title.slice(0, 4).toUpperCase(),
-        caption: cat.media.caption,
-        count,
-        to: cat.to,
-        isDefaultHighlight: idx === 1,
-      };
     });
 
     const covered = mapped.filter((z) => z.count > 0).length;
