@@ -12,8 +12,8 @@ export const ENTRANCE_POLICY = {
   /** Controlled rollback flag — flip `true` to restore legacy short intro safely. */
   legacyFallback: false,
 
-  /** Versioned non-personal sessionStorage marker key. */
-  sessionKey: 'rrgi-exhibition-2026:entrance:v1',
+  /** Versioned non-personal sessionStorage marker key (bumped for 10s launch). */
+  sessionKey: 'rrgi-exhibition-2026:entrance:v2',
   sessionSchemaVersion: 1,
 
   /**
@@ -24,19 +24,19 @@ export const ENTRANCE_POLICY = {
   eligibleRoutes: ['/'] as const,
 
   /**
-   * Provisional initialization budget (ms) — NOT an artificial minimum wait.
-   * If WebGL cannot become ready within 750ms, fall back or fail open cleanly.
+   * Bounded initialization budget (ms) — NOT an artificial minimum wait.
+   * Covers lazy 3D chunk load, shader compile, and procedural PMREM bake.
    */
-  initTimeoutMs: 750,
+  initTimeoutMs: 3000,
 
   /**
-   * Hard fail-open total entrance ceiling (ms) covering initialization +
-   * ~4.0s cinematic sequence + transition safety margin.
+   * Bounded total fail-open deadline (ms) covering initialization +
+   * 10.00s cinematic sequence + transition safety margin.
    */
-  totalDeadlineMs: 5200,
+  totalDeadlineMs: 14500,
 
-  /** Hard fail-open ceiling (ms) for lightweight SVG fallback playback. */
-  svgDeadlineMs: 3400,
+  /** Bounded fail-open ceiling (ms) for lightweight SVG fallback playback. */
+  svgDeadlineMs: 4800,
 
   /** Default reduced-motion behavior: bypass directly to homepage. */
   bypassOnReducedMotion: true,
