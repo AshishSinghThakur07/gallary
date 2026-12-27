@@ -34,27 +34,27 @@ export const LIGHTING_CONFIG = {
   },
   rimLight: {
     color: '#C9DAF2',
-    position: [-10.5, 9.2, -9.2] as Vec3,
-    constructionIntensity: 0.62,
-    finalIntensity: 1.08,
+    position: [-10.5, 8.8, -9.2] as Vec3,
+    constructionIntensity: 0.45,
+    finalIntensity: 0.92,
   },
-  /** Single restrained local accent light illuminating the entrance gateway & front aisle. */
+  /** Restrained local warm accent light framing the entrance gateway & front fascia. */
   gatewayAccentLight: {
     color: ENTRANCE_COLOR_TOKENS.activeIllumination,
-    position: [0, 2.35, 5.15] as Vec3,
-    distance: 8.5,
+    position: [0, 2.35, 5.45] as Vec3,
+    distance: 7.5,
     decay: 2,
-    constructionIntensity: 0.35,
-    finalIntensity: 2.4,
+    constructionIntensity: 0.2,
+    finalIntensity: 0.95,
   },
-  /** Single subtle interior warm bounce over central exhibit aisle (HIGH/BALANCED). */
+  /** Subtle warm interior bounce separating stalls without washing ivory walls flat. */
   aisleWarmLight: {
-    color: '#FFF1DE',
+    color: '#FFF0DA',
     position: [0, 3.8, -0.4] as Vec3,
     distance: 13.0,
     decay: 2,
-    constructionIntensity: 0.25,
-    finalIntensity: 1.15,
+    constructionIntensity: 0.16,
+    finalIntensity: 0.65,
   },
   /** Overlapping relative activation windows (within local 0.00–0.50s). */
   windows: {
