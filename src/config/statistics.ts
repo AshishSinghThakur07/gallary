@@ -1,13 +1,18 @@
 /**
- * Centralized configuration for the "Exhibition in Numbers" showcase scale section.
+ * Centralized configuration for the compact interactive Exhibition Impact Report
+ * (RRGI EXHIBITION 2026). Engineering Zones count derives dynamically from the
+ * canonical seven-discipline interactive exhibition config.
  */
+import { EXHIBITION_THEMES } from '@/components/exhibition/interactive/config/exhibitionThemes';
 
 export type MetricInstrument =
   | 'seven-segment'
   | 'odometer'
+  | 'zone-segments'
+  | 'flip-counter'
+  | 'segments'
   | 'gauge'
   | 'dial'
-  | 'segments'
   | 'sequence';
 
 export interface ExhibitionMetric {
@@ -16,6 +21,7 @@ export interface ExhibitionMetric {
   value: number;
   label: string;
   shortLabel?: string;
+  microLabel?: string;
   instrumentTag?: string;
   instrument?: MetricInstrument;
   description?: string;
@@ -30,15 +36,17 @@ export interface ExhibitionMetric {
 export const STATISTICS_CONTENT = {
   chapter: {
     index: '03',
-    label: 'Showcase Scale',
+    label: 'Exhibition Impact Report',
+    eyebrow: 'EXHIBITION IMPACT REPORT',
+    institutionTag: 'RRGI / 2026',
   },
   heading: {
-    line1: 'Big Ideas.',
-    line2Emphasis: 'Bigger',
-    line2Rest: ' Moments.',
+    line1: 'Innovation in',
+    line2Emphasis: 'Numbers.',
+    line2Rest: '',
   },
   intro:
-    'A campus-wide celebration of making, invention, and live discovery — live counts mapped across every zone.',
+    'Celebrating engineering innovation, student creativity and ideas brought to life.',
   disclaimer: '',
   featured: {
     id: 'projects',
@@ -46,21 +54,13 @@ export const STATISTICS_CONTENT = {
     value: 148,
     label: 'Original Exhibits',
     shortLabel: 'Exhibits',
+    microLabel: 'STUDENT-BUILT PROJECTS',
     instrumentTag: 'Digital Readout',
     instrument: 'seven-segment',
-    description:
-      'Working prototypes, scientific apparatuses, architectural models, and studio installations built by students.',
+    description: 'Student-built prototypes, models and engineering innovations.',
     ctaLabel: 'Browse Projects',
     ctaTo: '/projects',
     status: 'confirmed',
-  } satisfies ExhibitionMetric,
-  secondary: {
-    id: 'innovators',
-    index: '02',
-    value: 320,
-    label: 'Student Creators',
-    shortLabel: 'Creators',
-    instrumentTag: 'Odometer Counter',
     instrument: 'odometer',
     description:
       'Collaborating in teams to design, build, test, and pitch their projects live to visitors.',
