@@ -201,7 +201,7 @@ export function EntranceBranding({
           <span
             ref={titleRef}
             className="inline-block font-display font-bold uppercase tracking-[-0.03em] leading-[0.98] text-[clamp(1.2rem,3.6vw,3.15rem)] will-change-transform"
-            style={{ color: BRANDING_CONFIG.colors.primaryText }}
+            style={{ color: BRANDING_CONFIG.colors.accentRule }}
           >
             {BRANDING_CONFIG.copy.title}
           </span>
