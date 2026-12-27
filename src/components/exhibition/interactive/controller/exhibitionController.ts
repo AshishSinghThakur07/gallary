@@ -327,3 +327,108 @@ export function createExhibitionController(
         if (!isTourActive || tourPaused) return;
         runTourZone(zoneIndex + 1);
       });
+    });
+  }
+
+  function focusThemeInternal(id: ExhibitionThemeId, mode: CameraViewMode = 'stall'): void {
+    if (destroyed) return;
+    transitionGen += 1;
+    const theme = getExhibitionThemeById(id);
+
+    // Manual theme selection always interrupts guided tour & exits manual mode cleanly
+    exitTourSilently();
+    isManualControl = false;
+    experienceMode = 'INDIVIDUAL';
+    hotspotFocusedId = null;
+    selectedHotspotId = null;
+    zoomOffset = 0;
+
+    timelineSlot.cancelTransition();
+    stopDemoTimeline();
+
+    activeThemeId = theme.id;
+    viewMode = mode;
+
+    if (mode === 'overview') {
+      demoTimeRef.current = 0;
+      playbackProgress = 0;
+      cameraState = 'OVERVIEW';
+      playbackState = 'IDLE';
+      statusMessage = 'Exhibition Overview';
+      if (state !== 'FALLBACK' && state !== 'ERROR' && state !== 'IDLE') {
+        setLifecycle('TRANSITIONING');
+      }
+      emit(true);
+      return;
+    }
+
+    demoTimeRef.current = 0;
+    playbackProgress = 0;
+    cameraState = 'TRANSITIONING';
+    statusMessage = `${theme.signage.zoneLabel} · ${theme.title}`;
+
+    if (state !== 'FALLBACK' && state !== 'ERROR' && state !== 'IDLE') {
+      createDemoTimeline(0);
+    } else {
+      emit(true);
+    }
+  }
+
+  const controller: ExhibitionController = {
+    selectTheme(id: ExhibitionThemeId): void {
+      focusThemeInternal(id, 'stall');
+    },
+
+    focusTheme(id: ExhibitionThemeId, mode: CameraViewMode = 'stall'): void {
+      focusThemeInternal(id, mode);
+    },
+
+    nextTheme(): void {
+      if (isTourActive) {
+        controller.skipTourZone();
+        return;
+      }
+      const idx = getExhibitionThemeIndex(activeThemeId);
+      if (idx >= EXHIBITION_THEMES.length - 1) return;
+      focusThemeInternal(EXHIBITION_THEMES[idx + 1].id, 'stall');
+    },
+
+    previousTheme(): void {
+      if (isTourActive) {
+        controller.previousTourZone();
+        return;
+      }
+      const idx = getExhibitionThemeIndex(activeThemeId);
+      if (idx <= 0) return;
+      focusThemeInternal(EXHIBITION_THEMES[idx - 1].id, 'stall');
+    },
+
+    resetCamera(): void {
+      if (destroyed) return;
+      transitionGen += 1;
+      hotspotFocusedId = null;
+      zoomOffset = 0;
+
+      if (isManualControl) {
+        manualCmdCounter += 1;
+        manualCommand = { id: manualCmdCounter, kind: 'reset' };
+        statusMessage = 'Resetting view';
+        emit(true);
+        return;
+      }
+
+      exitTourSilently();
+      timelineSlot.cancelTransition();
+      stopDemoTimeline();
+      viewMode = 'overview';
+      cameraState = 'OVERVIEW';
+      playbackState = 'IDLE';
+      demoTimeRef.current = 0;
+      playbackProgress = 0;
+      statusMessage = 'Exhibition Overview';
+      if (state !== 'FALLBACK' && state !== 'ERROR' && state !== 'IDLE') {
+        setLifecycle('TRANSITIONING');
+      }
+      emit(true);
+    },
+
