@@ -500,3 +500,84 @@ Target:
 | Mobile | 30–60 FPS |
 | Low-end device | Stable 30 FPS or lightweight fallback |
 
+Do not keep all seven demonstrations running simultaneously.
+
+**Expected result:** Smooth interaction with controlled CPU, GPU and memory usage.
+
+## Prompt 20 — Final Cinematic Polish & Production Verification
+
+**Objective:** Complete the final production-quality review of the entire interactive exhibition.
+
+Implementation scope:
+
+- Review all seven engineering models.
+- Verify every demonstration timeline.
+- Validate mechanical movement.
+- Inspect camera transitions.
+- Correct clipping and visual artifacts.
+- Verify all playback controls.
+- Test rapid theme switching.
+- Test fullscreen behavior.
+- Verify guided tour playback.
+- Inspect desktop and mobile layouts.
+- Validate accessibility.
+- Measure rendering performance.
+- Remove generic AI-style visual effects.
+- Run lint, type checking, tests and production build.
+- Document known limitations.
+
+Capture screenshots and recordings of every stall demonstration.
+
+Do not declare completion based solely on successful compilation.
+
+**Expected result:** A production-ready interactive 3D engineering exhibition.
+
+---
+
+# Recommended Rich Library Stack
+
+| Library | Purpose | Priority |
+|---|---|---|
+| Three.js | Core 3D rendering | Mandatory |
+| React Three Fiber | React-based scene architecture | Mandatory |
+| React Three Drei | Camera, environment and geometry utilities | Mandatory |
+| GSAP | Master animation timelines | Mandatory |
+| @gsap/react | Animation lifecycle management | High |
+| CameraControls | Interactive camera movement | High |
+| Troika Three Text | Sharp physical 3D typography | High |
+| React Three Postprocessing | Cinematic rendering refinement | High |
+| Lucide React | Playback control icons | Recommended |
+| Zustand | Shared interactive state | Conditional |
+| Meshopt | 3D model optimization | Conditional |
+| Draco | Geometry compression | Conditional |
+| KTX2 | Texture compression | Conditional |
+| Three Mesh BVH | Advanced collision detection | Optional |
+| React Three Rapier | Physics-based demonstrations | Optional |
+
+Reuse compatible libraries from the existing preloader before installing additional dependencies.
+
+# Final Implementation Roadmap
+
+| Phase | Prompts | Responsibility |
+|---|---|---|
+| Phase 01 | P01–P04 | Architecture and visual foundation |
+| Phase 02 | P05–P11 | Seven individual engineering demonstrations |
+| Phase 03 | P12–P17 | Camera, playback and interactive controls |
+| Phase 04 | P18–P20 | Optimization, accessibility and verification |
+
+## Strict Global Requirements for All 20 Prompts
+
+- Preserve the approved cinematic preloader.
+- Do not modify unrelated homepage sections.
+- Maintain consistent RRGI EXHIBITION 2026 branding.
+- Use realistic engineering models instead of primitive placeholders.
+- Avoid pure black backgrounds and visible floor boundaries.
+- Use smooth, interruptible camera movement.
+- Never force visitors to complete a demonstration.
+- Eliminate excessive neon, particles, holograms and generic AI aesthetics.
+- Prioritize physical realism, visual clarity and smoothness.
+- Complete verification after every implementation prompt.
+
+**The central design decision is to use one connected 3D exhibition environment with seven independently controllable demonstrations.** This preserves the visual identity of your preloader while turning the exhibition section into an interactive engineering museum.
+
+The exact models, camera coordinates, library compatibility and performance budgets will need to be validated against your existing codebase during Prompt 01.
