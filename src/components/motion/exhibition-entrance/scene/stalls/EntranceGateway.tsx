@@ -1,5 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type * as THREE from 'three';
+import {
+  EntranceGateSign,
+  PillarBrandPlate,
+} from '../../branding/EntranceGateSign';
+import { exhibitionBranding } from '../../branding/ExhibitionBranding';
 import { PLATFORM_CONFIG } from '../../config/platformConfig';
 import { SCENE_DIMENSIONS } from '../../config/sceneConfig';
 import { STALL_CONFIG, STALL_QUALITY_DETAILS } from '../../config/stallConfig';
@@ -32,7 +37,6 @@ export function EntranceGateway({
     columnWidth,
     columnDepth,
     clearanceHeight,
-    beamHeight,
     zOffsetFromPlatformEdge,
   } = STALL_CONFIG.gateway;
 
@@ -54,7 +58,7 @@ export function EntranceGateway({
 
   return (
     <group name="ExhibitionEntranceGateway" position={[0, baseY, baseZ]}>
-      {/* Twin dark industrial support columns */}
+      {/* Twin dark industrial support columns + mounted vertical RRGI / 2026 plates */}
       <group ref={columnsRef} name="GatewayColumns">
         <mesh
           name="GatewayColumnLeft"
@@ -74,30 +78,39 @@ export function EntranceGateway({
         >
           <boxGeometry args={[columnWidth, clearanceHeight, columnDepth]} />
         </mesh>
+        <PillarBrandPlate
+          side="left"
+          columnX={-colX}
+          columnDepth={columnDepth}
+          centerY={clearanceHeight * 0.5}
+        />
+        <PillarBrandPlate
+          side="right"
+          columnX={colX}
+          columnDepth={columnDepth}
+          centerY={clearanceHeight * 0.5}
+        />
       </group>
 
-      {/* Thin overhead portal frame (reserved surface for AN-12 branding) */}
+      {/* Main physically manufactured entrance fascia: RRGI EXHIBITION 2026 */}
       <group ref={beamRef} name="GatewayBeamGroup">
-        <mesh
-          name="GatewayHeaderBeam"
-          position={[0, clearanceHeight + beamHeight / 2, 0]}
-          material={materials.wallMat}
-          castShadow={detail.castShadows}
-          receiveShadow={detail.receiveShadows}
-        >
-          <boxGeometry args={[spanWidth + columnWidth + 0.14, beamHeight, columnDepth + 0.06]} />
-        </mesh>
+        <EntranceGateSign
+          tier={tier}
+          width={spanWidth + columnWidth + 0.14}
+          centerY={clearanceHeight + exhibitionBranding.entrance.fascia.height / 2}
+          depth={columnDepth + 0.06}
+        />
       </group>
 
-      {/* Restrained Signature Orange gateway inlay */}
+      {/* Restrained Signature Orange lower soffit datum inlay (never overlaps lettering) */}
       {detail.showAccents && (
         <group ref={accentRef} name="GatewayAccentGroup">
           <mesh
             name="GatewayOrangeAccent"
-            position={[0, clearanceHeight + beamHeight * 0.45, (columnDepth + 0.06) / 2 + 0.012]}
+            position={[0, clearanceHeight + 0.008, (columnDepth + 0.06) / 2 + 0.012]}
             material={materials.orangeAccentMat}
           >
-            <boxGeometry args={[spanWidth * 0.54, 0.036, 0.02]} />
+            <boxGeometry args={[spanWidth * 0.62, 0.018, 0.014]} />
           </mesh>
         </group>
       )}
