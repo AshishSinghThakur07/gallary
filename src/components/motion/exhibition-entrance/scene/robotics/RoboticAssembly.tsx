@@ -8,16 +8,18 @@ import {
 import { ENTRANCE_MATERIAL_TOKENS } from '../../config/materialTokens';
 import type { RoboticAssemblyState } from '../../config/roboticsConfig';
 import type { RenderingQualityTier } from '../../types/entrance.types';
-import type { ROBOTIC_KEY_POSES } from '../../utils/roboticKinematics';
+import type { RoboticPoseKey } from '../../utils/roboticKinematics';
 import { PickupStation } from './PickupStation';
 import { PlacementObject } from './PlacementObject';
 import { RoboticArm, type RoboticArmRefs } from './RoboticArm';
 
 export interface SharedRobotMaterials {
   readonly darkIndustrial: THREE.MeshStandardMaterial;
+  readonly charcoal: THREE.MeshStandardMaterial;
   readonly ivory: THREE.MeshStandardMaterial;
   readonly brushedMetal: THREE.MeshStandardMaterial;
-  readonly orange: THREE.MeshStandardMaterial;
+  readonly orange: THREE.MeshStandardMaterial | THREE.MeshPhysicalMaterial;
+  readonly rubber: THREE.MeshStandardMaterial;
   readonly indicator: THREE.MeshBasicMaterial;
 }
 
@@ -26,7 +28,7 @@ export interface RoboticsHandoffHandle {
   pause: () => void;
   reset: () => void;
   seek: (normalizedProgress: number) => void;
-  applyNamedPose: (pose: keyof typeof ROBOTIC_KEY_POSES) => void;
+  applyNamedPose: (pose: RoboticPoseKey) => void;
   completeImmediately: () => void;
   cancel: () => void;
 }
@@ -44,9 +46,8 @@ export interface RoboticAssemblyProps {
 }
 
 /**
- * Complete AN-08 miniature industrial pick-and-place system mounted inside
- * `RoboticAssemblyGroup`, transferring the semiconductor processor package
- * from `PickupStation` onto Booth D's PCB socket.
+ * Complete industrial pick-and-place workstation transferring the machined CPU
+ * package from `PickupStation` onto Booth D's PCB socket.
  */
 export function RoboticAssembly({
   tier,
@@ -63,39 +64,58 @@ export function RoboticAssembly({
   const materials = useMemo<SharedRobotMaterials>(() => {
     const dark = ENTRANCE_MATERIAL_TOKENS.darkIndustrial;
     const ivory = ENTRANCE_MATERIAL_TOKENS.premiumIvory;
-    const metal = ENTRANCE_MATERIAL_TOKENS.brushedMetal;
     const orange = ENTRANCE_MATERIAL_TOKENS.signatureOrangeAccent;
     const indicator = ENTRANCE_MATERIAL_TOKENS.emissiveIndicator;
+
+    // Industrial satin-painted robot arm shell (clearcoat only on HIGH/BALANCED)
+    const orangeMat =
+      tier === 'LOW'
+        ? new THREE.MeshStandardMaterial({
+            color: orange.color,
+            roughness: 0.42,
+            metalness: 0.16,
+          })
+        : new THREE.MeshPhysicalMaterial({
+            color: orange.color,
+            roughness: 0.34,
+            metalness: 0.18,
+            clearcoat: 0.42,
+            clearcoatRoughness: 0.28,
+          });
 
     return {
       darkIndustrial: new THREE.MeshStandardMaterial({
         color: dark.color,
-        roughness: dark.roughness,
-        metalness: dark.metalness,
+        roughness: 0.46,
+        metalness: 0.56,
+      }),
+      charcoal: new THREE.MeshStandardMaterial({
+        color: '#171A20',
+        roughness: 0.38,
+        metalness: 0.68,
       }),
       ivory: new THREE.MeshStandardMaterial({
         color: ivory.color,
-        roughness: ivory.roughness,
-        metalness: ivory.metalness,
+        roughness: 0.42,
+        metalness: 0.12,
       }),
       brushedMetal: new THREE.MeshStandardMaterial({
-        color: metal.color,
-        roughness: metal.roughness,
-        metalness: metal.metalness,
+        color: '#9BA4B0',
+        roughness: 0.24,
+        metalness: 0.88,
       }),
-      orange: new THREE.MeshStandardMaterial({
-        color: orange.color,
-        roughness: orange.roughness,
-        metalness: orange.metalness,
-        emissive: orange.emissive,
-        emissiveIntensity: orange.emissiveIntensity,
+      orange: orangeMat,
+      rubber: new THREE.MeshStandardMaterial({
+        color: '#181B21',
+        roughness: 0.92,
+        metalness: 0.04,
       }),
       indicator: new THREE.MeshBasicMaterial({
         color: indicator.color,
         toneMapped: false,
       }),
     };
-  }, []);
+  }, [tier]);
 
   useEffect(() => {
     return () => {
