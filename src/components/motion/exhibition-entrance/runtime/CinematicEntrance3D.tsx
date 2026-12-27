@@ -82,6 +82,31 @@ export default function CinematicEntrance3D() {
     // Zero-React-rerender playback progress bar synced directly to master timeline
     const tick = () => {
       if (!api.isGenerationCurrent(generationRef.current)) return;
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${controller.getProgress().toFixed(4)})`;
+      }
+      if (controller.getProgress() < 1) {
+        progressRafRef.current = window.requestAnimationFrame(tick);
+      }
+    };
+    if (progressRafRef.current !== null) {
+      window.cancelAnimationFrame(progressRafRef.current);
+    }
+    progressRafRef.current = window.requestAnimationFrame(tick);
+  }, []);
+
+  const handleStageChange = useCallback((stage: string) => {
+    if (stage === 'TRANSITION') {
+      slotRef.current?.markTransitioning();
+    }
+  }, []);
+
+  const handleMasterComplete = useCallback(() => {
+    const api = slotRef.current;
+    if (!api || !api.isGenerationCurrent(generationRef.current)) return;
+    api.complete();
+  }, []);
+
   const handleTransitionReady = useCallback(
     (handle: { timeline: gsap.core.Timeline } | null) => {
       setTransitionSlot(handle?.timeline ?? null);
@@ -112,31 +137,6 @@ export default function CinematicEntrance3D() {
           showPlatform
           platformStartCompleted
           showStalls
-          stallsStartCompleted
-          showExhibits
-          exhibitsStartCompleted
-          showRobotics
-          useCinematicLighting
-          lightingStartCompleted
-          useCinematicCamera
-          brandingSlot={brandingSlot}
-          transitionSlot={transitionSlot}
-          enableMasterTimeline={isMasterReadyToBuild}
-          onReady={handleCanvasReady}
-          onFailure={handleCanvasFailure}
-          onMasterStageChange={handleStageChange}
-          onMasterComplete={handleMasterComplete}
-          onMasterControllerReady={handleMasterReady}
-        />
-      </div>
-
-      <div
-        className={cn(
-          'absolute inset-0 pointer-events-none',
-          canvasConcealed && 'opacity-0',
-        )}
-        style={{ zIndex: TRANSITION_CONFIG.layers.branding }}
-      >
         <EntranceBranding showTagline onControllerReady={handleBrandingReady} />
       </div>
 
