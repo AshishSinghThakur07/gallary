@@ -753,3 +753,116 @@ export function createExhibitionController(
       emit(true);
     },
 
+    focusHotspot(id: string): void {
+      if (destroyed) return;
+      const hs = getHotspotById(id);
+      if (!hs) return;
+      exitTourSilently();
+      isManualControl = false;
+      experienceMode = 'INDIVIDUAL';
+      selectedHotspotId = hs.id;
+      hotspotFocusedId = hs.id;
+      viewMode = 'stall';
+      if (isDemoPlaying) {
+        stopDemoTimeline();
+        playbackState = 'PAUSED';
+      }
+      cameraState = 'FOCUSED';
+      statusMessage = `Inspecting: ${hs.label}`;
+      emit(true);
+    },
+
+    // Visibility suspension
+    suspend(): void {
+      if (destroyed) return;
+      wasPlayingBeforeSuspend = isDemoPlaying || (isTourActive && !tourPaused);
+      if (isTourActive && !tourPaused) {
+        controller.pauseTour();
+      } else if (isDemoPlaying) {
+        controller.pause();
+      }
+    },
+
+    restore(): void {
+      if (destroyed) return;
+      // Do NOT auto-resume if the visitor explicitly paused beforehand
+      if (wasPlayingBeforeSuspend) {
+        wasPlayingBeforeSuspend = false;
+      }
+    },
+
+    markInitializing(): void {
+      if (destroyed) return;
+      setLifecycle('INITIALIZING');
+      statusMessage = 'Preparing exhibition...';
+      errorMessage = null;
+      emit(true);
+    },
+
+    markReady(): void {
+      if (destroyed) return;
+      if (state === 'IDLE' || state === 'INITIALIZING') {
+        setLifecycle('READY');
+      }
+      errorMessage = null;
+      emit(true);
+    },
+
+    markFallback(reason = 'Static architectural preview active'): void {
+      if (destroyed) return;
+      transitionGen += 1;
+      exitTourSilently();
+      timelineSlot.cancelAll();
+      stopDemoTimeline();
+      isManualControl = false;
+      setLifecycle('FALLBACK');
+      statusMessage = reason;
+      emit(true);
+    },
+
+    markError(reason: string): void {
+      if (destroyed) return;
+      transitionGen += 1;
+      exitTourSilently();
+      timelineSlot.cancelAll();
+      stopDemoTimeline();
+      isManualControl = false;
+      setLifecycle('ERROR');
+      errorMessage = reason;
+      statusMessage = 'Exhibition unavailable';
+      emit(true);
+    },
+
+    notifyTransitionComplete(): void {
+      if (destroyed) return;
+      if (cameraState === 'TRANSITIONING') {
+        cameraState = viewMode === 'overview' ? 'OVERVIEW' : 'FOCUSED';
+        emit(true);
+      }
+    },
+
+    getSnapshot(): ExhibitionSnapshot {
+      return snapshot;
+    },
+
+    subscribe(listener: () => void): () => void {
+      if (destroyed) return () => {};
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+
+    destroy(): void {
+      if (destroyed) return;
+      destroyed = true;
+      transitionGen += 1;
+      exitTourSilently();
+      timelineSlot.cancelAll();
+      stopDemoTimeline();
+      listeners.clear();
+    },
+  };
+
+  return controller;
+}
