@@ -78,3 +78,78 @@ export function ElectronicsStallBay({
       txPulseRef.current.position.x = lerp(0.06, 0.36, u);
       txPulseRef.current.visible = t >= 5.1 && t <= 5.9;
     }
+
+    // Conceptual curved wireless wavefront rings TX -> RX (5.6–6.8s)
+    waveRefs.current.forEach((mesh, idx) => {
+      if (!mesh) return;
+      const start = 5.65 + idx * 0.24;
+      const u = range01(t, start, start + 0.75);
+      mesh.visible = u > 0.02 && u < 0.98;
+      const s = lerp(0.4, 2.2, u);
+      mesh.scale.set(s, s, 1);
+      mesh.position.x = lerp(0, 0.55, u);
+    });
+
+    // RX indicator confirms conceptual link arrival (6.2–8.0s)
+    if (rxLedMatRef.current) {
+      rxLedMatRef.current.emissiveIntensity = easeOutCubic(range01(t, 6.2, 6.7)) * 0.75;
+    }
+  });
+
+  return (
+    <group name="ElectronicsBayInteractive">
+      {/* Main Tilted PCB Workstation on Counter (y = 0.77) */}
+      <group position={[-0.08, 0.88, 0.08]} rotation={[0.24, 0, 0]}>
+        <mesh castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.92, 0.032, 0.52]} />
+          <meshStandardMaterial map={pcbTex} roughness={0.5} metalness={0.18} />
+        </mesh>
+
+        {/* Central QFP Microcontroller */}
+        <mesh position={[0, 0.028, 0]} material={materials.charcoal} castShadow={castShadow}>
+          <boxGeometry args={[0.18, 0.028, 0.18]} />
+        </mesh>
+        <mesh position={[0, 0.044, 0]}>
+          <boxGeometry args={[0.06, 0.008, 0.06]} />
+          <meshStandardMaterial
+            ref={mcuLedMatRef}
+            color={accentColor}
+            emissive={accentColor}
+            emissiveIntensity={0}
+          />
+        </mesh>
+
+        {/* Input header connector */}
+        <mesh position={[-0.36, 0.032, 0]} material={materials.brushedAluminium}>
+          <boxGeometry args={[0.07, 0.036, 0.18]} />
+        </mesh>
+
+        {/* Power rail regulator & status LED */}
+        <mesh position={[-0.24, 0.034, -0.16]} material={materials.charcoal}>
+          <boxGeometry args={[0.08, 0.04, 0.06]} />
+        </mesh>
+        <mesh position={[-0.16, 0.026, -0.16]}>
+          <boxGeometry args={[0.035, 0.016, 0.035]} />
+          <meshStandardMaterial
+            ref={powerMatRef}
+            color="#4A8B5C"
+            emissive="#4A8B5C"
+            emissiveIntensity={0}
+          />
+        </mesh>
+
+        {/* Capacitors, resistors & crystal oscillator */}
+        {[0.2, 0.28].map((cx, i) => (
+          <mesh key={i} position={[cx, 0.048, -0.12]} material={materials.brushedAluminium}>
+            <cylinderGeometry args={[0.026, 0.026, 0.068, 14]} />
+          </mesh>
+        ))}
+        <mesh position={[0.18, 0.032, 0.14]} material={materials.stainlessSteel}>
+          <boxGeometry args={[0.09, 0.026, 0.042]} />
+        </mesh>
+        {[-0.22, -0.14].map((rx, i) => (
+          <mesh key={i} position={[rx, 0.026, 0.14]} material={materials.ivoryPanel}>
+            <boxGeometry args={[0.052, 0.02, 0.022]} />
+          </mesh>
+        ))}
+
