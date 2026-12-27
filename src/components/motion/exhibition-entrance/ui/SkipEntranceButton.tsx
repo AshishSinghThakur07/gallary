@@ -41,6 +41,11 @@ export function SkipEntranceButton({
     >
       <span>{ENTRANCE_POLICY.skipButtonLabel}</span>
       <ArrowRight
+        size={13}
+        strokeWidth={1.8}
+        aria-hidden="true"
+        className="transition-transform duration-200 group-hover:translate-x-0.5"
+      />
     </button>
   );
 }
