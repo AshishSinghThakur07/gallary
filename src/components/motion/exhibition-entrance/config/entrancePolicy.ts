@@ -12,8 +12,8 @@ export const ENTRANCE_POLICY = {
   /** Controlled rollback flag — flip `true` to restore legacy short intro safely. */
   legacyFallback: false,
 
-  /** Versioned non-personal sessionStorage marker key (bumped for V3 12s launch). */
-  sessionKey: 'rrgi-exhibition-2026:entrance:v3',
+  /** Versioned non-personal sessionStorage marker key (bumped for new themes). */
+  sessionKey: 'rrgi-exhibition-2026:entrance:v4',
   sessionSchemaVersion: 1,
 
   /**
