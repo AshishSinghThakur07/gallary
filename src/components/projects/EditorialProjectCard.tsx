@@ -81,7 +81,7 @@ export function EditorialProjectCard({ project, className }: EditorialProjectCar
 
   return (
     <article
-      data-project-slide
+      data-project-card
       className={cn(
         'group flex flex-col gap-6 h-full min-w-0 bg-transparent',
         className,
