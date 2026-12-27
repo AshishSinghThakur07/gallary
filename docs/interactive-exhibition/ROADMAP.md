@@ -163,3 +163,89 @@ Reuse and enhance the existing industrial robotic arm from the cinematic preload
 
 Animation sequence:
 
+| Time | Animation |
+|---|---|
+| 0–1.5s | Camera approaches the robotic workstation |
+| 1.5–3s | Robot approaches the pickup station |
+| 3–4s | Gripper accurately picks up the component |
+| 4–6s | Controlled robotic transfer |
+| 6–7.5s | Precision component placement |
+| 7.5–9s | Gripper releases and arm retracts |
+| 9–10s | Final mechanical showcase |
+
+Include inverse kinematics, coordinated joint movement, realistic gripping and collision-free object attachment.
+
+**Stall signage:** ROBOTICS & MECHATRONICS
+
+## Prompt 07 — Zone 03: Mechanical Engineering
+
+**Demonstration duration:** 9 seconds.
+
+Create a detailed mechanical engineering stall featuring an engine assembly, piston mechanism and gear transmission.
+
+Animation sequence:
+
+| Time | Animation |
+|---|---|
+| 0–1.5s | Camera approaches the engine |
+| 1.5–3s | Controlled exploded-view assembly |
+| 3–4.5s | Components return to their correct positions |
+| 4.5–7s | Crankshaft, pistons and gears operate |
+| 7–9s | Camera reveals the complete mechanical system |
+
+Use realistic mechanical relationships between rotating gears, crankshafts and reciprocating pistons.
+
+Do not animate disconnected components randomly.
+
+**Stall signage:** MECHANICAL ENGINEERING
+
+## Prompt 08 — Zone 04: Electronics & Communication
+
+**Demonstration duration:** 8 seconds.
+
+Create an electronics workstation containing a PCB, microcontroller, antenna, electronic components and a small communication module.
+
+Animation sequence:
+
+| Time | Animation |
+|---|---|
+| 0–1.5s | Camera approaches the circuit board |
+| 1.5–3s | Electronic components become clearly visible |
+| 3–4.5s | Power and circuit indicators activate |
+| 4.5–6s | Conceptual signal transmission demonstration |
+| 6–8s | Camera reveals the complete electronics workstation |
+
+Use restrained signal visualization and realistic PCB geometry.
+
+Clearly distinguish conceptual signal graphics from actual physical components.
+
+**Stall signage:** ELECTRONICS & COMMUNICATION
+
+## Prompt 09 — Zone 05: Civil Engineering
+
+**Demonstration duration:** 9 seconds.
+
+Design a civil engineering stall containing a structural bridge model, building framework and architectural infrastructure.
+
+Animation sequence:
+
+| Time | Animation |
+|---|---|
+| 0–1.5s | Camera approaches the architectural model |
+| 1.5–3s | Foundation and structural supports appear |
+| 3–5s | Bridge components assemble |
+| 5–7s | Illustrative structural load distribution |
+| 7–9s | Complete infrastructure reveal |
+
+Include realistic beams, columns, foundations, bridge supports and construction materials.
+
+Any load visualization must be identified as illustrative unless backed by an actual engineering simulation.
+
+**Stall signage:** CIVIL ENGINEERING
+
+## Prompt 10 — Zone 06: Biotechnology & Healthcare
+
+**Demonstration duration:** 8 seconds.
+
+Design a premium biotechnology laboratory stall containing a microscope, DNA double-helix model, sample containers and biomedical equipment.
+
