@@ -332,3 +332,86 @@ MANUAL_MODE
 FALLBACK
 ```
 
+Implementation scope:
+
+- Play.
+- Pause.
+- Resume.
+- Replay.
+- Restart.
+- Timeline seeking.
+- Playback speed.
+- Animation cancellation.
+- Safe stall switching.
+- Deterministic final states.
+- Resource cleanup.
+- One authoritative animation clock.
+
+Use GSAP timelines without conflicting animation loops.
+
+**Expected result:** Every stall demonstration can be controlled independently without animation glitches.
+
+## Prompt 14 — Premium Playback Control Panel
+
+**Objective:** Give visitors complete control over the 3D exhibition experience.
+
+Design a minimal control bar inside or below the viewport.
+
+| Control | Function |
+|---|---|
+| Play/Pause | Control active demonstration |
+| Replay | Restart current demonstration |
+| Previous | Navigate to previous stall |
+| Next | Navigate to next stall |
+| Zoom In | Approach the exhibit |
+| Zoom Out | Reveal more of the environment |
+| Reset View | Restore default camera |
+| Fullscreen | Expand the exhibition viewport |
+| Speed | 0.5×, 1×, 1.5×, 2× |
+| Progress | Scrub through the demonstration |
+
+Use clean icons, subtle tooltips, accessible touch targets and restrained hover animations.
+
+Do not design the interface like a gaming dashboard.
+
+**Expected result:** A professional interactive exhibition viewer.
+
+## Prompt 15 — Manual 3D Exploration & Camera Interaction
+
+**Objective:** Allow visitors to explore stalls beyond the predefined cinematic camera angles.
+
+Implementation scope:
+
+- Drag to rotate.
+- Scroll to zoom when the viewer is actively engaged.
+- Pinch to zoom on mobile.
+- Controlled orbit.
+- Limited vertical rotation.
+- Camera distance constraints.
+- Smooth damping.
+- Collision-safe movement.
+- Automatic cinematic camera disengagement during manual interaction.
+- Smooth restoration of the cinematic camera.
+
+Use Drei CameraControls or an equivalent compatible camera-control system.
+
+Do not allow manual controls to fight the GSAP camera timeline.
+
+**Expected result:** Visitors can inspect each engineering model from different perspectives.
+
+## Prompt 16 — Automatic Guided Exhibition Tour
+
+**Objective:** Create an optional cinematic tour of all seven engineering disciplines.
+
+Implementation scope:
+
+- Add a **Start Guided Tour** control.
+- Begin with the complete exhibition overview.
+- Visit all seven stalls sequentially.
+- Play each engineering demonstration.
+- Update the active navigation item automatically.
+- Display the corresponding stall information.
+- Use smooth camera transitions.
+- Allow pause, resume and exit.
+- Return to the exhibition overview after completion.
+
