@@ -509,3 +509,89 @@ export function InteractiveExhibition() {
               </div>
             )}
 
+            {/* Manual Orbit Subtle Hint (auto-hides on drag/wheel) */}
+            {snapshot.isManualControl && showManualHint && (
+              <div className="pointer-events-none absolute bottom-12 left-1/2 -translate-x-1/2 z-10 px-3 py-1 bg-[#101827]/82 border border-ivory/20 rounded-[2px] backdrop-blur-sm whitespace-nowrap">
+                <span className="type-label text-[0.625rem] tracking-[0.14em] text-ivory/90">
+                  Drag to rotate · Scroll or pinch to zoom
+                </span>
+              </div>
+            )}
+
+            {/* Bottom-left live demonstration stage status */}
+            <div className="pointer-events-none absolute bottom-3.5 left-3.5 sm:bottom-4 sm:left-4 z-10 inline-flex items-center gap-2 px-2.5 py-1 bg-[#101827]/76 border border-ivory/15 rounded-[2px] backdrop-blur-sm max-w-[78%]">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'inline-block w-1.5 h-1.5 rounded-full shrink-0',
+                  snapshot.isDemoPlaying
+                    ? 'bg-orange'
+                    : snapshot.isManualControl
+                      ? 'bg-[#5BB8B0]'
+                      : canUseWebGL
+                        ? 'bg-ivory/75'
+                        : 'bg-ivory/40',
+                )}
+              />
+              <span className="type-label text-[0.625rem] tracking-[0.12em] text-ivory/90 truncate">
+                {snapshot.phaseLabel}
+              </span>
+            </div>
+
+            {/* Bottom-right institutional tag */}
+            <div className="pointer-events-none hidden sm:flex absolute bottom-3.5 right-3.5 sm:bottom-4 sm:right-4 z-10 items-center px-2.5 py-1 bg-[#101827]/70 border border-ivory/15 rounded-[2px] backdrop-blur-sm">
+              <span className="type-label text-[0.625rem] tracking-[0.16em] text-ivory/75">
+                {EXHIBITION_BRAND.eventName}
+              </span>
+            </div>
+          </div>
+
+          {/* Premium Deterministic Playback & Exploration Bar */}
+          <ExhibitionPlaybackBar
+            controller={controller}
+            snapshot={snapshot}
+            canUseWebGL={canUseWebGL}
+          />
+
+          {/* Selected Hotspot Inspector Card (accessible alternative to 3D pins) */}
+          {selectedHotspot && selectedHotspot.themeId === activeTheme.id && (
+            <div
+              role="region"
+              aria-label={`${selectedHotspot.label} details`}
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-l-[3px] border-l-orange border border-navy/15 bg-ivory rounded-[2px]"
+            >
+              <div className="flex flex-col gap-1 min-w-0">
+                <div className="flex items-baseline gap-2.5 flex-wrap">
+                  <span className="font-display font-bold text-navy text-[0.95rem]">
+                    {selectedHotspot.label}
+                  </span>
+                  <span className="type-label text-[0.625rem] text-red tracking-[0.14em]">
+                    {selectedHotspot.functionSummary}
+                  </span>
+                </div>
+                <p className="text-[0.875rem] text-slate-ink leading-snug m-0">
+                  {selectedHotspot.description}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={!canUseWebGL}
+                  onClick={() => controller.focusHotspot(selectedHotspot.id)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-navy text-ivory border border-navy hover:bg-orange hover:text-navy type-label text-[0.6875rem] rounded-[2px] cursor-pointer transition-colors"
+                >
+                  <Crosshair size={12} aria-hidden="true" />
+                  <span>Focus Component</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => controller.selectHotspot(null)}
+                  aria-label="Close component explanation"
+                  className="inline-flex items-center justify-center w-8 h-8 border border-navy/20 bg-white text-navy hover:border-navy rounded-[2px] cursor-pointer"
+                >
+                  <X size={13} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
+
