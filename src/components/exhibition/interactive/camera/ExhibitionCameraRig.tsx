@@ -271,3 +271,68 @@ export function ExhibitionCameraRig({
       const t = splineProgressRef.current;
       const u = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
+      splineRef.current.getPoint(u, cam.position);
+      clampCameraAboveFloor(cam.position);
+      if (splineStartTargetRef.current) {
+        curTarget.lerpVectors(splineStartTargetRef.current, goalTarget, u);
+      }
+      cam.fov = cam.fov + (responsiveFov - cam.fov) * (1 - Math.exp(-6.0 * dt));
+      cam.updateProjectionMatrix();
+      cam.lookAt(curTarget);
+      invalidate();
+
+      if (splineProgressRef.current >= 1) {
+        splineRef.current = null;
+        onTransitionComplete?.();
+      }
+      return;
+    }
+
+    // Normal choreographed tracking / gentle settle
+    const damp = isDemoPlaying ? 9.5 : 5.8;
+    const alpha = 1 - Math.exp(-damp * dt);
+
+    cam.position.lerp(goalPos, alpha);
+    clampCameraAboveFloor(cam.position);
+    curTarget.lerp(goalTarget, alpha);
+
+    if (Math.abs(cam.fov - responsiveFov) > 0.05) {
+      cam.fov = cam.fov + (responsiveFov - cam.fov) * alpha;
+      cam.updateProjectionMatrix();
+    }
+    cam.lookAt(curTarget);
+
+    const moving =
+      cam.position.distanceTo(goalPos) > 0.008 ||
+      curTarget.distanceTo(goalTarget) > 0.008 ||
+      Math.abs(cam.fov - responsiveFov) > 0.08;
+
+    if (moving || isDemoPlaying) {
+      settledRef.current = false;
+      invalidate();
+    } else if (!settledRef.current) {
+      settledRef.current = true;
+      cam.position.copy(goalPos);
+      curTarget.copy(goalTarget);
+      cam.fov = responsiveFov;
+      cam.updateProjectionMatrix();
+      cam.lookAt(curTarget);
+      onTransitionComplete?.();
+    }
+  });
+
+  return isManualControl ? (
+    <CameraControls
+      ref={controlsRef}
+      makeDefault={false}
+      minDistance={orbitLimits.minDistance}
+      maxDistance={orbitLimits.maxDistance}
+      minPolarAngle={orbitLimits.minPolarAngle}
+      maxPolarAngle={orbitLimits.maxPolarAngle}
+      smoothTime={0.18}
+      draggingSmoothTime={0.12}
+      onStart={() => onManualInteract?.()}
+      onChange={() => invalidate()}
+    />
+  ) : null;
+}
