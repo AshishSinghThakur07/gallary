@@ -234,3 +234,78 @@ export const EXHIBITION_HOTSPOTS: readonly ExhibitionHotspot[] = [
       'Supports glass sample slides and performs subtle vertical adjustments for optical focusing above the illumination lamp.',
     localPosition: [-0.34, 0.95, 0.2],
   },
+  {
+    id: 'bio-backbone',
+    themeId: 'biotechnology-healthcare',
+    label: 'DNA Backbone',
+    functionSummary: 'Helical structural strands',
+    description:
+      'Two coiled outer ribbons displayed as a separate molecular-scale educational model alongside the optical bench.',
+    localPosition: [0.24, 1.14, 0.08],
+  },
+  {
+    id: 'bio-pairs',
+    themeId: 'biotechnology-healthcare',
+    label: 'Base Pairs',
+    functionSummary: 'Connecting molecular rungs',
+    description:
+      'Paired structural rungs spanning between both helical strands to illustrate the geometry of a double helix.',
+    localPosition: [0.36, 1.24, 0.08],
+  },
+
+  // ZONE 07 — Energy & Sustainability (5)
+  {
+    id: 'eng-turbine',
+    themeId: 'energy-sustainability',
+    label: 'Wind Turbine',
+    functionSummary: 'Aerodynamic rotor generator',
+    description:
+      'Three pitched blades mounted on a nacelle hub rotate around their local horizontal axis to illustrate wind capture.',
+    localPosition: [-1.02, 1.44, -0.06],
+  },
+  {
+    id: 'eng-solar',
+    themeId: 'energy-sustainability',
+    label: 'Solar Panel Array',
+    functionSummary: 'Single-axis photovoltaic rack',
+    description:
+      'Tilts gently around a grounded mechanical hinge to illustrate directional orientation for solar energy collection.',
+    localPosition: [0.04, 0.98, 0.12],
+  },
+  {
+    id: 'eng-storage',
+    themeId: 'energy-sustainability',
+    label: 'Energy Storage',
+    functionSummary: 'Stationary buffer enclosure',
+    description:
+      'Represents local storage buffering conceptual renewable generation before distribution to electrical loads.',
+    localPosition: [0.86, 0.68, 0.04],
+  },
+  {
+    id: 'eng-charger',
+    themeId: 'energy-sustainability',
+    label: 'EV Charging Station',
+    functionSummary: 'Connected electrical load',
+    description:
+      'Links stored renewable power via a curved charging cable to demonstrate electric mobility infrastructure.',
+    localPosition: [1.08, 0.62, 0.24],
+  },
+  {
+    id: 'eng-ev',
+    themeId: 'energy-sustainability',
+    label: 'Electric Vehicle',
+    functionSummary: 'Simplified mobility model',
+    description:
+      'Miniature electric vehicle parked beside the charging bollard illustrating the end point of the conceptual microgrid.',
+    localPosition: [1.36, 0.34, 0.28],
+  },
+] as const;
+
+export function getHotspotsForTheme(themeId: ExhibitionThemeId): readonly ExhibitionHotspot[] {
+  return EXHIBITION_HOTSPOTS.filter((h) => h.themeId === themeId);
+}
+
+export function getHotspotById(id: string | null): ExhibitionHotspot | null {
+  if (!id) return null;
+  return EXHIBITION_HOTSPOTS.find((h) => h.id === id) ?? null;
+}
