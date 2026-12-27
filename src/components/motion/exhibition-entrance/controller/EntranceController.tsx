@@ -421,3 +421,11 @@ export function EntranceController({
         </span>
         <span className="hidden sm:block font-sans font-medium uppercase text-[0.625rem] tracking-[0.2em] text-ivory/50 leading-none">
           Engineering • Innovation • Technology
+        </span>
+      </div>
+
+      {/* Immediately accessible skip button in bottom-right safe area */}
+      <SkipEntranceButton onSkip={() => finalize('SKIPPED', 'skipped')} />
+    </div>
+  );
+}
