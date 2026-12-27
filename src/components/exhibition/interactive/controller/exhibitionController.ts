@@ -432,3 +432,112 @@ export function createExhibitionController(
       emit(true);
     },
 
+    zoomIn(): void {
+      if (destroyed) return;
+      if (isManualControl) {
+        manualCmdCounter += 1;
+        manualCommand = { id: manualCmdCounter, kind: 'zoomIn' };
+        emit(true);
+        return;
+      }
+      zoomOffset = Math.min(1.6, Number((zoomOffset + 0.4).toFixed(2)));
+      emit(true);
+    },
+
+    zoomOut(): void {
+      if (destroyed) return;
+      if (isManualControl) {
+        manualCmdCounter += 1;
+        manualCommand = { id: manualCmdCounter, kind: 'zoomOut' };
+        emit(true);
+        return;
+      }
+      zoomOffset = Math.max(-1.6, Number((zoomOffset - 0.4).toFixed(2)));
+      emit(true);
+    },
+
+    rotateManual(direction: 'left' | 'right'): void {
+      if (destroyed || !isManualControl) return;
+      manualCmdCounter += 1;
+      manualCommand = {
+        id: manualCmdCounter,
+        kind: direction === 'left' ? 'rotateLeft' : 'rotateRight',
+      };
+      emit(true);
+    },
+
+    play(): void {
+      if (destroyed || state === 'FALLBACK' || state === 'ERROR') return;
+      if (isTourActive) {
+        controller.resumeTour();
+        return;
+      }
+      transitionGen += 1;
+      hotspotFocusedId = null;
+      if (viewMode === 'overview') {
+        viewMode = 'stall';
+      }
+      const duration = getActiveDuration();
+      const startAt = demoTimeRef.current >= duration - 0.05 ? 0 : demoTimeRef.current;
+      createDemoTimeline(startAt);
+    },
+
+    pause(): void {
+      if (destroyed) return;
+      if (isTourActive) {
+        controller.pauseTour();
+        return;
+      }
+      if (!isDemoPlaying) return;
+      stopDemoTimeline();
+      playbackState = 'PAUSED';
+      if (!isManualControl) {
+        cameraState = 'FOCUSED';
+      }
+      setLifecycle('PAUSED');
+      statusMessage = `${getExhibitionThemeById(activeThemeId).signage.zoneLabel} · Paused`;
+      emit(true);
+    },
+
+    resume(): void {
+      controller.play();
+    },
+
+    replay(): void {
+      if (destroyed || state === 'FALLBACK' || state === 'ERROR') return;
+      transitionGen += 1;
+      hotspotFocusedId = null;
+      viewMode = 'stall';
+      zoomOffset = 0;
+      if (isTourActive && tourStage === 'zone') {
+        createDemoTimeline(0, () => {
+          if (!isTourActive || tourPaused) return;
+          runTourZone(getExhibitionThemeIndex(activeThemeId) + 1);
+        });
+        return;
+      }
+      exitTourSilently();
+      createDemoTimeline(0);
+    },
+
+    reset(): void {
+      if (destroyed) return;
+      transitionGen += 1;
+      exitTourSilently();
+      timelineSlot.cancelAll();
+      stopDemoTimeline();
+      demoTimeRef.current = 0;
+      playbackProgress = 0;
+      playbackRate = 1;
+      zoomOffset = 0;
+      hotspotFocusedId = null;
+      selectedHotspotId = null;
+      isManualControl = false;
+      experienceMode = 'INDIVIDUAL';
+      viewMode = 'overview';
+      cameraState = 'OVERVIEW';
+      playbackState = 'IDLE';
+      statusMessage = 'Exhibition Overview';
+      if (state !== 'FALLBACK' && state !== 'ERROR') {
+        setLifecycle('READY');
+      }
