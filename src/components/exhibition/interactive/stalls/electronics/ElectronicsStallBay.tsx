@@ -153,3 +153,80 @@ export function ElectronicsStallBay({
           </mesh>
         ))}
 
+        {/* TX stage header */}
+        <mesh position={[0.36, 0.032, 0]} material={materials.signatureOrange}>
+          <boxGeometry args={[0.075, 0.036, 0.14]} />
+        </mesh>
+
+        {/* Subtle illustrative signal pulse beads along copper bus */}
+        <mesh ref={inputPulseRef} position={[-0.36, 0.022, 0]} visible={false}>
+          <sphereGeometry args={[0.018, 10, 10]} />
+          <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.85} />
+        </mesh>
+        <mesh ref={txPulseRef} position={[0.06, 0.022, 0]} visible={false}>
+          <sphereGeometry args={[0.018, 10, 10]} />
+          <meshStandardMaterial color="#FF8500" emissive="#FF8500" emissiveIntensity={0.85} />
+        </mesh>
+      </group>
+
+      {/* Oscilloscope technical display on left pedestal */}
+      <group position={[-1.02, 0.08, -0.18]} rotation={[0, 0.25, 0]}>
+        <mesh position={[0, 0.34, 0]} material={materials.navyFrame} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.56, 0.68, 0.44]} />
+        </mesh>
+        <mesh position={[0, 0.86, 0]} material={materials.charcoal} castShadow={castShadow}>
+          <boxGeometry args={[0.5, 0.3, 0.06]} />
+        </mesh>
+        <mesh position={[0, 0.86, 0.034]}>
+          <planeGeometry args={[0.45, 0.25]} />
+          <meshStandardMaterial map={scopeTex} roughness={0.4} metalness={0.08} />
+        </mesh>
+      </group>
+
+      {/* Transmitter antenna mast + receiver module */}
+      <group position={[0.88, 0.08, -0.22]}>
+        <mesh position={[0, 0.42, 0]} material={materials.navyFrame} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.42, 0.84, 0.38]} />
+        </mesh>
+        <mesh position={[0, 1.18, 0]} material={materials.stainlessSteel}>
+          <cylinderGeometry args={[0.016, 0.024, 0.68, 12]} />
+        </mesh>
+        {/* Conceptual RF wavefront arcs (restrained, small radius) */}
+        <group position={[0.04, 1.38, 0]}>
+          {[0, 1, 2].map((wi) => (
+            <mesh
+              key={wi}
+              ref={(el) => {
+                waveRefs.current[wi] = el;
+              }}
+              visible={false}
+              rotation={[0, Math.PI / 2, 0]}
+            >
+              <ringGeometry args={[0.08, 0.095, 24, 1, -0.9, 1.8]} />
+              <meshBasicMaterial color={accentColor} transparent opacity={0.55} side={2} />
+            </mesh>
+          ))}
+        </group>
+      </group>
+
+      {/* Separate Receiver Node */}
+      <group position={[1.28, 0.08, 0.26]}>
+        <mesh position={[0, 0.36, 0]} material={materials.industrialNavy} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.26, 0.72, 0.26]} />
+        </mesh>
+        <mesh position={[0, 0.84, 0]} material={materials.brushedAluminium}>
+          <cylinderGeometry args={[0.012, 0.018, 0.28, 10]} />
+        </mesh>
+        <mesh position={[0, 0.66, 0.135]}>
+          <boxGeometry args={[0.1, 0.036, 0.01]} />
+          <meshStandardMaterial
+            ref={rxLedMatRef}
+            color="#4A8B5C"
+            emissive="#4A8B5C"
+            emissiveIntensity={0}
+          />
+        </mesh>
+      </group>
+    </group>
+  );
+}
