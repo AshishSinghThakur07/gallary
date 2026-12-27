@@ -260,8 +260,6 @@ export function ManifestoSection({
                   </Suspense>
                 </PaperSceneFrame>
               </div>
-                </PaperSceneFrame>
-              </div>
             </aside>
 
             {/* RIGHT — Varied Catalogue Pillars */}
@@ -340,6 +338,8 @@ export function ManifestoSection({
               <div data-mf-reveal className="py-2 flex flex-col gap-4 border-l-2 border-red pl-6">
                 <span className="type-label text-slate-ink">{editorialInterlude.label}</span>
                 <p className="m-0 type-editorial-italic text-navy leading-[1.2] tracking-[-0.015em] text-[clamp(1.5rem,1.05rem+1.6vw,2.5rem)] max-w-[26ch]">
+                  {editorialInterlude.prefix}
+                  <span className="text-red">{editorialInterlude.emphasis}</span>
                   {editorialInterlude.prefix}
                   <span className="text-red">{editorialInterlude.emphasis}</span>
                 </p>
