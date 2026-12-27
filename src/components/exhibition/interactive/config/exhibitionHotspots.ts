@@ -158,3 +158,79 @@ export const EXHIBITION_HOTSPOTS: readonly ExhibitionHotspot[] = [
       'Coordinates input signals and prepares outgoing messages for transmission through the conceptual RF link.',
     localPosition: [-0.08, 0.94, 0.08],
   },
+  {
+    id: 'elec-tx',
+    themeId: 'electronics-communication',
+    label: 'Transmitter Antenna',
+    functionSummary: 'Wireless emission stage',
+    description:
+      'Illustrates conceptual directional wavefronts leaving the transmitting station toward a paired receiving node.',
+    localPosition: [0.88, 1.38, -0.2],
+  },
+  {
+    id: 'elec-rx',
+    themeId: 'electronics-communication',
+    label: 'Receiver Module',
+    functionSummary: 'Signal arrival node',
+    description:
+      'Detects the incoming conceptual link and illuminates its local confirmation indicator once transmission reaches the node.',
+    localPosition: [1.28, 0.78, 0.28],
+  },
+
+  // ZONE 05 — Civil Engineering (4)
+  {
+    id: 'civil-foundation',
+    themeId: 'civil-engineering',
+    label: 'Foundation & Abutments',
+    functionSummary: 'Ground load transfer',
+    description:
+      'Reinforced base blocks seat the bridge piers and end abutments cleanly, anchoring the structure against vertical loads.',
+    localPosition: [-0.56, 0.84, 0.14],
+  },
+  {
+    id: 'civil-pier',
+    themeId: 'civil-engineering',
+    label: 'Bridge Pier & Bearings',
+    functionSummary: 'Intermediate vertical support',
+    description:
+      'Transfers beam forces straight down to foundations through pier caps and compact steel bearing assemblies.',
+    localPosition: [-0.24, 0.94, 0.14],
+  },
+  {
+    id: 'civil-beam',
+    themeId: 'civil-engineering',
+    label: 'Structural Beams',
+    functionSummary: 'Longitudinal span framing',
+    description:
+      'Cross-braced girders carry deck loads across open spans into the intermediate piers and end abutments.',
+    localPosition: [0.02, 1.02, 0.16],
+  },
+  {
+    id: 'civil-deck',
+    themeId: 'civil-engineering',
+    label: 'Bridge Deck',
+    functionSummary: 'Elevated roadway surface',
+    description:
+      'Forms the continuous travel surface with paved asphalt and perimeter safety barriers; illustrative arrows show its load path.',
+    localPosition: [0.22, 1.1, 0.1],
+  },
+
+  // ZONE 06 — Biotechnology & Healthcare (4)
+  {
+    id: 'bio-turret',
+    themeId: 'biotechnology-healthcare',
+    label: 'Microscope Objective',
+    functionSummary: 'Rotating magnification turret',
+    description:
+      'Cycles cleanly between objective lens stops above the slide without contacting the specimen stage.',
+    localPosition: [-0.34, 1.08, 0.14],
+  },
+  {
+    id: 'bio-stage',
+    themeId: 'biotechnology-healthcare',
+    label: 'Specimen Stage',
+    functionSummary: 'Precision focal platform',
+    description:
+      'Supports glass sample slides and performs subtle vertical adjustments for optical focusing above the illumination lamp.',
+    localPosition: [-0.34, 0.95, 0.2],
+  },
