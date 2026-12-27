@@ -153,3 +153,75 @@ export function CivilStallBay({
               <boxGeometry args={[1.18, 0.045, 0.035]} />
             </mesh>
           ))}
+          {[-0.38, 0, 0.38].map((bx, i) => (
+            <mesh key={`b-${i}`} position={[bx, 0.24, 0]} material={materials.brushedAluminium}>
+              <boxGeometry args={[0.025, 0.028, 0.22]} />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Stage 04: Bridge Deck, Asphalt Road Surface & Safety Barriers */}
+        <group ref={deckRef}>
+          <mesh position={[0, 0.28, 0]} material={materials.concrete} castShadow={castShadow} receiveShadow>
+            <boxGeometry args={[1.26, 0.036, 0.38]} />
+          </mesh>
+          <mesh position={[0, 0.302, 0]} material={materials.charcoal}>
+            <boxGeometry args={[1.24, 0.008, 0.28]} />
+          </mesh>
+          {[-0.17, 0.17].map((sz, i) => (
+            <mesh key={`rail-${i}`} position={[0, 0.325, sz]} material={materials.ivoryPanel}>
+              <boxGeometry args={[1.24, 0.046, 0.018]} />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Stage 05: Illustrative Load Path Directional Arrows */}
+        <group ref={loadArrowsRef} visible={false}>
+          {[-0.22, 0, 0.22].map((lx, i) => (
+            <group key={i} position={[lx, 0, 0]}>
+              <mesh position={[0, 0.04, 0]} material={materials.signatureOrange}>
+                <cylinderGeometry args={[0.012, 0.012, 0.08, 10]} />
+              </mesh>
+              <mesh position={[0, -0.02, 0]} rotation={[Math.PI, 0, 0]} material={materials.signatureOrange}>
+                <coneGeometry args={[0.03, 0.05, 10]} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+
+        {/* Physical plinth label clarifying illustrative nature */}
+        <mesh position={[0, 0.012, 0.24]} rotation={[-Math.PI / 2 + 0.55, 0, 0]}>
+          <planeGeometry args={[0.72, 0.15]} />
+          <meshStandardMaterial map={plaqueTex} roughness={0.62} />
+        </mesh>
+      </group>
+
+      {/* Secondary Multi-Storey Building Structural Frame */}
+      <group position={[1.04, 0.08, -0.22]}>
+        <mesh position={[0, 0.04, 0]} material={materials.concrete} receiveShadow>
+          <boxGeometry args={[0.58, 0.08, 0.5]} />
+        </mesh>
+        {[0, 1, 2].map((level) => (
+          <group
+            key={level}
+            ref={(el) => {
+              floorRefs.current[level] = el;
+            }}
+            position={[0, 0.08 + level * 0.28, 0]}
+          >
+            {[-0.2, 0.2].map((cx) =>
+              [-0.16, 0.16].map((cz) => (
+                <mesh key={`${cx}-${cz}`} position={[cx, 0.14, cz]} material={materials.charcoal}>
+                  <boxGeometry args={[0.036, 0.28, 0.036]} />
+                </mesh>
+              )),
+            )}
+            <mesh position={[0, 0.28, 0]} material={materials.ivoryPanel} castShadow={castShadow}>
+              <boxGeometry args={[0.48, 0.036, 0.4]} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+    </group>
+  );
+}
