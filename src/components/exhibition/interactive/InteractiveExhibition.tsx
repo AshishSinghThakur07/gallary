@@ -339,3 +339,88 @@ export function InteractiveExhibition() {
             const isSelected = theme.id === activeTheme.id && !isOverview;
             return (
               <button
+                key={theme.id}
+                type="button"
+                role="tab"
+                id={`ie-tab-${theme.id}`}
+                aria-selected={isSelected}
+                aria-controls={`ie-panel-${theme.id}`}
+                aria-label={theme.accessibilityDescription}
+                onClick={() => handleSelectTheme(theme.id)}
+                className={cn(
+                  'group relative w-full flex items-center justify-between gap-3 py-4 px-3.5 text-left border-l-[3px] rounded-none cursor-pointer bg-transparent',
+                  'transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-orange focus-visible:-outline-offset-2',
+                  isSelected
+                    ? 'border-l-orange bg-ivory/80 text-navy'
+                    : 'border-l-transparent text-slate-ink hover:text-navy hover:bg-ivory/40',
+                )}
+              >
+                <span className="flex items-baseline gap-3.5 min-w-0">
+                  <span
+                    className={cn(
+                      'type-label type-tabular text-[0.75rem] shrink-0 transition-colors',
+                      isSelected ? 'text-orange font-bold' : 'text-slate-ink group-hover:text-navy',
+                    )}
+                  >
+                    {theme.code}
+                  </span>
+                  <span
+                    className={cn(
+                      'font-display leading-tight tracking-[-0.02em] text-[clamp(1.02rem,0.9rem+0.42vw,1.25rem)] transition-all duration-200',
+                      isSelected ? 'font-bold text-navy' : 'font-medium text-navy/75 group-hover:text-navy',
+                    )}
+                  >
+                    {theme.title}
+                  </span>
+                </span>
+                <ArrowRight
+                  size={15}
+                  aria-hidden="true"
+                  className={cn(
+                    'shrink-0 transition-transform duration-200',
+                    isSelected
+                      ? 'text-orange translate-x-0.5'
+                      : 'text-navy/25 group-hover:text-navy group-hover:translate-x-0.5',
+                  )}
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        {/* RIGHT COLUMN — Cinematic Viewport, Playback Bar, Component Inspector & Info */}
+        <div
+          role="tabpanel"
+          id={`ie-panel-${activeTheme.id}`}
+          aria-labelledby={`ie-tab-${activeTheme.id}`}
+          className="lg:col-span-8 flex flex-col gap-4 min-w-0"
+        >
+          {/* Cinematic 3D Viewport Frame (pan-y outside manual orbit keeps mobile scrolling free) */}
+          <div
+            ref={viewportRef}
+            className={cn(
+              'relative w-full h-[330px] sm:h-[400px] md:h-[440px] lg:h-auto lg:aspect-[16/10] lg:min-h-[480px] xl:min-h-[530px] overflow-hidden border border-navy/20 rounded-[2px]',
+              snapshot.isManualControl ? 'touch-none' : 'touch-pan-y',
+              isAnyFullscreen &&
+                'fixed inset-0 z-50 h-[100dvh] w-screen aspect-auto rounded-none border-0 p-[env(safe-area-inset-top)_env(safe-area-inset-right)_env(safe-area-inset-bottom)_env(safe-area-inset-left)]',
+            )}
+            style={{ backgroundColor: EXHIBITION_PALETTE.deepNavy }}
+          >
+            {canUseWebGL && isVisible ? (
+              <ExhibitionErrorBoundary
+                fallback={fallbackNode}
+                onError={(err) => controller.markError(err.message)}
+              >
+                <Suspense fallback={fallbackNode}>
+                  <ExhibitionCanvas
+                    profile={qualityProfile}
+                    activeThemeId={snapshot.activeThemeId}
+                    viewMode={snapshot.viewMode}
+                    cameraPreset={snapshot.cameraPreset}
+                    isDemoPlaying={snapshot.isDemoPlaying}
+                    isManualControl={snapshot.isManualControl}
+                    isTourActive={snapshot.isTourActive}
+                    zoomOffset={snapshot.zoomOffset}
+                    selectedHotspotId={snapshot.selectedHotspotId}
+                    hotspotFocusedId={snapshot.hotspotFocusedId}
+                    manualCommand={snapshot.manualCommand}
