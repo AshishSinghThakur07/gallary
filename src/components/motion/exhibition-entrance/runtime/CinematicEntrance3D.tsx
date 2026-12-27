@@ -137,7 +137,45 @@ export default function CinematicEntrance3D() {
           showPlatform
           platformStartCompleted
           showStalls
+          stallsStartCompleted
+          showExhibits
+          exhibitsStartCompleted
+          showRobotics
+          useCinematicLighting
+          lightingStartCompleted
+          useCinematicCamera
+          brandingSlot={brandingSlot}
+          transitionSlot={transitionSlot}
+          enableMasterTimeline={isMasterReadyToBuild}
+          onReady={handleCanvasReady}
+          onFailure={handleCanvasFailure}
+          onMasterStageChange={handleStageChange}
+          onMasterComplete={handleMasterComplete}
+          onMasterControllerReady={handleMasterReady}
+        />
+      </div>
+
+      <div
+        className={cn(
+          'absolute inset-0 pointer-events-none',
+          canvasConcealed && 'opacity-0',
+        )}
+        style={{ zIndex: TRANSITION_CONFIG.layers.branding }}
+      >
         <EntranceBranding showTagline onControllerReady={handleBrandingReady} />
+      </div>
+
+      {/* Thin real cinematic playback progress line (1.5px Signature Orange) */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-x-0 bottom-0 h-[2px] bg-ivory/10 pointer-events-none"
+        style={{ zIndex: TRANSITION_CONFIG.layers.controls }}
+      >
+        <div
+          ref={progressBarRef}
+          className="h-full w-full origin-left bg-orange will-change-transform"
+          style={{ transform: 'scaleX(0)' }}
+        />
       </div>
 
       {/* Mount EntranceTransition once brandingRefs are available so the timeline
