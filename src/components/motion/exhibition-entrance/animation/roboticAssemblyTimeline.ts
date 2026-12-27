@@ -6,7 +6,11 @@ import {
   type RoboticAssemblyState,
   type RobotJointPose,
 } from '../config/roboticsConfig';
-import { PICKUP_OBJECT_WORLD_POS, ROBOTIC_KEY_POSES } from '../utils/roboticKinematics';
+import {
+  PICKUP_OBJECT_WORLD_POS,
+  ROBOTIC_KEY_POSES,
+  type RoboticPoseKey,
+} from '../utils/roboticKinematics';
 
 export interface RoboticRigRefs {
   readonly baseRotationGroup: THREE.Group | null;
@@ -27,20 +31,22 @@ export interface RoboticAssemblyController {
   pause: () => void;
   reset: () => void;
   seek: (normalizedProgress: number) => void;
-  applyNamedPose: (pose: keyof typeof ROBOTIC_KEY_POSES) => void;
+  applyNamedPose: (pose: RoboticPoseKey) => void;
   completeImmediately: () => void;
   cancel: () => void;
   destroy: () => void;
 }
 
 /**
- * Deterministic, scrub-safe GSAP timeline driving the 10-pose industrial
- * robotic pick-and-place sequence.
+ * Deterministic, scrub-safe GSAP timeline driving the 10-second industrial
+ * robotic pick-and-place sequence (7.15s active mechanical choreography).
  *
- * Attachment strategy: instead of fragile reparenting callbacks that break
- * when scrubbing/skipping, the carried object smoothly tracks the gripper's
- * live world matrix during the `carried` phase and snaps cleanly to exact
- * pickup/destination coordinates before grip and after release.
+ * Attachment rules (strictly contact-accurate, zero teleportation):
+ * - `carried = 0`: CPU rests flush on PickupStation tray.
+ * - `carried = 1`: Engages ONLY at 100% completion of finger clamp (`grip` end),
+ *                  tracking `gripSocket`'s live world matrix continuously.
+ * - `carried = 2`: Releases cleanly at 100% completion of `place` descent,
+ *                  snapping flush onto Booth D PCB socket & activating LED.
  */
 export function createRoboticAssemblyTimeline(
   refs: RoboticRigRefs,
@@ -57,7 +63,7 @@ export function createRoboticAssemblyTimeline(
 
   const pose: RobotJointPose & { carried: number } = {
     ...ROBOTIC_KEY_POSES.ready,
-    carried: 0, // 0 = pickup tray, 1 = attached to gripper socket, 2 = installed on PCB
+    carried: 0,
   };
 
   let currentState: RoboticAssemblyState = 'READY';
@@ -88,7 +94,7 @@ export function createRoboticAssemblyTimeline(
       refs.rightFingerGroup.position.x = pose.gripperOpen;
     }
 
-    // Update world matrices once so gripSocket reports accurate world transform
+    // Update world matrices once so gripSocket reports accurate live transform
     refs.baseRotationGroup?.updateWorldMatrix(true, true);
 
     if (refs.placementObject) {
@@ -124,7 +130,7 @@ export function createRoboticAssemblyTimeline(
     },
   });
 
-  // POSE 02 — APPROACH PICKUP
+  // 1. APPROACH PICKUP (0.00–1.15s local | 1.00–2.15s global)
   tl.call(() => emitState('APPROACHING'), [], phases.approach.start)
     .to(
       pose,
@@ -135,47 +141,48 @@ export function createRoboticAssemblyTimeline(
       },
       phases.approach.start,
     )
-    // POSE 03 — ALIGN
-    .call(() => emitState('ALIGNING'), [], phases.align.start)
+    // 2. ALIGN PICKUP (1.15–1.70s local | 2.15–2.70s global)
+    .call(() => emitState('ALIGNING'), [], phases.alignPickup.start)
     .to(
       pose,
       {
         ...ROBOTIC_KEY_POSES.alignPickup,
-        duration: phases.align.duration,
+        duration: phases.alignPickup.duration,
         ease: 'power3.out',
       },
-      phases.align.start,
+      phases.alignPickup.start,
     )
-    // POSE 04 — GRIP (fingers close cleanly around CPU)
+    // 3. GRIP CPU — fingers close flush to exact 0.119; attach at 100% contact!
     .call(() => emitState('GRIPPING'), [], phases.grip.start)
     .to(
       pose,
       {
         gripperOpen: ROBOTIC_KEY_POSES.gripPickup.gripperOpen,
-        duration: phases.grip.duration,
-        ease: 'power2.out',
+        duration: phases.grip.duration * 0.78,
+        ease: 'power2.inOut',
       },
       phases.grip.start,
     )
-    .set(pose, { carried: 1 }, phases.grip.start + phases.grip.duration * 0.85)
-    // POSE 05 — LIFT
+    // Brief mechanical clamp hold before lift engages carry state
+    .set(pose, { carried: 1 }, phases.grip.start + phases.grip.duration)
+    // 4. LIFT CPU (2.25–2.90s local | 3.25–3.90s global)
     .call(() => emitState('HOLDING'), [], phases.lift.start)
     .to(
       pose,
       {
         ...ROBOTIC_KEY_POSES.liftPickup,
         duration: phases.lift.duration,
-        ease: 'power2.out',
+        ease: 'power2.inOut',
       },
       phases.lift.start,
     )
-    // POSE 06 — TRANSFER
+    // 5. TRANSFER CPU — smooth servo arc (2.90–4.20s local | 3.90–5.20s global)
     .call(() => emitState('TRANSFERRING'), [], phases.transfer.start)
     .to(
       pose,
       {
         ...ROBOTIC_KEY_POSES.transferMid,
-        duration: phases.transfer.duration * 0.45,
+        duration: phases.transfer.duration * 0.48,
         ease: 'sine.inOut',
       },
       phases.transfer.start,
@@ -184,12 +191,23 @@ export function createRoboticAssemblyTimeline(
       pose,
       {
         ...ROBOTIC_KEY_POSES.positionTarget,
-        duration: phases.transfer.duration * 0.55,
+        duration: phases.transfer.duration * 0.52,
         ease: 'power2.inOut',
       },
-      phases.transfer.start + phases.transfer.duration * 0.45,
+      phases.transfer.start + phases.transfer.duration * 0.48,
     )
-    // POSE 07 — POSITION / PLACE
+    // 6. ALIGN TARGET — short hover settle over Booth D PCB socket (4.20–4.65s)
+    .call(() => emitState('ALIGNING_TARGET'), [], phases.alignTarget.start)
+    .to(
+      pose,
+      {
+        ...ROBOTIC_KEY_POSES.positionTarget,
+        duration: phases.alignTarget.duration,
+        ease: 'sine.out',
+      },
+      phases.alignTarget.start,
+    )
+    // 7. PLACE CPU — slow precision descent (4.65–5.30s local | 5.65–6.30s global)
     .call(() => emitState('PLACING'), [], phases.place.start)
     .to(
       pose,
@@ -200,31 +218,45 @@ export function createRoboticAssemblyTimeline(
       },
       phases.place.start,
     )
-    // POSE 08 — RELEASE
+    // 8. RELEASE CPU — transfer ownership to PCB socket at 100% contact, then open
     .call(() => emitState('RELEASING'), [], phases.release.start)
     .set(pose, { carried: 2 }, phases.release.start)
     .to(
       pose,
       {
         gripperOpen: ROBOTIC_KEY_POSES.releaseTarget.gripperOpen,
-        duration: phases.release.duration,
+        duration: phases.release.duration * 0.85,
         ease: 'power2.out',
       },
       phases.release.start,
     )
-    // POSE 09–10 — RETRACT & REST
+    // 9. RETRACT (5.65–6.45s local | 6.65–7.45s global)
     .call(() => emitState('RETRACTING'), [], phases.retract.start)
     .to(
       pose,
       {
-        ...ROBOTIC_KEY_POSES.rest,
+        ...ROBOTIC_KEY_POSES.retractTarget,
         duration: phases.retract.duration,
         ease: 'power2.inOut',
       },
       phases.retract.start,
+    )
+    // 10. RETURN TO REST (6.45–7.15s local | 7.45–8.15s global)
+    .call(() => emitState('RETURNING'), [], phases.returnRest.start)
+    .to(
+      pose,
+      {
+        ...ROBOTIC_KEY_POSES.rest,
+        duration: phases.returnRest.duration,
+        ease: 'power2.inOut',
+      },
+      phases.returnRest.start,
     );
 
-  // Initialize cleanly at READY pose with CPU on pickup tray
+  // Pad timeline cleanly to exact 7.15s active window
+  tl.set({}, {}, ROBOTICS_TIMING.stageDurationSec);
+
+  // Initialize cleanly at READY pose with CPU flush on pickup tray
   syncRig();
 
   return {
