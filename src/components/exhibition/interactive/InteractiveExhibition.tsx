@@ -424,3 +424,88 @@ export function InteractiveExhibition() {
                     selectedHotspotId={snapshot.selectedHotspotId}
                     hotspotFocusedId={snapshot.hotspotFocusedId}
                     manualCommand={snapshot.manualCommand}
+                    reducedMotion={prefersReducedMotion}
+                    demoTimeRef={demoTimeRef}
+                    onSelectTheme={handleSelectTheme}
+                    onSelectHotspot={(id) => controller.selectHotspot(id)}
+                    onManualInteract={() => setShowManualHint(false)}
+                    onTransitionComplete={handleTransitionComplete}
+                    onSceneReady={handleSceneReady}
+                    onContextLost={() => {
+                      setContextLost(true);
+                      controller.markFallback('WebGL context lost — showing schematic preview');
+                    }}
+                    onContextRestored={() => {
+                      setContextLost(false);
+                      controller.markReady();
+                    }}
+                  />
+                </Suspense>
+              </ExhibitionErrorBoundary>
+            ) : (
+              fallbackNode
+            )}
+
+            {/* Top-left active zone badge */}
+            <div className="pointer-events-none absolute top-3.5 left-3.5 sm:top-4 sm:left-4 z-10 flex flex-col gap-0.5 px-3 py-2 bg-[#101827]/78 border border-ivory/20 rounded-[2px] backdrop-blur-sm">
+              <span className="type-label type-tabular text-[0.625rem] tracking-[0.16em] text-orange">
+                {isOverview
+                  ? snapshot.isTourActive
+                    ? 'GUIDED TOUR'
+                    : 'EXHIBITION HALL'
+                  : `${activeTheme.signage.zoneLabel} / 07`}
+              </span>
+              <span className="font-display font-semibold text-ivory text-[0.8125rem] sm:text-[0.875rem] leading-tight uppercase tracking-[0.04em]">
+                {isOverview ? 'ALL 7 DISCIPLINES' : activeTheme.title}
+              </span>
+            </div>
+
+            {/* Top-right real working controls */}
+            <ExhibitionControls
+              isOverview={isOverview}
+              isFullscreen={isAnyFullscreen}
+              isTourActive={snapshot.isTourActive}
+              canUseWebGL={canUseWebGL}
+              tourDurationSec={tourEstimate.totalDurationSec}
+              onToggleOverview={handleToggleOverview}
+              onToggleFullscreen={() => void handleToggleFullscreen()}
+              onToggleTour={handleToggleTour}
+              className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10"
+            />
+
+            {/* Guided Tour Opening Overlay */}
+            {snapshot.isTourActive && snapshot.tourStage === 'opening' && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-14 z-10 flex justify-center px-4">
+                <div className="px-4 py-2 bg-[#101827]/85 border border-ivory/25 rounded-[2px] text-center backdrop-blur-sm">
+                  <p className="m-0 font-display font-bold text-ivory text-[0.875rem] sm:text-[1.0625rem] tracking-[0.12em]">
+                    SEVEN DISCIPLINES. <span className="text-orange">ONE</span> FUTURE.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Guided Tour Completion CTA Overlay */}
+            {!snapshot.isTourActive && snapshot.tourStage === 'completed' && isOverview && (
+              <div className="absolute inset-x-0 bottom-14 z-10 flex justify-center px-4">
+                <div className="flex flex-wrap items-center gap-2.5 px-4 py-2.5 bg-[#101827]/90 border border-ivory/25 rounded-[2px] backdrop-blur-sm">
+                  <span className="type-label text-[0.6875rem] tracking-[0.12em] text-ivory">
+                    Tour Complete — {EXHIBITION_BRAND.eventName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => controller.startTour()}
+                    className="px-2.5 py-1 bg-orange text-navy type-label text-[0.6875rem] font-bold border-0 rounded-[2px] cursor-pointer"
+                  >
+                    Replay Tour
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => controller.selectTheme(EXHIBITION_THEMES[0].id)}
+                    className="px-2.5 py-1 bg-transparent text-ivory border border-ivory/35 type-label text-[0.6875rem] rounded-[2px] cursor-pointer hover:border-ivory"
+                  >
+                    Explore Individually
+                  </button>
+                </div>
+              </div>
+            )}
+
