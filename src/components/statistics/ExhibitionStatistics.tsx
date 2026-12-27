@@ -2,29 +2,26 @@ import { useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { Pause, Play, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import { Container, EditorialLabel } from '@/components';
 import { STATISTICS_CONTENT } from '@/config/statistics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { GSAP_EASE } from '@/lib/motion';
-import { cn } from '@/lib/cn';
 import { AnimatedDivider } from './AnimatedDivider';
 import { ShowcaseScaleGrid } from './ShowcaseScaleGrid';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
- * 03 / SHOWCASE SCALE — Single-viewport dynamic editorial statistics experience.
+ * 03 / SHOWCASE SCALE — Asymmetric Swiss editorial statistics deck.
  *
- * Fits the chapter header, animated hairline, interactive instrument spotlight,
- * 6-metric selector matrix, and live zone breakdown comfortably on one desktop
- * screen while remaining naturally stacked on tablet and mobile viewports.
+ * Displays all five verified exhibition instruments simultaneously on one page
+ * so visitors can read every count, description, and destination without clicking.
  */
 export function ExhibitionStatistics() {
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
 
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [replayCount, setReplayCount] = useState(0);
 
   useGSAP(
@@ -80,15 +77,18 @@ export function ExhibitionStatistics() {
       id="in-numbers"
       data-surface="ivory"
       aria-labelledby="in-numbers-heading"
-      className="w-full bg-ivory text-navy surface-paper border-b border-ivory-rule overflow-x-clip py-10 md:py-12 lg:py-6 xl:py-8 lg:min-h-[calc(100svh-var(--header-height-desktop-scrolled))] lg:flex lg:flex-col lg:justify-center"
+      className="w-full bg-ivory text-navy surface-paper border-b border-ivory-rule overflow-x-clip py-10 md:py-12"
     >
       <Container>
-        {/* COMPACT EDITORIAL HEADER ROW */}
-        <div className="editorial-grid items-end gap-y-3 pb-3.5 md:pb-4 xl:pb-5">
-          <div className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-2 min-w-0">
+        {/* COMPACT HEADER ROW */}
+        <div className="flex flex-col gap-3 pb-6">
+          <div className="flex items-center justify-between gap-4">
             <div data-stat-meta>
-              <EditorialLabel variant="asterisk">
-                {chapter.index} / {chapter.label}
+              <EditorialLabel variant="asterisk">{chapter.eyebrow}</EditorialLabel>
+            </div>
+            <span data-stat-meta className="type-label type-tabular text-slate-ink tracking-[0.16em]">
+              {chapter.institutionTag}
+            </span>
               </EditorialLabel>
             </div>
 
