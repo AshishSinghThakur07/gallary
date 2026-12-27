@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Pause, Play, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import {
   Container,
   ImageCaption,
@@ -19,7 +19,6 @@ import { MANIFESTO_CONTENT } from '@/config/manifesto';
 import { STATISTICS_CONTENT } from '@/config/statistics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { GSAP_EASE } from '@/lib/motion';
-import { cn } from '@/lib/cn';
 import { ShowcaseScaleGrid } from '../statistics/ShowcaseScaleGrid';
 
 const MiniatureModelStage = lazy(() =>
@@ -52,7 +51,6 @@ export function ManifestoSection({
   const curiosityImgRef = useRef<HTMLImageElement>(null);
   const [curiosityImgError, setCuriosityImgError] = useState(false);
   const [creativityImgError, setCreativityImgError] = useState(false);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [replayCount, setReplayCount] = useState(0);
 
   useEffect(() => {
@@ -99,6 +97,8 @@ export function ManifestoSection({
 
     const mm = gsap.matchMedia();
     if (curiosityFrameRef.current && curiosityImgRef.current && !curiosityImgError) {
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
         gsap.fromTo(
           curiosityImgRef.current,
