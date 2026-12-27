@@ -24,8 +24,8 @@ export interface EntranceGateSignProps {
   depth?: number;
 }
 
-const EXTRUSION_OFFSETS_HIGH = [0.005, 0.009, 0.013, 0.017] as const;
-const EXTRUSION_OFFSETS_BALANCED = [0.007, 0.014] as const;
+const EXTRUSION_OFFSETS_HIGH = [0.004, 0.008] as const;
+const EXTRUSION_OFFSETS_BALANCED = [0.005] as const;
 
 /**
  * Physical architectural entrance gate fascia displaying raised 3D extruded
@@ -54,15 +54,15 @@ export function EntranceGateSign({
   );
 
   const colorTex = useMemo(
-    () => acquireSignageTexture('gate-wordmark-color', 2048, 256, drawGateWordmarkColor),
+    () => acquireSignageTexture('gate-wordmark-color', 2560, 320, drawGateWordmarkColor, { anisotropy: 16 }),
     [],
   );
   const sideTex = useMemo(
-    () => acquireSignageTexture('gate-wordmark-side', 2048, 256, drawGateWordmarkSide),
+    () => acquireSignageTexture('gate-wordmark-side', 2560, 320, drawGateWordmarkSide, { anisotropy: 16 }),
     [],
   );
   const shadowTex = useMemo(
-    () => acquireSignageTexture('gate-wordmark-shadow', 2048, 256, drawGateWordmarkShadow),
+    () => acquireSignageTexture('gate-wordmark-shadow', 2048, 256, drawGateWordmarkShadow, { anisotropy: 8 }),
     [],
   );
 
@@ -85,7 +85,7 @@ export function EntranceGateSign({
     : isLow
       ? ([] as const)
       : EXTRUSION_OFFSETS_BALANCED;
-  const topLetterZ = frontZ + (isLow ? 0.008 : 0.021);
+  const topLetterZ = frontZ + (isLow ? 0.006 : 0.012);
 
   return (
     <group name="EntranceGateFasciaSign" position={[0, centerY, 0]}>
@@ -147,7 +147,7 @@ export function EntranceGateSign({
         />
       </mesh>
 
-      {/* Stacked physical extrusion side slices creating genuine 3D relief */}
+      {/* Subtle physical extrusion backing slices (tight offsets eliminate jagged fringe) */}
       {sideOffsets.map((zOff, idx) => (
         <mesh
           key={`extrude-${idx}`}
@@ -157,21 +157,30 @@ export function EntranceGateSign({
           <planeGeometry args={[width - 0.02, height - 0.02]} />
           <meshStandardMaterial
             map={sideTex}
-            alphaTest={0.45}
-            roughness={0.54}
-            metalness={0.36}
+            transparent
+            opacity={0.92}
+            depthWrite={false}
+            roughness={0.56}
+            metalness={0.28}
+            polygonOffset
+            polygonOffsetFactor={-1}
+            polygonOffsetUnits={-1}
           />
         </mesh>
       ))}
 
-      {/* Crisp front face: RRGI EXHIBITION (navy) + 2026 (signature orange) */}
+      {/* Anti-aliased crisp front letter face (eliminates 1-bit alphaTest aliasing) */}
       <mesh name="GateWordmarkFrontFace" position={[0, 0, topLetterZ]}>
         <planeGeometry args={[width - 0.02, height - 0.02]} />
         <meshStandardMaterial
           map={colorTex}
-          alphaTest={0.45}
-          roughness={0.36}
-          metalness={0.14}
+          transparent
+          depthWrite={false}
+          roughness={0.42}
+          metalness={0.12}
+          polygonOffset
+          polygonOffsetFactor={-2}
+          polygonOffsetUnits={-2}
         />
       </mesh>
 
@@ -202,15 +211,6 @@ export function EntranceGateSign({
         </mesh>
       )}
     </group>
-  );
-}
-
-export interface PillarBrandPlateProps {
-  side: 'left' | 'right';
-  columnX: number;
-  columnDepth: number;
-  centerY: number;
-}
 
 /**
  * Mounted vertical identification plates on both navy entrance pillars:
