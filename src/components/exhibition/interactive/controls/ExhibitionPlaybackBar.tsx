@@ -233,3 +233,81 @@ export function ExhibitionPlaybackBar({
             <>
               <button
                 type="button"
+                onClick={() => controller.rotateManual('left')}
+                aria-label="Rotate left"
+                title="Rotate left"
+                className={btnCls}
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => controller.rotateManual('right')}
+                aria-label="Rotate right"
+                title="Rotate right"
+                className={btnCls}
+              >
+                <RotateCw size={13} aria-hidden="true" />
+              </button>
+            </>
+          )}
+
+          <button
+            type="button"
+            disabled={!canUseWebGL || (!snapshot.isManualControl && snapshot.zoomOffset <= -1.6)}
+            onClick={() => controller.zoomOut()}
+            aria-label="Zoom out"
+            title="Zoom out"
+            className={btnCls}
+          >
+            <ZoomOut size={14} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            disabled={!canUseWebGL || (!snapshot.isManualControl && snapshot.zoomOffset >= 1.6)}
+            onClick={() => controller.zoomIn()}
+            aria-label="Zoom in"
+            title="Zoom in"
+            className={btnCls}
+          >
+            <ZoomIn size={14} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            disabled={!canUseWebGL}
+            onClick={() => controller.resetCamera()}
+            aria-label="Reset camera view"
+            title="Reset view"
+            className={btnCls}
+          >
+            <Undo2 size={14} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            disabled={!canUseWebGL}
+            aria-pressed={snapshot.isManualControl}
+            onClick={() =>
+              snapshot.isManualControl
+                ? controller.disableManualMode()
+                : controller.enableManualMode()
+            }
+            className={cn(
+              'inline-flex items-center gap-1.5 min-h-[38px] px-3 border rounded-[2px] type-label text-[0.6875rem] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2 disabled:opacity-40',
+              snapshot.isManualControl
+                ? 'bg-orange text-navy border-orange font-bold'
+                : 'bg-white text-navy border-navy/25 hover:border-navy hover:bg-ivory',
+            )}
+          >
+            <Compass size={13} aria-hidden="true" />
+            <span>
+              {snapshot.isManualControl ? 'Cinematic View' : 'Explore in 3D'}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
