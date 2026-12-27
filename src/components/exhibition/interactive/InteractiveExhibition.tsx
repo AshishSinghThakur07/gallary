@@ -254,3 +254,88 @@ export function InteractiveExhibition() {
       }
     />
   );
+
+  return (
+    <div
+      ref={sectionRef}
+      tabIndex={-1}
+      onKeyDown={handleSectionKeyDown}
+      className="flex flex-col gap-8 lg:gap-10 outline-none"
+    >
+      {/* Screen-reader polite announcer (meaningful state transitions only — never per-frame time) */}
+      <span className="sr-only" aria-live="polite" aria-atomic="true">
+        {snapshot.statusMessage}
+      </span>
+
+      {/* SECTION HEADER */}
+      <div className="editorial-grid items-end gap-y-5 pb-8 lg:pb-10 border-b border-navy/20">
+        <div className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-4 min-w-0">
+          <SectionChapter index="03" label={EXHIBITION_BRAND.eyebrow} />
+          <h2
+            id="explore-exhibition-heading"
+            className="m-0 font-display font-semibold text-navy leading-[0.98] tracking-[-0.032em] text-[clamp(2.25rem,1.1rem+4vw,5.25rem)]"
+          >
+            {EXHIBITION_BRAND.heading.line1}{' '}
+            <span className="type-editorial-italic font-normal text-red tracking-[-0.02em]">
+              {EXHIBITION_BRAND.heading.line2Emphasis}
+            </span>
+            {EXHIBITION_BRAND.heading.line2Rest}
+          </h2>
+        </div>
+
+        <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-2 lg:items-end lg:text-right">
+          <p className="type-body text-slate-ink max-w-sm lg:ml-auto m-0">
+            {EXHIBITION_BRAND.description}
+          </p>
+        </div>
+      </div>
+
+      {/* MOBILE / TABLET HORIZONTAL THEME NAVIGATION */}
+      <div
+        ref={mobileListRef}
+        role="tablist"
+        aria-label="Engineering exhibition disciplines"
+        onKeyDown={handleTabKeyDown}
+        className="flex lg:hidden gap-2 overflow-x-auto pb-4 border-b border-ivory-rule -mx-[var(--grid-margin)] px-[var(--grid-margin)] snap-x snap-mandatory"
+      >
+        {EXHIBITION_THEMES.map((theme) => {
+          const isSelected = theme.id === activeTheme.id && !isOverview;
+          return (
+            <button
+              key={theme.id}
+              type="button"
+              role="tab"
+              data-theme-pill={theme.id}
+              aria-selected={isSelected}
+              onClick={() => handleSelectTheme(theme.id)}
+              className={cn(
+                'shrink-0 snap-center min-h-[44px] inline-flex items-center gap-2 px-4 py-2 border rounded-[2px] type-label type-tabular cursor-pointer whitespace-nowrap transition-colors duration-200',
+                'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
+                isSelected
+                  ? 'bg-navy text-ivory border-navy font-bold'
+                  : 'bg-ivory text-navy border-navy/20 hover:border-navy',
+              )}
+            >
+              <span className={isSelected ? 'text-orange' : 'text-red'}>
+                {theme.code}
+              </span>
+              <span>{theme.title}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* MAIN TWO-COLUMN INTERACTIVE GALLERY (≈ 33% nav / 67% viewport) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* LEFT COLUMN — Desktop Seven-Discipline Navigation */}
+        <div
+          role="tablist"
+          aria-label="Engineering exhibition disciplines directory"
+          aria-orientation="vertical"
+          onKeyDown={handleTabKeyDown}
+          className="hidden lg:flex lg:col-span-4 flex-col divide-y divide-ivory-rule border-y border-navy/20"
+        >
+          {EXHIBITION_THEMES.map((theme) => {
+            const isSelected = theme.id === activeTheme.id && !isOverview;
+            return (
+              <button
