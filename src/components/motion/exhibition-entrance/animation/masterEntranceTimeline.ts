@@ -1,9 +1,12 @@
 import gsap from 'gsap';
+import { ROBOTICS_TIMING } from '../config/roboticsConfig';
 import {
   MASTER_TIMELINE_CONFIG,
   type MasterStageName,
 } from '../config/timelineConfig';
 import { TIMELINE_LABELS } from './timelineLabels';
+
+export type ExperienceMode = 'construction' | 'cinematic10s';
 
 export interface StageControllerSlot {
   play?: (timeScale?: number) => void;
@@ -53,12 +56,14 @@ export interface MasterEntranceController {
 export function createMasterEntranceTimeline(
   stages: MasterTimelineStages,
   options: {
+    experienceMode?: ExperienceMode;
     onStageChange?: (stage: MasterStageName) => void;
     onComplete?: () => void;
     invalidate?: () => void;
   } = {},
 ): MasterEntranceController {
   const { slots } = MASTER_TIMELINE_CONFIG;
+  const isCinematic10s = options.experienceMode === 'cinematic10s';
   let lastStage: MasterStageName = 'IDLE';
 
   const emitStage = (next: MasterStageName) => {
@@ -69,37 +74,53 @@ export function createMasterEntranceTimeline(
   };
 
   const progressState = {
-    blueprint: 0,
-    platform: 0,
-    stalls: 0,
-    exhibits: 0,
+    blueprint: isCinematic10s ? 1 : 0,
+    platform: isCinematic10s ? 1 : 0,
+    stalls: isCinematic10s ? 1 : 0,
+    exhibits: isCinematic10s ? 1 : 0,
     robotics: 0,
-    lighting: 0,
+    lighting: isCinematic10s ? 1 : 0,
   };
 
   const syncAll = () => {
-    stages.blueprint?.seek(progressState.blueprint);
-    stages.platform?.seek(progressState.platform);
-    stages.stalls?.seek(progressState.stalls);
-    stages.exhibits?.seek(progressState.exhibits);
+    if (!isCinematic10s) {
+      stages.blueprint?.seek(progressState.blueprint);
+      stages.platform?.seek(progressState.platform);
+      stages.stalls?.seek(progressState.stalls);
+      stages.exhibits?.seek(progressState.exhibits);
+      stages.lighting?.seek(progressState.lighting);
+    }
     stages.robotics?.seek(progressState.robotics);
-    stages.lighting?.seek(progressState.lighting);
     options.invalidate?.();
   };
 
   const resetState = () => {
-    progressState.blueprint = 0;
-    progressState.platform = 0;
-    progressState.stalls = 0;
-    progressState.exhibits = 0;
+    if (isCinematic10s) {
+      progressState.blueprint = 1;
+      progressState.platform = 1;
+      progressState.stalls = 1;
+      progressState.exhibits = 1;
+      progressState.lighting = 1;
+      stages.blueprint?.fadeForPlatformHandoff?.(0.01);
+      stages.platform?.completeImmediately();
+      stages.stalls?.completeImmediately();
+      stages.exhibits?.completeImmediately();
+      stages.lighting?.completeImmediately();
+    } else {
+      progressState.blueprint = 0;
+      progressState.platform = 0;
+      progressState.stalls = 0;
+      progressState.exhibits = 0;
+      progressState.lighting = 0;
+      stages.blueprint?.reset();
+      stages.platform?.reset();
+      stages.stalls?.reset();
+      stages.exhibits?.reset();
+      stages.lighting?.reset();
+    }
     progressState.robotics = 0;
-    progressState.lighting = 0;
-    stages.blueprint?.reset();
-    stages.platform?.reset();
-    stages.stalls?.reset();
-    stages.exhibits?.reset();
     stages.robotics?.reset();
-    stages.lighting?.reset();
+    stages.cameraSlot?.progress(0);
     stages.brandingSlot?.progress(0);
     stages.transitionSlot?.progress(0);
     emitStage('IDLE');
@@ -120,6 +141,7 @@ export function createMasterEntranceTimeline(
     stages.exhibits?.completeImmediately();
     stages.robotics?.completeImmediately();
     stages.lighting?.completeImmediately();
+    stages.cameraSlot?.progress(1);
     stages.brandingSlot?.progress(1);
     stages.transitionSlot?.progress(1);
     emitStage('COMPLETED');
@@ -135,7 +157,7 @@ export function createMasterEntranceTimeline(
     },
   });
 
-  // Authoritative named labels
+  // Authoritative named labels (robot phases derived directly from ROBOTICS_TIMING)
   tl.addLabel(TIMELINE_LABELS.entranceStart, 0);
   tl.addLabel(TIMELINE_LABELS.blueprintStart, slots.blueprint.start);
   tl.addLabel(TIMELINE_LABELS.blueprintComplete, slots.blueprint.start + slots.blueprint.duration);
@@ -144,9 +166,9 @@ export function createMasterEntranceTimeline(
   tl.addLabel(TIMELINE_LABELS.stallsStart, slots.stalls.start);
   tl.addLabel(TIMELINE_LABELS.stallsComplete, slots.stalls.start + slots.stalls.duration);
   tl.addLabel(TIMELINE_LABELS.robotApproach, slots.robotics.start);
-  tl.addLabel(TIMELINE_LABELS.robotGrip, slots.robotics.start + 0.42);
-  tl.addLabel(TIMELINE_LABELS.robotTransfer, slots.robotics.start + 0.66);
-  tl.addLabel(TIMELINE_LABELS.robotRelease, slots.robotics.start + 1.04);
+  tl.addLabel(TIMELINE_LABELS.robotGrip, slots.robotics.start + ROBOTICS_TIMING.phases.grip.start);
+  tl.addLabel(TIMELINE_LABELS.robotTransfer, slots.robotics.start + ROBOTICS_TIMING.phases.transfer.start);
+  tl.addLabel(TIMELINE_LABELS.robotRelease, slots.robotics.start + ROBOTICS_TIMING.phases.release.start);
   tl.addLabel(TIMELINE_LABELS.robotComplete, slots.robotics.start + slots.robotics.duration);
   tl.addLabel(TIMELINE_LABELS.exhibitsStart, slots.exhibits.start);
   tl.addLabel(TIMELINE_LABELS.exhibitsComplete, slots.exhibits.start + slots.exhibits.duration);
@@ -158,49 +180,58 @@ export function createMasterEntranceTimeline(
   tl.addLabel(TIMELINE_LABELS.transitionComplete, slots.transition.start + slots.transition.duration);
   tl.addLabel(TIMELINE_LABELS.entranceComplete, MASTER_TIMELINE_CONFIG.totalDurationSec);
 
-  // Stage tweens driving normalized progress [0..1] on each child controller
-  tl.call(() => emitStage('BLUEPRINT'), [], slots.blueprint.start)
-    .to(
-      progressState,
-      { blueprint: 1, duration: slots.blueprint.duration, ease: 'none' },
-      slots.blueprint.start,
-    )
-    .call(() => emitStage('PLATFORM'), [], slots.platform.start)
-    .call(
-      () => {
-        stages.blueprint?.fadeForPlatformHandoff?.(0.32);
-      },
-      [],
-      slots.platform.start,
-    )
-    .to(
-      progressState,
-      { platform: 1, duration: slots.platform.duration, ease: 'none' },
-      slots.platform.start,
-    )
-    .call(() => emitStage('STALLS'), [], slots.stalls.start)
-    .to(
-      progressState,
-      { stalls: 1, duration: slots.stalls.duration, ease: 'none' },
-      slots.stalls.start,
-    )
-    .to(
+  if (isCinematic10s) {
+    // Hall starts fully constructed & lit at t = 0.00s; animate robotics hero sequence only.
+    tl.call(() => emitStage('ROBOTICS'), [], slots.robotics.start).to(
       progressState,
       { robotics: 1, duration: slots.robotics.duration, ease: 'none' },
       slots.robotics.start,
-    )
-    .call(() => emitStage('EXHIBITS'), [], slots.exhibits.start)
-    .to(
-      progressState,
-      { exhibits: 1, duration: slots.exhibits.duration, ease: 'none' },
-      slots.exhibits.start,
-    )
-    .call(() => emitStage('LIGHTING'), [], slots.lighting.start)
-    .to(
-      progressState,
-      { lighting: 1, duration: slots.lighting.duration, ease: 'none' },
-      slots.lighting.start,
     );
+  } else {
+    // Legacy construction mode preserved for dev inspector comparisons
+    tl.call(() => emitStage('BLUEPRINT'), [], slots.blueprint.start)
+      .to(
+        progressState,
+        { blueprint: 1, duration: slots.blueprint.duration, ease: 'none' },
+        slots.blueprint.start,
+      )
+      .call(() => emitStage('PLATFORM'), [], slots.platform.start)
+      .call(
+        () => {
+          stages.blueprint?.fadeForPlatformHandoff?.(0.32);
+        },
+        [],
+        slots.platform.start,
+      )
+      .to(
+        progressState,
+        { platform: 1, duration: slots.platform.duration, ease: 'none' },
+        slots.platform.start,
+      )
+      .call(() => emitStage('STALLS'), [], slots.stalls.start)
+      .to(
+        progressState,
+        { stalls: 1, duration: slots.stalls.duration, ease: 'none' },
+        slots.stalls.start,
+      )
+      .to(
+        progressState,
+        { robotics: 1, duration: slots.robotics.duration, ease: 'none' },
+        slots.robotics.start,
+      )
+      .call(() => emitStage('EXHIBITS'), [], slots.exhibits.start)
+      .to(
+        progressState,
+        { exhibits: 1, duration: slots.exhibits.duration, ease: 'none' },
+        slots.exhibits.start,
+      )
+      .call(() => emitStage('LIGHTING'), [], slots.lighting.start)
+      .to(
+        progressState,
+        { lighting: 1, duration: slots.lighting.duration, ease: 'none' },
+        slots.lighting.start,
+      );
+  }
 
   // Optional future extension slots (AN-11 camera, AN-12 branding, AN-13 transition)
   if (stages.cameraSlot) {
