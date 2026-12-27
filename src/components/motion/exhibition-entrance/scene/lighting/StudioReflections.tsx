@@ -6,9 +6,9 @@ export interface StudioReflectionsProps {
 }
 
 /**
- * Procedural studio softbox reflections & grounded plinth contact shadows.
- * Zero external HDRI downloads — baked once on GPU (`frames={1}`) for crisp
- * machined metal, brushed aluminum, and satin-orange clearcoat highlights.
+ * Refined procedural studio softbox reflections & grounded plinth contact shadows.
+ * Zero external HDRI downloads — calibrated so matte ivory retains detail while
+ * anodized metal & clearcoat orange catch crisp architectural bevel highlights.
  */
 export function StudioReflections({ tier }: StudioReflectionsProps) {
   if (tier === 'LOW' || tier === 'SVG' || tier === 'STATIC') {
@@ -22,41 +22,41 @@ export function StudioReflections({ tier }: StudioReflectionsProps) {
       <Environment
         resolution={isHigh ? 256 : 128}
         frames={1}
-        environmentIntensity={isHigh ? 0.78 : 0.62}
+        environmentIntensity={isHigh ? 0.56 : 0.44}
       >
-        {/* Overhead architectural softbox */}
+        {/* Broad overhead softbox diffuser */}
         <Lightformer
           form="rect"
-          intensity={2.4}
-          color="#FFF9F0"
+          intensity={1.75}
+          color="#F7F5F0"
           position={[0, 12, 0]}
           rotation={[Math.PI / 2, 0, 0]}
           scale={[18, 12, 1]}
         />
-        {/* Warm key strip for crisp aluminum bevels */}
+        {/* Warm side key strip shaping brushed aluminum & beveled ivory */}
         <Lightformer
           form="rect"
-          intensity={1.9}
-          color="#FFF2DF"
+          intensity={1.45}
+          color="#FFF0DA"
           position={[11, 6, 9]}
           rotation={[0, -Math.PI / 4, 0]}
           scale={[8, 4, 1]}
         />
-        {/* Cool architectural rim strip separating robot & booths from Deep Navy */}
+        {/* Cool architectural rim strip separating dark navy structures from slate backdrop */}
         <Lightformer
           form="rect"
-          intensity={1.65}
-          color="#CFE0FA"
-          position={[-10, 5, -9]}
+          intensity={1.6}
+          color="#C9DAF2"
+          position={[-10, 5.5, -9]}
           rotation={[0, (Math.PI * 3) / 4, 0]}
-          scale={[10, 4, 1]}
+          scale={[11, 4.5, 1]}
         />
-        {/* Subtle warm-orange floor accent bounce */}
-        <Lightformer
-          form="ring"
-          intensity={0.55}
-          color="#FF8500"
-          position={[0, 2, 7]}
+      </Environment>
+
+      {/* Soft grounded ambient contact shadow anchored tightly under plinth & workstation */}
+      <ContactShadows
+        position={[0, 0.008, 0]}
+        opacity={isHigh ? 0.48 : 0.34}
           rotation={[0, 0, 0]}
           scale={5}
         />
