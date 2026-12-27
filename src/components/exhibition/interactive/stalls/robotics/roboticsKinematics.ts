@@ -64,3 +64,71 @@ export function solveInteractiveRobotIK(
   let cr = r;
   let cy = wy;
 
+  if (d > maxReach) {
+    const s = maxReach / d;
+    cr *= s;
+    cy *= s;
+    d = maxReach;
+    clamped = true;
+  } else if (d < minReach) {
+    const s = minReach / Math.max(0.001, d);
+    cr *= s;
+    cy *= s;
+    d = minReach;
+    clamped = true;
+  }
+
+  const cosElbow = Math.max(-1, Math.min(1, (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2)));
+  const elbowAngle = -Math.acos(cosElbow); // elbow-up negative bend
+  const k1 = L1 + L2 * Math.cos(elbowAngle);
+  const k2 = L2 * Math.sin(elbowAngle);
+  const thetaFromX = Math.atan2(cy, cr) - Math.atan2(k2, k1);
+
+  // Convert from +X=0 to +Y=0 Z-rotation convention
+  const shoulderPitch = thetaFromX - Math.PI / 2;
+  const elbowPitch = elbowAngle;
+  const wristPitch = -(shoulderPitch + elbowPitch) - Math.PI;
+
+  return { baseYaw, shoulderPitch, elbowPitch, wristPitch, clamped };
+}
+
+/** Computes exact deterministic pose & carried object attachment at timestamp `tSec` (0..10s). */
+export function evaluateRoboticsDemo(tSec: number): RobotPoseResult {
+  const t = Math.max(0, Math.min(10, tSec));
+  const { restTip, pickupPos, placementPos, gripperOpenSpread, gripperClosedSpread } =
+    INTERACTIVE_ROBOT;
+
+  const hoverPickup: readonly [number, number, number] = [pickupPos[0], pickupPos[1] + 0.22, pickupPos[2]];
+  const hoverPlace: readonly [number, number, number] = [placementPos[0], placementPos[1] + 0.24, placementPos[2]];
+  const transferApex: readonly [number, number, number] = [
+    (pickupPos[0] + placementPos[0]) / 2,
+    Math.max(hoverPickup[1], hoverPlace[1]) + 0.14,
+    (pickupPos[2] + placementPos[2]) / 2,
+  ];
+
+  let tip: [number, number, number];
+  let gripperSpread: number = gripperOpenSpread;
+  let attachment: RobotPoseResult['attachment'] = 'at-pickup';
+
+  if (t < 1.3) {
+    tip = [...restTip];
+  } else if (t < 2.4) {
+    const u = easeInOutCubic(range01(t, 1.3, 2.4));
+    tip = [
+      lerp(restTip[0], hoverPickup[0], u),
+      lerp(restTip[1], hoverPickup[1], u),
+      lerp(restTip[2], hoverPickup[2], u),
+    ];
+  } else if (t < 3.2) {
+    const u = easeInOutCubic(range01(t, 2.4, 3.2));
+    tip = [
+      hoverPickup[0],
+      lerp(hoverPickup[1], pickupPos[1], u),
+      hoverPickup[2],
+    ];
+  } else if (t < 4.0) {
+    tip = [...pickupPos];
+    const u = easeInOutCubic(range01(t, 3.2, 3.75));
+    gripperSpread = lerp(gripperOpenSpread, gripperClosedSpread, u);
+    attachment = t >= 3.7 ? 'attached-to-gripper' : 'at-pickup';
+  } else if (t < 4.8) {
