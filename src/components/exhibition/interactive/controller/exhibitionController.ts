@@ -653,3 +653,103 @@ export function createExhibitionController(
       stopDemoTimeline();
       clearTourTimer();
 
+      experienceMode = 'GUIDED_TOUR';
+      isTourActive = true;
+      tourPaused = false;
+      tourStage = 'opening';
+      viewMode = 'overview';
+      cameraState = 'OVERVIEW';
+      playbackState = 'PLAYING';
+      demoTimeRef.current = 0;
+      playbackProgress = 0;
+      updateTourProgress(0);
+      setLifecycle('TOUR_MODE');
+      statusMessage = 'Guided Tour — Opening Overview';
+      emit(true);
+
+      scheduleTourStage(GUIDED_TOUR_TIMING.openingDurationSec, () => {
+        if (!isTourActive || tourPaused) return;
+        runTourZone(0);
+      });
+    },
+
+    pauseTour(): void {
+      if (destroyed || !isTourActive || tourPaused) return;
+      tourPaused = true;
+      clearTourTimer();
+      stopDemoTimeline();
+      playbackState = 'PAUSED';
+      statusMessage = 'Guided Tour Paused';
+      emit(true);
+    },
+
+    resumeTour(): void {
+      if (destroyed || !isTourActive || !tourPaused) return;
+      tourPaused = false;
+      transitionGen += 1;
+      const idx = getExhibitionThemeIndex(activeThemeId);
+
+      if (tourStage === 'opening') {
+        const rem = Math.max(0.1, GUIDED_TOUR_TIMING.openingDurationSec - tourElapsedRef);
+        scheduleTourStage(rem, () => runTourZone(0));
+      } else if (tourStage === 'transition') {
+        runTourZone(idx);
+      } else if (tourStage === 'zone') {
+        createDemoTimeline(demoTimeRef.current, () => {
+          if (!isTourActive || tourPaused) return;
+          runTourZone(idx + 1);
+        });
+      } else if (tourStage === 'closing') {
+        scheduleTourStage(Math.max(0.1, tourRemainingSec), () => {
+          tourStage = 'completed';
+          isTourActive = false;
+          experienceMode = 'INDIVIDUAL';
+          updateTourProgress(tourEstimate.totalDurationSec);
+          setLifecycle('READY');
+          statusMessage = 'Guided Tour Complete';
+          emit(true);
+        });
+      }
+      playbackState = 'PLAYING';
+      emit(true);
+    },
+
+    stopTour(): void {
+      if (destroyed) return;
+      transitionGen += 1;
+      exitTourSilently();
+      stopDemoTimeline();
+      hotspotFocusedId = null;
+      tourProgress = 0;
+      tourRemainingSec = tourEstimate.totalDurationSec;
+      playbackState = 'IDLE';
+      cameraState = viewMode === 'overview' ? 'OVERVIEW' : 'FOCUSED';
+      setLifecycle('READY');
+      statusMessage = `${getExhibitionThemeById(activeThemeId).signage.zoneLabel} Ready`;
+      emit(true);
+    },
+
+    skipTourZone(): void {
+      if (destroyed || !isTourActive) return;
+      transitionGen += 1;
+      tourPaused = false;
+      const idx = getExhibitionThemeIndex(activeThemeId);
+      runTourZone(tourStage === 'opening' ? 0 : idx + 1);
+    },
+
+    previousTourZone(): void {
+      if (destroyed || !isTourActive) return;
+      transitionGen += 1;
+      tourPaused = false;
+      const idx = getExhibitionThemeIndex(activeThemeId);
+      runTourZone(Math.max(0, idx - 1));
+    },
+
+    // IE-17 Interactive Hotspots
+    selectHotspot(id: string | null): void {
+      if (destroyed) return;
+      selectedHotspotId = id;
+      if (!id) hotspotFocusedId = null;
+      emit(true);
+    },
+
