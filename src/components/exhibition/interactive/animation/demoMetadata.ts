@@ -67,3 +67,72 @@ export const STALL_DEMO_META: Readonly<Record<ExhibitionThemeId, StallDemonstrat
     phases: [
       { start: 0, end: 1.2, label: 'Approaching PCB bench' },
       { start: 1.2, end: 2.4, label: 'Inspecting board layout' },
+      { start: 2.4, end: 3.4, label: 'Power rail indicator active' },
+      { start: 3.4, end: 4.6, label: 'Conceptual input signal trace' },
+      { start: 4.6, end: 5.6, label: 'Microcontroller processing state' },
+      { start: 5.6, end: 6.8, label: 'Conceptual wireless TX → RX link' },
+      { start: 6.8, end: 8.0, label: 'Electronics workstation reveal' },
+    ],
+    educationalNote:
+      'Conceptual visualization distinguishing copper PCB traces from illustrative signal-path indicators.',
+  },
+  'civil-engineering': {
+    id: 'civil-engineering',
+    duration: 9,
+    secondaryLabels: ['Structural Engineering', 'Infrastructure Development', 'Sustainable Construction'],
+    phases: [
+      { start: 0, end: 1.3, label: 'Approaching structural model' },
+      { start: 1.3, end: 2.5, label: 'Foundations & abutments' },
+      { start: 2.5, end: 4.0, label: 'Piers, bearings & girders' },
+      { start: 4.0, end: 5.4, label: 'Bridge deck installation' },
+      { start: 5.4, end: 6.8, label: 'Illustrative load path' },
+      { start: 6.8, end: 7.8, label: 'Architectural frame assembly' },
+      { start: 7.8, end: 9.0, label: 'Civil engineering stall reveal' },
+    ],
+    educationalNote:
+      'Conceptual construction sequence and illustrative load path (deck → beams → piers → foundations).',
+  },
+  'biotechnology-healthcare': {
+    id: 'biotechnology-healthcare',
+    duration: 8,
+    secondaryLabels: ['Biological Research', 'Biomedical Engineering', 'Healthcare Innovation'],
+    phases: [
+      { start: 0, end: 1.2, label: 'Approaching laboratory bench' },
+      { start: 1.2, end: 2.5, label: 'Optical microscope focus' },
+      { start: 2.5, end: 3.5, label: 'Objective turret rotation' },
+      { start: 3.5, end: 4.5, label: 'Laboratory display overview' },
+      { start: 4.5, end: 6.2, label: 'Molecular DNA double-helix model' },
+      { start: 6.2, end: 7.0, label: 'Base-pair helical detail' },
+      { start: 7.0, end: 8.0, label: 'Complete laboratory reveal' },
+    ],
+    educationalNote:
+      'Separate optical microscope and molecular-scale DNA models for educational visualization only.',
+  },
+  'energy-sustainability': {
+    id: 'energy-sustainability',
+    duration: 9,
+    secondaryLabels: ['Renewable Energy', 'Smart Energy Systems', 'Sustainable Engineering'],
+    phases: [
+      { start: 0, end: 1.3, label: 'Approaching renewable bay' },
+      { start: 1.3, end: 2.6, label: 'Wind turbine acceleration' },
+      { start: 2.6, end: 3.8, label: 'Solar tracking adjustment' },
+      { start: 3.8, end: 5.2, label: 'Conceptual energy routing' },
+      { start: 5.2, end: 6.5, label: 'Energy storage active' },
+      { start: 6.5, end: 7.8, label: 'EV charging station active' },
+      { start: 7.8, end: 9.0, label: 'Sustainability stall reveal' },
+    ],
+    educationalNote:
+      'Conceptual microgrid illustration linking wind/solar generation, storage, and EV charging load.',
+  },
+};
+
+export function getDemoPhaseLabel(id: ExhibitionThemeId, tSec: number): string {
+  const meta = STALL_DEMO_META[id];
+  const clamped = Math.max(0, Math.min(meta.duration, tSec));
+  for (const p of meta.phases) {
+    if (clamped >= p.start && clamped <= p.end) {
+      return p.label;
+    }
+  }
+  return meta.phases[meta.phases.length - 1]?.label ?? 'Showcase complete';
+}
