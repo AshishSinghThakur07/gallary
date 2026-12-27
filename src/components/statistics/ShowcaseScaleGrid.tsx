@@ -248,86 +248,14 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
               <p className="m-0 text-[0.8125rem] lg:text-[0.875rem] text-slate-ink leading-snug line-clamp-2 max-w-[44ch]">
                 {metric.description}
               </p>
-    gsap.killTweensOf(bar);
-    gsap.set(bar, { scaleX: 0, transformOrigin: 'left center' });
-    const tween = gsap.to(bar, {
-      scaleX: 1,
-      duration: CYCLE_DURATION_SECONDS,
-      ease: 'none',
-      onComplete: () => {
-        setActiveIndex((prev) => (prev + 1) % metrics.length);
-      },
-    });
-
-    return () => {
-      tween.kill();
-    };
-  }, [activeIndex, replayCount, runNonce, cyclePaused, metrics.length]);
-
-  // Reset bar cleanly when replayCount increments
-  useEffect(() => {
-    if (replayCount > 0 && progressRef.current) {
-      gsap.set(progressRef.current, { scaleX: 0, transformOrigin: 'left center' });
-    }
-  }, [replayCount]);
-
-  const selectMetric = useCallback(
-    (index: number) => {
-      const next = ((index % metrics.length) + metrics.length) % metrics.length;
-      setActiveIndex(next);
-      setRunNonce((n) => n + 1);
-      if (progressRef.current) {
-        gsap.set(progressRef.current, { scaleX: 0, transformOrigin: 'left center' });
-      }
-      onManualChange?.();
-    },
-    [metrics.length, onManualChange],
-  );
-
-  const handleTileKeyDown = useCallback(
-    (event: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
-      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-        event.preventDefault();
-        selectMetric(idx + 1);
-      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        selectMetric(idx - 1);
-      }
-    },
-    [selectMetric],
-  );
-
-  const renderInstrument = () => {
-    const instanceKey = `${activeMetric.id}-${replayCount}-${runNonce}`;
-
-    switch (activeMetric.instrument) {
-      case 'seven-segment':
-        return (
-          <div className="flex flex-col items-center justify-center gap-2.5 w-full">
-            <SevenSegmentDisplay
-              key={instanceKey}
-              value={activeMetric.value}
-              minDigits={3}
-              tone="navy"
-              digitClassName="h-[4rem] sm:h-[4.75rem] xl:h-[5.75rem] w-auto"
-              active={isInView}
-              ariaLabel={`${activeMetric.value} ${activeMetric.label}`}
-            />
-            <div className="flex items-center gap-3 type-label text-[0.625rem] text-slate-ink tracking-[0.16em]">
-              <span>SCALE 000–200</span>
-              <span aria-hidden="true" className="h-px w-5 bg-orange" />
-              <span className="type-tabular text-navy">
-                REF. EX-{String(activeMetric.value).padStart(3, '0')}
-              </span>
-            </div>
+            )}
           </div>
-        );
+        </article>
+      ))}
+    </div>
+  );
+}
 
-      case 'odometer':
-        return (
-          <div className="flex flex-col items-center justify-center gap-2.5 w-full">
-            <RollingDigits
-              key={instanceKey}
               value={activeMetric.value}
               cycles={0}
               active={isInView}
