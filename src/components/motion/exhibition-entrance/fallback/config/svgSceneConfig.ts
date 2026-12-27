@@ -68,20 +68,20 @@ export const SVG_SCENE_CONFIG = {
   },
 
   /**
-   * Provisional lightweight SVG fallback schedule (~2.60s total — intentionally
-   * brisker than the 4.0s 3D sequence; zero artificial waiting).
+   * Lightweight SVG fallback schedule (~3.40s total — mirrors the enhanced
+   * robotic CPU pickup & transfer story while staying well below svgDeadlineMs).
    */
   timing: {
-    totalDurationSec: 2.6,
-    devSlowTimeScale: 0.28,
+    totalDurationSec: 3.4,
+    devSlowTimeScale: 0.35,
     blueprint: { start: 0.0, duration: 0.3 },
     platform: { start: 0.25, duration: 0.35 },
-    stalls: { start: 0.5, duration: 0.5 },
-    exhibits: { start: 0.85, duration: 0.55 },
-    robotics: { start: 1.1, duration: 0.55 },
-    lighting: { start: 1.55, duration: 0.3 },
-    branding: { start: 1.8, duration: 0.4 },
-    transition: { start: 2.15, duration: 0.45 },
+    stalls: { start: 0.5, duration: 0.45 },
+    exhibits: { start: 0.8, duration: 0.45 },
+    robotics: { start: 1.1, duration: 1.0 },
+    lighting: { start: 2.0, duration: 0.35 },
+    branding: { start: 2.3, duration: 0.6 },
+    transition: { start: 2.9, duration: 0.5 },
   },
 
   easing: {
