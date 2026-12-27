@@ -59,3 +59,32 @@ export function SceneGround({ receiveShadow = true }: SceneGroundProps) {
   }, [floorMat]);
 
   const y = SCENE_DIMENSIONS.groundPlaneY;
+
+  return (
+    <group name="GroundGroup">
+      {/* Seamless circular gradient floor (no rectangular corners ever visible) */}
+      <mesh
+        name="StudioSeamlessFloor"
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, y - 0.006, 0]}
+        material={floorMat}
+        renderOrder={-2}
+      >
+        <circleGeometry args={[56, 72]} />
+      </mesh>
+
+      {/* Transparent shadow catcher grounding platform, pillars, and gateway */}
+      {receiveShadow && (
+        <mesh
+          name="StudioShadowCatcher"
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, y - 0.002, 0]}
+          receiveShadow
+        >
+          <circleGeometry args={[28, 64]} />
+          <shadowMaterial transparent opacity={0.34} color="#080D18" />
+        </mesh>
+      )}
+    </group>
+  );
+}
