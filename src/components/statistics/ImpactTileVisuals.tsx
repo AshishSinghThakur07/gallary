@@ -471,3 +471,81 @@ export const CompactSegmentedBar = forwardRef<
         c.style.backgroundColor = OFF_COLOR;
         c.style.transform = 'scaleY(0.55)';
       });
+
+      const tl = gsap.timeline();
+      const proxy = { n: 0 };
+
+      tl.to(
+        proxy,
+        {
+          n: value,
+          duration: 0.78,
+          ease: 'power2.out',
+          onUpdate: () => {
+            if (numRef.current) {
+              numRef.current.textContent = String(Math.round(proxy.n));
+            }
+          },
+          onComplete: () => {
+            if (numRef.current) numRef.current.textContent = String(Math.round(value));
+          },
+        },
+        0.05,
+      );
+
+      cells.forEach((c, idx) => {
+        tl.to(
+          c,
+          {
+            backgroundColor: ON_ORANGE,
+            scaleY: 1,
+            duration: 0.16,
+            ease: 'power2.out',
+          },
+          0.05 + idx * (0.64 / cells.length),
+        );
+      });
+
+      tlRef.current = tl;
+    },
+    settle() {
+      tlRef.current?.kill();
+      settleVisuals();
+    },
+  }));
+
+  useEffect(() => () => { tlRef.current?.kill(); }, []);
+
+  return (
+    <div ref={rootRef} aria-hidden="true" className="flex flex-col items-start gap-2.5 select-none w-full">
+      <div className="flex items-baseline justify-between gap-3 w-full">
+        <span
+          ref={numRef}
+          className="font-display font-bold type-tabular text-navy leading-none tracking-[-0.04em] text-[clamp(2.85rem,2.2rem+2.1vw,4.6rem)]"
+        >
+          {Math.round(value)}
+        </span>
+        <span className="type-label text-[0.625rem] tracking-[0.14em] text-slate-ink text-right">
+          {microLabel}
+        </span>
+      </div>
+
+      <div
+        className="grid gap-1.5 w-full"
+        style={{ gridTemplateColumns: `repeat(${totalSegs}, minmax(0, 1fr))` }}
+      >
+        {Array.from({ length: totalSegs }, (_, i) => {
+          const isLastPartial = i === totalSegs - 1 && fullRatio < 1;
+          return (
+            <span
+              key={i}
+              data-stall-seg
+              className="block h-5 rounded-none bg-orange origin-bottom"
+              style={isLastPartial ? { opacity: 0.72 } : undefined}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+});
