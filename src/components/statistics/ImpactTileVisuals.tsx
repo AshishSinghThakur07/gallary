@@ -155,3 +155,82 @@ export const CompactOdometer = forwardRef<
 
   const chars = useMemo(() => String(Math.round(value)).split(''), [value]);
   const wheel = useMemo(() => [...REEL_DIGITS, ...REEL_DIGITS], []);
+
+  const getPct = (digit: number, cycle = 0) => -(((cycle * 10 + digit) / wheel.length) * 100);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || reducedMotion) return;
+    const cols = root.querySelectorAll<HTMLSpanElement>('[data-roll-col]');
+    cols.forEach((col, i) => {
+      const target = Number(chars[i] ?? '0');
+      gsap.set(col, { yPercent: getPct(target, 0) });
+    });
+    return () => {
+      tlRef.current?.kill();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chars, reducedMotion]);
+
+  useImperativeHandle(ref, () => ({
+    play() {
+      const root = rootRef.current;
+      if (!root || reducedMotion) return;
+      tlRef.current?.kill();
+      const cols = root.querySelectorAll<HTMLSpanElement>('[data-roll-col]');
+      const tl = gsap.timeline();
+      cols.forEach((col, i) => {
+        const target = Number(chars[i] ?? '0');
+        tl.fromTo(
+          col,
+          { yPercent: getPct(target, 0) },
+          {
+            yPercent: getPct(target, 1),
+            duration: 0.72 + i * 0.08,
+            ease: 'power3.out',
+          },
+          i * 0.055,
+        );
+      });
+      tlRef.current = tl;
+    },
+    settle() {
+      tlRef.current?.kill();
+      const root = rootRef.current;
+      if (!root || reducedMotion) return;
+      const cols = root.querySelectorAll<HTMLSpanElement>('[data-roll-col]');
+      cols.forEach((col, i) => {
+        const target = Number(chars[i] ?? '0');
+        gsap.set(col, { yPercent: getPct(target, 0) });
+      });
+    },
+  }));
+
+  return (
+    <div ref={rootRef} aria-hidden="true" className="flex flex-col items-start gap-2 select-none">
+      <div className="inline-flex items-baseline font-display font-bold type-tabular text-navy leading-none tracking-[-0.04em] text-[clamp(2.85rem,2.2rem+2.1vw,4.6rem)]">
+        {chars.map((ch, idx) =>
+          reducedMotion ? (
+            <span key={idx} className="inline-block w-[0.64em] text-center">
+              {ch}
+            </span>
+          ) : (
+            <span
+              key={idx}
+              className="relative inline-block overflow-hidden h-[1.04em] w-[0.64em] align-bottom"
+            >
+              <span data-roll-col className="flex flex-col will-change-transform">
+                {wheel.map((n, wi) => (
+                  <span key={wi} className="flex items-center justify-center shrink-0 h-[1.04em]">
+                    {n}
+                  </span>
+                ))}
+              </span>
+            </span>
+          ),
+        )}
+      </div>
+      <span className="type-label text-[0.625rem] tracking-[0.14em] text-slate-ink">
+        {microLabel}
+      </span>
+    </div>
