@@ -22,20 +22,20 @@ export const BLUEPRINT_CONFIG = {
   },
   /** Entrance opening gap centered along the front (+Z) perimeter wall. */
   entranceOpeningWidth: 2.8,
-  /** Restrained opacity hierarchy against Deep Navy (#101B35). */
+  /** Crisp drafting opacity hierarchy against Deep Navy (#101B35). */
   opacity: {
-    minorGrid: 0.1,
-    majorGrid: 0.2,
-    perimeterActive: 0.96,
-    perimeterSettled: 0.58,
-    boothActive: 0.72,
-    boothSettled: 0.42,
-    walkwayActive: 0.65,
-    walkwaySettled: 0.36,
-    markersActive: 0.68,
-    markersSettled: 0.38,
+    minorGrid: 0.18,
+    majorGrid: 0.36,
+    perimeterActive: 1.0,
+    perimeterSettled: 0.72,
+    boothActive: 0.92,
+    boothSettled: 0.52,
+    walkwayActive: 0.86,
+    walkwaySettled: 0.46,
+    markersActive: 0.9,
+    markersSettled: 0.48,
     /** Target baseline during AN-05 platform fade-out handoff. */
-    handoffFade: 0.14,
+    handoffFade: 0.16,
   },
   /** Internal overlapping sub-stage windows in seconds (within 0.00–0.50s). */
   windows: {
@@ -47,7 +47,7 @@ export const BLUEPRINT_CONFIG = {
     settle: { start: 0.42, duration: 0.08 },
   },
   /** Small plotter drawing-head radius in world units. */
-  drawingHeadRadius: 0.11,
+  drawingHeadRadius: 0.16,
   /** Inner exhibit placement inset inside each booth footprint. */
   boothInnerInset: 0.26,
   /** Corner bracket arm length in world units. */
