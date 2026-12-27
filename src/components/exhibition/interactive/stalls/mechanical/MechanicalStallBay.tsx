@@ -166,3 +166,90 @@ export function MechanicalStallBay({
             ref={(el) => {
               pistonRefs.current[idx] = el;
             }}
+            position={[cx, 0.28, 0]}
+          >
+            <mesh material={materials.brushedAluminium} castShadow={castShadow}>
+              <cylinderGeometry args={[0.048, 0.048, 0.068, 20]} />
+            </mesh>
+            <mesh position={[0, 0.018, 0]} material={materials.charcoal}>
+              <cylinderGeometry args={[0.05, 0.05, 0.008, 20]} />
+            </mesh>
+            <mesh position={[0, 0.004, 0]} material={materials.charcoal}>
+              <cylinderGeometry args={[0.05, 0.05, 0.008, 20]} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* 4 Connecting Rods tracked mathematically between crankpin & piston */}
+        {ENGINE_SPEC.cylinderX.map((cx, idx) => (
+          <group
+            key={`rod-${cx}`}
+            ref={(el) => {
+              rodRefs.current[idx] = el;
+            }}
+            position={[cx, ENGINE_SPEC.crankCenterY, 0]}
+          >
+            <mesh position={[0, ENGINE_SPEC.rodLength / 2, 0]} material={materials.stainlessSteel}>
+              <boxGeometry args={[0.022, ENGINE_SPEC.rodLength, 0.024]} />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Cylinder Head (lifts during exploded view) */}
+        <group ref={headRef} position={[0, 0.36, 0]}>
+          <mesh material={materials.brushedAluminium} castShadow={castShadow} receiveShadow>
+            <boxGeometry args={[0.64, 0.075, 0.34]} />
+          </mesh>
+        </group>
+
+        {/* Valve Cover (lifts higher during exploded view) */}
+        <group ref={valveCoverRef} position={[0, 0.43, 0]}>
+          <mesh material={materials.charcoal} castShadow={castShadow}>
+            <boxGeometry args={[0.58, 0.068, 0.28]} />
+          </mesh>
+          <mesh position={[0, 0.036, 0]} material={materials.signatureOrange}>
+            <boxGeometry args={[0.48, 0.012, 0.05]} />
+          </mesh>
+        </group>
+
+        {/* Heavy Flywheel (slides outward along +X during exploded view) */}
+        <group ref={flywheelRef} position={[0.34, ENGINE_SPEC.crankCenterY, 0]}>
+          <mesh rotation={[0, 0, Math.PI / 2]} material={materials.charcoal} castShadow={castShadow}>
+            <cylinderGeometry args={[0.145, 0.145, 0.04, 28]} />
+          </mesh>
+          <mesh rotation={[0, 0, Math.PI / 2]} material={materials.brushedAluminium}>
+            <cylinderGeometry args={[0.085, 0.085, 0.048, 20]} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* External Meshing 18:12 Gear Transmission Display Stand */}
+      <group position={[1.02, 0.08, -0.18]}>
+        <mesh position={[0, 0.38, 0]} material={materials.navyFrame} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.66, 0.76, 0.44]} />
+        </mesh>
+        {/* Backing mount plate */}
+        <mesh position={[0, 0.94, 0]} material={materials.charcoal} castShadow={castShadow}>
+          <boxGeometry args={[0.58, 0.36, 0.06]} />
+        </mesh>
+
+        {/* Driving Gear (18 teeth) */}
+        <mesh
+          ref={gearDriveRef}
+          geometry={driveGeo}
+          position={[-GEAR_SPEC.centerDistance * 0.42, 0.94, 0.065]}
+          material={materials.brushedAluminium}
+          castShadow={castShadow}
+        />
+        {/* Driven Gear (12 teeth — exact center distance = 0.195) */}
+        <mesh
+          ref={gearDrivenRef}
+          geometry={drivenGeo}
+          position={[GEAR_SPEC.centerDistance * 0.58, 0.94, 0.065]}
+          material={materials.signatureOrange}
+          castShadow={castShadow}
+        />
+      </group>
+    </group>
+  );
+}
