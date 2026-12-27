@@ -136,3 +136,76 @@ function drawGateWordmarkLayout(
   }
 }
 
+export function drawGateWordmarkColor(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  drawGateWordmarkLayout(ctx, w, h, 'color');
+}
+
+export function drawGateWordmarkShadow(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  drawGateWordmarkLayout(ctx, w, h, 'shadow');
+}
+
+export function drawGateRearFace(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+  ctx.fillStyle = EXHIBITION_PALETTE.navyPlate;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = 'rgba(247, 244, 236, 0.16)';
+  ctx.lineWidth = Math.max(2, h * 0.012);
+  ctx.strokeRect(h * 0.08, h * 0.08, w - h * 0.16, h - h * 0.16);
+
+  ctx.font = `700 ${Math.round(h * 0.34)}px ${DISPLAY_FONT}`;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = EXHIBITION_PALETTE.warmIvory;
+  ctx.fillText('RRGI EXHIBITION 2026', w / 2, h * 0.52);
+}
+
+export function drawPillarPlate(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  text: string,
+  accent: boolean,
+): void {
+  ctx.fillStyle = EXHIBITION_PALETTE.navyPlate;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = accent
+    ? EXHIBITION_PALETTE.signatureOrange
+    : EXHIBITION_PALETTE.warmIvory;
+  ctx.fillRect(w * 0.14, h * 0.04, w * 0.72, h * 0.012);
+  ctx.fillRect(w * 0.14, h * 0.948, w * 0.72, h * 0.012);
+
+  const chars = text.split('');
+  const stepY = (h * 0.72) / Math.max(1, chars.length);
+  const startY = h * 0.14 + stepY / 2;
+
+  ctx.font = `700 ${Math.round(w * 0.56)}px ${DISPLAY_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = accent
+    ? EXHIBITION_PALETTE.signatureOrange
+    : EXHIBITION_PALETTE.warmIvory;
+
+  chars.forEach((ch, idx) => {
+    ctx.fillText(ch, w / 2, startY + idx * stepY);
+  });
+}
+
+export function drawStallFascia(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  signage: SignageSpec,
+  accentColor: string,
+): void {
+  ctx.fillStyle = EXHIBITION_PALETTE.navyPlate;
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle accent bar on left edge
+  ctx.fillStyle = accentColor;
+  ctx.fillRect(0, 0, w * 0.016, h);
+
+  // Subtle horizontal datum bottom hairline
+  ctx.fillStyle = 'rgba(247, 244, 236, 0.16)';
+  ctx.fillRect(w * 0.036, h - Math.max(3, h * 0.04), w * 0.928, Math.max(2, h * 0.016));
+
