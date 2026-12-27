@@ -1,6 +1,6 @@
-import { forwardRef } from 'react';
+import { forwardRef, useEffect, useMemo } from 'react';
 import type * as THREE from 'three';
-import { ENTRANCE_MATERIAL_TOKENS } from '../../config/materialTokens';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ROBOT_PLACEMENT_CONFIG, ROBOTICS_QUALITY_DETAILS } from '../../config/roboticsConfig';
 import type { RenderingQualityTier } from '../../types/entrance.types';
 
@@ -9,57 +9,65 @@ export interface PlacementObjectProps {
 }
 
 /**
- * The semiconductor processor package transferred by the AN-08 robotic arm
- * from PickupStation directly into Booth D's central PCB socket.
+ * Machined semiconductor processor package transferred by the robotic arm:
+ * - Fiberglass substrate with gold contact bezel
+ * - Chamfered brushed aluminum Integrated Heat Spreader (IHS)
+ * - Clean Signature Orange pin-1 orientation corner mark
  */
 export const PlacementObject = forwardRef<THREE.Group, PlacementObjectProps>(
   function PlacementObject({ tier }, ref) {
     const detail = ROBOTICS_QUALITY_DETAILS[tier];
     const [w, h, d] = ROBOT_PLACEMENT_CONFIG.objectDimensions;
-    const dark = ENTRANCE_MATERIAL_TOKENS.darkIndustrial;
-    const metal = ENTRANCE_MATERIAL_TOKENS.brushedMetal;
-    const orange = ENTRANCE_MATERIAL_TOKENS.signatureOrangeAccent;
+
+    const ihsGeo = useMemo(
+      () => new RoundedBoxGeometry(w * 0.86, h * 0.56, d * 0.86, 2, 0.008),
+      [w, h, d],
+    );
+
+    useEffect(() => {
+      return () => {
+        ihsGeo.dispose();
+      };
+    }, [ihsGeo]);
 
     return (
       <group ref={ref} name="RoboticPlacementObject-CPU">
-        {/* Metallic contact carrier frame */}
+        {/* Lower fiberglass package substrate */}
         <mesh
-          position={[0, -h * 0.22, 0]}
+          position={[0, -h * 0.26, 0]}
           castShadow={detail.castShadows}
           receiveShadow={detail.receiveShadows}
         >
-          <boxGeometry args={[w, h * 0.45, d]} />
-          <meshStandardMaterial
-            color={metal.color}
-            roughness={metal.roughness}
-            metalness={metal.metalness}
-          />
+          <boxGeometry args={[w, h * 0.42, d]} />
+          <meshStandardMaterial color="#1D3D35" roughness={0.5} metalness={0.14} />
         </mesh>
 
-        {/* Dark semiconductor die package */}
+        {/* Gold-plated perimeter contact carrier ring */}
+        <mesh position={[0, -h * 0.02, 0]}>
+          <boxGeometry args={[w * 0.96, h * 0.1, d * 0.96]} />
+          <meshStandardMaterial color="#C9A255" roughness={0.28} metalness={0.86} />
+        </mesh>
+
+        {/* Chamfered brushed nickel/aluminum Integrated Heat Spreader (IHS) */}
         <mesh
-          position={[0, h * 0.14, 0]}
+          geometry={ihsGeo}
+          position={[0, h * 0.22, 0]}
           castShadow={detail.castShadows}
           receiveShadow={detail.receiveShadows}
         >
-          <boxGeometry args={[w * 0.84, h * 0.62, d * 0.84]} />
-          <meshStandardMaterial
-            color={dark.color}
-            roughness={dark.roughness}
-            metalness={dark.metalness}
-          />
+          <meshStandardMaterial color="#B9C1CB" roughness={0.22} metalness={0.9} />
         </mesh>
 
-        {/* Crisp Signature Orange center index cap */}
-        <mesh position={[0, h * 0.48, 0]}>
-          <boxGeometry args={[w * 0.34, h * 0.14, d * 0.34]} />
-          <meshStandardMaterial
-            color={orange.color}
-            roughness={orange.roughness}
-            metalness={orange.metalness}
-            emissive={orange.emissive}
-            emissiveIntensity={orange.emissiveIntensity}
-          />
+        {/* Subtle recessed machined top datum recess */}
+        <mesh position={[0, h * 0.51, 0]}>
+          <boxGeometry args={[w * 0.48, 0.004, d * 0.16]} />
+          <meshStandardMaterial color="#243354" roughness={0.45} metalness={0.4} />
+        </mesh>
+
+        {/* Restrained Signature Orange pin-1 corner mark */}
+        <mesh position={[-w * 0.3, h * 0.515, d * 0.3]}>
+          <boxGeometry args={[w * 0.12, 0.006, d * 0.12]} />
+          <meshStandardMaterial color="#FF8500" roughness={0.38} metalness={0.12} />
         </mesh>
       </group>
     );
