@@ -201,3 +201,69 @@ export function BiotechnologyStallBay({
         </mesh>
       </group>
 
+      {/* Parametric DNA Double Helix (Separate Molecular-Scale Model) */}
+      <group position={[0.32, 0.77, 0.05]}>
+        <mesh position={[0, 0.03, 0]} material={materials.navyFrame} castShadow={castShadow}>
+          <cylinderGeometry args={[0.145, 0.165, 0.06, 22]} />
+        </mesh>
+        <group ref={dnaRef}>
+          <mesh geometry={dnaBackbones.strandA}>
+            <meshStandardMaterial color={accentColor} roughness={0.34} metalness={0.14} />
+          </mesh>
+          <mesh geometry={dnaBackbones.strandB} material={materials.ivoryPanel} />
+          {basePairs.map((bp, i) => (
+            <group key={i} position={[0, bp.y, 0]} rotation={[0, -bp.ang, 0]}>
+              <mesh position={[-0.038, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.008, 0.008, 0.078, 8]} />
+                <meshStandardMaterial color={accentColor} roughness={0.4} />
+              </mesh>
+              <mesh position={[0.038, 0, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.brushedAluminium}>
+                <cylinderGeometry args={[0.008, 0.008, 0.078, 8]} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      </group>
+
+      {/* Laboratory Sample Rack & Petri Dish */}
+      <group position={[1.04, 0.08, -0.18]}>
+        <mesh position={[0, 0.36, 0]} material={materials.labWhite} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.52, 0.72, 0.44]} />
+        </mesh>
+        {/* Test tube rack */}
+        <mesh position={[-0.08, 0.76, 0]} material={materials.brushedAluminium}>
+          <boxGeometry args={[0.24, 0.06, 0.08]} />
+        </mesh>
+        {[-0.15, -0.1, -0.05, 0].map((tx, i) => (
+          <group key={i} position={[tx, 0.84, 0]}>
+            <mesh material={materials.darkGlass}>
+              <cylinderGeometry args={[0.014, 0.014, 0.14, 12]} />
+            </mesh>
+            <mesh position={[0, -0.035, 0]}>
+              <cylinderGeometry args={[0.011, 0.011, 0.06, 10]} />
+              <meshStandardMaterial color={i % 2 === 0 ? accentColor : '#4A8B5C'} roughness={0.35} />
+            </mesh>
+          </group>
+        ))}
+        {/* Petri dish */}
+        <mesh position={[0.14, 0.735, 0.06]} material={materials.darkGlass}>
+          <cylinderGeometry args={[0.065, 0.065, 0.022, 18]} />
+        </mesh>
+      </group>
+
+      {/* Biomedical educational display panel */}
+      <group position={[-1.04, 0.08, -0.18]} rotation={[0, 0.24, 0]}>
+        <mesh position={[0, 0.34, 0]} material={materials.navyFrame} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.52, 0.68, 0.42]} />
+        </mesh>
+        <mesh position={[0, 0.86, 0]} material={materials.charcoal}>
+          <boxGeometry args={[0.48, 0.28, 0.04]} />
+        </mesh>
+        <mesh position={[0, 0.86, 0.024]}>
+          <planeGeometry args={[0.44, 0.24]} />
+          <meshStandardMaterial map={screenTex} roughness={0.4} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
