@@ -213,3 +213,117 @@ export function createExhibitionController(
         updateTourProgress(tourTimerStartedElapsed + proxy.t);
         emit(false);
       },
+      onComplete: () => {
+        if (gen !== transitionGen || !isTourActive || tourPaused) return;
+        activeTourTimer = null;
+        onDone();
+      },
+    });
+  }
+
+  function createDemoTimeline(startAtSec: number, onCompleteOverride?: () => void): void {
+    stopDemoTimeline();
+    const gen = transitionGen;
+    const duration = getActiveDuration();
+    demoTimeRef.current = Math.max(0, Math.min(duration, startAtSec));
+    playbackProgress = duration > 0 ? demoTimeRef.current / duration : 0;
+
+    const tl = gsap.timeline({
+      onUpdate: () => {
+        if (gen !== transitionGen) return;
+        const dur = getActiveDuration();
+        playbackProgress = dur > 0 ? demoTimeRef.current / dur : 0;
+        if (isTourActive && tourStage === 'zone') {
+          const base = computeTourElapsedBaseForZone(
+            getExhibitionThemeIndex(activeThemeId),
+            'zone',
+          );
+          updateTourProgress(base + demoTimeRef.current);
+        }
+        emit(false);
+      },
+      onComplete: () => {
+        if (gen !== transitionGen) return;
+        const dur = getActiveDuration();
+        demoTimeRef.current = dur;
+        playbackProgress = 1;
+        isDemoPlaying = false;
+        activeDemoTween = null;
+        playbackState = 'COMPLETED';
+        setLifecycle('COMPLETED');
+        statusMessage = `${getExhibitionThemeById(activeThemeId).signage.zoneLabel} Complete`;
+        if (onCompleteOverride) {
+          onCompleteOverride();
+        } else {
+          emit(true);
+        }
+      },
+    });
+
+    tl.to(demoTimeRef, {
+      current: duration,
+      duration: Math.max(0.01, duration - demoTimeRef.current),
+      ease: 'none',
+    });
+
+    tl.timeScale(playbackRate);
+    activeDemoTween = tl;
+    timelineSlot.setDemonstration(tl);
+    isDemoPlaying = true;
+    playbackState = 'PLAYING';
+    if (!isManualControl) {
+      cameraState = 'DEMONSTRATION';
+    }
+    setLifecycle('PLAYING');
+    statusMessage = `${getExhibitionThemeById(activeThemeId).signage.zoneLabel} · Playing`;
+    emit(true);
+  }
+
+  function runTourZone(zoneIndex: number): void {
+    if (destroyed || !isTourActive) return;
+    if (zoneIndex >= EXHIBITION_THEMES.length) {
+      // Closing overview
+      tourStage = 'closing';
+      viewMode = 'overview';
+      cameraState = 'OVERVIEW';
+      hotspotFocusedId = null;
+      selectedHotspotId = null;
+      zoomOffset = 0;
+      updateTourProgress(tourEstimate.totalDurationSec - GUIDED_TOUR_TIMING.closingDurationSec);
+      statusMessage = 'Guided Tour — Final Overview';
+      emit(true);
+      scheduleTourStage(GUIDED_TOUR_TIMING.closingDurationSec, () => {
+        tourStage = 'completed';
+        isTourActive = false;
+        experienceMode = 'INDIVIDUAL';
+        updateTourProgress(tourEstimate.totalDurationSec);
+        playbackState = 'COMPLETED';
+        setLifecycle('READY');
+        statusMessage = 'Guided Tour Complete';
+        emit(true);
+      });
+      return;
+    }
+
+    const theme = EXHIBITION_THEMES[zoneIndex];
+    activeThemeId = theme.id;
+    viewMode = 'stall';
+    hotspotFocusedId = null;
+    selectedHotspotId = null;
+    zoomOffset = 0;
+    demoTimeRef.current = 0;
+    playbackProgress = 0;
+    tourStage = 'transition';
+    cameraState = 'TRANSITIONING';
+    updateTourProgress(computeTourElapsedBaseForZone(zoneIndex, 'transition'));
+    statusMessage = `Tour ${theme.code}/07 · ${theme.title}`;
+    emit(true);
+
+    scheduleTourStage(GUIDED_TOUR_TIMING.transitionDurationSec, () => {
+      if (!isTourActive || tourPaused) return;
+      tourStage = 'zone';
+      cameraState = 'DEMONSTRATION';
+      createDemoTimeline(0, () => {
+        if (!isTourActive || tourPaused) return;
+        runTourZone(zoneIndex + 1);
+      });
