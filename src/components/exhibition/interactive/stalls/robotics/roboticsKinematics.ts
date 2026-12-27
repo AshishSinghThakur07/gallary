@@ -132,3 +132,67 @@ export function evaluateRoboticsDemo(tSec: number): RobotPoseResult {
     gripperSpread = lerp(gripperOpenSpread, gripperClosedSpread, u);
     attachment = t >= 3.7 ? 'attached-to-gripper' : 'at-pickup';
   } else if (t < 4.8) {
+    const u = easeInOutCubic(range01(t, 4.0, 4.8));
+    tip = [
+      pickupPos[0],
+      lerp(pickupPos[1], hoverPickup[1], u),
+      pickupPos[2],
+    ];
+    gripperSpread = gripperClosedSpread;
+    attachment = 'attached-to-gripper';
+  } else if (t < 6.6) {
+    const u = easeInOutCubic(range01(t, 4.8, 6.6));
+    if (u < 0.5) {
+      const s = easeInOutCubic(u * 2);
+      tip = [
+        lerp(hoverPickup[0], transferApex[0], s),
+        lerp(hoverPickup[1], transferApex[1], s),
+        lerp(hoverPickup[2], transferApex[2], s),
+      ];
+    } else {
+      const s = easeInOutCubic((u - 0.5) * 2);
+      tip = [
+        lerp(transferApex[0], hoverPlace[0], s),
+        lerp(transferApex[1], hoverPlace[1], s),
+        lerp(transferApex[2], hoverPlace[2], s),
+      ];
+    }
+    gripperSpread = gripperClosedSpread;
+    attachment = 'attached-to-gripper';
+  } else if (t < 7.5) {
+    const u = easeInOutCubic(range01(t, 6.6, 7.5));
+    tip = [
+      hoverPlace[0],
+      lerp(hoverPlace[1], placementPos[1], u),
+      hoverPlace[2],
+    ];
+    gripperSpread = gripperClosedSpread;
+    attachment = 'attached-to-gripper';
+  } else if (t < 8.2) {
+    tip = [...placementPos];
+    const u = easeInOutCubic(range01(t, 7.5, 7.95));
+    gripperSpread = lerp(gripperClosedSpread, gripperOpenSpread, u);
+    attachment = 'at-placement';
+  } else if (t < 9.0) {
+    const u = easeInOutCubic(range01(t, 8.2, 9.0));
+    tip = [
+      lerp(placementPos[0], restTip[0], u),
+      lerp(placementPos[1], restTip[1], u),
+      lerp(placementPos[2], restTip[2], u),
+    ];
+    gripperSpread = gripperOpenSpread;
+    attachment = 'at-placement';
+  } else {
+    tip = [...restTip];
+    gripperSpread = gripperOpenSpread;
+    attachment = 'at-placement';
+  }
+
+  const ik = solveInteractiveRobotIK(tip[0], tip[1], tip[2]);
+  return {
+    ...ik,
+    gripperSpread,
+    attachment,
+    tipWorldLocal: tip,
+  };
+}
