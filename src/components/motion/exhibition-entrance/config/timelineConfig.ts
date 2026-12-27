@@ -25,10 +25,12 @@ export const MASTER_TIMELINE_CONFIG = {
     blueprint: { start: 0.0, duration: 0.5 },
     platform: { start: 0.5, duration: 0.5 },
     stalls: { start: 1.0, duration: 0.8 },
+    /** Primary 12s hero mechanical operation (7.20s active motion). */
+    robotics: { start: 2.0, duration: 7.2 },
     exhibits: { start: 1.8, duration: 0.7 },
-    lighting: { start: 0.0, duration: 0.9 },
-    branding: { start: 8.15, duration: 1.25 },
-    transition: { start: 9.4, duration: 0.6 },
+    lighting: { start: 0.0, duration: 0.8 },
+    branding: { start: 10.4, duration: 1.0 },
+    transition: { start: 11.4, duration: 0.6 },
   },
   labels: TIMELINE_LABELS,
 } as const;
