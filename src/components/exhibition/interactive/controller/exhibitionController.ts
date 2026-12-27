@@ -106,3 +106,110 @@ export function createExhibitionController(
     return tourEstimate.totalDurationSec - GUIDED_TOUR_TIMING.closingDurationSec;
   }
 
+  function buildSnapshot(): ExhibitionSnapshot {
+    const theme = getExhibitionThemeById(activeThemeId);
+    const activeThemeIndex = getExhibitionThemeIndex(activeThemeId);
+    const cameraPreset = resolveCameraPreset(activeThemeId, viewMode);
+    const duration = theme.demonstration.duration;
+
+    let phaseLabel =
+      viewMode === 'overview'
+        ? 'Select a zone or start the guided tour'
+        : getDemoPhaseLabel(activeThemeId, demoTimeRef.current);
+
+    if (isTourActive && tourStage === 'opening') {
+      phaseLabel = 'SEVEN DISCIPLINES. ONE FUTURE.';
+    } else if (isTourActive && tourStage === 'transition') {
+      phaseLabel = `Moving to ${theme.signage.zoneLabel} · ${theme.title}`;
+    } else if (isTourActive && tourStage === 'closing') {
+      phaseLabel = 'Guided tour complete — returning to hall';
+    } else if (isManualControl) {
+      phaseLabel = 'Manual 3D exploration active';
+    }
+
+    return {
+      state,
+      cameraState,
+      playbackState,
+      experienceMode,
+      activeThemeId,
+      activeThemeIndex,
+      viewMode,
+      cameraPreset,
+      zoomOffset,
+      playbackProgress,
+      demoTimeSec: demoTimeRef.current,
+      demoDurationSec: duration,
+      playbackRate,
+      isDemoPlaying,
+      phaseLabel,
+      isTourActive,
+      tourStage,
+      tourPaused,
+      tourProgress,
+      tourRemainingSec,
+      isManualControl,
+      manualCommand,
+      selectedHotspotId,
+      hotspotFocusedId,
+      statusMessage,
+      errorMessage,
+    };
+  }
+
+  function emit(force = true): void {
+    if (destroyed) return;
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (!force && now - lastEmitTs < 80) return;
+    lastEmitTs = now;
+    snapshot = buildSnapshot();
+    listeners.forEach((listener) => listener());
+  }
+
+  function setLifecycle(next: ExhibitionLifecycleState): void {
+    state = transitionExhibitionState(state, next);
+  }
+
+  function clearTourTimer(): void {
+    activeTourTimer?.kill();
+    activeTourTimer = null;
+  }
+
+  function stopDemoTimeline(): void {
+    activeDemoTween?.kill();
+    activeDemoTween = null;
+    timelineSlot.cancelDemonstration();
+    isDemoPlaying = false;
+  }
+
+  function exitTourSilently(): void {
+    clearTourTimer();
+    isTourActive = false;
+    tourStage = 'idle';
+    tourPaused = false;
+    if (experienceMode === 'GUIDED_TOUR') {
+      experienceMode = 'INDIVIDUAL';
+    }
+  }
+
+  function updateTourProgress(elapsed: number): void {
+    const clamped = Math.max(0, Math.min(tourEstimate.totalDurationSec, elapsed));
+    tourElapsedRef = clamped;
+    tourProgress = tourEstimate.totalDurationSec > 0 ? clamped / tourEstimate.totalDurationSec : 0;
+    tourRemainingSec = Math.max(0, Number((tourEstimate.totalDurationSec - clamped).toFixed(1)));
+  }
+
+  function scheduleTourStage(durationSec: number, onDone: () => void): void {
+    clearTourTimer();
+    tourTimerStartedElapsed = tourElapsedRef;
+    const proxy = { t: 0 };
+    const gen = transitionGen;
+    activeTourTimer = gsap.to(proxy, {
+      t: durationSec,
+      duration: Math.max(0.05, durationSec),
+      ease: 'none',
+      onUpdate: () => {
+        if (gen !== transitionGen || !isTourActive || tourPaused) return;
+        updateTourProgress(tourTimerStartedElapsed + proxy.t);
+        emit(false);
+      },
