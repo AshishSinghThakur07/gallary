@@ -154,3 +154,82 @@ export function ExhibitionPlaybackBar({
             <ChevronRight size={15} aria-hidden="true" />
           </button>
 
+          {/* Playback Speed — desktop inline */}
+          <div
+            role="group"
+            aria-label="Playback speed"
+            className="hidden sm:inline-flex items-center border border-navy/20 bg-white rounded-[2px] overflow-hidden ml-1"
+          >
+            {SPEED_OPTIONS.map((rate) => {
+              const active = Math.abs(snapshot.playbackRate - rate) < 0.01;
+              return (
+                <button
+                  key={rate}
+                  type="button"
+                  disabled={!canUseWebGL}
+                  aria-pressed={active}
+                  onClick={() => controller.setPlaybackRate(rate)}
+                  className={cn(
+                    'px-2 py-2 text-[0.6875rem] font-semibold type-tabular cursor-pointer border-0 transition-colors',
+                    active
+                      ? 'bg-navy text-ivory'
+                      : 'bg-transparent text-slate-ink hover:text-navy hover:bg-ivory',
+                  )}
+                >
+                  {rate}×
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Playback Speed — compact mobile popover */}
+          <div className="relative sm:hidden">
+            <button
+              type="button"
+              disabled={!canUseWebGL}
+              aria-expanded={showMobileSpeed}
+              aria-label={`Playback speed ${snapshot.playbackRate}x`}
+              onClick={() => setShowMobileSpeed((v) => !v)}
+              className={cn(btnCls, 'gap-1 text-[0.6875rem] font-semibold type-tabular px-2.5')}
+            >
+              <Gauge size={13} aria-hidden="true" />
+              <span>{snapshot.playbackRate}×</span>
+            </button>
+            {showMobileSpeed && (
+              <div
+                role="menu"
+                aria-label="Select playback speed"
+                className="absolute bottom-12 left-0 z-30 flex items-center border border-navy/25 bg-white shadow-md rounded-[2px] overflow-hidden"
+              >
+                {SPEED_OPTIONS.map((rate) => {
+                  const active = Math.abs(snapshot.playbackRate - rate) < 0.01;
+                  return (
+                    <button
+                      key={rate}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={active}
+                      onClick={() => {
+                        controller.setPlaybackRate(rate);
+                        setShowMobileSpeed(false);
+                      }}
+                      className={cn(
+                        'min-w-[44px] min-h-[44px] text-[0.75rem] font-semibold type-tabular border-0 cursor-pointer',
+                        active ? 'bg-navy text-ivory' : 'bg-white text-navy hover:bg-ivory',
+                      )}
+                    >
+                      {rate}×
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Camera & Manual 3D Exploration Controls */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {snapshot.isManualControl && (
+            <>
+              <button
+                type="button"
