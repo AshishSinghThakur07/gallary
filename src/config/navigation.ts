@@ -50,7 +50,7 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
     label: 'Exhibition',
     to: '/#exhibition',
     chapterLabel: 'Explore the Exhibition',
-    summary: 'Six themed zones across science, technology, mathematics, art, environment, and heritage.',
+    summary: 'Seven engineering disciplines across computing, robotics, mechanical, electronics, civil, biotech, and energy.',
   },
   {
     id: 'projects',
@@ -119,7 +119,7 @@ export const MENU_EDITORIAL_META = {
   statementCaption: 'RRGI Exhibition 2026',
   details: [
     { label: 'Dates', value: 'Announcing Soon', note: 'Follow campus updates for the official reveal' },
-    { label: 'Venue', value: 'Main Campus Atrium', note: 'Across six themed exhibition zones' },
+    { label: 'Venue', value: 'Main Campus Atrium', note: 'Across seven engineering disciplines' },
     { label: 'Admission', value: 'Open Campus Showcase', note: 'Families, alumni, educators & guests welcome' },
   ],
   hostLabel: 'Hosted By',
