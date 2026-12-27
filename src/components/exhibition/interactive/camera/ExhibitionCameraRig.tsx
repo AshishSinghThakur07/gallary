@@ -128,3 +128,77 @@ export function ExhibitionCameraRig({
     const ctrl = controlsRef.current;
     if (!ctrl) return;
 
+    switch (manualCommand.kind) {
+      case 'rotateLeft':
+        void ctrl.rotate(-0.42, 0, true);
+        break;
+      case 'rotateRight':
+        void ctrl.rotate(0.42, 0, true);
+        break;
+      case 'zoomIn':
+        void ctrl.dolly(0.85, true);
+        break;
+      case 'zoomOut':
+        void ctrl.dolly(-0.85, true);
+        break;
+      case 'reset': {
+        const theme = getExhibitionThemeById(activeThemeId);
+        const resetPose = evaluateDemoCamera(theme, demoTimeRef.current);
+        void ctrl.setLookAt(
+          resetPose.position[0],
+          resetPose.position[1],
+          resetPose.position[2],
+          orbitLimits.target[0],
+          orbitLimits.target[1],
+          orbitLimits.target[2],
+          true,
+        );
+        break;
+      }
+    }
+    invalidate();
+  }, [isManualControl, manualCommand, activeThemeId, demoTimeRef, orbitLimits.target, invalidate]);
+
+  // Trigger collision-safe spline transition when changing stall / mode / hotspot focus
+  useEffect(() => {
+    if (isManualControl) return;
+    const key = `${viewMode}:${activeThemeId}:${hotspotFocusedId ?? ''}`;
+    if (prevKeyRef.current === key) {
+      invalidate();
+      return;
+    }
+
+    const isFirstMount = prevKeyRef.current === '';
+    prevKeyRef.current = key;
+    settledRef.current = false;
+
+    const cam = get().camera;
+    const curTarget = targetRef.current;
+    if (!curTarget) return;
+
+    let destPos: readonly [number, number, number] = preset.position;
+    let destTarget: readonly [number, number, number] = preset.target;
+
+    if (viewMode !== 'overview') {
+      const hs = getHotspotById(hotspotFocusedId);
+      if (hs && hs.themeId === activeThemeId) {
+        const hsPose = getHotspotFocusPose(activeThemeId, hs);
+        destPos = hsPose.position;
+        destTarget = hsPose.target;
+      } else {
+        const theme = getExhibitionThemeById(activeThemeId);
+        const frame = evaluateDemoCamera(theme, demoTimeRef.current);
+        destPos = frame.position;
+        destTarget = frame.target;
+      }
+    }
+
+    if (isFirstMount || reducedMotion) {
+      splineRef.current = null;
+      splineProgressRef.current = 1;
+      cam.position.set(destPos[0], destPos[1], destPos[2]);
+      curTarget.set(destTarget[0], destTarget[1], destTarget[2]);
+      cam.lookAt(curTarget);
+      invalidate();
+      return;
+    }
