@@ -133,3 +133,71 @@ export function BiotechnologyStallBay({
       dnaRef.current.rotation.y = spinU * Math.PI * 2.0;
     }
   });
+
+  const basePairs = useMemo(
+    () =>
+      Array.from({ length: 13 }, (_, i) => {
+        const f = i / 12;
+        return {
+          y: 0.09 + f * 0.5,
+          ang: f * Math.PI * 2 * 1.6,
+        };
+      }),
+    [],
+  );
+
+  return (
+    <group name="BiotechnologyBayInteractive">
+      {/* Optical Microscope resting cleanly on central counter (y = 0.77) */}
+      <group position={[-0.34, 0.77, 0.08]}>
+        <mesh position={[0, 0.025, 0]} material={materials.labWhite} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.26, 0.05, 0.3]} />
+        </mesh>
+        {/* Condenser illumination lamp */}
+        <mesh position={[0, 0.058, 0.05]} material={materials.charcoal}>
+          <cylinderGeometry args={[0.04, 0.046, 0.02, 16]} />
+        </mesh>
+        {/* Curved supporting C-arm */}
+        <mesh position={[0, 0.24, -0.09]} rotation={[0.16, 0, 0]} material={materials.labWhite} castShadow={castShadow}>
+          <boxGeometry args={[0.072, 0.42, 0.088]} />
+        </mesh>
+        {/* Focus adjustment knobs */}
+        {[-0.046, 0.046].map((kx, i) => (
+          <mesh key={i} position={[kx, 0.16, -0.08]} rotation={[0, 0, Math.PI / 2]} material={materials.brushedAluminium}>
+            <cylinderGeometry args={[0.026, 0.026, 0.022, 14]} />
+          </mesh>
+        ))}
+        {/* Mechanical Specimen Stage (moves strictly clear of objective tips) */}
+        <group ref={stageRef} position={[0, 0.15, 0.04]}>
+          <mesh material={materials.charcoal} castShadow={castShadow}>
+            <boxGeometry args={[0.19, 0.02, 0.18]} />
+          </mesh>
+          <mesh position={[0, 0.014, 0]} material={materials.darkGlass}>
+            <boxGeometry args={[0.1, 0.008, 0.042]} />
+          </mesh>
+        </group>
+
+        {/* Rotating 3-Objective Turret */}
+        <group position={[0, 0.31, 0.03]}>
+          <group ref={turretRef}>
+            <mesh material={materials.charcoal}>
+              <cylinderGeometry args={[0.068, 0.068, 0.028, 18]} />
+            </mesh>
+            {[0, (Math.PI * 2) / 3, (Math.PI * 4) / 3].map((ang, idx) => (
+              <mesh
+                key={idx}
+                position={[Math.sin(ang) * 0.04, -0.045, Math.cos(ang) * 0.04]}
+                material={idx === 0 ? materials.signatureOrange : materials.stainlessSteel}
+              >
+                <cylinderGeometry args={[0.014, 0.012, 0.062, 12]} />
+              </mesh>
+            ))}
+          </group>
+        </group>
+
+        {/* Tilted Ocular Tube & Eyepiece */}
+        <mesh position={[0, 0.44, -0.01]} rotation={[0.42, 0, 0]} material={materials.charcoal} castShadow={castShadow}>
+          <cylinderGeometry args={[0.024, 0.03, 0.22, 16]} />
+        </mesh>
+      </group>
+
