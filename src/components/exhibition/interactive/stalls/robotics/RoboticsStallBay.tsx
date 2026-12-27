@@ -89,3 +89,93 @@ export function RoboticsStallBay({
             {/* Twin-side orange upper arm */}
             <mesh position={[0, INTERACTIVE_ROBOT.upperLen / 2, 0]} material={materials.signatureOrange} castShadow={castShadow}>
               <boxGeometry args={[0.085, INTERACTIVE_ROBOT.upperLen, 0.085]} />
+            </mesh>
+            {/* Bearing detail cap */}
+            <mesh position={[0, 0, 0.086]} rotation={[Math.PI / 2, 0, 0]} material={materials.brushedAluminium}>
+              <cylinderGeometry args={[0.04, 0.04, 0.016, 16]} />
+            </mesh>
+
+            {/* Elbow pivot */}
+            <group ref={elbowRef} position={[0, INTERACTIVE_ROBOT.upperLen, 0]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]} material={materials.charcoal}>
+                <cylinderGeometry args={[0.056, 0.056, 0.13, 18]} />
+              </mesh>
+              <mesh position={[0, INTERACTIVE_ROBOT.foreLen / 2, 0]} material={materials.ivoryPanel} castShadow={castShadow}>
+                <boxGeometry args={[0.068, INTERACTIVE_ROBOT.foreLen, 0.068]} />
+              </mesh>
+
+              {/* Wrist pitch assembly */}
+              <group ref={wristRef} position={[0, INTERACTIVE_ROBOT.foreLen, 0]}>
+                <mesh position={[0, 0.04, 0]} material={materials.brushedAluminium}>
+                  <boxGeometry args={[0.078, 0.06, 0.095]} />
+                </mesh>
+                {/* Parallel-jaw gripper bar */}
+                <mesh position={[0, 0.085, 0]} material={materials.charcoal}>
+                  <boxGeometry args={[0.045, 0.03, 0.24]} />
+                </mesh>
+                {/* Left / Right clamp jaws moving strictly along local Z */}
+                <mesh ref={leftJawRef} position={[0, 0.14, -INTERACTIVE_ROBOT.gripperOpenSpread]} material={materials.brushedAluminium}>
+                  <boxGeometry args={[0.036, 0.095, INTERACTIVE_ROBOT.fingerWidth]} />
+                </mesh>
+                <mesh ref={rightJawRef} position={[0, 0.14, INTERACTIVE_ROBOT.gripperOpenSpread]} material={materials.brushedAluminium}>
+                  <boxGeometry args={[0.036, 0.095, INTERACTIVE_ROBOT.fingerWidth]} />
+                </mesh>
+              </group>
+            </group>
+          </group>
+        </group>
+      </group>
+
+      {/* Intake Pickup Tray */}
+      <group position={[INTERACTIVE_ROBOT.pickupPos[0], 0.77, INTERACTIVE_ROBOT.pickupPos[2]]}>
+        <mesh position={[0, 0.02, 0]} material={materials.navyFrame} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.24, 0.04, 0.24]} />
+        </mesh>
+        <mesh position={[0, 0.042, 0]} material={materials.brushedAluminium}>
+          <boxGeometry args={[0.16, 0.008, 0.16]} />
+        </mesh>
+      </group>
+
+      {/* Precision Placement Fixture Jig */}
+      <group position={[INTERACTIVE_ROBOT.placementPos[0], 0.77, INTERACTIVE_ROBOT.placementPos[2]]}>
+        <mesh position={[0, 0.025, 0]} material={materials.industrialNavy} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.24, 0.05, 0.24]} />
+        </mesh>
+        <mesh position={[0, 0.053, 0]}>
+          <boxGeometry args={[0.15, 0.006, 0.15]} />
+          <meshStandardMaterial color={accentColor} roughness={0.42} metalness={0.14} />
+        </mesh>
+      </group>
+
+      {/* Carried Precision Module (deterministic transform — zero teleporting) */}
+      <group ref={payloadRef} position={[...INTERACTIVE_ROBOT.pickupPos]}>
+        <mesh castShadow={castShadow}>
+          <boxGeometry args={[ow, oh, od]} />
+          <meshStandardMaterial color="#1E2B40" roughness={0.42} metalness={0.34} />
+        </mesh>
+        <mesh position={[0, oh / 2 + 0.004, 0]} material={materials.brushedAluminium}>
+          <boxGeometry args={[ow * 0.76, 0.008, od * 0.76]} />
+        </mesh>
+        <mesh position={[0, oh / 2 + 0.009, 0]}>
+          <boxGeometry args={[ow * 0.26, 0.004, od * 0.26]} />
+          <meshStandardMaterial color={accentColor} roughness={0.36} />
+        </mesh>
+      </group>
+
+      {/* Side compact conveyor bay pedestal */}
+      <group position={[1.05, 0.08, -0.22]}>
+        <mesh position={[0, 0.34, 0]} material={materials.navyFrame} castShadow={castShadow} receiveShadow>
+          <boxGeometry args={[0.56, 0.68, 0.44]} />
+        </mesh>
+        <mesh position={[0, 0.71, 0]} material={materials.charcoal}>
+          <boxGeometry args={[0.5, 0.06, 0.28]} />
+        </mesh>
+        {[-0.18, 0, 0.18].map((rx) => (
+          <mesh key={rx} position={[rx, 0.71, 0]} rotation={[Math.PI / 2, 0, 0]} material={materials.stainlessSteel}>
+            <cylinderGeometry args={[0.025, 0.025, 0.3, 12]} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
