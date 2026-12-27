@@ -149,3 +149,78 @@ export interface ExhibitionSnapshot {
   readonly cameraPreset: CameraPreset;
   readonly zoomOffset: number;
   readonly playbackProgress: number;
+  readonly demoTimeSec: number;
+  readonly demoDurationSec: number;
+  readonly playbackRate: number;
+  readonly isDemoPlaying: boolean;
+  readonly phaseLabel: string;
+  readonly isTourActive: boolean;
+  readonly tourStage: TourStage;
+  readonly tourPaused: boolean;
+  readonly tourProgress: number;
+  readonly tourRemainingSec: number;
+  readonly isManualControl: boolean;
+  readonly manualCommand: ManualCameraCommand | null;
+  readonly selectedHotspotId: string | null;
+  readonly hotspotFocusedId: string | null;
+  readonly statusMessage: string;
+  readonly errorMessage: string | null;
+}
+
+export interface ExhibitionController {
+  selectTheme(id: ExhibitionThemeId): void;
+
+  // Authoritative demonstration playback contract
+  play(): void;
+  pause(): void;
+  resume(): void;
+  replay(): void;
+  reset(): void;
+
+  /** Normalized 0..1 seek */
+  seek(progress: number): void;
+  /** Seconds seek inside active demonstration */
+  seekSeconds(seconds: number): void;
+  beginScrub(): void;
+  endScrub(): void;
+  setPlaybackRate(rate: number): void;
+  getDemoTimeRef(): { current: number };
+
+  nextTheme(): void;
+  previousTheme(): void;
+
+  focusTheme(id: ExhibitionThemeId, mode?: CameraViewMode): void;
+  resetCamera(): void;
+  zoomIn(): void;
+  zoomOut(): void;
+  rotateManual(direction: 'left' | 'right'): void;
+
+  // Manual 3D exploration (IE-15)
+  enableManualMode(): void;
+  disableManualMode(): void;
+
+  // Guided exhibition tour (IE-16)
+  startTour(): void;
+  pauseTour(): void;
+  resumeTour(): void;
+  stopTour(): void;
+  skipTourZone(): void;
+  previousTourZone(): void;
+
+  // Interactive engineering hotspots (IE-17)
+  selectHotspot(id: string | null): void;
+  focusHotspot(id: string): void;
+
+  // Visibility suspension / lifecycle
+  suspend(): void;
+  restore(): void;
+  markInitializing(): void;
+  markReady(): void;
+  markFallback(reason?: string): void;
+  markError(reason: string): void;
+  notifyTransitionComplete(): void;
+
+  getSnapshot(): ExhibitionSnapshot;
+  subscribe(listener: () => void): () => void;
+  destroy(): void;
+}
