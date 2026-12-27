@@ -151,3 +151,77 @@ export function ExhibitionGateSign({ profile, materials }: ExhibitionGateSignPro
           <boxGeometry args={[totalWidth, fasciaHeight, fasciaDepth]} />
         </mesh>
 
+        {/* Printed fascia base plate with official emblem */}
+        <mesh position={[0, 0, frontZ]}>
+          <planeGeometry args={[totalWidth - 0.02, fasciaHeight - 0.02]} />
+          <meshStandardMaterial
+            map={textures.base}
+            roughness={0.76}
+            metalness={0.04}
+            polygonOffset
+            polygonOffsetFactor={-1}
+          />
+        </mesh>
+
+        {/* Contact shadow beneath lettering */}
+        <mesh position={[0.004, -0.006, frontZ + 0.003]}>
+          <planeGeometry args={[totalWidth - 0.02, fasciaHeight - 0.02]} />
+          <meshBasicMaterial
+            map={textures.shadow}
+            transparent
+            opacity={0.32}
+            depthWrite={false}
+            polygonOffset
+            polygonOffsetFactor={-1}
+          />
+        </mesh>
+
+        {/* Anti-aliased crisp front wordmark */}
+        <mesh position={[0, 0, frontZ + 0.009]}>
+          <planeGeometry args={[totalWidth - 0.02, fasciaHeight - 0.02]} />
+          <meshStandardMaterial
+            map={textures.color}
+            transparent
+            depthWrite={false}
+            roughness={0.44}
+            metalness={0.12}
+            polygonOffset
+            polygonOffsetFactor={-2}
+          />
+        </mesh>
+
+        {/* Mirror-safe rear fascia face for interior viewing */}
+        <mesh position={[0, 0, rearZ]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[totalWidth - 0.02, fasciaHeight - 0.02]} />
+          <meshStandardMaterial
+            map={textures.rear}
+            roughness={0.72}
+            metalness={0.06}
+            polygonOffset
+            polygonOffsetFactor={-1}
+          />
+        </mesh>
+
+        {/* Brushed aluminum weather cap */}
+        {profile.tier === 'HIGH' && (
+          <mesh
+            position={[0, fasciaHeight / 2 + 0.032, 0]}
+            material={materials.brushedAluminium}
+          >
+            <boxGeometry args={[totalWidth + 0.1, 0.02, fasciaDepth + 0.02]} />
+          </mesh>
+        )}
+
+        {/* Signature orange lower reveal trim */}
+        <mesh position={[0, -fasciaHeight / 2 - 0.018, 0]}>
+          <boxGeometry args={[spanWidth * 0.42, 0.022, fasciaDepth * 0.35]} />
+          <meshStandardMaterial
+            color={EXHIBITION_PALETTE.signatureOrange}
+            roughness={0.38}
+            metalness={0.12}
+          />
+        </mesh>
+      </group>
+    </group>
+  );
+}
