@@ -36,8 +36,8 @@ export const BRANDING_CONFIG = {
     totalDurationSec: MASTER_TIMELINE_CONFIG.slots.branding.duration,
     accent: { start: 0.0, duration: 0.22 },
     primary: { start: 0.06, duration: 0.38 },
-    year: { start: 0.24, duration: 0.36 },
-    tagline: { start: 0.36, duration: 0.34 },
+    year: { start: 0.18, duration: 0.32 },
+    tagline: { start: 0.28, duration: 0.3 },
     reducedMotionFadeSec: 0.14,
   },
 
