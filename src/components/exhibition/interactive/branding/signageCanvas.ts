@@ -209,3 +209,72 @@ export function drawStallFascia(
   ctx.fillStyle = 'rgba(247, 244, 236, 0.16)';
   ctx.fillRect(w * 0.036, h - Math.max(3, h * 0.04), w * 0.928, Math.max(2, h * 0.016));
 
+  // Zone label badge on left
+  ctx.font = `700 ${Math.round(h * 0.22)}px ${BODY_FONT}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = EXHIBITION_PALETTE.signatureOrange;
+  ctx.fillText(signage.zoneLabel, w * 0.045, h * 0.16);
+
+  ctx.font = `600 ${Math.round(h * 0.15)}px ${BODY_FONT}`;
+  ctx.fillStyle = 'rgba(247, 244, 236, 0.65)';
+  ctx.fillText('RRGI 2026', w * 0.045, h * 0.52);
+
+  // Vertical rule separating zone tag and title
+  ctx.fillStyle = 'rgba(247, 244, 236, 0.22)';
+  ctx.fillRect(w * 0.205, h * 0.2, Math.max(2, w * 0.002), h * 0.58);
+
+  // Crisp single- or two-line uppercase discipline title
+  const lines = signage.fasciaLines;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = EXHIBITION_PALETTE.warmIvory;
+
+  if (lines.length === 1) {
+    const titleSize = Math.round(h * 0.36);
+    ctx.font = `700 ${titleSize}px ${DISPLAY_FONT}`;
+    ctx.fillText(lines[0], w * 0.235, h * 0.49, w * 0.72);
+  } else {
+    const titleSize = Math.round(h * 0.27);
+    ctx.font = `700 ${titleSize}px ${DISPLAY_FONT}`;
+    ctx.fillText(lines[0], w * 0.235, h * 0.34, w * 0.72);
+    ctx.fillText(lines[1], w * 0.235, h * 0.68, w * 0.72);
+  }
+}
+
+export function drawStallBackwall(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  signage: SignageSpec,
+  accentColor: string,
+): void {
+  ctx.fillStyle = '#EAE5D9';
+  ctx.fillRect(0, 0, w, h);
+
+  // Architectural drafting hairlines (restrained engineering aesthetic)
+  ctx.strokeStyle = 'rgba(16, 27, 53, 0.08)';
+  ctx.lineWidth = 2;
+  const step = 64;
+  for (let gx = step; gx < w; gx += step) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, h);
+    ctx.stroke();
+  }
+  for (let gy = step; gy < h; gy += step) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(w, gy);
+    ctx.stroke();
+  }
+
+  // Outer perimeter frame
+  ctx.strokeStyle = 'rgba(16, 27, 53, 0.16)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(24, 24, w - 48, h - 48);
+
+  // Subtle accent strip
+  ctx.fillStyle = accentColor;
+  ctx.fillRect(52, 52, 86, 8);
+
