@@ -24,7 +24,6 @@ export default function CinematicEntrance3D() {
   const [brandingRefs, setBrandingRefs] = useState<BrandingExitRefs | null>(null);
   const [transitionSlot, setTransitionSlot] = useState<gsap.core.Timeline | null>(null);
 
-  const startedRef = useRef(false);
   const slotRef = useRef(slot);
   const generationRef = useRef(slot?.generation ?? 0);
 
@@ -36,6 +35,8 @@ export default function CinematicEntrance3D() {
     slot?.activeMode === 'OPTIMIZED_3D'
       ? ENTRANCE_CONFIG.qualityProfiles.BALANCED
       : ENTRANCE_CONFIG.qualityProfiles.HIGH;
+
+  const isMasterReadyToBuild = Boolean(brandingSlot && transitionSlot);
 
   const handleCanvasReady = useCallback(() => {
     const api = slotRef.current;
@@ -65,8 +66,6 @@ export default function CinematicEntrance3D() {
   const handleMasterReady = useCallback((controller: MasterEntranceController) => {
     const api = slotRef.current;
     if (!api || !api.isGenerationCurrent(generationRef.current)) return;
-    if (startedRef.current) return;
-    startedRef.current = true;
     api.markPlaying();
     controller.play(1);
   }, []);
@@ -92,36 +91,44 @@ export default function CinematicEntrance3D() {
 
   return (
     <div className="relative w-full h-full overflow-hidden">
-      {/* Unmount WebGL Canvas completely once the closed doors seal the view */}
-      {!canvasConcealed && (
-        <div
-          className="absolute inset-0"
-          style={{ zIndex: TRANSITION_CONFIG.layers.canvas }}
-        >
-          <ExhibitionCanvas
-            profile={qualityProfile}
-            cameraPresetId="establishing"
-            frameloop="always"
-            showBoundaries={false}
-            showValidationObjects={false}
-            showBlueprint
-            showPlatform
-            showStalls
-            showExhibits
-            showRobotics
-            useCinematicLighting
-            useCinematicCamera
-            brandingSlot={brandingSlot}
-            transitionSlot={transitionSlot}
-            enableMasterTimeline
-            onReady={handleCanvasReady}
-            onFailure={handleCanvasFailure}
-            onMasterStageChange={handleStageChange}
-            onMasterComplete={handleMasterComplete}
-            onMasterControllerReady={handleMasterReady}
-          />
-        </div>
-      )}
+      {/* Hide (do NOT unmount yet!) when doors seal at 9.66s so the parent
+          MasterEntranceTimeline continues driving the 9.66–10.00s door opening.
+          EntranceController unmounts the entire 3D runtime cleanly at 10.00s. */}
+      <div
+        className={cn(
+          'absolute inset-0',
+          canvasConcealed && 'invisible opacity-0 pointer-events-none',
+        )}
+        style={{ zIndex: TRANSITION_CONFIG.layers.canvas }}
+      >
+        <ExhibitionCanvas
+          profile={qualityProfile}
+          experienceMode="cinematic10s"
+          cameraPresetId="establishing"
+          frameloop="always"
+          showBoundaries={false}
+          showValidationObjects={false}
+          showBlueprint={false}
+          showPlatform
+          platformStartCompleted
+          showStalls
+          stallsStartCompleted
+          showExhibits
+          exhibitsStartCompleted
+          showRobotics
+          useCinematicLighting
+          lightingStartCompleted
+          useCinematicCamera
+          brandingSlot={brandingSlot}
+          transitionSlot={transitionSlot}
+          enableMasterTimeline={isMasterReadyToBuild}
+          onReady={handleCanvasReady}
+          onFailure={handleCanvasFailure}
+          onMasterStageChange={handleStageChange}
+          onMasterComplete={handleMasterComplete}
+          onMasterControllerReady={handleMasterReady}
+        />
+      </div>
 
       <div
         className={cn(
@@ -130,14 +137,18 @@ export default function CinematicEntrance3D() {
         )}
         style={{ zIndex: TRANSITION_CONFIG.layers.branding }}
       >
-        <EntranceBranding onControllerReady={handleBrandingReady} />
+        <EntranceBranding showTagline onControllerReady={handleBrandingReady} />
       </div>
 
-      <EntranceTransition
-        brandingRefs={brandingRefs}
-        onCanvasConcealedChange={setCanvasConcealed}
-        onControllerReady={handleTransitionReady}
-      />
+      {/* Mount EntranceTransition once brandingRefs are available so the timeline
+          is constructed once and MasterEntranceTimeline never starts a stale copy. */}
+      {brandingRefs && (
+        <EntranceTransition
+          brandingRefs={brandingRefs}
+          onCanvasConcealedChange={setCanvasConcealed}
+          onControllerReady={handleTransitionReady}
+        />
+      )}
     </div>
   );
 }
