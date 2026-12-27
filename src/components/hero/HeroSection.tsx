@@ -148,50 +148,6 @@ export function HeroSection() {
             <PaperSceneFrame
               stampLabel="RRGI · 2026"
               stampSublabel="Main Entrance Pavilion"
-                    data-hero-line
-                    className="inline-block type-editorial-italic font-normal text-red tracking-[-0.025em] leading-[0.96] md:pl-[0.42em]"
-                  >
-                    {HERO_CONTENT.headline.line2Emphasis}
-                  </span>
-                </span>
-                <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
-                  <span data-hero-line className="inline-block">
-                    {HERO_CONTENT.headline.line3}
-                  </span>
-                </span>
-              </h1>
-            </div>
-
-            <div className="flex flex-col gap-6 pt-8 md:pt-10 lg:pt-12 max-w-xl">
-              <p
-                data-hero-support
-                className="type-body md:text-[1.125rem] leading-[1.6] text-slate-ink max-w-[44ch] m-0"
-              >
-                {HERO_CONTENT.introduction}
-              </p>
-
-              <div data-hero-support className="flex flex-wrap items-center gap-x-7 gap-y-4">
-                <VisitButton
-                  to={HERO_CONTENT.primaryCta.to}
-                  label={HERO_CONTENT.primaryCta.label}
-                  className="min-h-[52px] px-7 py-3.5 text-[0.9375rem]"
-                />
-                <TextLink
-                  to={HERO_CONTENT.secondaryCta.to}
-                  showArrow
-                  className="text-[0.9375rem] font-semibold"
-                >
-                  {HERO_CONTENT.secondaryCta.label}
-                </TextLink>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT — Real-Time 3D Architectural Entrance Pavilion Stage */}
-          <div className="col-span-4 md:col-span-8 lg:col-span-5 min-w-0">
-            <PaperSceneFrame
-              stampLabel="RRGI · 2026"
-              stampSublabel="Main Entrance Pavilion"
               caption="Real-time conceptual entrance pavilion rendered in the exhibition's architectural visual language."
               tone="white"
               aspectClass="aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4]"
