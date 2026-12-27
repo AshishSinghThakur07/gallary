@@ -1,27 +1,27 @@
-import { ENTRANCE_COLOR_TOKENS } from '../config/materialTokens';
+import { useEffect, useMemo } from 'react';
+import * as THREE from 'three';
 
 export interface SceneEnvironmentProps {
-  /** Subtle background depth fog (configurable; off keeps architectural edges crispest). */
+  /** Subtle depth fog softening distant transitions into the studio cyclorama. */
   enableSubtleFog?: boolean;
   fogNear?: number;
   fogFar?: number;
 }
 
-/**
- * Branded Deep Navy architectural atmosphere for the isometric exhibition.
- * Intentionally restrained: no stars, particles, neon grids, or busy backdrops.
- */
-export function SceneEnvironment({
-  enableSubtleFog = true,
-  fogNear = 34,
-  fogFar = 74,
-}: SceneEnvironmentProps) {
-  return (
-    <group name="EnvironmentGroup">
-      <color attach="background" args={[ENTRANCE_COLOR_TOKENS.sceneBackground]} />
-      {enableSubtleFog && (
-        <fog attach="fog" args={[ENTRANCE_COLOR_TOKENS.sceneBackground, fogNear, fogFar]} />
-      )}
+const CYCLO_VERT = /* glsl */ `
+  varying vec3 vWorldPos;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+const CYCLO_FRAG = /* glsl */ `
+  varying vec3 vWorldPos;
+  uniform vec3 uOuterColor;
+  uniform vec3 uMidColor;
+  uniform vec3 uCenterColor;
     </group>
   );
 }
