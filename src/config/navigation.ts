@@ -1,7 +1,7 @@
 /**
- * Centralized navigation configuration for RRGI Exhibition 2026.
- * Single source of truth for header links, fullscreen editorial menu items,
- * and branding metadata.
+ * Centralized seven-section SPA navigation configuration for RRGI Exhibition 2026.
+ * Single source of truth for header links, fullscreen catalogue menu items,
+ * footer links, and branding metadata.
  */
 
 export interface NavDestination {
@@ -19,68 +19,76 @@ export interface NavDestination {
 export const SITE_BRAND = {
   fullName: 'RRGI EXHIBITION 2026',
   shortName: 'RRGI 2026',
-  edition: 'SHOWCASE',
+  edition: 'CATALOGUE',
   editionNote: 'Annual Campus Showcase — RRGI Exhibition 2026',
 } as const;
 
 /**
- * Primary links rendered in the desktop header centre column.
+ * Exact seven semantic SPA section links rendered in GlobalHeader,
+ * FullscreenMenu, and the Grand Footer.
  */
 export const DESKTOP_NAV_LINKS: NavDestination[] = [
   {
     id: 'home',
     index: '01',
     label: 'Home',
-    to: '/',
-    end: true,
-    chapterLabel: 'Welcome',
-    summary: 'Flagship overview of RRGI Exhibition 2026, highlights, and live experiences.',
+    to: '/#home',
+    chapterLabel: 'The Grand Entrance',
+    summary: 'Flagship entrance and overview of RRGI Exhibition 2026.',
   },
   {
     id: 'about',
     index: '02',
     label: 'About',
-    to: '/about',
-    chapterLabel: 'Our Story',
-    summary: 'The vision, spirit, and student-driven curiosity behind RRGI Exhibition 2026.',
+    to: '/#about',
+    chapterLabel: 'Ideas Beyond Boundaries',
+    summary: 'The exhibition manifesto, pillars, and verified showcase scale.',
   },
   {
     id: 'exhibition',
     index: '03',
     label: 'Exhibition',
-    to: '/exhibition',
-    chapterLabel: 'Showcase Zones',
-    summary: 'Six immersive zones across science, technology, mathematics, art, environment, and heritage.',
+    to: '/#exhibition',
+    chapterLabel: 'Explore the Exhibition',
+    summary: 'Six themed zones across science, technology, mathematics, art, environment, and heritage.',
   },
   {
     id: 'projects',
     index: '04',
     label: 'Projects',
-    to: '/projects',
-    chapterLabel: 'Featured Works',
-    summary: 'Explore standout student investigations, live prototypes, and creative installations.',
+    to: '/#projects',
+    chapterLabel: 'Innovation on Display',
+    summary: 'Curated student prototypes, architectural models, and live installations.',
+  },
+  {
+    id: 'innovators',
+    index: '05',
+    label: 'Innovators',
+    to: '/#innovators',
+    chapterLabel: 'Minds Behind the Ideas',
+    summary: 'Student creator collectives and institutional leadership message.',
   },
   {
     id: 'programme',
-    index: '05',
+    index: '06',
     label: 'Programme',
-    to: '/programme',
-    chapterLabel: 'Event Schedule',
-    summary: 'Plan your day around opening remarks, live demos, hall walkthroughs, and the finale.',
+    to: '/#programme',
+    chapterLabel: 'A Day of Discovery',
+    summary: 'Exhibition event flow, live demo hours, and gallery walk schedule.',
   },
   {
     id: 'gallery',
-    index: '06',
+    index: '07',
     label: 'Gallery',
-    to: '/gallery',
-    chapterLabel: 'Inside the Studio',
-    summary: 'Visual glimpses of student builds, design studios, and exhibition spaces.',
+    to: '/#gallery',
+    chapterLabel: 'Moments, Memories & Invitation',
+    summary: 'Photographic archive plates and the visitor invitation.',
   },
 ];
 
 export const VISIT_DESTINATION: NavDestination = {
   id: 'visit',
-  index: '07',
+  index: '08',
   label: 'Visit',
   to: '/visit',
   chapterLabel: 'Plan Your Visit',
@@ -88,18 +96,17 @@ export const VISIT_DESTINATION: NavDestination = {
 };
 
 /**
- * Complete ordered list shown inside the fullscreen editorial overlay menu.
+ * Complete ordered list shown inside the fullscreen editorial menu.
  */
-export const FULLSCREEN_MENU_LINKS: NavDestination[] = [
-  ...DESKTOP_NAV_LINKS,
-  VISIT_DESTINATION,
-];
+export const FULLSCREEN_MENU_LINKS: NavDestination[] = [...DESKTOP_NAV_LINKS];
 
 /**
- * Secondary utility links displayed in the menu footer and site colophon.
+ * Supporting functional directory & visitor links displayed in the menu footer
+ * and Grand Footer.
  */
 export const UTILITY_NAV_LINKS: ReadonlyArray<{ label: string; to: string }> = [
-  { label: 'Highlights', to: '/#highlights' },
+  { label: 'All Projects', to: '/projects' },
+  { label: 'Full Gallery', to: '/gallery' },
   { label: 'Plan Your Visit', to: '/visit' },
 ];
 
