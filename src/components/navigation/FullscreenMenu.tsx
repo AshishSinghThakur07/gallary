@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type RefObject } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import {
   AbstractGeometricPattern,
@@ -13,6 +13,7 @@ import {
   SITE_BRAND,
   UTILITY_NAV_LINKS,
 } from '@/config/navigation';
+import type { HomepageSectionId } from '@/hooks/useActiveSection';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/cn';
 import { MenuTrigger } from './MenuTrigger';
@@ -22,6 +23,7 @@ export interface FullscreenMenuProps {
   isOpen: boolean;
   onClose: () => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
+  activeSection?: HomepageSectionId | null;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -32,10 +34,42 @@ const FOCUSABLE_SELECTOR =
  * Features masked oversized Space Grotesk links, Fraunces italic statement,
  * keyboard focus trapping, safe-area scroll handling, and race-safe rapid toggling.
  */
-export function FullscreenMenu({ isOpen, onClose, triggerRef }: FullscreenMenuProps) {
+export function FullscreenMenu({
+  isOpen,
+  onClose,
+  triggerRef,
+  activeSection = null,
+}: FullscreenMenuProps) {
   const prefersReducedMotion = useReducedMotion();
   const location = useLocation();
+  const navigate = useNavigate();
   const dialogId = useId();
+
+  const handleSectionSelect = useCallback(
+    (event: React.MouseEvent<HTMLAnchorElement>, to: string) => {
+      const hashIdx = to.indexOf('#');
+      onClose();
+      if (hashIdx === -1) return;
+      const id = to.slice(hashIdx + 1);
+      if (location.pathname === '/') {
+        const target = document.getElementById(id);
+        if (target) {
+          event.preventDefault();
+          window.history.pushState(null, '', `/#${id}`);
+          window.setTimeout(() => {
+            target.scrollIntoView({
+              behavior: prefersReducedMotion ? 'auto' : 'smooth',
+              block: 'start',
+            });
+          }, 120);
+          return;
+        }
+      }
+      event.preventDefault();
+      navigate(to);
+    },
+    [location.pathname, navigate, onClose, prefersReducedMotion],
+  );
   const [isRendered, setIsRendered] = useState(isOpen);
   if (isOpen && !isRendered) {
     setIsRendered(true);
@@ -307,61 +341,59 @@ export function FullscreenMenu({ isOpen, onClose, triggerRef }: FullscreenMenuPr
                 className="col-span-4 md:col-span-8 lg:col-span-7 min-w-0"
               >
                 <ul className="m-0 p-0 list-none flex flex-col">
-                  {FULLSCREEN_MENU_LINKS.map((item) => (
-                    <li key={item.id} className="relative">
-                      <NavLink
-                        to={item.to}
-                        end={item.end}
-                        onClick={onClose}
-                        className={({ isActive }) =>
-                          cn(
+                  {FULLSCREEN_MENU_LINKS.map((item) => {
+                    const isActive =
+                      location.pathname === '/' && activeSection === item.id;
+                    return (
+                      <li key={item.id} className="relative">
+                        <Link
+                          to={item.to}
+                          aria-current={isActive ? 'true' : undefined}
+                          onClick={(e) => handleSectionSelect(e, item.to)}
+                          className={cn(
                             'fs-menu-link group flex items-baseline justify-between gap-4 py-2.5 sm:py-3 lg:py-2 no-underline',
                             isActive ? 'text-orange' : 'text-ivory',
-                          )
-                        }
-                      >
-                        {({ isActive }) => (
-                          <>
-                            <span className="flex items-baseline gap-4 sm:gap-6 min-w-0 overflow-hidden pb-0.5">
-                              <span
-                                data-menu-link-inner
-                                className="type-label type-tabular text-orange/90 shrink-0 w-7 sm:w-8"
-                              >
-                                {item.index}
-                              </span>
-                              <span
-                                data-menu-link-inner
-                                className={cn(
-                                  'fs-menu-link-label font-display font-semibold tracking-[-0.03em] leading-[1.03] inline-block',
-                                  'text-[clamp(2rem,1.25rem+3vw,4.5rem)]',
-                                  isActive && 'text-orange',
-                                )}
-                              >
-                                {item.label}
-                              </span>
+                          )}
+                        >
+                          <span className="flex items-baseline gap-4 sm:gap-6 min-w-0 overflow-hidden pb-0.5">
+                            <span
+                              data-menu-link-inner
+                              className="type-label type-tabular text-orange/90 shrink-0 w-7 sm:w-8"
+                            >
+                              {item.index}
                             </span>
                             <span
                               data-menu-link-inner
-                              aria-hidden="true"
                               className={cn(
-                                'shrink-0 self-center transition-transform duration-200 ease-[var(--ease-editorial)]',
-                                isActive
-                                  ? 'text-orange'
-                                  : 'text-ivory/45 group-hover:text-orange group-hover:translate-x-1',
+                                'fs-menu-link-label font-display font-semibold tracking-[-0.03em] leading-[1.03] inline-block',
+                                'text-[clamp(2rem,1.25rem+3vw,4.5rem)]',
+                                isActive && 'text-orange',
                               )}
                             >
-                              <DirectionalArrow size={22} direction="up-right" />
+                              {item.label}
                             </span>
-                          </>
-                        )}
-                      </NavLink>
-                      <span
-                        data-menu-divider
-                        aria-hidden="true"
-                        className="block h-px w-full bg-ivory/15 origin-left"
-                      />
-                    </li>
-                  ))}
+                          </span>
+                          <span
+                            data-menu-link-inner
+                            aria-hidden="true"
+                            className={cn(
+                              'shrink-0 self-center transition-transform duration-200 ease-[var(--ease-editorial)]',
+                              isActive
+                                ? 'text-orange'
+                                : 'text-ivory/45 group-hover:text-orange group-hover:translate-x-1',
+                            )}
+                          >
+                            <DirectionalArrow size={22} direction="up-right" />
+                          </span>
+                        </Link>
+                        <span
+                          data-menu-divider
+                          aria-hidden="true"
+                          className="block h-px w-full bg-ivory/15 origin-left"
+                        />
+                      </li>
+                    );
+                  })}
                 </ul>
 
                 {/* Compact Mobile Primary CTA */}
