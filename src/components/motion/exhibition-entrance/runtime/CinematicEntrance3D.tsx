@@ -26,10 +26,20 @@ export default function CinematicEntrance3D() {
 
   const slotRef = useRef(slot);
   const generationRef = useRef(slot?.generation ?? 0);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const progressRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     slotRef.current = slot;
   });
+
+  useEffect(() => {
+    return () => {
+      if (progressRafRef.current !== null) {
+        window.cancelAnimationFrame(progressRafRef.current);
+      }
+    };
+  }, []);
 
   const qualityProfile =
     slot?.activeMode === 'OPTIMIZED_3D'
@@ -68,20 +78,10 @@ export default function CinematicEntrance3D() {
     if (!api || !api.isGenerationCurrent(generationRef.current)) return;
     api.markPlaying();
     controller.play(1);
-  }, []);
 
-  const handleStageChange = useCallback((stage: string) => {
-    if (stage === 'TRANSITION') {
-      slotRef.current?.markTransitioning();
-    }
-  }, []);
-
-  const handleMasterComplete = useCallback(() => {
-    const api = slotRef.current;
-    if (!api || !api.isGenerationCurrent(generationRef.current)) return;
-    api.complete();
-  }, []);
-
+    // Zero-React-rerender playback progress bar synced directly to master timeline
+    const tick = () => {
+      if (!api.isGenerationCurrent(generationRef.current)) return;
   const handleTransitionReady = useCallback(
     (handle: { timeline: gsap.core.Timeline } | null) => {
       setTransitionSlot(handle?.timeline ?? null);
