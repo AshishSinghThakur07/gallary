@@ -410,8 +410,14 @@ export function EntranceController({
         </div>
       </EntranceSlotContext.Provider>
 
-      {/* Immediately accessible skip button in bottom-right safe area */}
-      <SkipEntranceButton onSkip={() => finalize('SKIPPED', 'skipped')} />
-    </div>
-  );
-}
+      {/* Subtle bottom-left editorial identifier (unobtrusive during playback) */}
+      <div
+        aria-hidden="true"
+        className="fixed pointer-events-none select-none flex flex-col gap-1 left-[max(env(safe-area-inset-left),clamp(1rem,3vw,2.25rem))] bottom-[max(env(safe-area-inset-bottom),clamp(1.25rem,3.2vh,2.25rem))]"
+        style={{ zIndex: TRANSITION_CONFIG.layers.controls }}
+      >
+        <span className="font-display font-bold uppercase text-[0.75rem] tracking-[0.16em] text-ivory/85 leading-none">
+          RRGI EXHIBITION 2026
+        </span>
+        <span className="hidden sm:block font-sans font-medium uppercase text-[0.625rem] tracking-[0.2em] text-ivory/50 leading-none">
+          Engineering • Innovation • Technology
