@@ -415,14 +415,15 @@ export function drawStallHeaderTexture(spec: StallBrandingSpec): DrawFn {
 
     // Dominant uppercase exhibit category name (scaled cleanly to always fit)
     const maxW = w - 104;
+    const tracking = spec.category.length > 18 ? 2 : 4;
     let fontSize = Math.round(h * 0.34);
     ctx.font = `800 ${fontSize}px ${display}`;
-    while (measureTrackedWidth(ctx, spec.category, 4) > maxW && fontSize > 38) {
-      fontSize -= 3;
+    while (measureTrackedWidth(ctx, spec.category, tracking) > maxW && fontSize > 26) {
+      fontSize -= 2;
       ctx.font = `800 ${fontSize}px ${display}`;
     }
     ctx.fillStyle = deepNavy;
-    drawTrackedText(ctx, spec.category, 58, h * 0.72, 4, 'left');
+    drawTrackedText(ctx, spec.category, 58, h * 0.72, tracking, 'left');
 
     // Subtle supporting department line
     ctx.font = `500 20px ${body}`;
@@ -685,14 +686,15 @@ export function drawStallBackwallTexture(spec: StallBrandingSpec): DrawFn {
 
     // Category headline (left column)
     const leftMaxW = w * 0.54;
+    const wallTrack = spec.category.length > 18 ? 2 : 4;
     let fontSize = Math.round(Math.min(82, h * 0.165));
     ctx.font = `800 ${fontSize}px ${display}`;
-    while (measureTrackedWidth(ctx, spec.category, 4) > leftMaxW && fontSize > 38) {
-      fontSize -= 4;
+    while (measureTrackedWidth(ctx, spec.category, wallTrack) > leftMaxW && fontSize > 24) {
+      fontSize -= 2;
       ctx.font = `800 ${fontSize}px ${display}`;
     }
     ctx.fillStyle = ivory;
-    drawTrackedText(ctx, spec.category, 58, h * 0.44, 4, 'left');
+    drawTrackedText(ctx, spec.category, 58, h * 0.44, wallTrack, 'left');
 
     // Thin orange divider rule
     ctx.fillStyle = orange;
