@@ -41,3 +41,42 @@ export function createCameraTransitionTween({
     onUpdate: () => {
       camera.lookAt(lookTarget);
     },
+    onComplete,
+  });
+
+  tl.to(
+    camera.position,
+    {
+      x: preset.position[0],
+      y: preset.position[1],
+      z: preset.position[2],
+      duration: preset.transitionDuration,
+    },
+    0,
+  );
+
+  tl.to(
+    lookTarget,
+    {
+      x: preset.target[0],
+      y: preset.target[1],
+      z: preset.target[2],
+      duration: preset.transitionDuration,
+    },
+    0,
+  );
+
+  tl.to(
+    camera,
+    {
+      fov: destFov,
+      duration: preset.transitionDuration,
+      onUpdate: () => {
+        camera.updateProjectionMatrix();
+      },
+    },
+    0,
+  );
+
+  return tl;
+}
