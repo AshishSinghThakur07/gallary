@@ -5,6 +5,7 @@ import {
   createPlatformTimeline,
   type PlatformAnimationController,
 } from '../../animation/platformTimeline';
+import { FloorWayfinding } from '../../branding/FloorWayfinding';
 import type { RenderingQualityTier } from '../../types/entrance.types';
 import { ArchitecturalDeck } from './ArchitecturalDeck';
 import { BoothFoundations } from './BoothFoundations';
@@ -128,6 +129,7 @@ export function ExhibitionPlatform({
       <BoothFoundations tier={tier} onPadRefs={handleBoothPadRefs} />
       <EntranceThreshold ref={thresholdRef} tier={tier} />
       <PlatformEdgeDetails ref={edgeDetailsRef} tier={tier} />
+      <FloorWayfinding tier={tier} />
     </group>
   );
 }
