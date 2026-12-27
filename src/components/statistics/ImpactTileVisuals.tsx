@@ -234,3 +234,82 @@ export const CompactOdometer = forwardRef<
         {microLabel}
       </span>
     </div>
+  );
+});
+
+/**
+ * Tile 03 — Seven Sequential Discipline Segments (850ms hover initialization).
+ */
+export const CompactZoneSegments = forwardRef<
+  TileVisualHandle,
+  { value: number; microLabel?: string; reducedMotion: boolean }
+>(function CompactZoneSegments({ value, microLabel, reducedMotion }, ref) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const numRef = useRef<HTMLSpanElement>(null);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+  const total = Math.max(1, value);
+
+  const settleVisuals = () => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (numRef.current) numRef.current.textContent = String(total).padStart(2, '0');
+    const blocks = root.querySelectorAll<HTMLSpanElement>('[data-zone-seg]');
+    blocks.forEach((b, i) => {
+      b.style.backgroundColor = i === total - 1 ? ON_ORANGE : ON_COLOR;
+      b.style.transform = 'scaleY(1)';
+    });
+  };
+
+  useImperativeHandle(ref, () => ({
+    play() {
+      const root = rootRef.current;
+      if (!root || reducedMotion) return;
+      tlRef.current?.kill();
+      const blocks = Array.from(root.querySelectorAll<HTMLSpanElement>('[data-zone-seg]'));
+      blocks.forEach((b) => {
+        b.style.backgroundColor = OFF_COLOR;
+        b.style.transform = 'scaleY(0.55)';
+      });
+
+      const tl = gsap.timeline();
+      blocks.forEach((b, idx) => {
+        tl.to(
+          b,
+          {
+            backgroundColor: idx === blocks.length - 1 ? ON_ORANGE : ON_COLOR,
+            scaleY: 1,
+            duration: 0.22,
+            ease: 'power2.out',
+            onStart: () => {
+              if (numRef.current) {
+                numRef.current.textContent = String(idx + 1).padStart(2, '0');
+              }
+            },
+          },
+          0.08 + idx * 0.085,
+        );
+      });
+      tlRef.current = tl;
+    },
+    settle() {
+      tlRef.current?.kill();
+      settleVisuals();
+    },
+  }));
+
+  useEffect(() => () => { tlRef.current?.kill(); }, []);
+
+  return (
+    <div ref={rootRef} aria-hidden="true" className="flex flex-col items-start gap-2.5 select-none w-full">
+      <span
+        ref={numRef}
+        className="font-display font-bold type-tabular text-navy leading-none tracking-[-0.04em] text-[clamp(2.85rem,2.2rem+2.1vw,4.6rem)]"
+      >
+        {String(total).padStart(2, '0')}
+      </span>
+
+      <div className="flex items-center gap-1.5 w-full max-w-[230px]">
+        {Array.from({ length: total }, (_, idx) => {
+          const theme = EXHIBITION_THEMES[idx];
+          return (
+            <span
