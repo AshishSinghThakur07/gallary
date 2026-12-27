@@ -65,3 +65,71 @@ function drawBiomedScreen(ctx: CanvasRenderingContext2D, w: number, h: number): 
  *   2.5–3.5s : Objective turret rotates cleanly between lens positions + stage focus
  *   3.5–4.5s : Laboratory display schematic highlights optical vs molecular scale
  *   4.5–7.0s : Parametric DNA double-helix rotates smoothly on central plinth
+ *   7.0–8.0s : Complete laboratory showcase
+ */
+export function BiotechnologyStallBay({
+  materials,
+  accentColor,
+  castShadow,
+  isActive,
+  demoTimeRef,
+}: BiotechnologyStallBayProps) {
+  const turretRef = useRef<THREE.Group>(null);
+  const stageRef = useRef<THREE.Group>(null);
+  const dnaRef = useRef<THREE.Group>(null);
+
+  const screenTex = useMemo(() => createCanvasTexture(768, 420, drawBiomedScreen, 8), []);
+
+  // Build genuine parametric double-helix backbone TubeGeometries
+  const dnaBackbones = useMemo(() => {
+    const radius = 0.08;
+    const height = 0.54;
+    const turns = 1.6;
+    const samples = 48;
+
+    const ptsA: THREE.Vector3[] = [];
+    const ptsB: THREE.Vector3[] = [];
+    for (let i = 0; i <= samples; i += 1) {
+      const f = i / samples;
+      const y = 0.07 + f * height;
+      const ang = f * Math.PI * 2 * turns;
+      ptsA.push(new THREE.Vector3(Math.cos(ang) * radius, y, Math.sin(ang) * radius));
+      ptsB.push(new THREE.Vector3(Math.cos(ang + Math.PI) * radius, y, Math.sin(ang + Math.PI) * radius));
+    }
+
+    return {
+      strandA: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsA), 48, 0.011, 8, false),
+      strandB: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB), 48, 0.011, 8, false),
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      screenTex.dispose();
+      dnaBackbones.strandA.dispose();
+      dnaBackbones.strandB.dispose();
+    };
+  }, [screenTex, dnaBackbones]);
+
+  useFrame(() => {
+    const t = isActive ? Math.max(0, Math.min(8, demoTimeRef.current)) : 8;
+
+    // Microscope objective turret rotates smoothly between 3 stops (2.5–3.5s)
+    if (turretRef.current) {
+      const rotU = easeInOutCubic(range01(t, 2.5, 3.5));
+      turretRef.current.rotation.y = rotU * ((Math.PI * 2) / 3);
+    }
+
+    // Small, physically plausible stage focus adjustment (clear of objective tips!)
+    if (stageRef.current) {
+      const focusUp = easeInOutCubic(range01(t, 2.5, 3.0));
+      const focusSettle = easeInOutCubic(range01(t, 3.0, 3.5));
+      stageRef.current.position.y = lerp(0.15, 0.175, focusUp - focusSettle * 0.45);
+    }
+
+    // Controlled DNA double-helix rotation around central axis (4.5–7.2s)
+    if (dnaRef.current) {
+      const spinU = easeInOutCubic(range01(t, 4.5, 7.2));
+      dnaRef.current.rotation.y = spinU * Math.PI * 2.0;
+    }
+  });
