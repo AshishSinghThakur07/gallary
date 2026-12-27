@@ -5,16 +5,22 @@ import {
   Container,
   GlobalHeader,
   OrangeAsterisk,
+  PaperEdge,
+  PaperTexture,
   RouteTransitionProvider,
   SkipLink,
   TextLink,
 } from '@/components';
-import { DESKTOP_NAV_LINKS, MENU_EDITORIAL_META, VISIT_DESTINATION } from '@/config/navigation';
+import {
+  DESKTOP_NAV_LINKS,
+  MENU_EDITORIAL_META,
+  UTILITY_NAV_LINKS,
+} from '@/config/navigation';
 
 /**
- * Global application shell for RRGI Exhibition 2026 integrating SkipLink,
- * RouteTransitionProvider, three-part sticky GlobalHeader + FullscreenMenu,
- * main content, and promotional closing Footer.
+ * Global application shell for the seven-section RRGI Exhibition 2026 SPA.
+ * Features a perforated ticket-edge entrance into the Grand Deep Navy Footer
+ * with oversized exhibition wordmark, all seven anchors, and utility routes.
  */
 export function RootLayout() {
   const { pathname, hash } = useLocation();
@@ -23,8 +29,10 @@ export function RootLayout() {
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       if (target) {
-        target.scrollIntoView({ behavior: 'auto' });
-        return;
+        const timer = window.requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        });
+        return () => window.cancelAnimationFrame(timer);
       }
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -36,6 +44,8 @@ export function RootLayout() {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
+
+  const isHomepage = pathname === '/';
 
   return (
     <RouteTransitionProvider>
@@ -51,12 +61,20 @@ export function RootLayout() {
           <Outlet />
         </main>
 
-        {/* GRAND EDITORIAL FOOTER (Prompt 17) */}
+        {/* GRAND EDITORIAL FOOTER — Perforated ticket edge transition from S07 */}
         <footer
           data-surface="navy"
-          className="w-full bg-navy text-ivory border-t border-ivory/15 print:hidden overflow-x-clip"
+          className="relative w-full bg-navy text-ivory print:hidden overflow-x-clip"
         >
-          <Container className="pt-14 pb-10 md:pt-20 md:pb-12">
+          <PaperEdge
+            variant="perforated"
+            fill="var(--palette-navy)"
+            backFill={isHomepage ? 'var(--palette-orange)' : 'var(--palette-ivory)'}
+            position="top"
+          />
+          <PaperTexture tone="dark" />
+
+          <Container className="relative z-[1] pt-12 pb-10 md:pt-16 md:pb-12">
             {/* TOP AREA */}
             <div className="editorial-grid items-end gap-y-8 pb-12 border-b border-ivory/15">
               <div className="col-span-4 md:col-span-5 lg:col-span-7 flex flex-col gap-3">
@@ -86,39 +104,31 @@ export function RootLayout() {
               </div>
             </div>
 
-            {/* MIDDLE AREA — Columns */}
+            {/* MIDDLE AREA — Catalogue Sections & Supporting Directory */}
             <div className="py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 border-b border-ivory/15">
-              <nav aria-label="Footer explore links" className="lg:col-span-4 flex flex-col gap-4">
-                <span className="type-label text-orange">Explore</span>
+              <nav aria-label="Footer catalogue sections" className="lg:col-span-5 flex flex-col gap-4">
+                <span className="type-label text-orange">Catalogue Index</span>
                 <ul className="m-0 p-0 list-none grid grid-cols-2 gap-y-3 gap-x-6">
                   {DESKTOP_NAV_LINKS.map((item) => (
                     <li key={item.id}>
                       <TextLink to={item.to} tone="light" persistentUnderline={false}>
-                        {item.label}
+                        {item.index} — {item.label}
                       </TextLink>
                     </li>
                   ))}
                 </ul>
               </nav>
 
-              <nav aria-label="Footer exhibition info" className="lg:col-span-4 flex flex-col gap-4">
-                <span className="type-label text-orange">Exhibition Info</span>
+              <nav aria-label="Footer exhibition directory" className="lg:col-span-3 flex flex-col gap-4">
+                <span className="type-label text-orange">Directory &amp; Visit</span>
                 <ul className="m-0 p-0 list-none flex flex-col gap-3">
-                  <li>
-                    <TextLink to={VISIT_DESTINATION.to} tone="light" persistentUnderline={false}>
-                      Plan Your Visit
-                    </TextLink>
-                  </li>
-                  <li>
-                    <TextLink to="/programme" tone="light" persistentUnderline={false}>
-                      Programme
-                    </TextLink>
-                  </li>
-                  <li>
-                    <TextLink to="/#highlights" tone="light" persistentUnderline={false}>
-                      Why Attend
-                    </TextLink>
-                  </li>
+                  {UTILITY_NAV_LINKS.map((link) => (
+                    <li key={link.to}>
+                      <TextLink to={link.to} tone="light" persistentUnderline={false}>
+                        {link.label}
+                      </TextLink>
+                    </li>
+                  ))}
                 </ul>
               </nav>
 
@@ -146,10 +156,20 @@ export function RootLayout() {
               </p>
             </div>
 
-            {/* BOTTOM COPYRIGHT / CREDIT */}
-            <div className="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 type-label text-ivory/65">
+            {/* BOTTOM COPYRIGHT & DISCREET CREDITS LINK */}
+            <div className="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 type-label text-ivory/65">
               <span>© RRGI Exhibition 2026 — All Rights Reserved</span>
-              <span>Annual Campus Showcase · Main Campus Atrium</span>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <span>Main Campus Atrium</span>
+                <TextLink
+                  to="/visit"
+                  tone="light"
+                  persistentUnderline={false}
+                  className="text-ivory/65 hover:text-orange"
+                >
+                  Behind the Website
+                </TextLink>
+              </div>
             </div>
           </Container>
         </footer>
