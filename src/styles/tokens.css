@@ -1,0 +1,270 @@
+/* ==========================================================================
+   EXHIBITION UI FOUNDATION — CENTRALIZED DESIGN TOKENS
+   Source of truth for colour, typography, grid, spacing, surface & motion.
+   No duplicated decorative hex values outside this file.
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     01. RAW PALETTE (6 core tokens + strict tonal/state derivatives)
+     Colour ratio guidance: Ivory/Neutrals ~60% · Navy ~25% · Orange ~10% · Red ~5%
+     ------------------------------------------------------------------------ */
+  --palette-ivory: #f7f4ec;
+  --palette-navy: #101b35;
+  --palette-orange: #ff8500;
+  --palette-red: #c93632;
+  --palette-white: #ffffff;
+  --palette-slate: #68717d;
+
+  /* Strictly derived neutral/interactive tones (zero new decorative hues) */
+  --palette-ivory-subtle: #efeae0;
+  --palette-ivory-rule: #d9d3c4;
+  --palette-navy-elevated: #1a2847;
+  --palette-navy-muted: #243354;
+  --palette-navy-rule: #2b3b5e;
+  --palette-slate-ink: #59626e; /* 5.62:1 AA+ on ivory (raw #68717D is 4.499:1) */
+  --palette-orange-hover: #e67700; /* 5.69:1 with Deep Navy text */
+  --palette-orange-active: #cc6a00; /* 4.58:1 with Deep Navy text */
+  --palette-red-hover: #a82b28; /* 6.28:1 with Warm Ivory text */
+
+  /* ------------------------------------------------------------------------
+     02. SEMANTIC COLOUR TOKENS
+     ------------------------------------------------------------------------ */
+  /* Backgrounds / Surfaces */
+  --color-bg-primary: var(--palette-ivory);
+  --color-bg-secondary: var(--palette-white);
+  --color-bg-subtle: var(--palette-ivory-subtle);
+  --color-bg-dark: var(--palette-navy);
+  --color-bg-dark-elevated: var(--palette-navy-elevated);
+
+  /* Text */
+  --color-text-primary: var(--palette-navy);
+  --color-text-secondary: var(--palette-slate-ink);
+  --color-text-muted: var(--palette-slate); /* AA on white (4.94:1), large/UI on ivory */
+  --color-text-inverse: var(--palette-ivory);
+  --color-text-inverse-secondary: rgba(247, 244, 236, 0.78); /* 9.79:1 on navy */
+  --color-text-inverse-muted: rgba(247, 244, 236, 0.65); /* 7.17:1 on navy */
+  --color-text-pure-white: var(--palette-white);
+
+  /* Accents & Emphasis */
+  --color-accent-brand: var(--palette-orange);
+  --color-accent-brand-ink: var(--palette-navy); /* Always Deep Navy on Orange (7.00:1) */
+  --color-accent-brand-hover: var(--palette-orange-hover);
+  --color-accent-brand-active: var(--palette-orange-active);
+  --color-accent-editorial: var(--palette-red);
+  --color-accent-editorial-hover: var(--palette-red-hover);
+
+  /* Borders & Dividers */
+  --color-border-subtle: var(--palette-ivory-rule);
+  --color-border-default: rgba(16, 27, 53, 0.16);
+  --color-border-strong: var(--palette-navy);
+  --color-border-inverse: rgba(247, 244, 236, 0.24);
+  --color-border-inverse-strong: var(--palette-ivory);
+  --color-border-accent: var(--palette-orange);
+  --color-border-editorial: var(--palette-red);
+
+  /* Interactive States */
+  --color-interactive-primary-bg: var(--palette-orange);
+  --color-interactive-primary-fg: var(--palette-navy);
+  --color-interactive-primary-hover-bg: var(--palette-orange-hover);
+  --color-interactive-primary-active-bg: var(--palette-orange-active);
+  --color-interactive-secondary-border: var(--palette-navy);
+  --color-interactive-secondary-fg: var(--palette-navy);
+  --color-interactive-secondary-hover-bg: var(--palette-navy);
+  --color-interactive-secondary-hover-fg: var(--palette-ivory);
+  --color-interactive-link: var(--palette-navy);
+  --color-interactive-link-hover: var(--palette-red);
+  --color-interactive-link-inverse: var(--palette-ivory);
+  --color-interactive-link-inverse-hover: var(--palette-orange);
+
+  /* Focus Indicators */
+  --color-focus-ring: var(--palette-orange);
+  --color-focus-ring-dark: var(--palette-navy);
+  --color-focus-ring-offset: var(--palette-ivory);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* Disabled States */
+  --color-disabled-bg: rgba(16, 27, 53, 0.07);
+  --color-disabled-fg: var(--palette-slate-ink);
+  --color-disabled-border: rgba(16, 27, 53, 0.2);
+  --color-disabled-inverse-bg: rgba(247, 244, 236, 0.1);
+  --color-disabled-inverse-fg: rgba(247, 244, 236, 0.56);
+  --color-disabled-inverse-border: rgba(247, 244, 236, 0.24);
+
+  /* Scrim / Overlay */
+  --color-backdrop: rgba(16, 27, 53, 0.62);
+
+  /* ------------------------------------------------------------------------
+     03. TYPOGRAPHY SYSTEM (Space Grotesk · Fraunces · Manrope)
+     ------------------------------------------------------------------------ */
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-editorial: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif;
+
+  /* Fluid Type Scale (CSS clamp)
+     Desktop targets: Hero 112-156 · Statement 88-120 · Section 64-96 ·
+       Subsection 40-56 · Project Title 32-48 · Body 16-18 · Nav 14-15 · Label 11-13
+     Mobile targets:  Hero 48-64 · Section 34-48 · Project Title 26-32 ·
+       Subheading 20-24 · Body 15-16 · Nav 14 · Label 11-12 */
+  --text-hero: clamp(3rem, 0.857rem + 8.57vw, 9.75rem); /* 48px -> 156px */
+  --text-statement: clamp(2.5rem, 1.07rem + 6.1vw, 7.5rem); /* 40px -> 120px */
+  --text-section: clamp(2.125rem, 1.125rem + 4.28vw, 6rem); /* 34px -> 96px */
+  --text-subsection: clamp(1.625rem, 1.16rem + 1.98vw, 3.5rem); /* 26px -> 56px */
+  --text-project: clamp(1.625rem, 1.32rem + 1.3vw, 3rem); /* 26px -> 48px */
+  --text-subheading: clamp(1.25rem, 1.08rem + 0.7vw, 1.875rem); /* 20px -> 30px */
+  --text-lead: clamp(1.125rem, 1.04rem + 0.36vw, 1.375rem); /* 18px -> 22px */
+  --text-body: clamp(0.9375rem, 0.89rem + 0.21vw, 1.125rem); /* 15px -> 18px */
+  --text-nav: clamp(0.875rem, 0.86rem + 0.07vw, 0.9375rem); /* 14px -> 15px */
+  --text-caption: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem); /* 13px -> 14px */
+  --text-label: clamp(0.6875rem, 0.66rem + 0.12vw, 0.8125rem); /* 11px -> 13px */
+
+  /* Line Heights */
+  --leading-hero: 0.94;
+  --leading-statement: 0.98;
+  --leading-display: 1.02;
+  --leading-heading: 1.1;
+  --leading-snug: 1.24;
+  --leading-normal: 1.45;
+  --leading-body: 1.65;
+  --leading-label: 1.2;
+
+  /* Letter Spacing */
+  --tracking-hero: -0.04em;
+  --tracking-display: -0.03em;
+  --tracking-heading: -0.02em;
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0em;
+  --tracking-label: 0.12em;
+  --tracking-label-wide: 0.18em;
+
+  /* Font Weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ------------------------------------------------------------------------
+     04. 8PX-BASED SPACING SYSTEM
+     4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96, 120, 160
+     ------------------------------------------------------------------------ */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+  --space-20: 5rem;    /* 80px */
+  --space-24: 6rem;    /* 96px */
+  --space-30: 7.5rem;  /* 120px */
+  --space-40: 10rem;   /* 160px */
+
+  /* ------------------------------------------------------------------------
+     05. SWISS EDITORIAL GRID SYSTEM (Mobile-first defaults)
+     Mobile: 4 cols · 20-24px margins · 12-16px gaps · 56-80px section space
+     ------------------------------------------------------------------------ */
+  --container-max: 1600px;
+  --grid-columns: 4;
+  --grid-margin: clamp(1.25rem, 1rem + 1.07vw, 1.5rem); /* 20px -> 24px */
+  --grid-gap: clamp(0.75rem, 0.5rem + 1.07vw, 1rem); /* 12px -> 16px */
+  --section-space: clamp(3.5rem, 2.5rem + 4.2vw, 5rem); /* 56px -> 80px */
+  --section-space-compact: clamp(2.5rem, 2rem + 2vw, 3.5rem); /* 40px -> 56px */
+  --section-space-spacious: clamp(4rem, 3rem + 4vw, 6rem); /* 64px -> 96px */
+
+  /* ------------------------------------------------------------------------
+     06. BORDER, RADIUS, STROKE & MINIMAL SHADOW SYSTEM
+     Predominantly sharp 0-6px corners, thin 1px borders, minimal elevation.
+     ------------------------------------------------------------------------ */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-full: 9999px; /* Reserved strictly for geometric dots/circles */
+
+  --stroke-hairline: 1px;
+  --stroke-brand: 1.5px;
+  --stroke-strong: 2px;
+
+  --shadow-none: none;
+  --shadow-subtle: 0 1px 2px rgba(16, 27, 53, 0.06);
+  --shadow-dialog: 0 20px 56px rgba(16, 27, 53, 0.2);
+
+  /* Static printed-editorial paper grain texture (ultra-subtle, no animation) */
+  --texture-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  --texture-paper-opacity-light: 0.035;
+  --texture-paper-opacity-dark: 0.045;
+
+  /* ------------------------------------------------------------------------
+     07. Z-INDEX SCALE
+     ------------------------------------------------------------------------ */
+  --z-base: 0;
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-transition: 55;
+  --z-overlay: 60;
+  --z-menu: 70;
+  --z-dialog: 80;
+  --z-entrance: 90;
+  --z-skip-link: 100;
+
+  /* ------------------------------------------------------------------------
+     08. HEADER HEIGHT TOKENS (Desktop 76-88px · Mobile 64-72px)
+     ------------------------------------------------------------------------ */
+  --header-height-mobile: 68px;
+  --header-height-mobile-scrolled: 60px;
+  --header-height-desktop: 84px;
+  --header-height-desktop-scrolled: 68px;
+
+  /* ------------------------------------------------------------------------
+     09. MOTION FOUNDATION TOKENS
+     Timings:
+       Hover 160-240ms · Micro 220-350ms · Content Reveal 600-900ms ·
+       Cinematic 800-1200ms · Page Transition 300-500ms · Stagger 50-90ms
+     ------------------------------------------------------------------------ */
+  --duration-hover-fast: 160ms;
+  --duration-hover: 200ms;
+  --duration-hover-slow: 240ms;
+  --duration-micro: 280ms;
+  --duration-micro-slow: 340ms;
+  --duration-reveal: 750ms;
+  --duration-reveal-slow: 880ms;
+  --duration-cinematic: 1000ms;
+  --duration-cinematic-slow: 1180ms;
+  --duration-page: 400ms;
+
+  --stagger-tight: 50ms;
+  --stagger-base: 70ms;
+  --stagger-wide: 90ms;
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sharp: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
+}
+
+/* Tablet: 8 cols · 28-40px margins · 20-24px gaps · 80-112px section space */
+@media (min-width: 768px) {
+  :root {
+    --grid-columns: 8;
+    --grid-margin: clamp(1.75rem, -0.5rem + 4.6875vw, 2.5rem); /* 28px -> 40px */
+    --grid-gap: clamp(1.25rem, 0.5rem + 1.56vw, 1.5rem); /* 20px -> 24px */
+    --section-space: clamp(5rem, -1rem + 12.5vw, 7rem); /* 80px -> 112px */
+    --section-space-compact: clamp(3.5rem, 1.5rem + 4vw, 4.5rem);
+    --section-space-spacious: clamp(6rem, 2rem + 8vw, 8rem);
+  }
+}
+
+/* Desktop: 12 cols · max 1600px · 48-80px margins · 24-32px gaps · 112-160px section space */
+@media (min-width: 1024px) {
+  :root {
+    --grid-columns: 12;
+    --grid-margin: clamp(3rem, 0.43rem + 4vw, 5rem); /* 48px -> 80px */
+    --grid-gap: clamp(1.5rem, 0.857rem + 1vw, 2rem); /* 24px -> 32px */
+    --section-space: clamp(7rem, 3.14rem + 6vw, 10rem); /* 112px -> 160px */
+    --section-space-compact: clamp(4.5rem, 3rem + 2.5vw, 6rem); /* 72px -> 96px */
+    --section-space-spacious: clamp(8rem, 4.5rem + 5.5vw, 11rem); /* 128px -> 176px */
+  }
+}
