@@ -1,5 +1,6 @@
 export * from './brand';
 export * from './layout';
+export * from './paper';
 export * from './buttons';
 export * from './content';
 export * from './utility';
