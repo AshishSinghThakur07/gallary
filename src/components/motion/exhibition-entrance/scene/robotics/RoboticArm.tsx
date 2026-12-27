@@ -1,5 +1,10 @@
-import { useEffect, useRef } from 'react';
-import type * as THREE from 'three';
+import { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import {
+  RobotForearmDecals,
+  RobotTurretTag,
+} from '../../branding/RobotBrandDecal';
 import {
   ROBOT_DIMENSIONS,
   ROBOT_PLACEMENT_CONFIG,
@@ -22,14 +27,19 @@ export interface RoboticArmRefs {
 export interface RoboticArmProps {
   tier: RenderingQualityTier;
   materials: SharedRobotMaterials;
-  /** Development-only pivot sphere markers. */
+  /** Development-only joint pivot markers. */
   showPivots?: boolean;
   onRefsReady?: (refs: RoboticArmRefs) => void;
 }
 
+const BOLT_ANGLES = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i * Math.PI) / 4);
+
 /**
- * Stylized 5-axis articulated industrial robotic arm with true nested
- * forward-kinematics pivots:
+ * Industrial 5-axis articulated robotic manipulator with rounded cast housings,
+ * servo motor enclosures, machined bearing rings, mounting bolts, routed cable
+ * conduit, and rubber-padded parallel gripper jaws.
+ *
+ * Hierarchy preserves exact IK pivot contract:
  *   RobotRoot -> BaseRotation -> ShoulderPivot -> UpperArm ->
  *   ElbowPivot -> Forearm -> WristPivot -> GripperRoot -> Left/Right Fingers
  */
@@ -51,6 +61,55 @@ export function RoboticArm({
   const socketRef = useRef<THREE.Group>(null);
   const indicatorRef = useRef<THREE.Mesh>(null);
 
+  // Pre-build rounded industrial housings & conduit tube once (disposed cleanly on unmount)
+  const geos = useMemo(() => {
+    const upperHousing = new RoundedBoxGeometry(
+      dims.armWidth * 1.12,
+      dims.upperArmLength * 0.94,
+      dims.armWidth * 1.28,
+      3,
+      0.028,
+    );
+    const upperCover = new RoundedBoxGeometry(
+      dims.armWidth * 1.24,
+      dims.upperArmLength * 0.42,
+      dims.armWidth * 0.86,
+      3,
+      0.022,
+    );
+    const forearmHousing = new RoundedBoxGeometry(
+      dims.armWidth * 0.92,
+      dims.forearmLength * 0.92,
+      dims.armWidth * 1.02,
+      3,
+      0.024,
+    );
+    const gripperBar = new RoundedBoxGeometry(0.42, 0.068, 0.115, 2, 0.014);
+    const fingerJaw = new RoundedBoxGeometry(
+      dims.fingerWidth,
+      dims.fingerHeight,
+      dims.fingerDepth,
+      2,
+      0.006,
+    );
+
+    const cableCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.082, 0.08, -0.05),
+      new THREE.Vector3(0.095, dims.upperArmLength * 0.34, -0.105),
+      new THREE.Vector3(0.088, dims.upperArmLength * 0.68, -0.098),
+      new THREE.Vector3(0.072, dims.upperArmLength - 0.05, -0.06),
+    ]);
+    const conduit = new THREE.TubeGeometry(cableCurve, 18, 0.014, 8, false);
+
+    return { upperHousing, upperCover, forearmHousing, gripperBar, fingerJaw, conduit };
+  }, [dims]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(geos).forEach((g) => g.dispose());
+    };
+  }, [geos]);
+
   useEffect(() => {
     onRefsReady?.({
       baseRotationGroup: baseRotRef.current,
@@ -65,30 +124,84 @@ export function RoboticArm({
   }, [onRefsReady]);
 
   const [rx, ry, rz] = ROBOT_PLACEMENT_CONFIG.robotWorldPos;
+  const openSpread = ROBOT_PLACEMENT_CONFIG.gripperOpenSpread;
+  const padXOffset = dims.fingerWidth / 2 - dims.padThickness / 2;
 
   return (
     <group name="RobotRoot" position={[rx, ry, rz]}>
-      {/* Static dark industrial floor mounting base */}
+      {/* Static machined floor anchor plate + mounting flange */}
+      <mesh
+        name="RobotAnchorFlange"
+        position={[0, 0.022, 0]}
+        material={materials.charcoal}
+        castShadow={detail.castShadows}
+        receiveShadow={detail.receiveShadows}
+      >
+        <cylinderGeometry args={[dims.baseRadius * 1.18, dims.baseRadius * 1.24, 0.044, 28]} />
+      </mesh>
+
+      {/* Recessed flange mounting bolts */}
+      {detail.showFasteners &&
+        BOLT_ANGLES.map((angle, idx) => (
+          <mesh
+            key={idx}
+            position={[
+              Math.cos(angle) * dims.baseRadius * 1.04,
+              0.048,
+              Math.sin(angle) * dims.baseRadius * 1.04,
+            ]}
+            material={materials.brushedMetal}
+          >
+            <cylinderGeometry args={[0.014, 0.014, 0.014, 6]} />
+          </mesh>
+        ))}
+
+      {/* Heavy industrial cylindrical pedestal */}
       <mesh
         name="RobotMountBase"
-        position={[0, dims.baseHeight / 2, 0]}
+        position={[0, dims.baseHeight / 2 + 0.036, 0]}
         material={materials.darkIndustrial}
         castShadow={detail.castShadows}
         receiveShadow={detail.receiveShadows}
       >
-        <cylinderGeometry args={[dims.baseRadius * 0.88, dims.baseRadius, dims.baseHeight, 18]} />
+        <cylinderGeometry args={[dims.baseRadius * 0.86, dims.baseRadius * 0.96, dims.baseHeight, 24]} />
       </mesh>
 
       {/* Axis 1: Rotating lower turret */}
       <group ref={baseRotRef} name="BaseRotation">
+        {/* Anodized slewing bearing ring */}
         <mesh
-          position={[0, dims.baseHeight + 0.09, 0]}
+          position={[0, dims.baseHeight + 0.045, 0]}
+          material={materials.brushedMetal}
+          castShadow={detail.castShadows}
+          receiveShadow={detail.receiveShadows}
+        >
+          <cylinderGeometry args={[dims.baseRadius * 0.8, dims.baseRadius * 0.84, 0.036, 24]} />
+        </mesh>
+
+        {/* Sculpted ivory turret yoke */}
+        <mesh
+          position={[0, dims.baseHeight + 0.14, 0]}
           material={materials.ivory}
           castShadow={detail.castShadows}
           receiveShadow={detail.receiveShadows}
         >
-          <cylinderGeometry args={[dims.baseRadius * 0.68, dims.baseRadius * 0.78, 0.18, 16]} />
+          <cylinderGeometry args={[dims.baseRadius * 0.62, dims.baseRadius * 0.74, 0.16, 24]} />
         </mesh>
+
+        {/* Signature Orange base collar ring */}
+        <mesh
+          position={[0, dims.baseHeight + 0.08, 0]}
+          material={materials.orange}
+        >
+          <cylinderGeometry args={[dims.baseRadius * 0.76, dims.baseRadius * 0.77, 0.022, 24]} />
+        </mesh>
+
+        {/* Compact industrial turret unit tag (AN-08) */}
+        <RobotTurretTag
+          radius={dims.baseRadius * 0.7}
+          heightY={dims.baseHeight + 0.145}
+        />
 
         {/* Axis 2: Shoulder Pivot */}
         <group
@@ -96,13 +209,28 @@ export function RoboticArm({
           name="ShoulderPivot"
           position={[0, dims.shoulderY, 0]}
         >
-          {/* Joint drum */}
+          {/* Main shoulder drum + side servo motor housing */}
           <mesh
+            rotation={[0, 0, Math.PI / 2]}
+            material={materials.charcoal}
+            castShadow={detail.castShadows}
+          >
+            <cylinderGeometry args={[0.125, 0.125, 0.27, 20]} />
+          </mesh>
+          <mesh
+            position={[-0.175, 0, 0]}
             rotation={[0, 0, Math.PI / 2]}
             material={materials.darkIndustrial}
             castShadow={detail.castShadows}
           >
-            <cylinderGeometry args={[0.11, 0.11, 0.24, 14]} />
+            <cylinderGeometry args={[0.088, 0.095, 0.12, 18]} />
+          </mesh>
+          <mesh
+            position={[0.145, 0, 0]}
+            rotation={[0, 0, Math.PI / 2]}
+            material={materials.brushedMetal}
+          >
+            <cylinderGeometry args={[0.096, 0.096, 0.024, 18]} />
           </mesh>
 
           {import.meta.env.DEV && showPivots && (
@@ -111,24 +239,29 @@ export function RoboticArm({
             </mesh>
           )}
 
-          {/* Upper arm housing (Signature Orange signature industrial arm) */}
+          {/* Rounded cast industrial upper arm (Signature Orange satin coat) */}
           <mesh
             name="UpperArmSegment"
+            geometry={geos.upperHousing}
             position={[0, dims.upperArmLength / 2, 0]}
             material={materials.orange}
             castShadow={detail.castShadows}
             receiveShadow={detail.receiveShadows}
-          >
-            <boxGeometry args={[dims.armWidth, dims.upperArmLength, dims.armWidth * 1.1]} />
-          </mesh>
+          />
 
+          {/* Protective ivory access shell & recessed seam */}
           {detail.showMechanicalCovers && (
             <mesh
-              position={[0, dims.upperArmLength * 0.48, 0]}
+              geometry={geos.upperCover}
+              position={[0, dims.upperArmLength * 0.46, 0.014]}
               material={materials.ivory}
-            >
-              <boxGeometry args={[dims.armWidth * 1.18, dims.upperArmLength * 0.32, dims.armWidth * 0.72]} />
-            </mesh>
+              castShadow={detail.castShadows}
+            />
+          )}
+
+          {/* Flexible routed industrial cable conduit */}
+          {detail.showConduits && (
+            <mesh geometry={geos.conduit} material={materials.rubber} />
           )}
 
           {/* Axis 3: Elbow Pivot */}
@@ -139,10 +272,25 @@ export function RoboticArm({
           >
             <mesh
               rotation={[0, 0, Math.PI / 2]}
-              material={materials.brushedMetal}
+              material={materials.charcoal}
               castShadow={detail.castShadows}
             >
-              <cylinderGeometry args={[0.09, 0.09, 0.2, 14]} />
+              <cylinderGeometry args={[0.102, 0.102, 0.23, 20]} />
+            </mesh>
+            {/* Machined aluminum bearing flange rings */}
+            <mesh
+              position={[0.118, 0, 0]}
+              rotation={[0, 0, Math.PI / 2]}
+              material={materials.brushedMetal}
+            >
+              <cylinderGeometry args={[0.088, 0.088, 0.018, 18]} />
+            </mesh>
+            <mesh
+              position={[-0.142, 0, 0]}
+              rotation={[0, 0, Math.PI / 2]}
+              material={materials.darkIndustrial}
+            >
+              <cylinderGeometry args={[0.072, 0.076, 0.075, 16]} />
             </mesh>
 
             {import.meta.env.DEV && showPivots && (
@@ -151,25 +299,31 @@ export function RoboticArm({
               </mesh>
             )}
 
-            {/* Forearm segment */}
+            {/* Rounded Warm Ivory forearm casting */}
             <mesh
               name="ForearmSegment"
+              geometry={geos.forearmHousing}
               position={[0, dims.forearmLength / 2, 0]}
               material={materials.ivory}
               castShadow={detail.castShadows}
               receiveShadow={detail.receiveShadows}
-            >
-              <boxGeometry args={[dims.armWidth * 0.84, dims.forearmLength, dims.armWidth * 0.9]} />
-            </mesh>
+            />
 
+            {/* Industrial Signature Orange torque band */}
             {detail.showJointCaps && (
               <mesh
-                position={[0, dims.forearmLength * 0.52, 0]}
+                position={[0, dims.forearmLength * 0.56, 0]}
                 material={materials.orange}
               >
-                <boxGeometry args={[dims.armWidth * 0.94, dims.forearmLength * 0.16, dims.armWidth * 0.96]} />
+                <boxGeometry args={[dims.armWidth * 0.98, 0.13, dims.armWidth * 1.08]} />
               </mesh>
             )}
+
+            {/* Manufacturer-style RRGI / ROBOTICS LAB / AN-08 decals on both forearm flanks */}
+            <RobotForearmDecals
+              halfWidth={(dims.armWidth * 0.92) / 2}
+              offsetY={dims.forearmLength * 0.28}
+            />
 
             {/* Axis 4: Wrist Pivot (maintained pointing straight down by IK poses) */}
             <group
@@ -179,30 +333,73 @@ export function RoboticArm({
             >
               <mesh
                 rotation={[0, 0, Math.PI / 2]}
-                material={materials.darkIndustrial}
+                material={materials.charcoal}
               >
-                <cylinderGeometry args={[0.068, 0.068, 0.15, 12]} />
+                <cylinderGeometry args={[0.074, 0.074, 0.165, 18]} />
+              </mesh>
+              <mesh
+                position={[0, 0.048, 0]}
+                material={materials.brushedMetal}
+              >
+                <cylinderGeometry args={[0.068, 0.072, 0.036, 18]} />
               </mesh>
 
               {/* Gripper Root */}
               <group name="GripperRoot" position={[0, 0.08, 0]}>
-                {/* Crossbar rail */}
+                {/* Anodized machined crossbar carriage */}
                 <mesh
+                  geometry={geos.gripperBar}
                   material={materials.brushedMetal}
                   castShadow={detail.castShadows}
+                  receiveShadow={detail.receiveShadows}
+                />
+                {/* Dual linear guide rails */}
+                <mesh
+                  position={[0, -0.008, 0.059]}
+                  rotation={[0, 0, Math.PI / 2]}
+                  material={materials.charcoal}
                 >
-                  <boxGeometry args={[0.38, 0.055, 0.1]} />
+                  <cylinderGeometry args={[0.008, 0.008, 0.38, 8]} />
                 </mesh>
 
-                {/* Symmetric Two-Finger Parallel Gripper */}
-                <group ref={leftFingerRef} name="LeftFinger" position={[-0.14, 0.09, 0]}>
-                  <mesh material={materials.darkIndustrial} castShadow={detail.castShadows}>
-                    <boxGeometry args={[0.036, 0.16, 0.072]} />
+                {/* Symmetric Two-Finger Parallel Gripper — initialized strictly from config */}
+                <group
+                  ref={leftFingerRef}
+                  name="LeftFinger"
+                  position={[-openSpread, 0.099, 0]}
+                >
+                  <mesh
+                    geometry={geos.fingerJaw}
+                    material={materials.darkIndustrial}
+                    castShadow={detail.castShadows}
+                    receiveShadow={detail.receiveShadows}
+                  />
+                  {/* Matte rubber inner contact pad (flush with CPU edge at spread = 0.119) */}
+                  <mesh
+                    position={[padXOffset, 0.04, 0]}
+                    material={materials.rubber}
+                  >
+                    <boxGeometry args={[dims.padThickness, 0.082, dims.fingerDepth * 0.88]} />
                   </mesh>
                 </group>
-                <group ref={rightFingerRef} name="RightFinger" position={[0.14, 0.09, 0]}>
-                  <mesh material={materials.darkIndustrial} castShadow={detail.castShadows}>
-                    <boxGeometry args={[0.036, 0.16, 0.072]} />
+
+                <group
+                  ref={rightFingerRef}
+                  name="RightFinger"
+                  position={[openSpread, 0.099, 0]}
+                >
+                  <mesh
+                    geometry={geos.fingerJaw}
+                    material={materials.darkIndustrial}
+                    castShadow={detail.castShadows}
+                    receiveShadow={detail.receiveShadows}
+                  />
+                  {/* Matte rubber inner contact pad */}
+                  <mesh
+                    position={[-padXOffset, 0.04, 0]}
+                    material={materials.rubber}
+                  >
+                    <boxGeometry args={[dims.padThickness, 0.082, dims.fingerDepth * 0.88]} />
                   </mesh>
                 </group>
 
@@ -213,15 +410,15 @@ export function RoboticArm({
                   position={[0, dims.gripperDrop - 0.08, 0]}
                 />
 
-                {/* Completion indicator */}
+                {/* Restrained completion LED indicator */}
                 {detail.showStatusIndicator && (
                   <mesh
                     ref={indicatorRef}
-                    position={[0, -0.04, 0.055]}
+                    position={[0, -0.044, 0.062]}
                     material={materials.indicator}
                     visible={false}
                   >
-                    <sphereGeometry args={[0.022, 8, 8]} />
+                    <sphereGeometry args={[0.02, 10, 10]} />
                   </mesh>
                 )}
               </group>
