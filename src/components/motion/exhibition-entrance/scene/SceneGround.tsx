@@ -29,23 +29,33 @@ const FLOOR_FRAG = /* glsl */ `
     vec3 col = mix(uInner, uOuter, t);
     gl_FragColor = vec4(col, fade * 0.92);
   }
-        name="EnvironmentCenterMat"
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, SCENE_DIMENSIONS.groundPlaneY - 0.002, 0]}
-        receiveShadow={receiveShadow}
-      >
-        <planeGeometry
-          args={[
-            SCENE_DIMENSIONS.platformWidth + 4.4,
-            SCENE_DIMENSIONS.platformDepth + 4.4,
-          ]}
-        />
-        <meshStandardMaterial
-          color={ENTRANCE_COLOR_TOKENS.exhibitionBase}
-          roughness={0.92}
-          metalness={0.04}
-        />
-      </mesh>
-    </group>
+`;
+
+/**
+ * Infinite seamless studio floor eliminating hard rectangular plane edges.
+ * Pairs a smooth radial gradient surface with a separate shadow-receiving
+ * transparent plane so real key-light shadows ground the exhibition naturally.
+ */
+export function SceneGround({ receiveShadow = true }: SceneGroundProps) {
+  const floorMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: FLOOR_VERT,
+        fragmentShader: FLOOR_FRAG,
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uInner: { value: new THREE.Color('#27344B') },
+          uOuter: { value: new THREE.Color('#101827') },
+        },
+      }),
+    [],
   );
-}
+
+  useEffect(() => {
+    return () => {
+      floorMat.dispose();
+    };
+  }, [floorMat]);
+
+  const y = SCENE_DIMENSIONS.groundPlaneY;
