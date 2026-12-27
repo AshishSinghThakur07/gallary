@@ -249,3 +249,86 @@ Any load visualization must be identified as illustrative unless backed by an ac
 
 Design a premium biotechnology laboratory stall containing a microscope, DNA double-helix model, sample containers and biomedical equipment.
 
+Animation sequence:
+
+| Time | Animation |
+|---|---|
+| 0–1.5s | Camera approaches the laboratory |
+| 1.5–3s | Microscope focusing mechanism demonstration |
+| 3–5s | Controlled DNA double-helix rotation |
+| 5–6.5s | Biological structure visualization |
+| 6.5–8s | Complete laboratory showcase |
+
+Use scientifically recognizable biological structures and realistic laboratory equipment.
+
+Avoid exaggerated sci-fi medical interfaces and unsupported medical claims.
+
+**Stall signage:** BIOTECHNOLOGY & HEALTHCARE
+
+## Prompt 11 — Zone 07: Energy & Sustainability
+
+**Demonstration duration:** 9 seconds.
+
+Create a sustainable engineering stall featuring wind turbines, solar panels, energy storage and an EV charging model.
+
+Animation sequence:
+
+| Time | Animation |
+|---|---|
+| 0–1.5s | Camera approaches the renewable energy model |
+| 1.5–3s | Wind turbine begins rotating |
+| 3–4.5s | Solar panel orientation demonstration |
+| 4.5–6.5s | Illustrative energy distribution |
+| 6.5–7.5s | Energy storage and charging indicators |
+| 7.5–9s | Complete sustainability showcase |
+
+Use realistic turbine movement, physical solar panel geometry and restrained energy-flow visualization.
+
+**Stall signage:** ENERGY & SUSTAINABILITY
+
+---
+
+# PHASE 03 — Interactive Animation & User Controls
+
+## Prompt 12 — Advanced Cinematic Camera Controller
+
+**Objective:** Create seamless camera movement between all seven stalls.
+
+Implementation scope:
+
+- Physical camera dolly-in and dolly-out.
+- Smooth stall-to-stall transitions.
+- Spline-based camera paths.
+- Quaternion-based camera orientation.
+- Continuous target tracking.
+- Controlled acceleration and deceleration.
+- Responsive field of view.
+- Camera collision avoidance.
+- Automatic framing based on stall dimensions.
+- Interruptible camera transitions.
+- Smooth return to exhibition overview.
+
+Use Three.js, GSAP and React Three Drei where appropriate.
+
+**Expected result:** Camera movement that feels like a professionally operated cinematic camera.
+
+## Prompt 13 — Master Animation Controller & State Machine
+
+**Objective:** Establish deterministic and fully controllable animation playback.
+
+Create a centralized animation system supporting:
+
+```text
+IDLE
+INITIALIZING
+READY
+TRANSITIONING
+PLAYING
+PAUSED
+COMPLETED
+RESETTING
+TOUR_MODE
+MANUAL_MODE
+FALLBACK
+```
+
