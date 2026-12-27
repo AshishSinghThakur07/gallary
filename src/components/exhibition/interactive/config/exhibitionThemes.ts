@@ -64,3 +64,76 @@ function buildStallCameraAnchors(
     transitionDuration: 1.0,
   };
 
+  // Close-up framing prepared for Phase 02 engineering demonstrations
+  const closeDist = 2.95;
+  const closeUp: CameraAnchorSet['closeUp'] = {
+    position: [
+      Number((position[0] + approachX * closeDist).toFixed(3)),
+      Number((dimensions.height * 0.72).toFixed(3)),
+      Number((position[2] + approachZ * closeDist).toFixed(3)),
+    ],
+    target: [
+      Number((position[0] + forwardX * 0.14).toFixed(3)),
+      0.86,
+      Number((position[2] + forwardZ * 0.14).toFixed(3)),
+    ],
+    fov: Math.max(30, fov - 6),
+    transitionDuration: 0.9,
+  };
+
+  return {
+    overview,
+    primary,
+    closeUp,
+    approachDirection: [
+      Number(approachX.toFixed(4)),
+      0,
+      Number(approachZ.toFixed(4)),
+    ],
+    retreatDirection: [
+      Number((-approachX).toFixed(4)),
+      0,
+      Number((-approachZ).toFixed(4)),
+    ],
+  };
+}
+
+function makeTheme(config: {
+  id: ExhibitionThemeId;
+  order: number;
+  title: string;
+  shortTitle: string;
+  description: string;
+  categories: readonly string[];
+  accentColor: string;
+  position: Vec3;
+  rotationY: number;
+  height: number;
+  fov: number;
+  transitionDuration: number;
+  cameraAngleOffset?: number;
+  fasciaLines: readonly string[];
+  backwallSubtitle: string;
+  demoTitle: string;
+  demoDuration: number;
+  modelAnchors: ExhibitionTheme['modelAnchors'];
+}): ExhibitionTheme {
+  const code = String(config.order).padStart(2, '0');
+  const dimensions: StallDimensions = {
+    width: 3.1,
+    depth: 1.95,
+    height: config.height,
+    counterWidth: 1.45,
+    counterHeight: 0.68,
+    counterDepth: 0.56,
+  };
+
+  const cameraAnchors = buildStallCameraAnchors(
+    config.position,
+    config.rotationY,
+    dimensions,
+    config.fov,
+    config.transitionDuration,
+    config.cameraAngleOffset,
+  );
+
