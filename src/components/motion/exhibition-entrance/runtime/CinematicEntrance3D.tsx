@@ -1,0 +1,143 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { cn } from '@/lib/cn';
+import type { MasterEntranceController } from '../animation/masterEntranceTimeline';
+import { ENTRANCE_CONFIG } from '../config/entranceConfig';
+import { TRANSITION_CONFIG } from '../config/transitionConfig';
+import { useEntranceSlot } from '../controller/entranceSlotContext';
+import { ExhibitionCanvas } from '../ExhibitionCanvas';
+import { EntranceTransition } from '../transition/EntranceTransition';
+import type { BrandingExitRefs } from '../types/transition.types';
+import {
+  EntranceBranding,
+  type BrandingHandoffHandle,
+} from '../ui/EntranceBranding';
+
+/**
+ * Default-exported lazy runtime adapter uniting the full AN-03 → AN-14 3D scene
+ * with AN-12 Branding, AN-13 Sliding Gateway Transition, and AN-16/17 Lifecycle
+ * Slot API. Loaded strictly via `React.lazy()` ONLY when eligibility passes.
+ */
+export default function CinematicEntrance3D() {
+  const slot = useEntranceSlot();
+  const [canvasConcealed, setCanvasConcealed] = useState(false);
+  const [brandingSlot, setBrandingSlot] = useState<gsap.core.Timeline | null>(null);
+  const [brandingRefs, setBrandingRefs] = useState<BrandingExitRefs | null>(null);
+  const [transitionSlot, setTransitionSlot] = useState<gsap.core.Timeline | null>(null);
+
+  const startedRef = useRef(false);
+  const slotRef = useRef(slot);
+  const generationRef = useRef(slot?.generation ?? 0);
+
+  useEffect(() => {
+    slotRef.current = slot;
+  });
+
+  const qualityProfile =
+    slot?.activeMode === 'OPTIMIZED_3D'
+      ? ENTRANCE_CONFIG.qualityProfiles.BALANCED
+      : ENTRANCE_CONFIG.qualityProfiles.HIGH;
+
+  const handleCanvasReady = useCallback(() => {
+    const api = slotRef.current;
+    if (!api || !api.isGenerationCurrent(generationRef.current)) return;
+    api.markReady();
+  }, []);
+
+  const handleCanvasFailure = useCallback(() => {
+    const api = slotRef.current;
+    if (!api || !api.isGenerationCurrent(generationRef.current)) return;
+    api.reportFailure();
+  }, []);
+
+  const handleBrandingReady = useCallback((handle: BrandingHandoffHandle | null) => {
+    setBrandingSlot(handle?.timeline ?? null);
+    setBrandingRefs(
+      handle
+        ? {
+            root: handle.rootRef.current,
+            wordmark: handle.wordmarkRef.current,
+            accent: handle.accentRef.current,
+          }
+        : null,
+    );
+  }, []);
+
+  const handleMasterReady = useCallback((controller: MasterEntranceController) => {
+    const api = slotRef.current;
+    if (!api || !api.isGenerationCurrent(generationRef.current)) return;
+    if (startedRef.current) return;
+    startedRef.current = true;
+    api.markPlaying();
+    controller.play(1);
+  }, []);
+
+  const handleStageChange = useCallback((stage: string) => {
+    if (stage === 'TRANSITION') {
+      slotRef.current?.markTransitioning();
+    }
+  }, []);
+
+  const handleMasterComplete = useCallback(() => {
+    const api = slotRef.current;
+    if (!api || !api.isGenerationCurrent(generationRef.current)) return;
+    api.complete();
+  }, []);
+
+  const handleTransitionReady = useCallback(
+    (handle: { timeline: gsap.core.Timeline } | null) => {
+      setTransitionSlot(handle?.timeline ?? null);
+    },
+    [],
+  );
+
+  return (
+    <div className="relative w-full h-full overflow-hidden">
+      {/* Unmount WebGL Canvas completely once the closed doors seal the view */}
+      {!canvasConcealed && (
+        <div
+          className="absolute inset-0"
+          style={{ zIndex: TRANSITION_CONFIG.layers.canvas }}
+        >
+          <ExhibitionCanvas
+            profile={qualityProfile}
+            cameraPresetId="establishing"
+            frameloop="always"
+            showBoundaries={false}
+            showValidationObjects={false}
+            showBlueprint
+            showPlatform
+            showStalls
+            showExhibits
+            showRobotics
+            useCinematicLighting
+            useCinematicCamera
+            brandingSlot={brandingSlot}
+            transitionSlot={transitionSlot}
+            enableMasterTimeline
+            onReady={handleCanvasReady}
+            onFailure={handleCanvasFailure}
+            onMasterStageChange={handleStageChange}
+            onMasterComplete={handleMasterComplete}
+            onMasterControllerReady={handleMasterReady}
+          />
+        </div>
+      )}
+
+      <div
+        className={cn(
+          'absolute inset-0 pointer-events-none',
+          canvasConcealed && 'opacity-0',
+        )}
+        style={{ zIndex: TRANSITION_CONFIG.layers.branding }}
+      >
+        <EntranceBranding onControllerReady={handleBrandingReady} />
+      </div>
+
+      <EntranceTransition
+        brandingRefs={brandingRefs}
+        onCanvasConcealedChange={setCanvasConcealed}
+        onControllerReady={handleTransitionReady}
+      />
+    </div>
+  );
+}
