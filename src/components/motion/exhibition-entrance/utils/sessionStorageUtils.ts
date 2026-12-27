@@ -103,3 +103,27 @@ export function clearEntranceSession(): void {
 export function isSessionStorageDegraded(): boolean {
   return storageFailed;
 }
+
+/**
+ * Detects a true browser page reload (F5 / Ctrl+R / Ctrl+Shift+R) via
+ * Navigation Timing Level 2, falling back to legacy `performance.navigation`.
+ * Returns `false` for SPA navigations and browser back/forward history jumps.
+ */
+export function isReloadNavigation(): boolean {
+  if (typeof window === 'undefined' || typeof performance === 'undefined') {
+    return false;
+  }
+  try {
+    const entries = performance.getEntriesByType?.('navigation');
+    if (entries && entries.length > 0) {
+      const navEntry = entries[0] as PerformanceNavigationTiming;
+      return navEntry.type === 'reload';
+    }
+    const legacy = (
+      performance as Performance & { navigation?: { type?: number } }
+    ).navigation;
+    return legacy?.type === 1;
+  } catch {
+    return false;
+  }
+}
