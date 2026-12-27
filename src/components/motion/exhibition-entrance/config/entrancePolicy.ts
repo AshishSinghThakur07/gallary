@@ -12,8 +12,8 @@ export const ENTRANCE_POLICY = {
   /** Controlled rollback flag — flip `true` to restore legacy short intro safely. */
   legacyFallback: false,
 
-  /** Versioned non-personal sessionStorage marker key (bumped for 10s launch). */
-  sessionKey: 'rrgi-exhibition-2026:entrance:v2',
+  /** Versioned non-personal sessionStorage marker key (bumped for V3 12s launch). */
+  sessionKey: 'rrgi-exhibition-2026:entrance:v3',
   sessionSchemaVersion: 1,
 
   /**
@@ -31,7 +31,7 @@ export const ENTRANCE_POLICY = {
 
   /**
    * Bounded total fail-open deadline (ms) covering initialization +
-   * 10.00s cinematic sequence + transition safety margin.
+   * 12.00s cinematic sequence + transition safety margin.
    */
   totalDeadlineMs: 14500,
 
