@@ -86,88 +86,88 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
       if (!h) return;
       gsap.delayedCall(i * 0.045, () => h.play());
     });
-    });
+  }, [replayCount, prefersReducedMotion]);
 
-    const covered = mapped.filter((z) => z.count > 0).length;
-
-    return {
-      zones: mapped,
-      totalZonesCount: EXHIBITION_CATEGORIES.length,
-      coveredZonesCount: covered,
-      maxZoneCount: Math.max(1, ...mapped.map((z) => z.count)),
-    };
-  }, []);
-
-  const [activeZoneId, setActiveZoneId] = useState<string>(
-    () => EXHIBITION_CATEGORIES[0]?.id ?? 'science',
+  const handleEnter = useCallback(
+    (idx: number) => {
+      if (prefersReducedMotion) return;
+      visualRefs.current[idx]?.play();
+    },
+    [prefersReducedMotion],
   );
 
-  // Unified 6-metric list combining STATISTICS_CONTENT with live config counts
-  const metrics: ExhibitionMetric[] = useMemo(() => {
-    const { featured, secondary, supporting } = STATISTICS_CONTENT;
-    const zonesMetric = supporting[0];
-    const classesMetric = supporting[1];
-    const stallsMetric = supporting[2];
+  const handleLeave = useCallback((idx: number) => {
+    visualRefs.current[idx]?.settle();
+  }, []);
 
-    const programmeMetric: ExhibitionMetric = {
-      id: 'programme-chapters',
-      index: '06',
-      value: PROGRAMME_SESSIONS.length,
-      label: 'Programme Chapters',
-      shortLabel: 'Chapters',
-      instrumentTag: 'Event Flow',
-      instrument: 'sequence',
-      description:
-        'Configured sequence of segments from opening welcome through the closing finale.',
-      ctaLabel: 'View Programme',
-      ctaTo: '/programme',
-      status: 'confirmed',
+  const renderVisual = (metric: ExhibitionMetric, idx: number) => {
+    const setRef = (el: TileVisualHandle | null) => {
+      visualRefs.current[idx] = el;
     };
 
-    return [
-      featured,
-      secondary,
-      { ...zonesMetric, value: totalZonesCount },
-      classesMetric,
-      stallsMetric,
-      programmeMetric,
-    ];
-  }, [totalZonesCount]);
+    switch (metric.instrument) {
+      case 'seven-segment':
+        return (
+          <CompactSegmentReadout
+            ref={setRef}
+            value={metric.value}
+            microLabel={metric.microLabel}
+            reducedMotion={prefersReducedMotion}
+          />
+        );
+      case 'odometer':
+        return (
+          <CompactOdometer
+            ref={setRef}
+            value={metric.value}
+            microLabel={metric.microLabel}
+            reducedMotion={prefersReducedMotion}
+          />
+        );
+      case 'zone-segments':
+        return (
+          <CompactZoneSegments
+            ref={setRef}
+            value={metric.value}
+            microLabel={metric.microLabel}
+            reducedMotion={prefersReducedMotion}
+          />
+        );
+      case 'flip-counter':
+        return (
+          <CompactFlipCounter
+            ref={setRef}
+            value={metric.value}
+            microLabel={metric.microLabel}
+            reducedMotion={prefersReducedMotion}
+          />
+        );
+      case 'segments':
+      default:
+        return (
+          <CompactSegmentedBar
+            ref={setRef}
+            value={metric.value}
+            perSegment={3}
+            microLabel={metric.microLabel}
+            reducedMotion={prefersReducedMotion}
+          />
+        );
+    }
+  };
 
-  const activeMetric = metrics[activeIndex] ?? metrics[0];
-  const activeZone = zones.find((z) => z.id === activeZoneId) ?? zones[0];
-  const stallsSegments = 14;
-  const stallsPerSegment = Math.max(1, Math.round(STATISTICS_CONTENT.supporting[2].value / stallsSegments));
+  const getSpanClass = (idx: number) => {
+    if (idx < 3) {
+      return 'col-span-1 sm:col-span-1 lg:col-span-2';
+    }
+    if (idx === 4) {
+      // Final tile fills tablet/small row cleanly; half width on desktop
+      return 'col-span-1 sm:col-span-2 lg:col-span-3';
+    }
+    return 'col-span-1 sm:col-span-1 lg:col-span-3';
+  };
 
-  // Trigger initial entrance once on viewport arrival
-  useGSAP(
-    () => {
-      const grid = gridRef.current;
-      if (!grid) return;
-
-      if (prefersReducedMotion) {
-        setIsInView(true);
-        return;
-      }
-
-      const cells = grid.querySelectorAll<HTMLElement>('[data-deck-reveal]');
-      const bars = grid.querySelectorAll<HTMLElement>('[data-zone-bar]');
-
-      gsap.set(cells, { opacity: 0, y: 16 });
-      gsap.set(bars, { scaleY: 0, transformOrigin: 'bottom center' });
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: grid,
-          start: 'top 84%',
-          once: true,
-        },
-      });
-
-      tl.to(
-        cells,
-        {
-          opacity: 1,
+  return (
           y: 0,
           duration: 0.56,
           stagger: 0.06,
