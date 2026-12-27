@@ -76,15 +76,6 @@ export function HeroSection() {
 
     return () => ctx.revert();
   }, [hasEntranceSettled, prefersReducedMotion]);
-          supporting,
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.48, stagger: 0.06, clearProps: 'transform,opacity' },
-          0.26,
-        );
-    }, hero);
-
-    return () => ctx.revert();
-  }, [hasEntranceSettled, prefersReducedMotion]);
 
   return (
     <section
@@ -96,42 +87,7 @@ export function HeroSection() {
     >
       <PaperTexture tone="light" />
 
-      <Container className="relative z-[1] pt-6 pb-10 sm:pt-7 sm:pb-12 md:pt-8 md:pb-14 lg:pt-9 lg:pb-16">
-        {/* Top Catalogue Masthead Row */}
-        <div className="relative pb-4 sm:pb-5 mb-8 md:mb-10 lg:mb-12 border-b border-navy/20">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-x-8 gap-y-2.5">
-            <div data-hero-meta className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <SectionChapter index="01" label="The Grand Entrance" />
-              <span aria-hidden="true" className="hidden sm:inline text-navy/25">
-                |
-              </span>
-              <p
-                className="m-0 font-display font-bold uppercase leading-none tracking-[-0.03em] text-[clamp(1.05rem,0.9rem+0.7vw,1.5rem)]"
-                aria-label={`${HERO_CONTENT.brand.institution} ${HERO_CONTENT.brand.name} ${HERO_CONTENT.brand.year}`}
-              >
-                <span className="text-navy">{HERO_CONTENT.brand.institution}</span>{' '}
-                <span className="text-[var(--palette-orange-active)]">{HERO_CONTENT.brand.name}</span>{' '}
-                <span className="type-tabular text-navy/75">{HERO_CONTENT.brand.year}</span>
-              </p>
-            </div>
-
-            <div
-              data-hero-meta
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:text-right type-label type-tabular text-slate-ink"
-            >
-              <span>{HERO_CONTENT.dateStatus}</span>
-              <span aria-hidden="true" className="text-orange">
-                •
-              </span>
-              <span className="text-navy font-semibold">{HERO_CONTENT.venue}</span>
-            </div>
-          </div>
-          <span
-            aria-hidden="true"
-            className="hidden sm:block absolute left-0 bottom-[-1px] h-[2px] w-16 bg-orange"
-          />
-        </div>
-
+      <Container className="relative z-[1] pt-10 pb-10 sm:pt-12 sm:pb-12 md:pt-14 md:pb-14 lg:pt-16 lg:pb-16">
         {/* Main Asymmetric Composition */}
         <div className="editorial-grid items-start gap-y-10 lg:gap-y-0">
           {/* LEFT — Editorial Headline & Actions */}
@@ -148,6 +104,50 @@ export function HeroSection() {
                 </span>
                 <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pt-[0.04em] -mt-[0.04em]">
                   <span
+                    data-hero-line
+                    className="inline-block type-editorial-italic font-normal text-red tracking-[-0.025em] leading-[0.96] md:pl-[0.42em]"
+                  >
+                    {HERO_CONTENT.headline.line2Emphasis}
+                  </span>
+                </span>
+                <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
+                  <span data-hero-line className="inline-block">
+                    {HERO_CONTENT.headline.line3}
+                  </span>
+                </span>
+              </h1>
+            </div>
+
+            <div className="flex flex-col gap-6 pt-8 md:pt-10 lg:pt-12 max-w-xl">
+              <p
+                data-hero-support
+                className="type-body md:text-[1.125rem] leading-[1.6] text-slate-ink max-w-[44ch] m-0"
+              >
+                {HERO_CONTENT.introduction}
+              </p>
+
+              <div data-hero-support className="flex flex-wrap items-center gap-x-7 gap-y-4">
+                <VisitButton
+                  to={HERO_CONTENT.primaryCta.to}
+                  label={HERO_CONTENT.primaryCta.label}
+                  className="min-h-[52px] px-7 py-3.5 text-[0.9375rem]"
+                />
+                <TextLink
+                  to={HERO_CONTENT.secondaryCta.to}
+                  showArrow
+                  className="text-[0.9375rem] font-semibold"
+                >
+                  {HERO_CONTENT.secondaryCta.label}
+                </TextLink>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT — Real-Time 3D Architectural Entrance Pavilion Stage */}
+          <div className="col-span-4 md:col-span-8 lg:col-span-5 min-w-0">
+            <PaperSceneFrame
+              stampLabel="RRGI · 2026"
+              stampSublabel="Main Entrance Pavilion"
                     data-hero-line
                     className="inline-block type-editorial-italic font-normal text-red tracking-[-0.025em] leading-[0.96] md:pl-[0.42em]"
                   >
