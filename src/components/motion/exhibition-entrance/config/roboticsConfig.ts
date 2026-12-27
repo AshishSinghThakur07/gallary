@@ -100,19 +100,19 @@ export const ROBOT_PLACEMENT_CONFIG = {
 } as const;
 
 /**
- * 10-Second Cinematic Industrial Robotics Schedule:
- * Global entrance slot: 1.00–8.15s (local duration: 7.15s of active mechanical motion).
- * Ready pose holds visibly during Scene 01 (0.00–1.00s).
+ * 12-Second Premium Cinematic Industrial Robotics Schedule:
+ * Global entrance slot: 2.00–9.20s (local duration: 7.20s of active mechanical motion).
+ * Ready pose holds visibly during Scenes 01–02 (0.00–2.00s).
  */
 export const ROBOTICS_TIMING = {
-  stageStartSec: 1.0,
-  stageDurationSec: 7.15,
+  stageStartSec: 2.0,
+  stageDurationSec: 7.2,
   devSlowTimeScale: 0.35,
   phases: {
-    approach: { start: 0.0, duration: 1.15 },       // 1.00–2.15s
-    alignPickup: { start: 1.15, duration: 0.55 },   // 2.15–2.70s
-    grip: { start: 1.7, duration: 0.55 },           // 2.70–3.25s
-    lift: { start: 2.25, duration: 0.65 },          // 3.25–3.90s
+    approach: { start: 0.0, duration: 1.2 },       // 2.00–3.20s
+    alignPickup: { start: 1.2, duration: 0.65 },   // 3.20–3.85s
+    grip: { start: 1.85, duration: 0.75 },         // 3.85–4.60s
+    lift: { start: 2.6, duration: 0.75 },          // 4.60–5.35s
     transfer: { start: 2.9, duration: 1.3 },        // 3.90–5.20s
     alignTarget: { start: 4.2, duration: 0.45 },    // 5.20–5.65s
     place: { start: 4.65, duration: 0.65 },         // 5.65–6.30s
