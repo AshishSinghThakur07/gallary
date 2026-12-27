@@ -278,3 +278,71 @@ export function drawStallBackwall(
   ctx.fillStyle = accentColor;
   ctx.fillRect(52, 52, 86, 8);
 
+  // Zone identifier
+  ctx.font = `700 ${Math.round(h * 0.075)}px ${BODY_FONT}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = EXHIBITION_PALETTE.brandNavy;
+  ctx.fillText(signage.zoneLabel, 52, 74);
+
+  // Discipline headline (left-aligned editorial composition)
+  ctx.fillStyle = EXHIBITION_PALETTE.brandNavy;
+  const lines = signage.fasciaLines;
+  const fs = lines.length === 1 ? Math.round(h * 0.14) : Math.round(h * 0.115);
+  ctx.font = `700 ${fs}px ${DISPLAY_FONT}`;
+  lines.forEach((line, idx) => {
+    ctx.fillText(line, 52, 134 + idx * (fs * 1.12), w - 104);
+  });
+
+  // Subtitle tags below
+  ctx.font = `600 ${Math.round(h * 0.056)}px ${BODY_FONT}`;
+  ctx.fillStyle = 'rgba(16, 27, 53, 0.65)';
+  ctx.fillText(signage.backwallSubtitle, 52, h - 98, w - 104);
+
+  // Bottom institutional footer line
+  ctx.fillStyle = 'rgba(16, 27, 53, 0.45)';
+  ctx.font = `600 ${Math.round(h * 0.048)}px ${BODY_FONT}`;
+  ctx.fillText('RRGI EXHIBITION 2026', 52, h - 62);
+}
+
+export function drawCounterPlate(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  label: string,
+  accentColor: string,
+): void {
+  ctx.fillStyle = EXHIBITION_PALETTE.navyPlate;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = accentColor;
+  ctx.fillRect(0, 0, w, h * 0.1);
+
+  ctx.font = `700 ${Math.round(h * 0.34)}px ${DISPLAY_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = EXHIBITION_PALETTE.warmIvory;
+  ctx.fillText(label, w / 2, h * 0.56, w * 0.9);
+}
+
+export function drawFloorZoneCode(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  code: string,
+  accentColor: string,
+): void {
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(247, 244, 236, 0.42)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(8, 8, w - 16, h - 16);
+
+  ctx.fillStyle = accentColor;
+  ctx.fillRect(16, h - 22, w - 32, 8);
+
+  ctx.font = `700 ${Math.round(h * 0.44)}px ${DISPLAY_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(247, 244, 236, 0.85)';
+  ctx.fillText(`Z${code}`, w / 2, h * 0.44);
+}
