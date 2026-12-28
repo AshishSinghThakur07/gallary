@@ -25,3 +25,12 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Cinematic production generated artifacts (preserve Python sources & docs)
+cinematics/engineering-journey/blender/working/*.blend
+cinematics/engineering-journey/blender/working/*.blend1
+cinematics/engineering-journey/previews/
+cinematics/engineering-journey/exports/
+cinematics/engineering-journey/reports/*.json
+**/__pycache__/
+*.py[cod]
