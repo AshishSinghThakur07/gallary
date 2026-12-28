@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { RotateCcw } from 'lucide-react';
@@ -13,17 +13,13 @@ import {
   PaperTexture,
   SectionChapter,
 } from '@/components';
+import { ArchitecturalExperience } from '@/components/architectural-view';
 import { PaperSceneFrame } from '@/components/internal-exhibition/PaperSceneFrame';
-import { StaticSceneFallback } from '@/components/internal-exhibition/StaticSceneFallback';
 import { MANIFESTO_CONTENT } from '@/config/manifesto';
 import { STATISTICS_CONTENT } from '@/config/statistics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { GSAP_EASE } from '@/lib/motion';
 import { ShowcaseScaleGrid } from '../statistics/ShowcaseScaleGrid';
-
-const MiniatureModelStage = lazy(() =>
-  import('@/components/internal-exhibition/scenes/MiniatureModelScene'),
-);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -52,6 +48,15 @@ export function ManifestoSection({
   const [curiosityImgError, setCuriosityImgError] = useState(false);
   const [creativityImgError, setCreativityImgError] = useState(false);
   const [replayCount, setReplayCount] = useState(0);
+  const [replaySpinning, setReplaySpinning] = useState(false);
+
+  const handleGlobalReplay = () => {
+    setReplayCount((n) => n + 1);
+    if (!prefersReducedMotion) {
+      setReplaySpinning(true);
+      window.setTimeout(() => setReplaySpinning(false), 520);
+    }
+  };
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -124,7 +129,7 @@ export function ManifestoSection({
 
   const { statement, about } = MANIFESTO_CONTENT;
   const { curiosity, creativity, editorialInterlude, innovation } = about.blocks;
-  const { heading: statsHeading, intro: statsIntro } = STATISTICS_CONTENT;
+  const { intro: statsIntro } = STATISTICS_CONTENT;
 
   return (
     <section
@@ -148,52 +153,39 @@ export function ManifestoSection({
           <div
             data-manifesto-band
             className="relative z-[1]"
-            style={{ paddingBlock: 'clamp(3.5rem, 2.5rem + 4vw, 7rem)' }}
+            style={{ paddingBlock: 'var(--section-space)' }}
           >
             <Container>
-              <div className="flex flex-col gap-10 md:gap-14">
-                <div className="flex items-center justify-between gap-6 pb-5 border-b border-ivory/15">
-                  <SectionChapter index="02" label="Ideas Beyond Boundaries" tone="dark" />
-                  <span aria-hidden="true" className="hidden sm:block h-px flex-1 max-w-40 bg-ivory/20" />
-                </div>
-
-                <div className="editorial-grid items-end gap-y-8">
-                  <div className="col-span-4 md:col-span-8 lg:col-span-10 min-w-0">
+              <div className="flex flex-col gap-6">
+                <div className="flex items-start justify-between gap-6 pb-6 border-b border-ivory/15">
+                  <div className="flex flex-col gap-3 min-w-0 flex-1">
+                    <span className="font-sans font-semibold uppercase text-[0.6875rem] sm:text-[0.75rem] tracking-[0.12em] text-orange">
+                      EXHIBITION OVERVIEW
+                    </span>
                     <h2
                       id="about-section-heading"
-                      className="m-0 font-display font-semibold text-ivory leading-[0.98] tracking-[-0.032em] text-[clamp(2.25rem,1.05rem+4.8vw,6.75rem)]"
+                      data-mf-line
+                      className="m-0 type-section-arch normal-case not-italic text-ivory"
                     >
-                      <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
-                        <span data-mf-line className="inline-block">{statement.line1}</span>
-                      </span>
-                      <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pt-[0.04em] -mt-[0.04em]">
-                        <span data-mf-line className="inline-block">
-                          {statement.line2Prefix}
-                          <span className="type-editorial-italic font-normal text-orange tracking-[-0.02em]">
-                            {statement.line2Emphasis}
-                          </span>
-                        </span>
-                      </span>
-                      <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
-                        <span data-mf-line className="inline-block">{statement.line3}</span>
-                      </span>
+                      About the Exhibition
                     </h2>
+                    <p className="m-0 font-sans text-[0.9375rem] sm:text-[1rem] leading-[1.6] text-ivory/78 max-w-[62ch]">
+                      Explore student-built engineering projects, emerging technologies and practical innovations across seven technical disciplines.
+                    </p>
                   </div>
 
-                  <div className="col-span-4 md:col-span-8 lg:col-span-2 flex lg:justify-end">
-                    <div className="relative inline-flex items-center justify-center w-20 h-20" aria-hidden="true">
-                      <svg width="80" height="80" viewBox="0 0 80 80" fill="none">
-                        <circle
-                          data-mf-ring
-                          cx="40"
-                          cy="40"
-                          r="36"
-                          stroke="rgba(247, 244, 236, 0.35)"
-                          strokeWidth="1.25"
-                        />
-                      </svg>
-                      <OrangeAsterisk size={22} strokeWidth={2.4} className="absolute" />
-                    </div>
+                  <div className="hidden sm:inline-flex relative items-center justify-center w-14 h-14 shrink-0" aria-hidden="true">
+                    <svg width="56" height="56" viewBox="0 0 80 80" fill="none">
+                      <circle
+                        data-mf-ring
+                        cx="40"
+                        cy="40"
+                        r="36"
+                        stroke="rgba(247, 244, 236, 0.32)"
+                        strokeWidth="1.5"
+                      />
+                    </svg>
+                    <OrangeAsterisk size={16} strokeWidth={2.4} className="absolute" />
                   </div>
                 </div>
 
@@ -238,7 +230,7 @@ export function ManifestoSection({
               </p>
               <PaperDivider withMark className="max-w-[200px]" />
 
-              {/* Conceptual 3D Architectural Scale Miniature */}
+              {/* Preserved Exhibition Assembly inside Architectural View */}
               <div className="pt-2">
                 <PaperSceneFrame
                   stampLabel="Scale Model"
@@ -248,16 +240,7 @@ export function ManifestoSection({
                   aspectClass="aspect-[16/10]"
                   layered
                 >
-                  <Suspense
-                    fallback={
-                      <StaticSceneFallback
-                        title="Conceptual Exhibition Scale Model"
-                        variant="miniature"
-                      />
-                    }
-                  >
-                    <MiniatureModelStage />
-                  </Suspense>
+                  <ArchitecturalExperience />
                 </PaperSceneFrame>
               </div>
             </aside>
@@ -365,7 +348,7 @@ export function ManifestoSection({
 
           {/* COMPACT INTERACTIVE EXHIBITION IMPACT REPORT (merged inside S02 #about) */}
           {showStatistics && (
-            <div className="mt-12 md:mt-14 pt-10 md:pt-12 border-t border-navy/25">
+            <div data-impact-report className="mt-12 md:mt-14 pt-10 md:pt-12 border-t border-navy/25 scroll-mt-20">
               <div className="flex flex-col gap-3 pb-6">
                 <div className="flex items-center justify-between gap-4">
                   <span className="type-label type-tabular text-red tracking-[0.16em]">
@@ -376,27 +359,28 @@ export function ManifestoSection({
                   </span>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                  <h3 className="m-0 font-display font-bold text-navy leading-[1.04] tracking-[-0.03em] text-[clamp(1.75rem,1.4rem+1.4vw,2.75rem)]">
-                    {statsHeading.line1}{' '}
-                    <span className="type-editorial-italic font-normal text-red tracking-[-0.02em]">
-                      {statsHeading.line2Emphasis}
-                    </span>
+                <div className="flex flex-col gap-4">
+                  <h3 className="m-0 type-section-arch normal-case not-italic text-navy">
+                    Innovation in Numbers
                   </h3>
 
-                  <div className="flex items-center gap-3 sm:text-right">
-                    <p className="text-[0.875rem] text-slate-ink leading-snug max-w-xs m-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p className="text-[0.9375rem] text-slate-ink leading-snug max-w-[54ch] m-0">
                       {statsIntro}
                     </p>
                     <button
                       type="button"
-                      onClick={() => setReplayCount((n) => n + 1)}
+                      onClick={handleGlobalReplay}
                       aria-label="Replay all impact report animations"
                       title="Replay animations"
-                      className="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 border border-navy/20 bg-white text-navy hover:border-navy hover:bg-ivory-subtle type-label text-[0.6875rem] rounded-[2px] cursor-pointer shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
+                      className="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 border border-navy/20 bg-white text-navy hover:border-navy hover:bg-ivory-subtle type-label text-[0.6875rem] rounded-[2px] cursor-pointer shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2 self-start sm:self-auto"
                     >
-                      <RotateCcw className="w-3 h-3" aria-hidden="true" />
-                      <span className="hidden sm:inline">Replay</span>
+                      <RotateCcw
+                        className="w-3 h-3 transition-transform duration-500 ease-out"
+                        style={{ transform: replaySpinning ? 'rotate(-360deg)' : 'rotate(0deg)' }}
+                        aria-hidden="true"
+                      />
+                      <span>Replay</span>
                     </button>
                   </div>
                 </div>

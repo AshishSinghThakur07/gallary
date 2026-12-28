@@ -7,46 +7,47 @@ import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { STATISTICS_CONTENT, type ExhibitionMetric } from '@/config/statistics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/cn';
-import {
-  CompactFlipCounter,
-  CompactOdometer,
-  CompactSegmentedBar,
-  CompactSegmentReadout,
-  CompactZoneSegments,
-  type TileVisualHandle,
-} from './ImpactTileVisuals';
+import { EngineeringRadialNetwork } from './st01/EngineeringRadialNetwork';
+import { IsometricStallMap } from './st01/IsometricStallMap';
+import { MechanicalClassCounter } from './st01/MechanicalClassCounter';
+import { ParticipationAreaChart } from './st01/ParticipationAreaChart';
+import { PrecisionGauge } from './st01/PrecisionGauge';
+import { ST01_TIMING, type StatVisualHandle } from './st01/useStatisticsAnimation';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export interface ShowcaseScaleGridProps {
-  /** Incremented by parent Replay control to trigger all five animations together. */
+  /** Incremented by parent Replay control to rewind & stagger all five cards. */
   replayCount?: number;
 }
 
 /**
- * Compact 6-column interactive Exhibition Impact Report grid.
- *
- * Desktop layout:
- *   Row 1: 01 (2 cols) + 02 (2 cols) + 03 (2 cols) = 6 cols
- *   Row 2: 04 (3 cols) + 05 (3 cols) = 6 cols
- * Tablet / Mobile:
- *   Compact 2-column grid with tile 05 spanning full width on small screens.
- *
- * Hovering or focusing anywhere inside a tile triggers its dedicated animation;
- * leaving settles deterministically to the exact verified value (never stuck mid-shuffle).
+ * ST-01 Compact 6-column interactive Exhibition Impact Report grid.
+ * Preserves the exact Row 1 (3-col) / Row 2 (2-col) editorial geometry,
+ * typography, colors, borders, values, descriptions, and links while upgrading
+ * Cards 01-03 and redesigning Cards 04-05 with hover-triggered rewind & replay.
  */
 export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
   const prefersReducedMotion = useReducedMotion();
   const gridRef = useRef<HTMLDivElement>(null);
-  const visualRefs = useRef<(TileVisualHandle | null)[]>([]);
+  const visualRefs = useRef<(StatVisualHandle | null)[]>([]);
+  const staggerTimersRef = useRef<number[]>([]);
   const playedEntranceRef = useRef(false);
+  const hoveredIdxRef = useRef<number | null>(null);
 
   const metrics: ExhibitionMetric[] = useMemo(() => {
     const { featured, secondary, supporting } = STATISTICS_CONTENT;
     return [featured, secondary, ...supporting];
   }, []);
 
-  // One-shot staggered entrance animation on viewport arrival
+  const clearStaggers = useCallback(() => {
+    staggerTimersRef.current.forEach((t) => window.clearTimeout(t));
+    staggerTimersRef.current = [];
+  }, []);
+
+  useEffect(() => clearStaggers, [clearStaggers]);
+
+  // One-shot staggered entrance reveal on first scroll arrival
   useGSAP(
     () => {
       const grid = gridRef.current;
@@ -58,8 +59,8 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
       gsap.to(tiles, {
         opacity: 1,
         y: 0,
-        duration: 0.45,
-        stagger: 0.065,
+        duration: 0.42,
+        stagger: 0.06,
         ease: 'power2.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
@@ -68,9 +69,11 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
           once: true,
           onEnter: () => {
             playedEntranceRef.current = true;
+            clearStaggers();
             visualRefs.current.forEach((h, i) => {
               if (!h) return;
-              gsap.delayedCall(i * 0.06, () => h.play());
+              const tid = window.setTimeout(() => h.reveal(), i * ST01_TIMING.staggerMs);
+              staggerTimersRef.current.push(tid);
             });
           },
         },
@@ -79,36 +82,61 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
     { scope: gridRef, dependencies: [prefersReducedMotion] },
   );
 
-  // Trigger all five together whenever parent Replay increments
   useEffect(() => {
-    if (replayCount === 0 || prefersReducedMotion) return;
+    if (!prefersReducedMotion) return;
+    clearStaggers();
+    visualRefs.current.forEach((h) => h?.settle());
+  }, [prefersReducedMotion, clearStaggers]);
+
+  // Global Replay button — rewind all five and stagger replay (0/100/200/300/400ms)
+  useEffect(() => {
+    if (replayCount === 0) return;
+    clearStaggers();
+    if (prefersReducedMotion) {
+      visualRefs.current.forEach((h) => h?.settle());
+      return;
+    }
     visualRefs.current.forEach((h, i) => {
       if (!h) return;
-      gsap.delayedCall(i * 0.045, () => h.play());
+      const tid = window.setTimeout(() => h.rewindAndReplay(), i * ST01_TIMING.staggerMs);
+      staggerTimersRef.current.push(tid);
     });
-  }, [replayCount, prefersReducedMotion]);
+  }, [replayCount, prefersReducedMotion, clearStaggers]);
 
+  // Trigger ONE clean rewind-and-replay cycle per deliberate hover entry
   const handleEnter = useCallback(
     (idx: number) => {
-      if (prefersReducedMotion) return;
-      visualRefs.current[idx]?.play();
+      if (prefersReducedMotion || hoveredIdxRef.current === idx) return;
+      hoveredIdxRef.current = idx;
+      visualRefs.current[idx]?.rewindAndReplay();
     },
     [prefersReducedMotion],
   );
 
   const handleLeave = useCallback((idx: number) => {
+    if (hoveredIdxRef.current === idx) {
+      hoveredIdxRef.current = null;
+    }
     visualRefs.current[idx]?.settle();
   }, []);
 
+  const handleExplicitReplay = useCallback(
+    (idx: number) => {
+      if (prefersReducedMotion) return;
+      visualRefs.current[idx]?.rewindAndReplay();
+    },
+    [prefersReducedMotion],
+  );
+
   const renderVisual = (metric: ExhibitionMetric, idx: number) => {
-    const setRef = (el: TileVisualHandle | null) => {
+    const setRef = (el: StatVisualHandle | null) => {
       visualRefs.current[idx] = el;
     };
 
     switch (metric.instrument) {
       case 'seven-segment':
         return (
-          <CompactSegmentReadout
+          <PrecisionGauge
             ref={setRef}
             value={metric.value}
             microLabel={metric.microLabel}
@@ -117,7 +145,7 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
         );
       case 'odometer':
         return (
-          <CompactOdometer
+          <ParticipationAreaChart
             ref={setRef}
             value={metric.value}
             microLabel={metric.microLabel}
@@ -126,7 +154,7 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
         );
       case 'zone-segments':
         return (
-          <CompactZoneSegments
+          <EngineeringRadialNetwork
             ref={setRef}
             value={metric.value}
             microLabel={metric.microLabel}
@@ -135,7 +163,7 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
         );
       case 'flip-counter':
         return (
-          <CompactFlipCounter
+          <MechanicalClassCounter
             ref={setRef}
             value={metric.value}
             microLabel={metric.microLabel}
@@ -145,10 +173,9 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
       case 'segments':
       default:
         return (
-          <CompactSegmentedBar
+          <IsometricStallMap
             ref={setRef}
             value={metric.value}
-            perSegment={3}
             microLabel={metric.microLabel}
             reducedMotion={prefersReducedMotion}
           />
@@ -157,13 +184,8 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
   };
 
   const getSpanClass = (idx: number) => {
-    if (idx < 3) {
-      return 'col-span-1 sm:col-span-1 lg:col-span-2';
-    }
-    if (idx === 4) {
-      // Final tile fills tablet/small row cleanly; half width on desktop
-      return 'col-span-1 sm:col-span-2 lg:col-span-3';
-    }
+    if (idx < 3) return 'col-span-1 sm:col-span-1 lg:col-span-2';
+    if (idx === 4) return 'col-span-1 sm:col-span-2 lg:col-span-3';
     return 'col-span-1 sm:col-span-1 lg:col-span-3';
   };
 
@@ -178,54 +200,48 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
           data-impact-tile
           onMouseEnter={() => handleEnter(idx)}
           onMouseLeave={() => handleLeave(idx)}
-          onFocusCapture={() => handleEnter(idx)}
-          onBlurCapture={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-              handleLeave(idx);
-            }
-          }}
           className={cn(
-            'group relative flex flex-col justify-between gap-4 min-w-0 min-h-[192px] lg:min-h-[208px] p-4 sm:p-5 lg:p-6',
+            'group relative flex flex-col justify-between gap-4 min-w-0 min-h-[214px] lg:min-h-[230px] p-4 sm:p-5 lg:p-6 scroll-mt-24',
             'border-r border-b border-navy/20 rounded-none',
             idx % 2 === 0 ? 'bg-ivory' : 'bg-white',
             'hover:bg-[#F3EFE5] focus-within:bg-[#F3EFE5] transition-colors duration-200',
             getSpanClass(idx),
           )}
         >
-          {/* Thin top orange reveal accent bar on active hover/focus */}
+          {/* Thin top orange accent bar (card geometry stays rock-steady) */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-orange origin-left scale-x-0 group-hover:scale-x-100 group-focus-within:scale-x-100 transition-transform duration-300"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-orange origin-left scale-x-0 group-hover:scale-x-100 group-focus-within:scale-x-100 transition-transform duration-200"
           />
 
-          {/* Screen-reader static verified equivalent */}
+          {/* Stable screen-reader equivalent (zero frame-by-frame announcement spam) */}
           <span className="sr-only">
             {metric.value} {metric.label}. {metric.description}
           </span>
 
-          {/* Top compact index row + mobile tap-to-replay icon */}
+          {/* Top index + compact accessible replay control (never intercepts nav links) */}
           <div className="flex items-center justify-between gap-2">
             <span className="type-label type-tabular text-[0.6875rem] font-bold text-red tracking-[0.12em]">
               {metric.index}
             </span>
             <button
               type="button"
-              onClick={() => handleEnter(idx)}
+              onClick={() => handleExplicitReplay(idx)}
               aria-label={`Replay ${metric.label} animation`}
-              title="Replay animation"
-              className="sm:hidden inline-flex items-center justify-center w-8 h-8 border border-navy/15 bg-white text-navy rounded-[2px] cursor-pointer"
+              title="Rewind and replay"
+              className="sm:hidden inline-flex items-center justify-center w-8 h-8 border border-navy/15 bg-white text-navy rounded-[2px] cursor-pointer focus-visible:outline-2 focus-visible:outline-orange"
             >
               <RotateCcw size={12} aria-hidden="true" />
             </button>
           </div>
 
-          {/* Distinctive Interactive Engineering Visualization */}
+          {/* Upgraded / Redesigned Engineering Visualization */}
           <div className="flex-1 flex items-center py-1 min-w-0">
             {renderVisual(metric, idx)}
           </div>
 
-          {/* Compact Title, 2-Line Description & Direct Navigation Link */}
-          <div className="flex flex-col gap-1.5 pt-2.5 border-t border-navy/10">
+          {/* Stable Title, Description & Direct Navigation Link (consistent min-height aligns dividers across every row) */}
+          <div className="flex flex-col gap-1.5 pt-2.5 border-t border-navy/10 min-h-[68px]">
             <div className="flex items-baseline justify-between gap-3">
               <h4 className="m-0 font-display font-bold text-navy text-[1.0625rem] lg:text-[1.125rem] leading-tight tracking-[-0.02em]">
                 {metric.label}
