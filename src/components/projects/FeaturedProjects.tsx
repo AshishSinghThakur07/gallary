@@ -7,7 +7,7 @@ import {
   PaperFrame,
   PaperTexture,
   PrimaryButton,
-  SectionChapter,
+  SectionHeader,
 } from '@/components';
 import {
   FEATURED_PROJECTS,
@@ -87,7 +87,7 @@ export function FeaturedProjects() {
     [prefersReducedMotion],
   );
 
-  const { heading, description, closing } = FEATURED_PROJECTS_INTRO;
+  const { closing } = FEATURED_PROJECTS_INTRO;
 
   return (
     <section
@@ -107,26 +107,12 @@ export function FeaturedProjects() {
 
       <div className="relative z-[1]" style={{ paddingBlock: 'var(--section-space)' }}>
         <Container>
-          <div className="editorial-grid items-end gap-y-5 pb-10 border-b border-navy/20">
-            <div className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-4 min-w-0">
-              <SectionChapter index="04" label="Innovation on Display" />
-              <h2
-                id="featured-projects-heading"
-                className="m-0 font-display font-semibold text-navy leading-[0.98] tracking-[-0.032em] text-[clamp(2.25rem,1.1rem+4.5vw,5.75rem)]"
-              >
-                {heading.line1} {heading.line2Prefix}
-                <span className="type-editorial-italic font-normal text-red tracking-[-0.02em]">
-                  {heading.line2Emphasis}
-                </span>
-              </h2>
-            </div>
-
-            <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-3 lg:items-end lg:text-right">
-              <p className="type-body text-slate-ink max-w-sm lg:ml-auto m-0">
-                {description}
-              </p>
-            </div>
-          </div>
+          <SectionHeader
+            eyebrow="PROJECT SHOWCASE"
+            title="Project Showcase"
+            description="Explore working prototypes, technical models and innovative solutions developed by students."
+            headingId="featured-projects-heading"
+          />
 
           <div className="py-6 md:py-8">
             <ProjectNavigation

@@ -18,25 +18,20 @@ export function ClosingInvitation() {
       <Container>
         <div className="editorial-grid items-end gap-y-10">
           <div className="col-span-4 md:col-span-8 lg:col-span-9 flex flex-col gap-6 min-w-0">
-            <span className="inline-flex items-center gap-2.5 type-label text-navy">
-              <OrangeAsterisk size={12} color="#101B35" strokeWidth={2.8} />
-              <span>RRGI Exhibition 2026</span>
+            <span className="inline-flex items-center gap-2 font-sans font-semibold uppercase text-[0.6875rem] sm:text-[0.75rem] tracking-[0.12em] text-navy/85">
+              <OrangeAsterisk size={11} color="#101B35" strokeWidth={2.6} />
+              <span>VISITOR INFORMATION</span>
             </span>
 
             <h2
               id="closing-invitation-heading"
-              className="m-0 font-display font-bold text-navy leading-[0.94] tracking-[-0.04em] text-[clamp(2.5rem,1.2rem+5.2vw,6.75rem)]"
+              className="m-0 type-section-arch normal-case not-italic text-navy"
             >
-              <span className="block">Be There.</span>
-              <span className="block type-editorial-italic font-normal tracking-[-0.02em] leading-[1.02]">
-                Be Inspired.
-              </span>
+              Plan Your Visit
             </h2>
 
-            <p className="font-sans text-[1rem] md:text-[1.125rem] text-navy/90 leading-relaxed max-w-xl">
-              Live experiments, working prototypes, bold studio art, and the
-              young creators behind it all — together across six zones at the
-              Main Campus Atrium.
+            <p className="m-0 font-sans text-[0.9375rem] sm:text-[1.0625rem] text-navy/88 leading-[1.6] max-w-[58ch]">
+              Find essential exhibition information, venue details and visitor guidance across seven engineering disciplines at the Main Campus Atrium.
             </p>
           </div>
 

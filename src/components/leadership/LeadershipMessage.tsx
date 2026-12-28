@@ -8,7 +8,6 @@ import {
   PaperEdge,
   PaperFrame,
   PaperTexture,
-  SectionChapter,
 } from '@/components';
 import {
   LEADERSHIP_INTRO,
@@ -58,29 +57,21 @@ export function LeadershipMessage({
       <PaperTexture tone="dark" />
 
       {/* PART A — VERIFIED STUDENT COLLECTIVES (Deep Navy) */}
-      <div className="relative z-[1] py-14 md:py-20 lg:py-24">
+      <div className="relative z-[1]" style={{ paddingBlock: 'var(--section-space)' }}>
         <Container>
-          <div className="editorial-grid items-end gap-y-6 pb-10 border-b border-ivory/15">
-            <div className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-4">
-              <SectionChapter index="05" label="Minds Behind the Ideas" tone="dark" />
-              <h2
-                id="innovators-heading"
-                className="m-0 font-display font-semibold text-ivory leading-[0.98] tracking-[-0.032em] text-[clamp(2.25rem,1.1rem+4.2vw,5.5rem)]"
-              >
-                Young Minds.{' '}
-                <span className="type-editorial-italic font-normal text-orange tracking-[-0.02em]">
-                  Extraordinary
-                </span>{' '}
-                Ideas.
-              </h2>
-            </div>
-
-            <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-2 lg:items-end lg:text-right">
-              <p className="type-body text-ivory/78 max-w-sm lg:ml-auto m-0">
-                Behind every working prototype and gallery plate stands a student
-                studio collective collaborating across disciplines at RRGI.
-              </p>
-            </div>
+          <div className="flex flex-col gap-3 pb-6 sm:pb-7 border-b border-ivory/15">
+            <span className="font-sans font-semibold uppercase text-[0.6875rem] sm:text-[0.75rem] tracking-[0.12em] text-orange">
+              STUDENT INNOVATORS
+            </span>
+            <h2
+              id="innovators-heading"
+              className="m-0 type-section-arch normal-case not-italic text-ivory"
+            >
+              Student Innovators
+            </h2>
+            <p className="m-0 font-sans text-[0.9375rem] sm:text-[1rem] leading-[1.6] text-ivory/78 max-w-[62ch]">
+              Meet the student teams transforming engineering concepts into practical solutions.
+            </p>
           </div>
 
           {/* Verified participation figures */}

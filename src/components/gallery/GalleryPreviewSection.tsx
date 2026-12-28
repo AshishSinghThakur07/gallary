@@ -10,10 +10,9 @@ import {
   PaperFrame,
   PaperTexture,
   PrimaryButton,
-  SectionChapter,
 } from '@/components';
 import { EditorialImage } from '@/components/internal-exhibition/EditorialImage';
-import { GALLERY_INTRO, GALLERY_PLATES } from '@/config/gallery';
+import { GALLERY_PLATES } from '@/config/gallery';
 import { GalleryLightbox } from './GalleryLightbox';
 
 /**
@@ -53,24 +52,25 @@ export function GalleryPreviewSection() {
       {/* PART A — PHOTOGRAPHIC PAPER COLLAGE (Deep Navy) */}
       <div className="relative z-[1]" style={{ paddingBlock: 'var(--section-space)' }}>
         <Container>
-          <div className="editorial-grid items-end gap-y-6 pb-10 border-b border-ivory/15">
-            <div className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-4">
-              <SectionChapter index="07" label="Moments, Memories & Invitation" tone="dark" />
+          <div className="flex flex-col gap-5 pb-6 sm:pb-7 border-b border-ivory/15">
+            <div className="flex flex-col gap-3 min-w-0">
+              <span className="font-sans font-semibold uppercase text-[0.6875rem] sm:text-[0.75rem] tracking-[0.12em] text-orange">
+                EXHIBITION GALLERY
+              </span>
               <h2
                 id="gallery-preview-heading"
-                className="m-0 font-display font-semibold text-ivory leading-[0.98] tracking-[-0.032em] text-[clamp(2.25rem,1.1rem+4.5vw,5.75rem)]"
+                className="m-0 type-section-arch normal-case not-italic text-ivory"
               >
-                Moments &amp;{' '}
-                <span className="type-editorial-italic font-normal text-orange tracking-[-0.02em]">
-                  Memories.
-                </span>
+                Exhibition Gallery
               </h2>
             </div>
-            <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-5 lg:items-end lg:text-right">
-              <p className="type-body text-ivory/78 max-w-sm lg:ml-auto m-0">
-                {GALLERY_INTRO.description}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="m-0 font-sans text-[0.9375rem] sm:text-[1rem] leading-[1.6] text-ivory/78 max-w-[60ch]">
+                Discover memorable moments, technical demonstrations and student achievements.
               </p>
-              <PrimaryButton to="/gallery">View Full Gallery</PrimaryButton>
+              <div className="shrink-0">
+                <PrimaryButton to="/gallery">View Full Gallery</PrimaryButton>
+              </div>
             </div>
           </div>
 
@@ -171,8 +171,8 @@ export function GalleryPreviewSection() {
 
         <Container className="relative z-[1] py-14 md:py-20 lg:py-24">
           <div className="border-2 border-navy/25 p-6 sm:p-10 md:p-12 lg:p-14">
-            <div className="editorial-grid items-end gap-y-10">
-              <div className="col-span-4 md:col-span-8 lg:col-span-8 flex flex-col gap-5 min-w-0">
+            <div className="flex flex-col gap-8">
+              <div className="flex flex-col gap-5 min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
                   <ExhibitionStamp
                     label="RRGI Exhibition 2026"
@@ -184,53 +184,57 @@ export function GalleryPreviewSection() {
                   </span>
                 </div>
 
-                <h3 className="m-0 font-display font-bold text-navy leading-[0.94] tracking-[-0.04em] text-[clamp(2.5rem,1.2rem+5vw,6.25rem)]">
+                <h3 className="m-0 type-section-arch text-navy">
                   <span className="block">Come Curious.</span>
                   <span className="block type-editorial-italic font-normal tracking-[-0.02em] leading-[1.02]">
                     Leave Inspired.
                   </span>
                 </h3>
-
-                <p className="font-sans text-[1rem] md:text-[1.125rem] text-navy/90 leading-relaxed max-w-xl m-0">
-                  Live experiments, working prototypes, bold studio art, and the
-                  student collectives behind it all — together across six zones at
-                  the Main Campus Atrium.
-                </p>
               </div>
 
-              <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col lg:items-end justify-between gap-6">
-                <div
-                  aria-hidden="true"
-                  className="hidden lg:inline-flex items-center justify-center relative"
-                >
-                  <CircularOutline size={88} color="rgba(16, 27, 53, 0.25)" strokeWidth={1.5} />
-                  <OrangeAsterisk size={32} color="#101B35" strokeWidth={2.5} className="absolute" />
+              <div className="editorial-grid items-end gap-y-8 pt-2">
+                <div className="col-span-4 md:col-span-8 lg:col-span-7">
+                  <p className="font-sans text-[1rem] md:text-[1.125rem] text-navy/90 leading-relaxed max-w-xl m-0">
+                    Live experiments, working prototypes, bold studio art, and the
+                    student collectives behind it all — together across seven
+                    engineering disciplines at the Main Campus Atrium.
+                  </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3 w-full sm:w-auto">
-                  <Link
-                    to="/visit"
-                    className="group inline-flex items-center justify-center gap-3 min-h-[52px] px-6 py-3 rounded-none bg-navy text-ivory border border-navy hover:bg-ivory hover:text-navy transition-colors font-sans font-semibold text-[0.9375rem] no-underline"
+                <div className="col-span-4 md:col-span-8 lg:col-span-5 flex flex-col lg:items-end justify-between gap-6">
+                  <div
+                    aria-hidden="true"
+                    className="hidden lg:inline-flex items-center justify-center relative"
                   >
-                    <span>Plan Your Visit</span>
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                  </Link>
-                  <Link
-                    to="/#exhibition"
-                    className="inline-flex items-center justify-center gap-2 min-h-[52px] px-5 py-3 rounded-none bg-transparent text-navy border border-navy hover:bg-navy hover:text-ivory transition-colors font-sans font-semibold text-[0.9375rem] no-underline"
-                  >
-                    <span>Explore Exhibition</span>
-                  </Link>
-                </div>
+                    <CircularOutline size={88} color="rgba(16, 27, 53, 0.25)" strokeWidth={1.5} />
+                    <OrangeAsterisk size={32} color="#101B35" strokeWidth={2.5} className="absolute" />
+                  </div>
 
-                <button
-                  type="button"
-                  onClick={handleBackToTop}
-                  className="inline-flex items-center gap-2 text-navy/85 hover:text-navy type-label bg-transparent border-0 p-0 cursor-pointer"
-                >
-                  <span>Back to Top</span>
-                  <ArrowUp size={14} aria-hidden="true" />
-                </button>
+                  <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                    <Link
+                      to="/visit"
+                      className="group inline-flex items-center justify-center gap-3 min-h-[52px] px-6 py-3 rounded-none bg-navy text-ivory border border-navy hover:bg-ivory hover:text-navy transition-colors font-sans font-semibold text-[0.9375rem] no-underline"
+                    >
+                      <span>Plan Your Visit</span>
+                      <ArrowUpRight size={17} aria-hidden="true" />
+                    </Link>
+                    <Link
+                      to="/#exhibition"
+                      className="inline-flex items-center justify-center gap-2 min-h-[52px] px-5 py-3 rounded-none bg-transparent text-navy border border-navy hover:bg-navy hover:text-ivory transition-colors font-sans font-semibold text-[0.9375rem] no-underline"
+                    >
+                      <span>Explore Exhibition</span>
+                    </Link>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleBackToTop}
+                    className="inline-flex items-center gap-2 text-navy/85 hover:text-navy type-label bg-transparent border-0 p-0 cursor-pointer"
+                  >
+                    <span>Back to Top</span>
+                    <ArrowUp size={14} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
