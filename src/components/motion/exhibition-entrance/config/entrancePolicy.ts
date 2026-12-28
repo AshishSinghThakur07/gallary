@@ -5,9 +5,26 @@
  * Strictly zero Three.js imports so eligibility & bypass decisions execute
  * before any heavy 3D chunk is loaded.
  */
+export type EntranceExperienceMode =
+  | 'static-placeholder'
+  | 'engineering-journey'
+  | 'exhibition-assembly'
+  | 'legacy'
+  | 'disabled';
+
 export const ENTRANCE_POLICY = {
   /** Controlled rollout flag — flip `false` for instant homepage bypass rollback. */
   enabled: true,
+
+  /**
+   * Authoritative active preloader experience (EI-02 separation):
+   * - 'static-placeholder' : safe static branding while Engineering Journey is built
+   * - 'engineering-journey': reserved for EI-29 finished preloader
+   * - 'exhibition-assembly': one-flag rollback to preserved CinematicEntrance3D
+   * - 'legacy'             : one-flag rollback to LegacyBrandedEntrance
+   * - 'disabled'           : instant direct homepage access
+   */
+  experienceMode: 'exhibition-assembly' as EntranceExperienceMode,
 
   /** Controlled rollback flag — flip `true` to restore legacy short intro safely. */
   legacyFallback: false,
@@ -27,13 +44,13 @@ export const ENTRANCE_POLICY = {
    * Bounded initialization budget (ms) — NOT an artificial minimum wait.
    * Covers lazy 3D chunk load, shader compile, and procedural PMREM bake.
    */
-  initTimeoutMs: 3000,
+  initTimeoutMs: 6500,
 
   /**
    * Bounded total fail-open deadline (ms) covering initialization +
    * 12.00s cinematic sequence + transition safety margin.
    */
-  totalDeadlineMs: 17000,
+  totalDeadlineMs: 22000,
 
   /** Bounded fail-open ceiling (ms) for lightweight SVG fallback playback. */
   svgDeadlineMs: 4800,

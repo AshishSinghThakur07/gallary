@@ -45,7 +45,6 @@ export function useSceneReadiness(callbacks: SceneReadinessCallbacks = {}) {
 
   const tryEmitReady = useCallback((next: SceneReadinessSnapshot) => {
     if (
-      !readyFiredRef.current &&
       next.rendererReady &&
       next.cameraReady &&
       next.sceneMounted &&
@@ -53,12 +52,27 @@ export function useSceneReadiness(callbacks: SceneReadinessCallbacks = {}) {
       !next.contextLost &&
       !next.error
     ) {
-      readyFiredRef.current = true;
-      callbacksRef.current.onReady?.();
       return { ...next, isReady: true };
     }
     return next;
   }, []);
+
+  // Fire external readiness & failure callbacks strictly in effects (never inside setState updaters)
+  useEffect(() => {
+    if (snapshot.isReady && !readyFiredRef.current) {
+      readyFiredRef.current = true;
+      callbacksRef.current.onReady?.();
+    }
+  }, [snapshot.isReady]);
+
+  useEffect(() => {
+    if (snapshot.error && !failureFiredRef.current) {
+      failureFiredRef.current = true;
+      callbacksRef.current.onFailure?.(snapshot.fallbackReason, snapshot.error);
+    } else if (!snapshot.error && !snapshot.contextLost) {
+      failureFiredRef.current = false;
+    }
+  }, [snapshot.error, snapshot.contextLost, snapshot.fallbackReason]);
 
   const markRendererReady = useCallback(() => {
     setSnapshot((prev) => tryEmitReady({ ...prev, rendererReady: true }));
@@ -77,26 +91,16 @@ export function useSceneReadiness(callbacks: SceneReadinessCallbacks = {}) {
   }, [tryEmitReady]);
 
   const markContextLost = useCallback(() => {
-    setSnapshot((prev) => {
-      if (!failureFiredRef.current) {
-        failureFiredRef.current = true;
-        callbacksRef.current.onFailure?.(
-          'webgl-context-lost',
-          'WebGL rendering context was lost.',
-        );
-      }
-      return {
-        ...prev,
-        contextLost: true,
-        isReady: false,
-        error: 'WebGL rendering context was lost.',
-        fallbackReason: 'webgl-context-lost',
-      };
-    });
+    setSnapshot((prev) => ({
+      ...prev,
+      contextLost: true,
+      isReady: false,
+      error: 'WebGL rendering context was lost.',
+      fallbackReason: 'webgl-context-lost',
+    }));
   }, []);
 
   const markContextRestored = useCallback(() => {
-    failureFiredRef.current = false;
     setSnapshot((prev) => ({
       ...prev,
       contextLost: false,
@@ -107,18 +111,12 @@ export function useSceneReadiness(callbacks: SceneReadinessCallbacks = {}) {
 
   const markFailure = useCallback(
     (reason: EntranceFallbackReason, message: string) => {
-      setSnapshot((prev) => {
-        if (!failureFiredRef.current) {
-          failureFiredRef.current = true;
-          callbacksRef.current.onFailure?.(reason, message);
-        }
-        return {
-          ...prev,
-          isReady: false,
-          error: message,
-          fallbackReason: reason,
-        };
-      });
+      setSnapshot((prev) => ({
+        ...prev,
+        isReady: false,
+        error: message,
+        fallbackReason: reason,
+      }));
     },
     [],
   );
