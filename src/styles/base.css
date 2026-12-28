@@ -141,6 +141,15 @@
   letter-spacing: var(--tracking-display);
 }
 
+/* Uniform monumental section heading matching the Hero display scale */
+.type-section-arch {
+  font-family: var(--font-heading-arch);
+  font-size: var(--text-section-arch);
+  font-weight: var(--weight-bold);
+  line-height: 0.96;
+  letter-spacing: var(--tracking-hero);
+}
+
 .type-subsection {
   font-family: var(--font-display);
   font-size: var(--text-subsection);

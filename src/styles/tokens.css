@@ -27,6 +27,26 @@
   --palette-orange-active: #cc6a00; /* 4.58:1 with Deep Navy text */
   --palette-red-hover: #a82b28; /* 6.28:1 with Warm Ivory text */
 
+  /* GR-02 Architectural paper & border hierarchy */
+  --paper-primary: #ffffff;
+  --paper-secondary: #f2efe6;
+  --paper-edge: #d9d5cb;
+  --border-subtle-arch: #e4e0d8;
+  --border-standard-arch: #d2cfc7;
+  --border-technical-arch: #b8bdc5;
+  --shadow-paper-board:
+    0 1px 2px rgba(16, 27, 53, 0.05),
+    2px 4px 8px rgba(16, 27, 53, 0.06),
+    5px 10px 24px rgba(16, 27, 53, 0.04);
+  --shadow-paper-board-hover:
+    0 2px 4px rgba(16, 27, 53, 0.06),
+    3px 6px 12px rgba(16, 27, 53, 0.08),
+    6px 12px 28px rgba(16, 27, 53, 0.05);
+
+  /* Uniform section heading typography matching the Hero display scale */
+  --font-heading-arch: var(--font-display);
+  --text-section-arch: clamp(2.5rem, 0.9rem + 7.8vw, 9.25rem); /* 40px -> 148px */
+
   /* ------------------------------------------------------------------------
      02. SEMANTIC COLOUR TOKENS
      ------------------------------------------------------------------------ */
@@ -170,9 +190,9 @@
   --grid-columns: 4;
   --grid-margin: clamp(1.25rem, 1rem + 1.07vw, 1.5rem); /* 20px -> 24px */
   --grid-gap: clamp(0.75rem, 0.5rem + 1.07vw, 1rem); /* 12px -> 16px */
-  --section-space: clamp(3.5rem, 2.5rem + 4.2vw, 5rem); /* 56px -> 80px */
-  --section-space-compact: clamp(2.5rem, 2rem + 2vw, 3.5rem); /* 40px -> 56px */
-  --section-space-spacious: clamp(4rem, 3rem + 4vw, 6rem); /* 64px -> 96px */
+  --section-space: clamp(2.25rem, 1.8rem + 1.8vw, 3rem); /* 36px -> 48px mobile */
+  --section-space-compact: clamp(2rem, 1.6rem + 1.5vw, 2.5rem);
+  --section-space-spacious: clamp(2.75rem, 2.2rem + 2vw, 3.5rem);
 
   /* ------------------------------------------------------------------------
      06. BORDER, RADIUS, STROKE & MINIMAL SHADOW SYSTEM
@@ -245,26 +265,26 @@
   --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
 }
 
-/* Tablet: 8 cols · 28-40px margins · 20-24px gaps · 80-112px section space */
+/* Tablet: 8 cols · 28-40px margins · 20-24px gaps · 40-56px section space */
 @media (min-width: 768px) {
   :root {
     --grid-columns: 8;
     --grid-margin: clamp(1.75rem, -0.5rem + 4.6875vw, 2.5rem); /* 28px -> 40px */
     --grid-gap: clamp(1.25rem, 0.5rem + 1.56vw, 1.5rem); /* 20px -> 24px */
-    --section-space: clamp(5rem, -1rem + 12.5vw, 7rem); /* 80px -> 112px */
-    --section-space-compact: clamp(3.5rem, 1.5rem + 4vw, 4.5rem);
-    --section-space-spacious: clamp(6rem, 2rem + 8vw, 8rem);
+    --section-space: clamp(2.75rem, 2rem + 2vw, 3.5rem); /* 44px -> 56px */
+    --section-space-compact: clamp(2.25rem, 1.8rem + 1.5vw, 3rem);
+    --section-space-spacious: clamp(3.25rem, 2.5rem + 2.5vw, 4.25rem);
   }
 }
 
-/* Desktop: 12 cols · max 1600px · 48-80px margins · 24-32px gaps · 112-160px section space */
+/* Desktop: 12 cols · max 1600px · 48-80px margins · 24-32px gaps · 56-72px section space */
 @media (min-width: 1024px) {
   :root {
     --grid-columns: 12;
     --grid-margin: clamp(3rem, 0.43rem + 4vw, 5rem); /* 48px -> 80px */
     --grid-gap: clamp(1.5rem, 0.857rem + 1vw, 2rem); /* 24px -> 32px */
-    --section-space: clamp(7rem, 3.14rem + 6vw, 10rem); /* 112px -> 160px */
-    --section-space-compact: clamp(4.5rem, 3rem + 2.5vw, 6rem); /* 72px -> 96px */
-    --section-space-spacious: clamp(8rem, 4.5rem + 5.5vw, 11rem); /* 128px -> 176px */
+    --section-space: clamp(3.5rem, 2.8rem + 1.5vw, 4.5rem); /* 56px -> 72px */
+    --section-space-compact: clamp(2.75rem, 2.2rem + 1.2vw, 3.5rem);
+    --section-space-spacious: clamp(4.25rem, 3.5rem + 2vw, 5.5rem);
   }
 }
