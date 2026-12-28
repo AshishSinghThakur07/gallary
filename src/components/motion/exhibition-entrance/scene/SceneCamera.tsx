@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { CAMERA_PRESETS, SCENE_DIMENSIONS } from '../config/sceneConfig';
 import { computeIsometricOrthoZoom } from '../utils/renderingUtils';
+import { getExhibitionBounds } from '../utils/sceneBounds';
 import type { CameraPresetId } from '../types/scene.types';
 
 export interface SceneCameraProps {
@@ -10,6 +11,8 @@ export interface SceneCameraProps {
   presetId?: CameraPresetId;
   /** Development-only interactive OrbitControls (strictly disabled in production). */
   enableDevControls?: boolean;
+  /** Uses tight container-based fit with zero fullscreen wordmark reserve (embedded cards). */
+  embeddedFit?: boolean;
   /** Optional readiness callback fired once camera transform is configured. */
   onCameraReady?: () => void;
 }
@@ -24,6 +27,7 @@ export interface SceneCameraProps {
 export function SceneCamera({
   presetId = 'establishing',
   enableDevControls = false,
+  embeddedFit = false,
   onCameraReady,
 }: SceneCameraProps) {
   const { get, size, invalidate } = useThree();
@@ -38,17 +42,31 @@ export function SceneCamera({
     const preset = CAMERA_PRESETS[presetId];
     const cam = get().camera;
     cam.position.set(preset.position[0], preset.position[1], preset.position[2]);
-    cam.lookAt(preset.target[0], preset.target[1], preset.target[2]);
+    cam.lookAt(
+      preset.target[0],
+      embeddedFit ? preset.target[1] - 0.18 : preset.target[1],
+      preset.target[2],
+    );
     cam.near = -20;
     cam.far = preset.far;
 
     if ('isOrthographicCamera' in cam && cam.isOrthographicCamera) {
-      const { zoom } = computeIsometricOrthoZoom(
-        size.width,
-        size.height,
-        SCENE_DIMENSIONS,
-      );
-      cam.zoom = zoom * (preset.orthoScale ?? 1);
+      if (embeddedFit) {
+        const box = getExhibitionBounds().completed;
+        const projectedW = (box.width * 0.7 + box.depth * 0.7) * 0.94;
+        const projectedH = (box.width * 0.34 + box.depth * 0.34 + box.height * 0.95) * 0.98;
+        const safeW = Math.max(1, size.width) * 0.95;
+        const safeH = Math.max(1, size.height) * 0.92;
+        const zoom = Math.max(10, Math.min(115, Math.min(safeW / projectedW, safeH / projectedH)));
+        cam.zoom = Number(zoom.toFixed(2));
+      } else {
+        const { zoom } = computeIsometricOrthoZoom(
+          size.width,
+          size.height,
+          SCENE_DIMENSIONS,
+        );
+        cam.zoom = zoom * (preset.orthoScale ?? 1);
+      }
     }
 
     cam.updateProjectionMatrix();
@@ -58,7 +76,7 @@ export function SceneCamera({
       initializedRef.current = true;
       onReadyRef.current?.();
     }
-  }, [get, size.width, size.height, presetId, invalidate]);
+  }, [get, size.width, size.height, presetId, embeddedFit, invalidate]);
 
   if (import.meta.env.DEV && enableDevControls) {
     return (

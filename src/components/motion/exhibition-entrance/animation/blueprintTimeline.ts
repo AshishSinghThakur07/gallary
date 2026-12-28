@@ -231,38 +231,50 @@ export function createBlueprintTimeline(
   );
 
   // Start cleanly at progress 0
+  let handoffTween: gsap.core.Tween | null = null;
+  const stopHandoff = () => {
+    handoffTween?.kill();
+    handoffTween = null;
+  };
   resetValues();
 
   return {
     timeline: tl,
     play: (timeScale = 1) => {
+      stopHandoff();
       tl.timeScale(timeScale);
       tl.play(0);
     },
     pause: () => {
+      handoffTween?.pause();
       tl.pause();
     },
     reset: () => {
+      stopHandoff();
       tl.pause(0);
       resetValues();
     },
     seek: (normalizedProgress: number) => {
       const clamped = Math.max(0, Math.min(1, normalizedProgress));
+      stopHandoff();
       tl.pause();
       tl.progress(clamped);
       applyAll();
     },
     completeImmediately: () => {
+      stopHandoff();
       tl.pause();
       tl.progress(1);
       state.headAlpha = 0;
       applyAll();
     },
     cancel: () => {
+      stopHandoff();
       tl.pause();
     },
     fadeForPlatformHandoff: (durationSec = 0.35) => {
-      return gsap.to(state, {
+      stopHandoff();
+      handoffTween = gsap.to(state, {
         gridAlpha: 0.45,
         perimeterAlpha: opacity.handoffFade,
         boothAlpha: opacity.handoffFade,
@@ -271,9 +283,14 @@ export function createBlueprintTimeline(
         duration: durationSec,
         ease: 'sine.inOut',
         onUpdate: applyAll,
+        onComplete: () => {
+          handoffTween = null;
+        },
       });
+      return handoffTween;
     },
     destroy: () => {
+      stopHandoff();
       tl.kill();
     },
   };

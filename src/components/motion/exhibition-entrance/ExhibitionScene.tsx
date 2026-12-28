@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { SceneEnvironment } from './scene/SceneEnvironment';
 import { SceneCamera } from './scene/SceneCamera';
 import { SceneGround } from './scene/SceneGround';
@@ -45,6 +45,7 @@ import {
 } from './scene/robotics/RoboticAssembly';
 import {
   createMasterEntranceTimeline,
+  type EmbeddedTimelineSchedule,
   type ExperienceMode,
   type MasterEntranceController,
 } from './animation/masterEntranceTimeline';
@@ -56,8 +57,12 @@ import type { CameraPresetId } from './types/scene.types';
 export interface ExhibitionSceneProps {
   /** Active AN-02 rendering quality profile. */
   profile: QualityProfile;
-  /** 'cinematic10s' launches the pre-built 10s perspective industrial robotics commercial. */
+  /** 'cinematic10s' launches the pre-built 10s perspective industrial robotics commercial; 'embedded' runs sequential architectural assembly. */
   experienceMode?: ExperienceMode;
+  /** Optional custom sequential schedule used when experienceMode === 'embedded'. */
+  embeddedSchedule?: EmbeddedTimelineSchedule;
+  /** Uses tight container-based orthographic zoom suited to embedded cards & fullscreen toggle. */
+  embeddedFit?: boolean;
   /** Active camera preset ID from sceneConfig.ts. */
   cameraPresetId?: CameraPresetId;
   /** Development-only OrbitControls toggle (ignored in production). */
@@ -173,6 +178,8 @@ export interface ExhibitionSceneProps {
 export function ExhibitionScene({
   profile,
   experienceMode = 'construction',
+  embeddedSchedule,
+  embeddedFit = false,
   cameraPresetId = 'establishing',
   enableDevControls = false,
   showBoundaries = true,
@@ -228,6 +235,7 @@ export function ExhibitionScene({
   onFirstFrame,
 }: ExhibitionSceneProps) {
   const firstFrameFiredRef = useRef(false);
+  const invalidate = useThree((state) => state.invalidate);
   const mountedCallbackRef = useRef(onSceneMounted);
   const firstFrameCallbackRef = useRef(onFirstFrame);
   const bpHandleRef = useRef<BlueprintHandoffHandle | null>(null);
@@ -282,6 +290,8 @@ export function ExhibitionScene({
         },
         {
           experienceMode,
+          embeddedSchedule,
+          invalidate,
           onStageChange: (stage) => masterStageCbRef.current?.(stage),
           onComplete: () => masterCompleteCbRef.current?.(),
         },
@@ -297,6 +307,8 @@ export function ExhibitionScene({
   }, [
     enableMasterTimeline,
     experienceMode,
+    embeddedSchedule,
+    invalidate,
     isCinematic10s,
     profile.tier,
     showBlueprint,
@@ -338,6 +350,7 @@ export function ExhibitionScene({
           <SceneCamera
             presetId={cameraPresetId}
             enableDevControls={enableDevControls && !useCinematicCamera}
+            embeddedFit={embeddedFit}
             onCameraReady={onCameraReady}
           />
 

@@ -62,7 +62,7 @@ export function EntranceGateSign({
     [],
   );
   const shadowTex = useMemo(
-    () => acquireSignageTexture('gate-wordmark-shadow', 2048, 256, drawGateWordmarkShadow, { anisotropy: 8 }),
+    () => acquireSignageTexture('gate-wordmark-shadow', 2560, 320, drawGateWordmarkShadow, { anisotropy: 8 }),
     [],
   );
 

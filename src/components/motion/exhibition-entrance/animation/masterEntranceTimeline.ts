@@ -6,7 +6,36 @@ import {
 } from '../config/timelineConfig';
 import { TIMELINE_LABELS } from './timelineLabels';
 
-export type ExperienceMode = 'construction' | 'cinematic10s';
+export type ExperienceMode = 'construction' | 'cinematic10s' | 'embedded';
+
+export interface EmbeddedStageWindow {
+  readonly start: number;
+  readonly duration: number;
+}
+
+export interface EmbeddedTimelineSchedule {
+  readonly lighting: EmbeddedStageWindow;
+  readonly blueprint: EmbeddedStageWindow;
+  readonly blueprintFadeStart: number;
+  readonly blueprintFadeDuration: number;
+  readonly platform: EmbeddedStageWindow;
+  readonly stalls: EmbeddedStageWindow;
+  readonly exhibits: EmbeddedStageWindow;
+  readonly robotics: EmbeddedStageWindow;
+  readonly totalDurationSec: number;
+}
+
+const DEFAULT_EMBEDDED_SCHEDULE: EmbeddedTimelineSchedule = {
+  lighting: { start: 0.0, duration: 6.2 },
+  blueprint: { start: 0.0, duration: 1.05 },
+  blueprintFadeStart: 1.0,
+  blueprintFadeDuration: 0.35,
+  platform: { start: 0.95, duration: 1.05 },
+  stalls: { start: 1.95, duration: 1.2 },
+  exhibits: { start: 3.1, duration: 1.05 },
+  robotics: { start: 4.1, duration: 2.35 },
+  totalDurationSec: 6.6,
+};
 
 export interface StageControllerSlot {
   play?: (timeScale?: number) => void;
@@ -57,6 +86,7 @@ export function createMasterEntranceTimeline(
   stages: MasterTimelineStages,
   options: {
     experienceMode?: ExperienceMode;
+    embeddedSchedule?: EmbeddedTimelineSchedule;
     onStageChange?: (stage: MasterStageName) => void;
     onComplete?: () => void;
     invalidate?: () => void;
@@ -64,6 +94,8 @@ export function createMasterEntranceTimeline(
 ): MasterEntranceController {
   const { slots } = MASTER_TIMELINE_CONFIG;
   const isCinematic10s = options.experienceMode === 'cinematic10s';
+  const isEmbedded = options.experienceMode === 'embedded';
+  const embedded = options.embeddedSchedule ?? DEFAULT_EMBEDDED_SCHEDULE;
   let lastStage: MasterStageName = 'IDLE';
 
   const emitStage = (next: MasterStageName) => {
@@ -187,6 +219,52 @@ export function createMasterEntranceTimeline(
       { robotics: 1, duration: slots.robotics.duration, ease: 'none' },
       slots.robotics.start,
     );
+  } else if (isEmbedded) {
+    // Clean sequential architectural assembly for embedded Architectural View (no doors/wordmark)
+    tl.call(() => emitStage('BLUEPRINT'), [], embedded.blueprint.start)
+      .to(
+        progressState,
+        { blueprint: 1, duration: embedded.blueprint.duration, ease: 'none' },
+        embedded.blueprint.start,
+      )
+      .call(
+        () => {
+          stages.blueprint?.fadeForPlatformHandoff?.(embedded.blueprintFadeDuration);
+        },
+        [],
+        embedded.blueprintFadeStart,
+      )
+      .call(() => emitStage('PLATFORM'), [], embedded.platform.start)
+      .to(
+        progressState,
+        { platform: 1, duration: embedded.platform.duration, ease: 'none' },
+        embedded.platform.start,
+      )
+      .call(() => emitStage('STALLS'), [], embedded.stalls.start)
+      .to(
+        progressState,
+        { stalls: 1, duration: embedded.stalls.duration, ease: 'none' },
+        embedded.stalls.start,
+      )
+      .call(() => emitStage('EXHIBITS'), [], embedded.exhibits.start)
+      .to(
+        progressState,
+        { exhibits: 1, duration: embedded.exhibits.duration, ease: 'none' },
+        embedded.exhibits.start,
+      )
+      .call(() => emitStage('ROBOTICS'), [], embedded.robotics.start)
+      .to(
+        progressState,
+        { robotics: 1, duration: embedded.robotics.duration, ease: 'none' },
+        embedded.robotics.start,
+      )
+      .to(
+        progressState,
+        { lighting: 1, duration: embedded.lighting.duration, ease: 'none' },
+        embedded.lighting.start,
+      );
+    // Guarantee exact terminal duration even if stage tails end earlier
+    tl.set({}, {}, embedded.totalDurationSec);
   } else {
     // Legacy construction mode preserved for dev inspector comparisons
     tl.call(() => emitStage('BLUEPRINT'), [], slots.blueprint.start)

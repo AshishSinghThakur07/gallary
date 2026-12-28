@@ -16,6 +16,7 @@ import type { RoboticsHandoffHandle } from './scene/robotics/RoboticAssembly';
 import type { LightingHandoffHandle } from './scene/lighting/ExhibitionLighting';
 import type { CameraHandoffHandle } from './scene/camera/CinematicCameraRig';
 import type {
+  EmbeddedTimelineSchedule,
   ExperienceMode,
   MasterEntranceController,
 } from './animation/masterEntranceTimeline';
@@ -60,8 +61,12 @@ class CanvasErrorBoundary extends Component<
 export interface ExhibitionCanvasProps {
   /** Selected AN-02 rendering quality profile (defaults to BALANCED for safe embedding). */
   profile?: QualityProfile;
-  /** 'cinematic10s' enables physical perspective spline camera & pre-built lit exhibition. */
+  /** 'cinematic10s' enables physical perspective spline camera & pre-built lit exhibition; 'embedded' runs sequential architectural assembly. */
   experienceMode?: ExperienceMode;
+  /** Optional custom sequential schedule used when experienceMode === 'embedded'. */
+  embeddedSchedule?: EmbeddedTimelineSchedule;
+  /** Tight container-based orthographic zoom for embedded Architectural View cards. */
+  embeddedFit?: boolean;
   /** Initial camera preset ID from sceneConfig.ts. */
   cameraPresetId?: CameraPresetId;
   /** 'demand' renders only when invalidated (idle-safe); 'always' during active animation. */
@@ -183,6 +188,8 @@ export interface ExhibitionCanvasProps {
 export function ExhibitionCanvas({
   profile = ENTRANCE_CONFIG.qualityProfiles.BALANCED,
   experienceMode = 'construction',
+  embeddedSchedule,
+  embeddedFit = false,
   cameraPresetId = 'establishing',
   frameloop = 'demand',
   enableDevControls = false,
@@ -330,6 +337,8 @@ export function ExhibitionCanvas({
           <ExhibitionScene
             profile={profile}
             experienceMode={experienceMode}
+            embeddedSchedule={embeddedSchedule}
+            embeddedFit={embeddedFit}
             cameraPresetId={cameraPresetId}
             enableDevControls={enableDevControls}
             showBoundaries={showBoundaries}
