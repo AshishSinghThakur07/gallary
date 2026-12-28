@@ -5,6 +5,8 @@ export type { SectionProps, SectionSurface, SectionSpacing } from './Section';
 export { EditorialGrid, GridItem } from './EditorialGrid';
 export type { EditorialGridProps, GridItemProps } from './EditorialGrid';
 export { SectionHeading } from './SectionHeading';
+export { SectionHeader } from './SectionHeader';
+export type { SectionHeaderProps } from './SectionHeader';
 export type { SectionHeadingProps } from './SectionHeading';
 export { SectionDivider } from './SectionDivider';
 export type { SectionDividerProps } from './SectionDivider';
