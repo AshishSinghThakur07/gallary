@@ -1,6 +1,63 @@
 /**
- * Centralized Exhibition Programme configuration for RRGI Exhibition 2026.
+ * Centralized Two-Day Exhibition Programme configuration for RRGI EXHIBITION 2026.
+ *
+ * Strict data honesty policy:
+ * - No fabricated dates, timings, submission deadlines, judging criteria, or prize claims.
+ * - Day 01 submission URLs / templates remain configurable (`null` until officially released).
+ * - Preserves `PROGRAMME_SESSIONS` for compatibility with `ProgrammeBookletScene.tsx`.
  */
+
+export type ProgrammeIllustrationId =
+  | 'idea'
+  | 'ppt'
+  | 'submission'
+  | 'inauguration'
+  | 'showcase'
+  | 'demos'
+  | 'finale';
+
+export interface ProgrammeStage {
+  id: string;
+  dayId: 'day-01' | 'day-02';
+  index: string;
+  shortLabel: string;
+  category: string;
+  title: string;
+  modeOrVenue: string;
+  summary: string;
+  details: string;
+  illustration: ProgrammeIllustrationId;
+  /** Whether this activity is part of the confirmed exhibition flow. */
+  isConfirmed: boolean;
+  /** Optional honest caveat shown alongside illustrative/configurable details. */
+  note?: string;
+  /** Optional real internal route link. Never add placeholder or fake external URLs. */
+  action?: { label: string; to: string };
+}
+
+export interface ProgrammeAction {
+  id: string;
+  label: string;
+  /** Existing internal route or official external URL; `null` renders an honest awaiting-confirmation state. */
+  href: string | null;
+  isExternal?: boolean;
+  variant: 'primary' | 'secondary';
+}
+
+export interface ProgrammeDayConfig {
+  id: 'day-01' | 'day-02';
+  dayNumber: '01' | '02';
+  label: string;
+  modeLabel: 'ONLINE' | 'ON CAMPUS';
+  themeLine1: string;
+  themeEmphasis: string;
+  surface: 'ivory' | 'navy';
+  description: string;
+  statusNote: string;
+  disclaimerNote?: string;
+  actions: ProgrammeAction[];
+  stages: ProgrammeStage[];
+}
 
 export interface ProgrammeSession {
   id: string;
@@ -22,87 +79,329 @@ export interface ProgrammeDay {
   dateNote: string;
 }
 
+export interface TransitionStep {
+  id: string;
+  index: string;
+  label: string;
+  caption: string;
+  progress: number;
+}
+
 export const PROGRAMME_INTRO = {
-  chapterIndex: '07',
-  chapterLabel: 'Event Schedule',
+  chapterIndex: '06',
+  chapterLabel: 'Event Programme',
   heading: {
-    line1: 'A Day of',
-    line2Emphasis: 'Discovery.',
+    line1: 'From Ideas to',
+    line2Emphasis: 'Reality.',
   },
   description:
-    'Follow the rhythm of RRGI Exhibition 2026 — from the opening welcome and live robotics demos to open gallery hours and the closing celebration.',
-  dateStatus: 'Full Timings Announcing Soon',
-  timezoneNote: 'All sessions hosted in IST at Main Campus Atrium',
+    'Two days. One journey of innovation. From digital concepts to real-world creations.',
+  tagline: 'Imagine. Present. Build. Exhibit.',
+  dateStatus: 'Two-Day Format · Exact Dates & Timings Announcing Soon',
+  timezoneNote: 'Day 01 Online · Day 02 On Campus (IST)',
   disclaimer:
-    'Exact start times and room maps will be released ahead of exhibition day.',
+    'Exact event dates, submission deadlines, session timings, room allocations, and award details will be published only once officially confirmed.',
 } as const;
 
 export const PROGRAMME_DAYS: ProgrammeDay[] = [
-  { id: 'day-outline', label: 'Event Flow', dateNote: 'Main Campus Atrium' },
+  { id: 'day-01', label: 'Day 01 — Online', dateNote: 'Ideas Take Shape' },
+  { id: 'day-02', label: 'Day 02 — On Campus', dateNote: 'Ideas Come to Life' },
 ];
 
+/**
+ * Configurable Day 01 submission links.
+ * Replace `null` with official verified URLs when published.
+ */
+export const PROGRAMME_SUBMISSION_ACTIONS: ProgrammeAction[] = [
+  {
+    id: 'guidelines',
+    label: 'View Submission Guidelines',
+    href: null,
+    variant: 'secondary',
+  },
+  {
+    id: 'ppt-template',
+    label: 'Download PPT Template',
+    href: null,
+    variant: 'secondary',
+  },
+  {
+    id: 'submit-idea',
+    label: 'Submit Your Idea',
+    href: null,
+    variant: 'primary',
+  },
+];
+
+export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
+  {
+    id: 'day-01',
+    dayNumber: '01',
+    label: 'DAY 01',
+    modeLabel: 'ONLINE',
+    themeLine1: 'Ideas Take',
+    themeEmphasis: 'Shape.',
+    surface: 'ivory',
+    description:
+      'Develop your concept, prepare your presentation and submit your innovative idea online.',
+    statusNote: 'Online Participation · Guidelines & Portal Awaiting Confirmation',
+    disclaimerNote:
+      'Submission animations and slide categories (Problem, Idea, Working Principle, Application) are illustrative previews — no live file upload occurs here.',
+    actions: PROGRAMME_SUBMISSION_ACTIONS,
+    stages: [
+      {
+        id: 'idea-development',
+        dayId: 'day-01',
+        index: '01',
+        shortLabel: 'Ideation',
+        category: 'Concept',
+        title: 'Idea Development',
+        modeOrVenue: 'Online / Self-Paced',
+        summary:
+          'Brainstorm real-world challenges, sketch early mechanisms, and shape a clear engineering direction before building slides.',
+        details:
+          'Document observations, rough schematics, and core goals in your notebook to anchor the presentation narrative.',
+        illustration: 'idea',
+        isConfirmed: true,
+      },
+      {
+        id: 'ppt-preparation',
+        dayId: 'day-01',
+        index: '02',
+        shortLabel: 'Presentation',
+        category: 'Slide Deck',
+        title: 'PPT Preparation',
+        modeOrVenue: 'Online / Digital Deck',
+        summary:
+          'Organize your concept into a concise digital presentation communicating the problem, solution, and working principle.',
+        details:
+          'Illustrative flow covers Problem Statement, Proposed Idea, Working Principle, and Expected Application until official slide rules are issued.',
+        illustration: 'ppt',
+        isConfirmed: true,
+        note: 'Illustrative slide categories',
+      },
+      {
+        id: 'online-submission',
+        dayId: 'day-01',
+        index: '03',
+        shortLabel: 'Submission',
+        category: 'Portal',
+        title: 'Online Submission',
+        modeOrVenue: 'Online Portal (TBD)',
+        summary:
+          'Package your finalized presentation deck into a single digital file for online idea and PPT submission.',
+        details:
+          'Official submission portal URL, accepted file formats, and deadline will appear here once released.',
+        illustration: 'submission',
+        isConfirmed: true,
+        note: 'Preview animation only — not a live upload',
+      },
+    ],
+  },
+  {
+    id: 'day-02',
+    dayNumber: '02',
+    label: 'DAY 02',
+    modeLabel: 'ON CAMPUS',
+    themeLine1: 'Ideas Come to',
+    themeEmphasis: 'Life.',
+    surface: 'navy',
+    description:
+      'Step into the exhibition and experience student innovations, working prototypes, creative projects and live engineering demonstrations.',
+    statusNote: 'On Campus · Main Campus Atrium & Exhibition Zones',
+    disclaimerNote:
+      'Arena visuals present an original conceptual miniature rather than a verified architectural floor plan.',
+    actions: [
+      {
+        id: 'explore-zones',
+        label: 'Explore Exhibition Zones',
+        href: '/#exhibition',
+        variant: 'primary',
+      },
+      {
+        id: 'browse-projects',
+        label: 'Browse Projects',
+        href: '/projects',
+        variant: 'secondary',
+      },
+      {
+        id: 'plan-visit',
+        label: 'Plan Your Visit',
+        href: '/visit',
+        variant: 'secondary',
+      },
+    ],
+    stages: [
+      {
+        id: 'inaugural-ceremony',
+        dayId: 'day-02',
+        index: '01',
+        shortLabel: 'Inauguration',
+        category: 'Launch',
+        title: 'Opening & Inaugural Ceremony',
+        modeOrVenue: 'Main Campus Atrium',
+        summary:
+          'Ceremonial welcome and ribbon cutting launching RRGI EXHIBITION 2026 across every participating zone on campus.',
+        details:
+          'Opening remarks, exhibition highlights overview, and student guide introductions welcoming families, alumni, and visitors.',
+        illustration: 'inauguration',
+        isConfirmed: true,
+      },
+      {
+        id: 'exhibition-showcase',
+        dayId: 'day-02',
+        index: '02',
+        shortLabel: 'Exhibition',
+        category: 'Showcase',
+        title: 'Physical Exhibition Showcase',
+        modeOrVenue: 'Zones 01–07',
+        summary:
+          'Walk through student-built models, engineering displays, and creative architectural showcases at your own pace.',
+        details:
+          'Creators stand beside each stall to discuss prototypes, build notebooks, design choices, and real-world applications.',
+        illustration: 'showcase',
+        isConfirmed: true,
+        action: { label: 'Explore Zones', to: '/#exhibition' },
+      },
+      {
+        id: 'live-demonstrations',
+        dayId: 'day-02',
+        index: '03',
+        shortLabel: 'Demonstration',
+        category: 'Interactive',
+        title: 'Live Engineering Demonstrations',
+        modeOrVenue: 'Exhibition Arena',
+        summary:
+          'Experience live robotics operation, mechanical systems, solar setups, electronics, and hands-on science experiments.',
+        details:
+          'Interactive stations allow visitors to observe working mechanisms up close and ask technical questions directly to student teams.',
+        illustration: 'demos',
+        isConfirmed: true,
+        action: { label: 'Browse Projects', to: '/projects' },
+      },
+      {
+        id: 'closing-ceremony',
+        dayId: 'day-02',
+        index: '04',
+        shortLabel: 'Finale',
+        category: 'Closing',
+        title: 'Closing Ceremony',
+        modeOrVenue: 'Main Campus Atrium',
+        summary:
+          'Concluding reflections celebrating student creativity and teamwork across RRGI EXHIBITION 2026.',
+        details:
+          'Specific closing timings, recognitions, or award announcements remain configurable and are not implied until formally confirmed.',
+        illustration: 'finale',
+        isConfirmed: true,
+        note: 'Awards & prize details not implied unless confirmed',
+      },
+    ],
+  },
+];
+
+export const PROGRAMME_TRANSITION_STEPS: TransitionStep[] = [
+  {
+    id: 'slide',
+    index: '01',
+    label: 'Slide',
+    caption: 'A submitted digital slide separates from the Day 01 deck.',
+    progress: 0.08,
+  },
+  {
+    id: 'blueprint',
+    index: '02',
+    label: 'Blueprint',
+    caption: 'The presentation sheet expands into an isometric technical blueprint.',
+    progress: 0.3,
+  },
+  {
+    id: 'extrude',
+    index: '03',
+    label: 'Extrude',
+    caption: 'Drafted construction lines lift into three-dimensional structural geometry.',
+    progress: 0.55,
+  },
+  {
+    id: 'prototype',
+    index: '04',
+    label: 'Prototype',
+    caption: 'Beveled mechanical modules converge onto an illuminated base plinth.',
+    progress: 0.78,
+  },
+  {
+    id: 'reality',
+    index: '05',
+    label: 'Reality',
+    caption: 'The concept enters the deep-navy Day 02 campus exhibition arena.',
+    progress: 1.0,
+  },
+];
+
+/**
+ * Backward-compatible flat list aligned to the two-day flow
+ * (consumed by `ProgrammeBookletScene.tsx` and print views).
+ */
 export const PROGRAMME_SESSIONS: ProgrammeSession[] = [
   {
-    id: 'opening-assembly',
-    dayId: 'day-outline',
+    id: 'idea-development',
+    dayId: 'day-01',
     time: '01',
-    duration: 'Opening Segment',
-    title: 'Opening Welcome & Ribbon Cutting',
+    duration: 'Day 01 · Online',
+    title: 'Idea Development & Concept Preparation',
+    venue: 'Online',
+    category: 'Ideation',
+    summary:
+      'Brainstorm real-world problems, sketch technical concepts, and structure your innovation direction.',
+    isProvisional: false,
+  },
+  {
+    id: 'ppt-preparation',
+    dayId: 'day-01',
+    time: '02',
+    duration: 'Day 01 · Online',
+    title: 'PPT Preparation & Online Submission',
+    venue: 'Online Portal (TBD)',
+    category: 'Submission',
+    summary:
+      'Assemble a digital presentation covering your concept and submit your idea online once portal links open.',
+    isProvisional: false,
+  },
+  {
+    id: 'opening-assembly',
+    dayId: 'day-02',
+    time: '03',
+    duration: 'Day 02 · On Campus',
+    title: 'Opening & Inaugural Ceremony',
     venue: 'Main Campus Atrium',
     category: 'Launch',
-    summary: 'Kick off RRGI Exhibition 2026 as the six themed zones open simultaneously to families, alumni, and visiting guests.',
-    details: 'Welcome remarks, exhibition highlights overview, and student guide introductions right inside the central atrium.',
+    summary:
+      'Kick off RRGI EXHIBITION 2026 with the ceremonial welcome and ribbon cutting across campus zones.',
     isProvisional: false,
   },
   {
     id: 'hall-walkthroughs',
-    dayId: 'day-outline',
-    time: '02',
-    duration: 'All-Day Access',
-    title: 'Open Exhibition Hall Walkthroughs',
-    venue: 'Zones 01–06',
-    category: 'Showcase',
-    summary: 'Explore Science, Technology, Mathematics, Creative Arts, Environment, and Culture & Heritage at your own pace.',
-    details: 'Student creators stand beside every exhibit to walk you through prototypes, notebooks, live models, and behind-the-scenes stories.',
-    categoryLink: { label: 'Explore Zones', to: '/exhibition' },
-    isProvisional: false,
-  },
-  {
-    id: 'live-demonstrations',
-    dayId: 'day-outline',
-    time: '03',
-    duration: 'Featured Hours',
-    title: 'Live Robotics & Science Demo Hours',
-    venue: 'Science & Tech Arena',
-    category: 'Interactive',
-    summary: 'Catch high-energy rover runs, solar tracking experiments, and visitor-challenge stations running live on the exhibition floor.',
-    details: 'Get hands-on with interactive setups, ask technical questions directly to the builders, and test designs yourself.',
-    categoryLink: { label: 'Browse Projects', to: '/projects' },
-    isProvisional: false,
-  },
-  {
-    id: 'studio-showcase',
-    dayId: 'day-outline',
+    dayId: 'day-02',
     time: '04',
-    duration: 'Open Gallery',
-    title: 'Art, Architecture & Heritage Walk',
-    venue: 'North Gallery Wing',
-    category: 'Curated',
-    summary: 'Step into the quieter studio wing featuring charcoal series, basswood pavilions, woven textiles, and living craft archives.',
-    details: 'Curated lighting and pin-up critique boards highlight process sketches alongside finished gallery pieces.',
-    categoryLink: { label: 'View Gallery', to: '/gallery' },
+    duration: 'Day 02 · On Campus',
+    title: 'Physical Exhibition & Live Demonstrations',
+    venue: 'Zones 01–07',
+    category: 'Showcase',
+    summary:
+      'Explore working prototypes, robotics demos, mechanical models, solar systems, and architectural showcases.',
+    categoryLink: { label: 'Explore Zones', to: '/#exhibition' },
     isProvisional: false,
   },
   {
     id: 'closing-celebration',
-    dayId: 'day-outline',
+    dayId: 'day-02',
     time: '05',
-    duration: 'Finale Segment',
-    title: 'Creator Spotlights & Closing Finale',
+    duration: 'Day 02 · On Campus',
+    title: 'Closing Ceremony',
     venue: 'Main Campus Atrium',
     category: 'Finale',
-    summary: 'Celebrate standout ideas, creative craftsmanship, and the student teams who made RRGI Exhibition 2026 unforgettable.',
-    details: 'Group reflections, applause for every participating team, and closing remarks inviting everyone back next year.',
-    isProvisional: false,
+    summary:
+      'Celebrate the student teams, creativity, and engineering spirit behind RRGI EXHIBITION 2026.',
+    categoryLink: { label: 'Plan Your Visit', to: '/visit' },
+    isProvisional: true,
   },
 ];

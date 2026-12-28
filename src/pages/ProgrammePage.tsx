@@ -17,16 +17,16 @@ export function ProgrammePage() {
         <Container>
           <PageHeading
             chapter="05"
-            eyebrow="Event Schedule"
+            eyebrow="Two-Day Programme"
             title={
               <>
-                Exhibition{' '}
+                From Ideas to{' '}
                 <span className="type-editorial-italic text-red font-normal">
-                  Programme
+                  Reality.
                 </span>
               </>
             }
-            subtitle="Plan your day at RRGI Exhibition 2026 around opening highlights, live demo hours, gallery walkthroughs, and the closing finale."
+            subtitle="Two days. One journey of innovation. Day 01 online ideation, presentation, and submission — Day 02 on-campus exhibition, live demonstrations, and closing reflections."
             actions={
               <>
                 <PrimaryButton to="/visit">Plan Your Visit</PrimaryButton>
