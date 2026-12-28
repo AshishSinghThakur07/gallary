@@ -1,0 +1,41 @@
+import { ILLUSTRATION_TIMING } from '../config/illustrationConfig';
+import type { IllustrationClock } from '../types/illustration.types';
+
+/**
+ * Single authoritative deterministic clock for an engineering illustration.
+ * Uses exact modulo wrapping so repeated loops exhibit zero cumulative drift
+ * and tab backgrounding cannot produce oversized frame jumps.
+ */
+export function createAnimationClock(
+  durationSec = ILLUSTRATION_TIMING.defaultDurationMs / 1000,
+  initialTimeSec = 0,
+): IllustrationClock {
+  const safeDuration = Math.max(0.1, durationSec);
+
+  const normalize = (value: number): number => {
+    if (!Number.isFinite(value)) return 0;
+    const mod = value % safeDuration;
+    return mod < 0 ? mod + safeDuration : mod;
+  };
+
+  let current = normalize(initialTimeSec);
+
+  return {
+    durationSec: safeDuration,
+    getTime: () => current,
+    setTime: (timeSec: number) => {
+      current = normalize(timeSec);
+    },
+    advance: (deltaSec: number) => {
+      const clampedDelta = Math.max(
+        0,
+        Math.min(deltaSec, ILLUSTRATION_TIMING.maxFrameDeltaSec),
+      );
+      current = normalize(current + clampedDelta);
+      return current;
+    },
+    reset: (timeSec = 0) => {
+      current = normalize(timeSec);
+    },
+  };
+}
