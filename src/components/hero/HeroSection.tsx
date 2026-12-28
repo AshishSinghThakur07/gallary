@@ -1,3 +1,4 @@
+import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -121,13 +122,13 @@ export function HeroSection() {
       {/* Full-bleed faded interactive kinetic sculpture background */}
       <div className="relative w-full overflow-hidden">
         <div className="absolute inset-0">
-          <Suspense fallback={<ResonanceFieldFallback variant="background" />}>
+          <DeferredScene fallback={<ResonanceFieldFallback variant="background" />}>
             <ResonanceFieldViewer
               variant="background"
               externalPointerRef={pointerRef}
               className="absolute inset-0 w-full h-full overflow-hidden"
             />
-          </Suspense>
+          </DeferredScene>
 
           {/* Left-side ivory legibility fade scrim keeping headline contrast razor-sharp */}
           <div

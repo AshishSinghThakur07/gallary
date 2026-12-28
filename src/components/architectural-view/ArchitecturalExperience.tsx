@@ -1,3 +1,4 @@
+import { hasWebGLSupport } from '@/components/exhibition/interactive/config/exhibitionQualityConfig';
 import {
   lazy,
   Suspense,
@@ -30,16 +31,6 @@ const STAGE_LABEL_MAP: Readonly<Record<MasterStageName, string>> = {
   COMPLETED: 'Complete · Architectural View',
 };
 
-function detectWebGLSupport(): boolean {
-  if (typeof document === 'undefined') return false;
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Experience A — Permanent embedded host for the preserved RRGI EXHIBITION 2026
  * isometric architectural assembly inside `PaperSceneFrame` (`#about`).
@@ -58,7 +49,7 @@ export function ArchitecturalExperience() {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
-  const [webglOk] = useState(() => detectWebGLSupport());
+  const [webglOk, setWebglOk] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
   const [hasApproached, setHasApproached] = useState(false);
   const [isInPlayView, setIsInPlayView] = useState(false);
@@ -88,6 +79,7 @@ export function ArchitecturalExperience() {
     const preloadObserver = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
+          setWebglOk(hasWebGLSupport());
           setHasApproached(true);
           preloadObserver.disconnect();
         }

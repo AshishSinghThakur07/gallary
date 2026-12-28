@@ -72,5 +72,7 @@ export function useActiveSection(): HomepageSectionId | null {
     return () => observer.disconnect();
   }, [pathname]);
 
+  if (pathname === '/projects' || pathname.startsWith('/projects/')) return 'projects';
+  if (pathname.replace(/\/$/, '') === '/gallery') return 'gallery';
   return pathname === '/' ? active : null;
 }

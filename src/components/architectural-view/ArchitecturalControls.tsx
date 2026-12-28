@@ -65,7 +65,7 @@ export function ArchitecturalControls({
               aria-label={isPlaying ? labels.pause : labels.play}
               title={isPlaying ? 'Pause' : 'Play'}
               className={cn(
-                'inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-ivory/22 bg-navy/82 text-ivory backdrop-blur-xs transition-colors cursor-pointer',
+                'inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ivory/22 bg-navy/82 text-ivory backdrop-blur-xs transition-colors cursor-pointer',
                 'hover:border-orange hover:bg-orange hover:text-navy',
                 'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-1',
               )}
@@ -84,7 +84,7 @@ export function ArchitecturalControls({
             aria-label={labels.replay}
             title="Replay"
             className={cn(
-              'inline-flex h-8 items-center justify-center gap-1 px-2 rounded-[2px] border border-ivory/22 bg-navy/82 text-ivory backdrop-blur-xs transition-colors cursor-pointer',
+              'inline-flex h-11 min-w-11 items-center justify-center gap-1 px-2 rounded-[2px] border border-ivory/22 bg-navy/82 text-ivory backdrop-blur-xs transition-colors cursor-pointer',
               'hover:border-orange hover:bg-orange hover:text-navy',
               'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-1',
             )}
@@ -102,7 +102,7 @@ export function ArchitecturalControls({
               aria-label={isFullscreen ? labels.exitFullscreen : labels.enterFullscreen}
               title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
               className={cn(
-                'inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-ivory/22 bg-navy/82 text-ivory backdrop-blur-xs transition-colors cursor-pointer',
+                'inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ivory/22 bg-navy/82 text-ivory backdrop-blur-xs transition-colors cursor-pointer',
                 'hover:border-orange hover:bg-orange hover:text-navy',
                 'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-1',
               )}

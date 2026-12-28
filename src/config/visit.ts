@@ -1,3 +1,4 @@
+import { EVENT } from '@/config/event';
 /**
  * Centralized Visitor Experience & FAQ configuration for RRGI Exhibition 2026.
  */
@@ -21,32 +22,32 @@ export const VISIT_INFO = {
   },
   subtitle:
     'Everything you need to experience RRGI Exhibition 2026 — venue access, showcase highlights, and answers to common visitor questions.',
-  primaryDateDisplay: 'Announcing Soon',
-  primaryDateNote: 'Official event date reveal coming shortly.',
+  primaryDateDisplay: EVENT.date,
+  primaryDateNote: 'Day 1 online · Day 2 on campus',
   details: [
     {
       label: 'Venue',
-      value: 'Main Campus Atrium',
+      value: EVENT.venue,
       note: 'Spanning seven engineering disciplines plus the North Gallery Wing.',
     },
     {
       label: 'Showcase Hours',
-      value: 'Full-Day Event',
+      value: 'Day 2 · On campus',
       note: 'Exact opening and live demo slot timings will be shared ahead of launch.',
     },
     {
       label: 'Admission',
-      value: 'Open Campus Showcase',
+      value: EVENT.admission,
       note: 'Families, alumni, educators, and curious guests are warmly invited.',
     },
     {
       label: 'Accessibility',
       value: 'Step-Free Pathways',
-      note: 'Spacious aisles and welcome desk guidance throughout the Main Atrium.',
+      note: 'Spacious aisles and welcome desk guidance throughout the venue.',
     },
   ] satisfies VisitorDetail[],
   registrationNotice:
-    'RRGI Exhibition 2026 welcomes campus visitors across every themed hall. Watch for the official date announcement and guest pass details here soon.',
+    'RRGI Exhibition 2026 welcomes campus visitors on Day 2. Check here for guest pass updates.',
   faqs: [
     {
       id: 'faq-who',
@@ -58,13 +59,13 @@ export const VISIT_INFO = {
       id: 'faq-timing',
       question: 'When will the exact dates and demo timings be released?',
       answer:
-        'The official exhibition date and hour-by-hour live demo schedule will be announced right here ahead of the event. Explore the Event Flow in the Programme section to see what to expect.',
+        'The official exhibition date and hour-by-hour live demo schedule will be announced right here ahead of the event. Explore the two-day programme to see what to expect.',
     },
     {
       id: 'faq-explore',
       question: 'Can I preview exhibition zones and featured projects before visiting?',
       answer:
-        'Yes. Browse the Exhibition and Projects pages to discover each themed zone, preview standout prototypes, and plan your route through the atrium.',
+        'Yes. Browse the Exhibition and Projects pages to discover each engineering discipline, preview standout prototypes, and plan your route through the atrium.',
     },
     {
       id: 'faq-interactive',

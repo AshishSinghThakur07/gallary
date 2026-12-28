@@ -1,3 +1,4 @@
+import { EVENT } from '@/config/event';
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -41,10 +42,10 @@ const HIGHLIGHTS: HighlightPillar[] = [
   },
   {
     index: '03',
-    title: 'Six Curated Zones',
+    title: 'Seven Engineering Disciplines',
     description:
-      'Journey effortlessly from Science and Technology through Architecture, Creative Arts, Environment, and Culture & Heritage.',
-    tag: 'Main Atrium',
+      'Explore student work in computing, robotics, mechanical engineering, electronics, civil engineering, biotechnology and energy.',
+    tag: EVENT.venue,
     Icon: Layers,
   },
   {
@@ -206,9 +207,9 @@ export function EventHighlights() {
           <div className="flex items-start sm:items-center gap-3">
             <OrangeAsterisk size={16} strokeWidth={2.6} className="mt-1 sm:mt-0 shrink-0" />
             <p className="font-display font-medium text-navy text-[1.125rem] md:text-[1.25rem] leading-snug tracking-[-0.015em]">
-              Open Campus Showcase —{' '}
+              {EVENT.admission} —{' '}
               <span className="text-slate-ink font-normal">
-                Main Campus Atrium · Dates Announcing Soon
+                {EVENT.venue} · {EVENT.date}
               </span>
             </p>
           </div>

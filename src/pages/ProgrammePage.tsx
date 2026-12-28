@@ -1,3 +1,4 @@
+import { CHAPTER } from '@/config/event';
 import {
   Container,
   PageHeading,
@@ -16,7 +17,7 @@ export function ProgrammePage() {
       <Section surface="ivory" spacing="compact" paperTexture bordered>
         <Container>
           <PageHeading
-            chapter="05"
+            chapter={CHAPTER.programme}
             eyebrow="Two-Day Programme"
             title={
               <>

@@ -93,24 +93,14 @@
     outline-offset: var(--focus-ring-offset);
   }
 
-  [data-surface='ivory'] :focus-visible,
-  [data-surface='white'] :focus-visible,
-  [data-surface='subtle'] :focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus-ring-dark);
-    outline-offset: var(--focus-ring-offset);
-    box-shadow: 0 0 0 4px rgba(255, 133, 0, 0.55);
-  }
+}
 
-  [data-surface='navy'] :focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus-ring);
-    outline-offset: var(--focus-ring-offset);
-    box-shadow: 0 0 0 4px rgba(247, 244, 236, 0.25);
-  }
-
-  [data-surface='orange'] :focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus-ring-dark);
-    outline-offset: var(--focus-ring-offset);
-  }
+/* A light inner edge and a dark outline remain visible across mixed surfaces,
+   including controls layered over images and embedded scenes. */
+:where([data-surface], header, footer, dialog) :focus-visible {
+  outline: var(--focus-ring-width) solid var(--palette-navy);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--palette-ivory);
 }
 
 /* --------------------------------------------------------------------------
@@ -123,6 +113,14 @@
   font-weight: var(--weight-bold);
   line-height: var(--leading-hero);
   letter-spacing: var(--tracking-hero);
+}
+
+.type-directory {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 4.75rem);
+  font-weight: var(--weight-bold);
+  line-height: 1.03;
+  letter-spacing: var(--tracking-display);
 }
 
 .type-statement {
@@ -214,6 +212,13 @@
   line-height: var(--leading-label);
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
+}
+
+.type-action {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
 }
 
 .type-outline {
@@ -319,6 +324,14 @@
     border-color var(--duration-hover) var(--ease-standard),
     background-color var(--duration-hover) var(--ease-standard),
     box-shadow var(--duration-hover) var(--ease-standard);
+}
+
+.editorial-input[type='search'] {
+  padding-inline: 2.75rem;
+}
+
+.editorial-input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
 }
 
 .editorial-input::placeholder,

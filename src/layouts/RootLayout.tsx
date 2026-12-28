@@ -1,3 +1,4 @@
+import { usePageMetadata } from '@/hooks/usePageMetadata';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import {
@@ -13,20 +14,22 @@ import { Footer } from '@/components/footer/Footer';
  * with oversized exhibition wordmark, all seven anchors, and utility routes.
  */
 export function RootLayout() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
+  const anchorKey = hash ? key : null;
+  usePageMetadata(pathname);
 
   useEffect(() => {
     if (hash) {
       const target = document.getElementById(hash.slice(1));
       if (target) {
         const timer = window.requestAnimationFrame(() => {
-          target.scrollIntoView({ behavior: 'auto', block: 'start' });
+          target.scrollIntoView({ behavior: anchorKey === 'default' ? 'instant' : 'auto', block: 'start' });
         });
         return () => window.cancelAnimationFrame(timer);
       }
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [pathname, hash]);
+  }, [pathname, hash, anchorKey]);
 
   const isHomepage = pathname === '/';
 

@@ -1,3 +1,4 @@
+import { EVENT } from '@/config/event';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
@@ -176,11 +177,11 @@ export function GalleryPreviewSection() {
                 <div className="flex flex-wrap items-center gap-3">
                   <ExhibitionStamp
                     label="RRGI Exhibition 2026"
-                    sublabel="Open Campus Showcase"
+                    sublabel={EVENT.admission}
                     tone="dark"
                   />
                   <span className="type-label text-navy/80">
-                    Dates Announcing Soon · Main Campus Atrium
+                    Dates · {EVENT.date} · {EVENT.venue}
                   </span>
                 </div>
 
@@ -197,7 +198,7 @@ export function GalleryPreviewSection() {
                   <p className="font-sans text-[1rem] md:text-[1.125rem] text-navy/90 leading-relaxed max-w-xl m-0">
                     Live experiments, working prototypes, bold studio art, and the
                     student collectives behind it all — together across seven
-                    engineering disciplines at the Main Campus Atrium.
+                    engineering disciplines at the {EVENT.venue}.
                   </p>
                 </div>
 

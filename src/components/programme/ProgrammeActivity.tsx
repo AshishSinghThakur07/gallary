@@ -140,7 +140,7 @@ export function ProgrammeActivity({
           aria-label={`Replay ${stage.title} preview animation`}
           title="Rewind and replay preview"
           className={cn(
-            'inline-flex items-center gap-1 h-7 px-2 border rounded-none font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] cursor-pointer shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
+            'inline-flex items-center gap-1 min-h-11 min-w-11 px-2 border rounded-none font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] cursor-pointer shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
             isDark
               ? 'border-ivory/22 bg-[#0E182E] text-ivory/85 hover:border-orange hover:text-orange'
               : 'border-navy/20 bg-ivory text-navy hover:border-navy hover:bg-orange',

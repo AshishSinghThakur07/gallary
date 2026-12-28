@@ -48,7 +48,7 @@ export function IllustrationControls({
         onClick={onTogglePlayPause}
         aria-label={isPlaying ? 'Pause illustration animation' : 'Play illustration animation'}
         className={cn(
-          'inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3 rounded-[2px] border font-sans font-semibold text-[0.75rem] tracking-[0.04em] cursor-pointer transition-colors shrink-0',
+          'inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-[2px] border font-sans font-semibold text-[0.75rem] tracking-[0.04em] cursor-pointer transition-colors shrink-0',
           'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
           disabled
             ? 'opacity-45 cursor-not-allowed border-navy/15 bg-ivory text-navy'
@@ -67,7 +67,7 @@ export function IllustrationControls({
         aria-label="Replay illustration from beginning"
         title="Replay (R)"
         className={cn(
-          'inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-2.5 rounded-[2px] border border-navy/20 bg-white text-navy font-sans font-medium text-[0.75rem] cursor-pointer transition-colors shrink-0',
+          'inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-2.5 rounded-[2px] border border-navy/20 bg-white text-navy font-sans font-medium text-[0.75rem] cursor-pointer transition-colors shrink-0',
           'hover:border-navy hover:bg-ivory focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
           disabled && 'opacity-45 cursor-not-allowed',
         )}
@@ -111,7 +111,7 @@ export function IllustrationControls({
           aria-label={showLabels ? 'Hide component labels' : 'Show component labels'}
           title={showLabels ? 'Hide labels' : 'Show labels'}
           className={cn(
-            'inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-0 sm:px-2.5 rounded-[2px] border font-sans font-medium text-[0.75rem] cursor-pointer transition-colors shrink-0',
+            'inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] sm:px-2.5 rounded-[2px] border font-sans font-medium text-[0.75rem] cursor-pointer transition-colors shrink-0',
             'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
             disabled
               ? 'opacity-45 cursor-not-allowed border-navy/15 bg-ivory text-navy'
@@ -136,7 +136,7 @@ export function IllustrationControls({
         aria-label={isFullscreen ? 'Exit fullscreen view' : 'Open fullscreen view'}
         title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Fullscreen (F)'}
         className={cn(
-          'inline-flex items-center justify-center min-h-[44px] w-[44px] sm:min-h-[38px] sm:w-[38px] rounded-[2px] border border-navy/20 bg-white text-navy cursor-pointer transition-colors shrink-0',
+          'inline-flex items-center justify-center min-h-[44px] w-[44px] rounded-[2px] border border-navy/20 bg-white text-navy cursor-pointer transition-colors shrink-0',
           'hover:border-navy hover:bg-ivory focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
         )}
       >

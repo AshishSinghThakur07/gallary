@@ -1,3 +1,4 @@
+import { EVENT } from '@/config/event';
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
@@ -117,7 +118,7 @@ export function LeadershipMessage({
                     {project.team}
                   </h3>
                   <p className="text-[0.875rem] text-ivory/72 leading-relaxed m-0">
-                    Lead showcase: {project.title} — {project.stall ?? 'Main Campus Atrium'}.
+                    Lead showcase: {project.title} — {project.stall ?? EVENT.venue}.
                   </p>
                 </div>
                 <span className="type-label text-ivory/60 pt-3 border-t border-ivory/12">

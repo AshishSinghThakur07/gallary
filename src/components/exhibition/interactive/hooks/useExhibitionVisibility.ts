@@ -14,7 +14,7 @@ export function useExhibitionVisibility(
 
   useEffect(() => {
     const el = hostRef.current;
-    if (!el || !enabled) return;
+    if (!el || !enabled || typeof IntersectionObserver === 'undefined') return;
 
     const io = new IntersectionObserver(
       (entries) => {

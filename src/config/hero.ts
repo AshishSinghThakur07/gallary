@@ -1,3 +1,5 @@
+import { EVENT } from './event';
+
 /**
  * Centralized Hero configuration for RRGI Exhibition 2026.
  */
@@ -10,15 +12,15 @@ export const HERO_CONTENT = {
   },
   eyebrow: 'RRGI Exhibition 2026',
   edition: 'ANNUAL SHOWCASE',
-  dateStatus: 'Dates Announcing Soon',
-  venue: 'Main Campus Atrium',
+  dateStatus: EVENT.date,
+  venue: EVENT.venue,
   headline: {
     line1: 'Ideas',
     line2Emphasis: 'Beyond',
     line3: 'Boundaries.',
   },
   introduction:
-    'Experience live science experiments, bold engineering prototypes, studio art, and the brilliant young minds shaping RRGI Exhibition 2026.',
+    'Meet the students behind working prototypes and live demonstrations across seven engineering disciplines at RRGI Exhibition 2026.',
   primaryCta: {
     label: 'Explore Exhibition',
     to: '/#exhibition',

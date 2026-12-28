@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
+import { RotateCcw } from 'lucide-react';
+import { useRouteTransition } from '@/hooks/useRouteTransition';
 import {
   AbstractGeometricPattern,
   Container,
@@ -45,31 +47,8 @@ export function FullscreenMenu({
   const navigate = useNavigate();
   const dialogId = useId();
 
-  const handleSectionSelect = useCallback(
-    (event: React.MouseEvent<HTMLAnchorElement>, to: string) => {
-      const hashIdx = to.indexOf('#');
-      onClose();
-      if (hashIdx === -1) return;
-      const id = to.slice(hashIdx + 1);
-      if (location.pathname === '/') {
-        const target = document.getElementById(id);
-        if (target) {
-          event.preventDefault();
-          window.history.pushState(null, '', `/#${id}`);
-          window.setTimeout(() => {
-            target.scrollIntoView({
-              behavior: prefersReducedMotion ? 'auto' : 'smooth',
-              block: 'start',
-            });
-          }, 120);
-          return;
-        }
-      }
-      event.preventDefault();
-      navigate(to);
-    },
-    [location.pathname, navigate, onClose, prefersReducedMotion],
-  );
+  const { replayEntrance } = useRouteTransition();
+  const replayPending = useRef(false);
   const [isRendered, setIsRendered] = useState(isOpen);
   if (isOpen && !isRendered) {
     setIsRendered(true);
@@ -108,6 +87,18 @@ export function FullscreenMenu({
       document.body.style.paddingRight = prevPaddingRight;
     };
   }, [isRendered]);
+
+  // Wait for the menu to release focus and scroll lock before starting the intro.
+  useEffect(() => {
+    if (isRendered || !replayPending.current) return;
+    if (location.pathname !== '/' || location.hash || location.search) {
+      navigate('/');
+      return;
+    }
+    replayPending.current = false;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    replayEntrance();
+  }, [isRendered, location, navigate, replayEntrance]);
 
   // Orchestrate GSAP opening & closing sequence cleanly
   useEffect(() => {
@@ -313,8 +304,7 @@ export function FullscreenMenu({
             <div className="inline-flex items-center gap-2.5 min-w-0">
               <InnovathonEmblem size={22} tone="light" />
               <span className="font-display font-bold text-[0.875rem] sm:text-[1rem] tracking-[-0.02em] text-ivory whitespace-nowrap">
-                <span className="hidden sm:inline">{SITE_BRAND.fullName}</span>
-                <span className="sm:hidden">{SITE_BRAND.shortName}</span>
+                {SITE_BRAND.fullName}
               </span>
               <span className="hidden sm:inline-block type-label text-orange pl-2.5 border-l border-ivory/25">
                 {SITE_BRAND.edition}
@@ -342,20 +332,19 @@ export function FullscreenMenu({
               >
                 <ul className="m-0 p-0 list-none flex flex-col">
                   {FULLSCREEN_MENU_LINKS.map((item) => {
-                    const isActive =
-                      location.pathname === '/' && activeSection === item.id;
+                    const isActive = activeSection === item.id;
                     return (
                       <li key={item.id} className="relative">
                         <Link
                           to={item.to}
                           aria-current={isActive ? 'true' : undefined}
-                          onClick={(e) => handleSectionSelect(e, item.to)}
+                          onClick={onClose}
                           className={cn(
                             'fs-menu-link group flex items-baseline justify-between gap-4 py-2.5 sm:py-3 lg:py-2 no-underline',
                             isActive ? 'text-orange' : 'text-ivory',
                           )}
                         >
-                          <span className="flex items-baseline gap-4 sm:gap-6 min-w-0 overflow-hidden pb-0.5">
+                          <span className="flex items-baseline gap-2 sm:gap-6 min-w-0 overflow-hidden pb-0.5">
                             <span
                               data-menu-link-inner
                               className="type-label type-tabular text-orange/90 shrink-0 w-7 sm:w-8"
@@ -366,7 +355,7 @@ export function FullscreenMenu({
                               data-menu-link-inner
                               className={cn(
                                 'fs-menu-link-label font-display font-semibold tracking-[-0.03em] leading-[1.03] inline-block',
-                                'text-[clamp(2rem,1.25rem+3vw,4.5rem)]',
+                                'text-[clamp(1.55rem,0.95rem+3.7vw,4.5rem)]',
                                 isActive && 'text-orange',
                               )}
                             >
@@ -396,19 +385,43 @@ export function FullscreenMenu({
                   })}
                 </ul>
 
-                {/* Compact Mobile Primary CTA */}
-                <div data-menu-secondary className="pt-8 lg:hidden">
+                <div data-menu-secondary className="grid grid-cols-2 gap-2 pt-5">
+                  {UTILITY_NAV_LINKS.filter((item) => item.to !== '/visit').map((link) => (
+                    <NavLink
+                      key={link.to}
+                      to={link.to}
+                      onClick={onClose}
+                      className="flex items-center justify-between gap-1 px-3 min-h-11 text-sm font-semibold border border-ivory/35 text-ivory hover:border-orange hover:text-orange aria-[current=page]:text-orange"
+                    >
+                      {link.label}
+                      <DirectionalArrow size={14} direction="up-right" />
+                    </NavLink>
+                  ))}
                   <VisitButton
                     to="/visit"
+                    active={location.pathname.replace(/\/$/, '') === '/visit'}
                     label="Visit Exhibition"
                     onClick={onClose}
-                    className="w-full sm:w-auto justify-between"
+                    className={prefersReducedMotion ? 'col-span-2' : 'max-sm:px-2 max-sm:text-xs'}
                   />
+                  {!prefersReducedMotion && (
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center gap-2 min-h-11 border border-ivory/35 text-sm font-semibold hover:border-orange hover:text-orange cursor-pointer"
+                      onClick={() => {
+                        replayPending.current = true;
+                        onClose();
+                      }}
+                    >
+                      <RotateCcw size={15} aria-hidden="true" />
+                      Replay intro
+                    </button>
+                  )}
                 </div>
               </nav>
 
               {/* Right Column — Editorial Statement, Geometric Art & Visitor Details */}
-              <aside className="col-span-4 md:col-span-8 lg:col-span-4 lg:col-start-9 flex flex-col gap-7 lg:gap-6 min-w-0">
+              <aside className="col-span-4 md:col-span-8 lg:col-span-4 lg:col-start-9 flex flex-col gap-7 lg:gap-6 pt-6 lg:pt-0 min-w-0">
                 <div data-menu-artwork className="hidden lg:flex flex-col items-start gap-2.5">
                   <div className="p-5 border border-ivory/20 bg-navy-elevated inline-flex">
                     <AbstractGeometricPattern size={132} tone="light" />
@@ -465,19 +478,8 @@ export function FullscreenMenu({
             className="mt-6 lg:mt-8 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] border-t border-ivory/15"
           >
             <Container className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-6">
-                {UTILITY_NAV_LINKS.map((link) => (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    onClick={onClose}
-                    className="type-label text-ivory/80 hover:text-orange motion-underline no-underline"
-                  >
-                    {link.label}
-                  </NavLink>
-                ))}
-              </div>
-              <span className="type-label text-ivory/55">
+              <span className="type-label text-ivory/75">{SITE_BRAND.editionNote}</span>
+              <span className="hidden sm:inline type-label text-ivory/70">
                 Press <kbd className="font-mono text-ivory/80">ESC</kbd> to close
               </span>
             </Container>

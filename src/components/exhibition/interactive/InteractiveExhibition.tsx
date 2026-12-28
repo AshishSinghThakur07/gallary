@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
+import { lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { SectionHeader } from '@/components';
 import {
@@ -32,7 +33,12 @@ export function InteractiveExhibition() {
     const list = mobileListRef.current;
     if (!list) return;
     const btn = list.querySelector<HTMLButtonElement>(`[data-theme-pill="${activeId}"]`);
-    btn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    // Scroll only the pill strip. Scrolling the entire document on mount
+    // steals deep links and moves phone visitors past the hero.
+    if (btn && list.clientWidth) {
+      const offset = btn.getBoundingClientRect().left - list.getBoundingClientRect().left;
+      list.scrollTo({ left: list.scrollLeft + offset + (btn.clientWidth - list.clientWidth) / 2 });
+    }
   }, [activeId]);
 
   const handleSelectTheme = useCallback((id: ExhibitionThemeId) => {
@@ -42,24 +48,22 @@ export function InteractiveExhibition() {
   const handleTabKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       const idx = EXHIBITION_THEMES.findIndex((t) => t.id === activeId);
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        setActiveId(EXHIBITION_THEMES[(idx + 1) % EXHIBITION_THEMES.length].id as IllustrationId);
-      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        setActiveId(
-          EXHIBITION_THEMES[(idx - 1 + EXHIBITION_THEMES.length) % EXHIBITION_THEMES.length]
-            .id as IllustrationId,
-        );
-      } else if (e.key === 'Home') {
-        e.preventDefault();
-        setActiveId(EXHIBITION_THEMES[0].id as IllustrationId);
-      } else if (e.key === 'End') {
-        e.preventDefault();
-        setActiveId(EXHIBITION_THEMES[EXHIBITION_THEMES.length - 1].id as IllustrationId);
+      const count = EXHIBITION_THEMES.length;
+      let next: number;
+      switch (e.key) {
+        case 'ArrowRight':
+        case 'ArrowDown': next = (idx + 1) % count; break;
+        case 'ArrowLeft':
+        case 'ArrowUp': next = (idx + count - 1) % count; break;
+        case 'Home': next = 0; break;
+        case 'End': next = count - 1; break;
+        default: return;
       }
+      e.preventDefault();
+      handleSelectTheme(EXHIBITION_THEMES[next].id);
+      e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
     },
-    [activeId],
+    [activeId, handleSelectTheme],
   );
 
   return (
@@ -88,10 +92,12 @@ export function InteractiveExhibition() {
               type="button"
               role="tab"
               data-theme-pill={theme.id}
+              tabIndex={isSelected ? 0 : -1}
+              aria-controls="ie-panel"
               aria-selected={isSelected}
               onClick={() => handleSelectTheme(theme.id)}
               className={cn(
-                'shrink-0 snap-center min-h-[44px] inline-flex items-center gap-2 px-4 py-2 border rounded-[2px] type-label type-tabular cursor-pointer whitespace-nowrap transition-colors duration-200',
+                'shrink-0 snap-center min-h-[44px] inline-flex items-center gap-2 px-4 py-2 border rounded-[2px] type-action type-tabular cursor-pointer whitespace-nowrap transition-colors duration-200',
                 'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
                 isSelected
                   ? 'bg-navy text-ivory border-navy font-bold'
@@ -145,7 +151,8 @@ export function InteractiveExhibition() {
                   role="tab"
                   id={`ie-tab-${theme.id}`}
                   aria-selected={isSelected}
-                  aria-controls={`ie-panel-${theme.id}`}
+                  tabIndex={isSelected ? 0 : -1}
+                  aria-controls="ie-panel"
                   aria-label={theme.accessibilityDescription}
                   onClick={() => handleSelectTheme(theme.id)}
                   className={cn(
@@ -197,18 +204,20 @@ export function InteractiveExhibition() {
         {/* RIGHT FRAME — Single Persistent WebGL Engineering Illustration Viewer */}
         <div
           role="tabpanel"
-          id={`ie-panel-${activeId}`}
-          aria-labelledby={`ie-tab-${activeId}`}
+          id="ie-panel"
+          aria-label={activeDefinition.title}
+          tabIndex={0}
           className="lg:col-span-8 flex flex-col min-w-0"
         >
-          <Suspense
+          <DeferredScene
+            className="flex flex-1 flex-col"
             fallback={
               <div
                 className="flex-1 flex flex-col bg-white border border-t-white border-l-[#ECE9E2] border-r-[#D2CFC7] border-b-[#C5C0B5] rounded-[2px] p-3 sm:p-4 lg:p-[18px]"
                 style={{ boxShadow: 'var(--shadow-paper-board)' }}
               >
                 <div className="flex-1 aspect-[4/3] sm:aspect-[16/10] overflow-hidden rounded-[2px] border border-[#B8BDC5]">
-                  <IllustrationFallback definition={activeDefinition} mode="loading" />
+                  <IllustrationFallback definition={activeDefinition} mode="static" />
                 </div>
               </div>
             }
@@ -218,7 +227,7 @@ export function InteractiveExhibition() {
               definition={activeDefinition}
               viewMode="discipline"
             />
-          </Suspense>
+          </DeferredScene>
         </div>
       </div>
 

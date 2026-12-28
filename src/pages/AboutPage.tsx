@@ -1,3 +1,4 @@
+import { CHAPTER } from '@/config/event';
 import {
   AnimatedArrowLink,
   Container,
@@ -20,7 +21,7 @@ export function AboutPage() {
       <Section surface="ivory" spacing="compact" paperTexture bordered>
         <Container>
           <PageHeading
-            chapter="02"
+            chapter={CHAPTER.about}
             eyebrow="Vision & Ethos"
             title={
               <>
@@ -35,7 +36,7 @@ export function AboutPage() {
               <div className="flex flex-col gap-2">
                 <span className="type-label text-navy">Annual Showcase</span>
                 <p className="text-[0.875rem] leading-relaxed text-slate-ink">
-                  Six themed zones celebrating science, technology, architecture,
+                  Seven disciplines celebrating science, technology, architecture,
                   studio arts, sustainability, and living heritage.
                 </p>
               </div>

@@ -8,6 +8,7 @@ export interface VisitButtonProps {
   to: string;
   label?: string;
   compact?: boolean;
+  active?: boolean;
   onClick?: () => void;
   className?: string;
 }
@@ -21,6 +22,7 @@ export function VisitButton({
   to,
   label = 'Visit Exhibition',
   compact = false,
+  active = false,
   onClick,
   className,
 }: VisitButtonProps) {
@@ -49,6 +51,7 @@ export function VisitButton({
   return (
     <Link
       to={to}
+      aria-current={active ? 'page' : undefined}
       onClick={onClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -59,8 +62,9 @@ export function VisitButton({
         'transition-[background-color,border-color,color,transform] duration-200 ease-[var(--ease-standard)]',
         'hover:bg-orange-hover hover:border-navy active:bg-orange-active active:translate-y-px',
         compact
-          ? 'min-h-[40px] px-3.5 py-2 text-[0.8125rem] gap-1.5'
+          ? 'min-h-[44px] px-3.5 py-2 text-[0.8125rem] gap-1.5'
           : 'min-h-[44px] px-4 xl:px-5 py-2.5 text-[0.875rem] gap-2',
+        active && 'underline decoration-2 underline-offset-4',
         className,
       )}
     >

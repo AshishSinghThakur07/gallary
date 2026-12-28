@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { EVENT } from '@/config/event';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Box } from 'lucide-react';
 import {
   Container,
@@ -10,6 +11,7 @@ import {
   SectionHeader,
 } from '@/components';
 import {
+  ALL_PROJECTS,
   FEATURED_PROJECTS,
   FEATURED_PROJECTS_INTRO,
   type ExhibitionProject,
@@ -18,9 +20,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { EditorialProjectCard } from './EditorialProjectCard';
 import { ProjectNavigation } from './ProjectNavigation';
 
-const ProjectPodiumModal = lazy(() =>
-  import('@/components/internal-exhibition/scenes/ProjectPodiumModal'),
-);
+import { ProjectPodiumModal } from '@/components/internal-exhibition/scenes/ProjectPodiumModal';
 
 /**
  * Section 04 (`#projects`) — Innovation on Display.
@@ -110,7 +110,7 @@ export function FeaturedProjects() {
           <SectionHeader
             eyebrow="PROJECT SHOWCASE"
             title="Project Showcase"
-            description="Explore working prototypes, technical models and innovative solutions developed by students."
+            description={'Explore ' + FEATURED_PROJECTS.length + ' featured projects, including working prototypes and architectural models.'}
             headingId="featured-projects-heading"
           />
 
@@ -157,12 +157,12 @@ export function FeaturedProjects() {
                   />
                   <div className="flex items-center gap-3">
                     <span className="hidden sm:inline type-label text-slate-ink">
-                      {project.stall ?? 'Main Campus Atrium'}
+                      {project.stall ?? EVENT.venue}
                     </span>
                     <button
                       type="button"
                       onClick={() => setPodiumProject(project)}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-navy/25 bg-ivory text-navy hover:bg-orange hover:border-navy rounded-none type-label text-[0.6875rem] cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 border border-navy/25 bg-ivory text-navy hover:bg-orange hover:border-navy rounded-none type-action cursor-pointer transition-colors"
                     >
                       <Box size={13} aria-hidden="true" />
                       <span>3D Podium</span>
@@ -178,7 +178,7 @@ export function FeaturedProjects() {
         <Container>
           <div className="mt-10 md:mt-14 pt-10 border-t border-navy/25 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="flex flex-col gap-2 max-w-2xl">
-              <span className="type-label text-slate-ink">Complete Directory</span>
+              <span className="type-action text-slate-ink">{ALL_PROJECTS.length} projects online</span>
               <h3 className="m-0 font-display font-semibold text-navy tracking-[-0.03em] leading-[1.05] text-[clamp(1.875rem,1.2rem+2.5vw,3.5rem)]">
                 {closing.statement}
               </h3>
@@ -191,12 +191,7 @@ export function FeaturedProjects() {
       </div>
 
       {podiumProject && (
-        <Suspense fallback={null}>
-          <ProjectPodiumModal
-            project={podiumProject}
-            onClose={() => setPodiumProject(null)}
-          />
-        </Suspense>
+        <ProjectPodiumModal project={podiumProject} onClose={() => setPodiumProject(null)} />
       )}
     </section>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { IconButton } from '@/components/buttons';
@@ -13,12 +13,12 @@ export interface AccessibleDialogProps {
   footer?: ReactNode;
   maxWidthClass?: string;
   className?: string;
+  closeLabel?: string;
+  fullscreen?: boolean;
+  onKeyDown?: (event: KeyboardEvent<HTMLDialogElement>) => void;
 }
 
-/**
- * Native <dialog>-backed editorial modal delivering keyboard focus trapping,
- * Escape dismissal, backdrop click closing, focus restoration & scroll lock.
- */
+/** Native modality keeps the page inert, even when this dialog is nested in a carousel. */
 export function AccessibleDialog({
   open,
   onClose,
@@ -29,78 +29,96 @@ export function AccessibleDialog({
   footer,
   maxWidthClass = 'max-w-2xl',
   className,
+  closeLabel = 'Close dialog',
+  fullscreen = false,
+  onKeyDown,
 }: AccessibleDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open) {
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = prevOverflow;
-      };
-    }
-
-    if (dialog.open) {
+    if (!open || !dialog) return;
+    const trigger = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    return () => {
       dialog.close();
-    }
+      document.body.style.overflow = overflow;
+      if (trigger instanceof HTMLElement && trigger.isConnected) {
+        trigger.focus({ preventScroll: true });
+      }
+    };
   }, [open]);
+
+  const handleKey = (event: KeyboardEvent<HTMLDialogElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || event.key !== 'Tab') return;
+    const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+      'a[href], button, input, select, textarea, [tabindex]',
+    )).filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length);
+    const first = items[0];
+    const last = items.at(-1);
+    if (document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
+  };
 
   return (
     <dialog
       ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
+      onKeyDown={handleKey}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
       onClick={(event) => {
-        if (event.target === dialogRef.current) {
-          onClose();
-        }
+        if (event.target === event.currentTarget) onClose();
       }}
-      data-surface="ivory"
+      data-surface={fullscreen ? 'navy' : 'ivory'}
       className={cn(
-        'editorial-dialog m-auto w-[calc(100%-2rem)] p-0 rounded-none border border-navy bg-ivory text-navy',
-        'shadow-[var(--shadow-dialog)] max-h-[88svh] overflow-y-auto',
-        maxWidthClass,
+        'editorial-dialog m-auto p-0 rounded-none overflow-y-auto',
+        fullscreen
+          ? 'w-screen h-dvh max-w-none max-h-none border-0 bg-navy text-ivory'
+          : 'w-[calc(100%-2rem)] max-h-[88svh] border border-navy bg-ivory text-navy',
+        !fullscreen && maxWidthClass,
         className,
       )}
     >
-      <div className="flex flex-col">
-        <div className="flex items-start justify-between gap-6 p-6 md:p-8 border-b border-ivory-rule">
-          <div className="flex flex-col gap-2 min-w-0">
-            {eyebrow && <span className="type-label text-slate-ink">{eyebrow}</span>}
-            <h2 id={titleId} className="type-subsection text-[1.75rem] md:text-[2.25rem]">
+      <div className={cn('flex flex-col', fullscreen && 'h-full')}>
+        <div className={cn(
+          'flex items-center justify-between gap-4 shrink-0 border-b',
+          fullscreen ? 'px-4 sm:px-8 py-3 border-ivory/20' : 'p-4 sm:p-6 border-ivory-rule',
+        )}>
+          <div className="min-w-0" aria-live={fullscreen ? 'polite' : undefined}>
+            {eyebrow && <span className={cn('type-label', fullscreen ? 'text-orange' : 'text-red')}>{eyebrow}</span>}
+            <h2 id={titleId} className={fullscreen ? 'truncate text-base font-semibold' : 'type-subsection mt-1'}>
               {title}
             </h2>
             {description && (
-              <p id={descriptionId} className="text-[0.9375rem] text-slate-ink leading-relaxed max-w-xl">
-                {description}
-              </p>
+              <p id={descriptionId} className="type-body text-slate-ink mt-2">{description}</p>
             )}
           </div>
           <IconButton
             icon={<X size={20} strokeWidth={1.5} />}
-            label="Close dialog"
-            variant="outline"
+            label={closeLabel}
+            tone={fullscreen ? 'light' : 'dark'}
             onClick={onClose}
           />
         </div>
-
-        <div className="p-6 md:p-8">{children}</div>
-
+        <div className={fullscreen ? 'relative flex flex-1 min-h-32' : 'p-4 sm:p-6'}>{children}</div>
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-3 px-6 py-5 md:px-8 border-t border-ivory-rule bg-ivory-subtle">
+          <div className={cn(
+            'flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t shrink-0',
+            fullscreen ? 'border-ivory/15' : 'border-ivory-rule bg-ivory-subtle',
+          )}>
             {footer}
           </div>
         )}

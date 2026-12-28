@@ -1,3 +1,5 @@
+import { CHAPTER } from './event';
+
 /**
  * Centralized Institutional Identity & Leadership Message configuration
  * for RRGI Exhibition 2026.
@@ -36,7 +38,7 @@ export interface LeadershipMessageRecord {
 }
 
 export const LEADERSHIP_INTRO = {
-  chapterIndex: '07',
+  chapterIndex: CHAPTER.innovators,
   chapterLabel: 'A Message From Leadership',
   heading: {
     line1: 'Inspiring the Next',

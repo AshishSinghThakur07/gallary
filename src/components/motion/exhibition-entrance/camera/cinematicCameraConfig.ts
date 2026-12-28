@@ -11,7 +11,7 @@ export interface CinematicCameraWaypoint {
 }
 
 /**
- * 12-waypoint centripetal Catmull-Rom camera trajectory across the 12.00s
+ * Time-based centripetal Catmull-Rom camera trajectory across the 12.00s
  * Premium Cinematic Entrance V3.
  *
  * Balances opening/closing shots symmetrically around world X = 0 so the entire
@@ -40,40 +40,70 @@ export const CINEMATIC_CAMERA_WAYPOINTS: readonly CinematicCameraWaypoint[] = [
     target: [0.0, 1.32, 0.55],
     fov: 39,
   },
+  // Travel above the front fascia, then stay in the open centre aisle
+  // facing the pickup tray and the inward-facing board in booth D.
   {
-    t: 0.267,
-    label: 'Scene 03 — Motorized Dolly Approach',
-    position: [0.45, 3.35, 4.45],
-    target: [-1.85, 1.0, 0.98],
-    fov: 34,
+    t: 0.239,
+    label: 'Scene 03 — Clear the front row',
+    position: [0.3, 4.7, 3.0],
+    target: [-1.8, 1.25, 1.06],
+    fov: 38,
   },
   {
-    t: 0.35,
-    label: 'Scene 04 — CPU Pickup Close-Up',
-    position: [-1.62, 2.28, 3.25],
-    target: [-1.62, 0.96, 0.9],
+    t: 0.32,
+    label: 'Scene 04 — CPU pickup',
+    position: [0.1, 2.12, 0.04],
+    target: [-1.55, 1.1, 0.85],
+    fov: 32,
+  },
+  {
+    t: 0.383,
+    label: 'Scene 04 — Gripper contact',
+    position: [-0.28, 1.88, -0.22],
+    target: [-1.55, 1.04, 0.85],
     fov: 30,
   },
   {
-    t: 0.445,
-    label: 'Scene 05 — Lift & Transfer Tracking',
-    position: [-1.32, 2.52, 3.92],
-    target: [-2.88, 1.28, 1.72],
-    fov: 35,
+    t: 0.446,
+    label: 'Scene 05 — Track the lift',
+    position: [-1.32, 2.52, -0.88],
+    target: [-1.6, 1.42, 0.88],
+    fov: 37,
   },
   {
-    t: 0.555,
-    label: 'Scene 06 — PCB Placement Close-Up',
-    position: [-1.35, 2.08, 3.45],
-    target: [-3.55, 1.14, 2.28],
-    fov: 31,
+    t: 0.495,
+    label: 'Scene 05 — Transfer across the aisle',
+    position: [-2.85, 3.1, -0.86],
+    target: [-2.55, 1.62, 1.6],
+    fov: 43,
+  },
+  {
+    t: 0.55,
+    label: 'Scene 06 — Approach the socket',
+    position: [-3.92, 2.25, 0.28],
+    target: [-3.6, 1.37, 2.28],
+    fov: 33,
+  },
+  {
+    t: 0.61,
+    label: 'Scene 06 — PCB placement',
+    position: [-3.95, 1.91, 0.72],
+    target: [-3.6, 1.22, 2.28],
+    fov: 30,
   },
   {
     t: 0.65,
-    label: 'Scene 06 — Placement Settle',
-    position: [-1.25, 2.68, 3.95],
-    target: [-3.35, 1.18, 2.22],
+    label: 'Scene 06 — Release',
+    position: [-3.81, 2.12, 0.46],
+    target: [-3.6, 1.27, 2.28],
     fov: 34,
+  },
+  {
+    t: 0.71,
+    label: 'Scene 07 — Rise above the canopy',
+    position: [-1.62, 5.45, 1.3],
+    target: [-2.14, 1.16, 1.54],
+    fov: 41,
   },
   {
     t: 0.767,

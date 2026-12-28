@@ -1,3 +1,5 @@
+import { CHAPTER } from './event';
+
 /**
  * Centralized gallery photography configuration for RRGI Exhibition 2026.
  */
@@ -20,7 +22,7 @@ export interface GalleryPlate {
 }
 
 export const GALLERY_INTRO = {
-  chapterIndex: '08',
+  chapterIndex: CHAPTER.gallery,
   chapterLabel: 'Inside the Showcase',
   heading: {
     line1: 'Moments That',
@@ -29,10 +31,10 @@ export const GALLERY_INTRO = {
   description:
     'A closer look at the prototypes, studio pin-ups, and gallery spaces bringing RRGI Exhibition 2026 to life.',
   filters: [
-    { id: 'all', label: 'All Plates' },
+    { id: 'all', label: 'All plates' },
     { id: 'projects', label: 'Projects' },
-    { id: 'studio', label: 'Studio Process' },
-    { id: 'spaces', label: 'Exhibition Spaces' },
+    { id: 'studio', label: 'Studio process' },
+    { id: 'spaces', label: 'Exhibition spaces' },
   ] as const,
 } as const;
 
@@ -42,14 +44,14 @@ export const GALLERY_PLATES: GalleryPlate[] = [
     index: '01',
     title: 'Architectural Massing Study',
     category: 'studio',
-    categoryLabel: 'Studio Process',
+    categoryLabel: 'Studio process',
     src: '/images/hero-exhibition-placeholder.jpg',
     alt: 'Students examining a timber architectural model',
     width: 864,
     height: 1152,
     aspect: 'portrait',
     caption: 'Scale basswood model critique in the Spatial Design Studio.',
-    credit: 'Mathematics Zone',
+    credit: 'Mathematics',
   },
   {
     id: 'plate-02',
@@ -63,7 +65,7 @@ export const GALLERY_PLATES: GalleryPlate[] = [
     height: 756,
     aspect: 'landscape',
     caption: 'Hands-on irradiance testing and mechanical linkage tuning.',
-    credit: 'Science Zone',
+    credit: 'Science',
   },
   {
     id: 'plate-03',
@@ -77,48 +79,48 @@ export const GALLERY_PLATES: GalleryPlate[] = [
     height: 756,
     aspect: 'landscape',
     caption: 'Autonomous rover chassis calibration before live arena runs.',
-    credit: 'Technology Zone',
+    credit: 'Technology',
   },
   {
     id: 'plate-04',
     index: '04',
     title: 'Pin-Up Critique Wall',
     category: 'studio',
-    categoryLabel: 'Studio Process',
+    categoryLabel: 'Studio process',
     src: '/images/manifesto-creativity-placeholder.jpg',
     alt: 'Student pinning a geometric charcoal sketch to an ivory wall',
     width: 864,
     height: 1152,
     aspect: 'portrait',
     caption: 'Geometric charcoal compositions arranged across the studio wall.',
-    credit: 'Creative Arts Zone',
+    credit: 'Creative Arts',
   },
   {
     id: 'plate-05',
     index: '05',
     title: 'Hydroponic Gallery Table',
     category: 'spaces',
-    categoryLabel: 'Exhibition Spaces',
+    categoryLabel: 'Exhibition spaces',
     src: '/images/category-environment-placeholder.jpg',
     alt: 'Sunlit exhibition table holding a glass hydroponic planter and water model',
     width: 1344,
     height: 756,
     aspect: 'wide',
     caption: 'Closed-loop ecology table designed for clear visitor observation.',
-    credit: 'Environment Zone',
+    credit: 'Environment',
   },
   {
     id: 'plate-06',
     index: '06',
     title: 'Craft & Heritage Plinths',
     category: 'spaces',
-    categoryLabel: 'Exhibition Spaces',
+    categoryLabel: 'Exhibition spaces',
     src: '/images/category-culture-placeholder.jpg',
     alt: 'Museum-style plinths displaying ceramics, textiles, and a wooden courtyard model',
     width: 1344,
     height: 756,
     aspect: 'landscape',
     caption: 'Handmade ceramics, woven textiles, and timber courtyard miniatures.',
-    credit: 'Heritage Zone',
+    credit: 'Heritage',
   },
 ];

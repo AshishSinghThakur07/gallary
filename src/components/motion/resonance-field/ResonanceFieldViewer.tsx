@@ -159,7 +159,7 @@ export function ResonanceFieldViewer({
                   type="button"
                   onClick={() => setMode(m.id)}
                   aria-pressed={active}
-                  className={`rounded-[1px] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.09em] transition-colors cursor-pointer ${
+                  className={`min-h-11 min-w-11 rounded-[1px] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.09em] transition-colors cursor-pointer ${
                     active
                       ? 'bg-orange text-navy font-semibold'
                       : isBg
@@ -180,8 +180,8 @@ export function ResonanceFieldViewer({
             aria-pressed={paused}
             className={
               isBg
-                ? 'inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-navy/15 bg-ivory/80 backdrop-blur-[2px] text-navy/75 transition-colors hover:border-orange hover:text-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange cursor-pointer'
-                : 'inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-ivory/20 bg-[#0A1120]/70 text-ivory/82 transition-colors hover:border-orange hover:text-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange cursor-pointer'
+                ? 'inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-navy/15 bg-ivory/80 backdrop-blur-[2px] text-navy/75 transition-colors hover:border-orange hover:text-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange cursor-pointer'
+                : 'inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ivory/20 bg-[#0A1120]/70 text-ivory/82 transition-colors hover:border-orange hover:text-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange cursor-pointer'
             }
           >
             {paused ? (

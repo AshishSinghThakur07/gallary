@@ -1,3 +1,4 @@
+import { CHAPTER, EVENT } from '@/config/event';
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import {
@@ -21,10 +22,11 @@ export function VisitPage() {
   return (
     <div>
       {/* HEADER */}
-      <Section surface="ivory" spacing="compact" paperTexture bordered>
+      <Section surface="ivory" spacing="directory" paperTexture bordered>
         <Container>
           <PageHeading
-            chapter="07"
+            variant="directory"
+            chapter={CHAPTER.visit}
             eyebrow="Visitor Information"
             title={
               <>
@@ -48,9 +50,9 @@ export function VisitPage() {
             }
             actions={
               <>
-                <PrimaryButton to="/programme">View Programme</PrimaryButton>
+                <PrimaryButton to="/programme">View programme</PrimaryButton>
                 <SecondaryButton to="/exhibition" surface="ivory">
-                  Explore Halls
+                  Explore halls
                 </SecondaryButton>
               </>
             }
@@ -59,7 +61,7 @@ export function VisitPage() {
       </Section>
 
       {/* EVENT LOGISTICS SPLIT */}
-      <Section surface="white" spacing="default" bordered>
+      <Section surface="white" spacing="directory" bordered>
         <Container>
           <div className="editorial-grid items-start gap-y-12">
             {/* LEFT — Large Date & Details */}
@@ -94,7 +96,7 @@ export function VisitPage() {
                   <OrangeAsterisk size={13} strokeWidth={2.5} />
                 </div>
                 <h2 className="m-0 font-display font-semibold text-ivory text-[1.75rem] leading-tight tracking-[-0.02em]">
-                  Coming Soon
+                  {EVENT.date}
                 </h2>
                 <p className="text-[0.9375rem] text-ivory/80 leading-relaxed">
                   {VISIT_INFO.registrationNotice}
@@ -102,7 +104,7 @@ export function VisitPage() {
                 <div className="pt-3 border-t border-ivory/20 flex flex-col gap-1">
                   <span className="type-label text-ivory/65">Location</span>
                   <span className="text-[0.875rem] text-ivory/85">
-                    Main Campus Atrium · North Gallery Wing
+                    {EVENT.venue} · North Gallery Wing
                   </span>
                 </div>
               </div>
@@ -112,7 +114,7 @@ export function VisitPage() {
       </Section>
 
       {/* ACCESSIBLE FAQ ACCORDION */}
-      <Section surface="ivory" spacing="default" paperTexture>
+      <Section surface="ivory" spacing="directory" paperTexture>
         <Container>
           <div className="editorial-grid items-start gap-y-10">
             <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-4">

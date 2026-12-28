@@ -35,7 +35,7 @@ function SixStallsWorld({ activeIndex }: CategoryStallsStageProps) {
       </mesh>
 
       {/* 01 Science — Optics & Solar Bench */}
-      <ExhibitionStall id="cat-sci" code="01" title="SCIENCE" position={[-2.5 * STALL_SPACING, 0, 0]}>
+      <ExhibitionStall kind="SUBJECT" id="cat-sci" code="01" title="SCIENCE" position={[-2.5 * STALL_SPACING, 0, 0]}>
         <mesh position={[0, 0.34, 0]} castShadow>
           <boxGeometry args={[1.35, 0.68, 0.72]} />
           <meshStandardMaterial {...materials.ivory} />
@@ -51,7 +51,7 @@ function SixStallsWorld({ activeIndex }: CategoryStallsStageProps) {
       </ExhibitionStall>
 
       {/* 02 Technology — Autonomous Rover Bay */}
-      <ExhibitionStall id="cat-tech" code="02" title="TECHNOLOGY" position={[-1.5 * STALL_SPACING, 0, 0]}>
+      <ExhibitionStall kind="SUBJECT" id="cat-tech" code="02" title="TECHNOLOGY" position={[-1.5 * STALL_SPACING, 0, 0]}>
         <mesh position={[0, 0.24, 0]} castShadow>
           <boxGeometry args={[1.55, 0.48, 0.86]} />
           <meshStandardMaterial {...materials.navyFrame} />
@@ -72,7 +72,7 @@ function SixStallsWorld({ activeIndex }: CategoryStallsStageProps) {
       </ExhibitionStall>
 
       {/* 03 Mathematics — Timber Pavilion Massing Model */}
-      <ExhibitionStall id="cat-math" code="03" title="MATHEMATICS" position={[-0.5 * STALL_SPACING, 0, 0]}>
+      <ExhibitionStall kind="SUBJECT" id="cat-math" code="03" title="MATHEMATICS" position={[-0.5 * STALL_SPACING, 0, 0]}>
         <mesh position={[0, 0.32, 0]} castShadow>
           <boxGeometry args={[1.38, 0.64, 0.88]} />
           <meshStandardMaterial {...materials.ivory} />
@@ -95,6 +95,7 @@ function SixStallsWorld({ activeIndex }: CategoryStallsStageProps) {
 
       {/* 04 Creative Arts — Gallery Monolith & Frame */}
       <ExhibitionStall
+        kind="SUBJECT"
         id="cat-arts"
         code="04"
         title="CREATIVE ARTS"
@@ -120,7 +121,7 @@ function SixStallsWorld({ activeIndex }: CategoryStallsStageProps) {
       </ExhibitionStall>
 
       {/* 05 Environment — Closed-Loop Hydroponic Table */}
-      <ExhibitionStall id="cat-env" code="05" title="ENVIRONMENT" position={[1.5 * STALL_SPACING, 0, 0]}>
+      <ExhibitionStall kind="SUBJECT" id="cat-env" code="05" title="ENVIRONMENT" position={[1.5 * STALL_SPACING, 0, 0]}>
         <mesh position={[0, 0.34, 0]} castShadow>
           <boxGeometry args={[1.45, 0.68, 0.78]} />
           <meshStandardMaterial {...materials.timber} />
@@ -146,7 +147,7 @@ function SixStallsWorld({ activeIndex }: CategoryStallsStageProps) {
       </ExhibitionStall>
 
       {/* 06 Culture & Heritage — Courtyard & Ceramic Plinths */}
-      <ExhibitionStall id="cat-her" code="06" title="CULTURE & HERITAGE" position={[2.5 * STALL_SPACING, 0, 0]}>
+      <ExhibitionStall kind="SUBJECT" id="cat-her" code="06" title="CULTURE & HERITAGE" position={[2.5 * STALL_SPACING, 0, 0]}>
         <mesh position={[-0.34, 0.34, 0]} castShadow>
           <boxGeometry args={[0.76, 0.68, 0.72]} />
           <meshStandardMaterial {...materials.ivory} />
@@ -173,9 +174,9 @@ export function CategoryStallsStage({ activeIndex }: CategoryStallsStageProps) {
     <ScrollSceneController
       cameraPosition={[(activeIndex - 2.5) * STALL_SPACING + 1.35, 2.35, 4.4]}
       cameraFov={39}
-      fallbackTitle="Six Interactive Exhibition Stalls"
+      fallbackTitle="Project subjects"
       fallbackVariant="stall"
-      ariaLabel="Interactive 3D exhibition hall containing six distinct department stalls"
+      ariaLabel="Interactive display of the six online project subjects"
     >
       <SixStallsWorld activeIndex={activeIndex} />
     </ScrollSceneController>

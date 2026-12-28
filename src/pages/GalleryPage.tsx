@@ -1,3 +1,4 @@
+import { CHAPTER } from '@/config/event';
 import { useState } from 'react';
 import { Container, PageHeading, Section } from '@/components';
 import { GalleryLightbox } from '@/components/gallery';
@@ -23,10 +24,11 @@ export function GalleryPage() {
 
   return (
     <div>
-      <Section surface="ivory" spacing="compact" paperTexture bordered>
+      <Section surface="ivory" spacing="directory" paperTexture bordered>
         <Container>
           <PageHeading
-            chapter="06"
+            variant="directory"
+            chapter={CHAPTER.gallery}
             eyebrow="Photography Archive"
             title={
               <>
@@ -38,12 +40,12 @@ export function GalleryPage() {
             }
             subtitle={GALLERY_INTRO.description}
             meta={
-              <div className="flex flex-col gap-2">
-                <span className="type-label text-navy">Archive Plates</span>
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="sr-only">Archive Plates</span>
                 <span className="font-display font-bold type-tabular text-[2rem] leading-none text-navy">
                   {String(visiblePlates.length).padStart(2, '0')}
                 </span>
-                <span className="type-label text-slate-ink">Curated plates</span>
+                <span className="type-action text-slate-ink">curated plates</span>
               </div>
             }
           />
@@ -51,7 +53,7 @@ export function GalleryPage() {
           <div
             role="group"
             aria-label="Filter gallery plates"
-            className="flex flex-wrap gap-2 pt-8"
+            className="flex flex-wrap gap-2 pt-5"
           >
             {GALLERY_INTRO.filters.map((item) => {
               const active = filter === item.id;
@@ -65,7 +67,7 @@ export function GalleryPage() {
                     setLightboxIdx(null);
                   }}
                   className={cn(
-                    'px-3.5 py-2 type-label border rounded-none transition-colors cursor-pointer',
+                    'min-h-11 px-3.5 py-2 type-action border rounded-none transition-colors cursor-pointer',
                     active
                       ? 'bg-orange text-navy border-orange'
                       : 'bg-transparent text-navy border-navy/25 hover:border-navy',
@@ -79,7 +81,7 @@ export function GalleryPage() {
         </Container>
       </Section>
 
-      <Section surface="white" spacing="default">
+      <Section surface="white" spacing="directory">
         <Container>
           <div className="editorial-grid gap-y-10 items-start">
             {visiblePlates.map((plate, idx) => {

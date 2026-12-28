@@ -1,3 +1,4 @@
+import { CHAPTER, EVENT } from '@/config/event';
 /**
  * Centralized Two-Day Exhibition Programme configuration for RRGI EXHIBITION 2026.
  *
@@ -88,7 +89,7 @@ export interface TransitionStep {
 }
 
 export const PROGRAMME_INTRO = {
-  chapterIndex: '06',
+  chapterIndex: CHAPTER.programme,
   chapterLabel: 'Event Programme',
   heading: {
     line1: 'From Ideas to',
@@ -97,7 +98,7 @@ export const PROGRAMME_INTRO = {
   description:
     'Two days. One journey of innovation. From digital concepts to real-world creations.',
   tagline: 'Imagine. Present. Build. Exhibit.',
-  dateStatus: 'Two-Day Format · Exact Dates & Timings Announcing Soon',
+  dateStatus: 'Two-day programme · ' + EVENT.date,
   timezoneNote: 'Day 01 Online · Day 02 On Campus (IST)',
   disclaimer:
     'Exact event dates, submission deadlines, session timings, room allocations, and award details will be published only once officially confirmed.',
@@ -208,7 +209,7 @@ export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
     surface: 'navy',
     description:
       'Step into the exhibition and experience student innovations, working prototypes, creative projects and live engineering demonstrations.',
-    statusNote: 'On Campus · Main Campus Atrium & Exhibition Zones',
+    statusNote: 'On campus · ' + EVENT.venue + ' & exhibition zones',
     disclaimerNote:
       'Arena visuals present an original conceptual miniature rather than a verified architectural floor plan.',
     actions: [
@@ -239,7 +240,7 @@ export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
         shortLabel: 'Inauguration',
         category: 'Launch',
         title: 'Opening & Inaugural Ceremony',
-        modeOrVenue: 'Main Campus Atrium',
+        modeOrVenue: EVENT.venue,
         summary:
           'Ceremonial welcome and ribbon cutting launching RRGI EXHIBITION 2026 across every participating zone on campus.',
         details:
@@ -286,7 +287,7 @@ export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
         shortLabel: 'Finale',
         category: 'Closing',
         title: 'Closing Ceremony',
-        modeOrVenue: 'Main Campus Atrium',
+        modeOrVenue: EVENT.venue,
         summary:
           'Concluding reflections celebrating student creativity and teamwork across RRGI EXHIBITION 2026.',
         details:
@@ -372,7 +373,7 @@ export const PROGRAMME_SESSIONS: ProgrammeSession[] = [
     time: '03',
     duration: 'Day 02 · On Campus',
     title: 'Opening & Inaugural Ceremony',
-    venue: 'Main Campus Atrium',
+    venue: EVENT.venue,
     category: 'Launch',
     summary:
       'Kick off RRGI EXHIBITION 2026 with the ceremonial welcome and ribbon cutting across campus zones.',
@@ -397,7 +398,7 @@ export const PROGRAMME_SESSIONS: ProgrammeSession[] = [
     time: '05',
     duration: 'Day 02 · On Campus',
     title: 'Closing Ceremony',
-    venue: 'Main Campus Atrium',
+    venue: EVENT.venue,
     category: 'Finale',
     summary:
       'Celebrate the student teams, creativity, and engineering spirit behind RRGI EXHIBITION 2026.',

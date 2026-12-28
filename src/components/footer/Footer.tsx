@@ -1,3 +1,4 @@
+import { EVENT } from '@/config/event';
 import { Link } from 'react-router-dom';
 import { ArrowUp, ArrowUpRight, MapPin } from 'lucide-react';
 import { Container, PaperEdge } from '@/components';
@@ -129,7 +130,7 @@ export function Footer({ isHomepage }: FooterProps) {
                 />
                 <div className="flex flex-col gap-0.5">
                   <span className="font-sans font-medium text-[0.875rem] lg:text-[0.9375rem] text-[#F7F4EC]">
-                    {MENU_EDITORIAL_META.details[1].value}
+                    {EVENT.venue}
                   </span>
                   <span className="font-sans text-[0.875rem] text-[#AAB5C8] leading-[1.5]">
                     {MENU_EDITORIAL_META.hostName}
@@ -138,7 +139,7 @@ export function Footer({ isHomepage }: FooterProps) {
               </div>
 
               <p className="m-0 font-sans text-[0.875rem] text-[#AAB5C8] leading-[1.5] pl-[26px]">
-                Event dates to be announced.
+                Dates · {EVENT.date}
               </p>
 
               <Link

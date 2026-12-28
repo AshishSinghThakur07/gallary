@@ -18,7 +18,7 @@ export interface UseEntranceAnimationResult {
   isAssetsReady: boolean;
   /** Callback invoked when the entrance concludes, skips, or fails open. */
   completeEntrance: () => void;
-  /** Manual replay helper used by the internal Style Guide preview. */
+  /** Explicit replay from the menu. */
   replayEntrance: () => void;
 }
 
@@ -27,7 +27,7 @@ const FONT_READY_TIMEOUT_MS = 450;
 /**
  * Coordinates first-visit vs return-visit entrance state, route eligibility,
  * reduced-motion bypass, and the single authoritative AN-16 versioned session
- * marker (`rrgi-exhibition-2026:entrance:v1`).
+ * marker (`rrgi-exhibition-2026:entrance:v4`).
  */
 export function useEntranceAnimation(): UseEntranceAnimationResult {
   const prefersReducedMotion = useReducedMotion();
@@ -39,10 +39,7 @@ export function useEntranceAnimation(): UseEntranceAnimationResult {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       return false;
     }
-    if (isReloadNavigation()) {
-      clearEntranceSession();
-      return true;
-    }
+    if (window.location.hash || isReloadNavigation()) return false;
     return !readEntranceSession();
   });
   const [isAssetsReady, setIsAssetsReady] = useState<boolean>(() => {

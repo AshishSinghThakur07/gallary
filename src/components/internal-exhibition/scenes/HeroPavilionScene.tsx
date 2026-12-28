@@ -1,3 +1,4 @@
+import { EXHIBITION_THEMES } from '@/components/exhibition/interactive/config/exhibitionThemes';
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -74,7 +75,7 @@ function HeroPavilionWorld() {
   );
   const drawBannerR = useMemo(
     () => (ctx: CanvasRenderingContext2D, w: number, h: number) =>
-      paintVerticalBanner(ctx, w, h, '2026', 'SIX ZONES'),
+      paintVerticalBanner(ctx, w, h, '2026', EXHIBITION_THEMES.length + ' ZONES'),
     [],
   );
 
@@ -163,9 +164,17 @@ function HeroPavilionWorld() {
       </group>
 
       {/* Three flanking rear exhibition stalls providing architectural depth */}
-      <ExhibitionStall id="hero-sci" code="01" title="SCIENCE" position={[-3.5, 0.4, -1.6]} />
-      <ExhibitionStall id="hero-tech" code="02" title="TECHNOLOGY" position={[0, 0.4, -1.9]} height={2.1} />
-      <ExhibitionStall id="hero-art" code="04" title="CREATIVE ARTS" position={[3.5, 0.4, -1.6]} accentColor={palette.editorialRed} />
+      {EXHIBITION_THEMES.slice(0, 3).map((theme, index) => (
+        <ExhibitionStall
+          key={theme.id}
+          id={theme.id}
+          code={theme.code}
+          title={theme.shortTitle.toUpperCase()}
+          position={[(index - 1) * 3.5, 0.4, index === 1 ? -1.9 : -1.6]}
+          height={index === 1 ? 2.1 : 1.9}
+          accentColor={index === 2 ? palette.editorialRed : palette.signatureOrange}
+        />
+      ))}
     </group>
   );
 }

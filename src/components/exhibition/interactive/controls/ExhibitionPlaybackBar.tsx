@@ -47,7 +47,7 @@ export function ExhibitionPlaybackBar({
     snapshot.activeThemeIndex === EXHIBITION_THEMES.length - 1 && !snapshot.isTourActive;
 
   const btnCls =
-    'inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] px-2 border border-navy/20 bg-white text-navy hover:border-navy hover:bg-ivory rounded-[2px] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed';
+    'inline-flex items-center justify-center min-w-[44px] min-h-[44px] px-2 border border-navy/20 bg-white text-navy hover:border-navy hover:bg-ivory rounded-[2px] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2 disabled:opacity-40 disabled:cursor-not-allowed';
 
   return (
     <div className="flex flex-col gap-2.5 px-3.5 py-3 border border-navy/15 bg-ivory/65 rounded-[2px]">
@@ -295,7 +295,7 @@ export function ExhibitionPlaybackBar({
                 : controller.enableManualMode()
             }
             className={cn(
-              'inline-flex items-center gap-1.5 min-h-[38px] px-3 border rounded-[2px] type-label text-[0.6875rem] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2 disabled:opacity-40',
+              'inline-flex items-center gap-1.5 min-h-11 px-3 border rounded-[2px] type-label text-[0.6875rem] cursor-pointer transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2 disabled:opacity-40',
               snapshot.isManualControl
                 ? 'bg-orange text-navy border-orange font-bold'
                 : 'bg-white text-navy border-navy/25 hover:border-navy hover:bg-ivory',

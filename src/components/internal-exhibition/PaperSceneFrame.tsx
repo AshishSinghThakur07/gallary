@@ -92,7 +92,7 @@ export function PaperSceneFrame({
             )}
             <span
               className={cn(
-                'font-sans text-[0.625rem] sm:text-[0.6875rem] font-medium tracking-[0.09em] uppercase truncate',
+                'font-sans text-xs sm:text-sm font-medium leading-snug',
                 isDark ? 'text-ivory/60' : 'text-[#59626E]',
               )}
             >

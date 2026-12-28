@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { EVENT } from '@/config/event';
 import { INTERNAL_SCENE_TOKENS } from './exhibitionVisualTokens';
 
 type DrawFn = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
@@ -258,7 +259,7 @@ export function paintBookletCover(
   drawTracked(ctx, 'A DAY OF DISCOVERY', 72, h - 140, 3, 'left');
   ctx.font = `500 22px ${body}`;
   ctx.fillStyle = 'rgba(247,244,236,0.68)';
-  drawTracked(ctx, 'MAIN CAMPUS ATRIUM', 72, h - 94, 3, 'left');
+  drawTracked(ctx, EVENT.venue.toUpperCase(), 72, h - 94, 3, 'left');
 }
 
 export function paintBookletInsidePage(

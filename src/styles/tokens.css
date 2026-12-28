@@ -191,6 +191,7 @@
   --grid-margin: clamp(1.25rem, 1rem + 1.07vw, 1.5rem); /* 20px -> 24px */
   --grid-gap: clamp(0.75rem, 0.5rem + 1.07vw, 1rem); /* 12px -> 16px */
   --section-space: clamp(2.25rem, 1.8rem + 1.8vw, 3rem); /* 36px -> 48px mobile */
+  --section-space-directory: clamp(1.25rem, 3vw, 2.5rem);
   --section-space-compact: clamp(2rem, 1.6rem + 1.5vw, 2.5rem);
   --section-space-spacious: clamp(2.75rem, 2.2rem + 2vw, 3.5rem);
 

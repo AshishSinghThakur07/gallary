@@ -9,6 +9,7 @@ export interface PageHeadingProps {
   subtitle?: ReactNode;
   meta?: ReactNode;
   actions?: ReactNode;
+  variant?: 'editorial' | 'directory';
   tone?: 'dark' | 'light';
   className?: string;
 }
@@ -24,15 +25,18 @@ export function PageHeading({
   subtitle,
   meta,
   actions,
+  variant = 'editorial',
   tone = 'dark',
   className,
 }: PageHeadingProps) {
+  const directory = variant === 'directory';
   const isLight = tone === 'light';
 
   return (
     <header
       className={cn(
-        'flex flex-col gap-8 pb-10 md:pb-14 border-b',
+        'flex flex-col border-b',
+        directory ? 'gap-4 pb-5 md:pb-6' : 'gap-8 pb-10 md:pb-14',
         isLight ? 'border-ivory/25' : 'border-navy',
         className,
       )}
@@ -49,7 +53,7 @@ export function PageHeading({
         <div className="col-span-4 md:col-span-8 lg:col-span-9 min-w-0">
           <h1
             className={cn(
-              'type-hero max-w-[14ch]',
+              directory ? 'type-directory' : 'type-hero max-w-[14ch]',
               isLight ? 'text-ivory' : 'text-navy',
             )}
           >
@@ -59,7 +63,8 @@ export function PageHeading({
         {meta && (
           <div
             className={cn(
-              'col-span-4 md:col-span-8 lg:col-span-3 pt-4 lg:pt-0 lg:border-l lg:pl-6',
+              'col-span-4 md:col-span-8 lg:col-span-3 lg:border-l lg:pl-6',
+              directory ? 'pt-3 lg:pt-0' : 'pt-4 lg:pt-0',
               isLight ? 'border-ivory/20 text-ivory/80' : 'border-ivory-rule text-slate-ink',
             )}
           >
@@ -74,7 +79,7 @@ export function PageHeading({
             {subtitle && (
               <p
                 className={cn(
-                  'type-lead max-w-2xl',
+                  directory ? 'type-body max-w-2xl' : 'type-lead max-w-2xl',
                   isLight ? 'text-ivory/80' : 'text-slate-ink',
                 )}
               >

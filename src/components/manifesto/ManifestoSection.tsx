@@ -235,7 +235,7 @@ export function ManifestoSection({
                 <PaperSceneFrame
                   stampLabel="Scale Model"
                   stampSublabel="Conceptual Layout"
-                  caption="Conceptual architectural miniature illustrating the six-zone atrium layout."
+                  caption="A conceptual view of the exhibition taking shape around the central aisle."
                   tone="white"
                   aspectClass="aspect-[16/10]"
                   layered
@@ -373,7 +373,7 @@ export function ManifestoSection({
                       onClick={handleGlobalReplay}
                       aria-label="Replay all impact report animations"
                       title="Replay animations"
-                      className="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 py-1 border border-navy/20 bg-white text-navy hover:border-navy hover:bg-ivory-subtle type-label text-[0.6875rem] rounded-[2px] cursor-pointer shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2 self-start sm:self-auto"
+                      className="inline-flex items-center gap-1.5 min-h-11 px-2.5 py-1 border border-navy/20 bg-white text-navy hover:border-navy hover:bg-ivory-subtle type-label text-[0.6875rem] rounded-[2px] cursor-pointer shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2 self-start sm:self-auto"
                     >
                       <RotateCcw
                         className="w-3 h-3 transition-transform duration-500 ease-out"

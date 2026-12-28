@@ -1,3 +1,4 @@
+import { EVENT } from '@/config/event';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { CircularOutline, Container, OrangeAsterisk } from '@/components';
@@ -31,7 +32,7 @@ export function ClosingInvitation() {
             </h2>
 
             <p className="m-0 font-sans text-[0.9375rem] sm:text-[1.0625rem] text-navy/88 leading-[1.6] max-w-[58ch]">
-              Find essential exhibition information, venue details and visitor guidance across seven engineering disciplines at the Main Campus Atrium.
+              Find essential exhibition information, venue details and visitor guidance across seven engineering disciplines at the {EVENT.venue}.
             </p>
           </div>
 

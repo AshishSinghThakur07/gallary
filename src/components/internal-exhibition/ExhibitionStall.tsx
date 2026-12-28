@@ -6,6 +6,7 @@ import { paintFasciaBanner } from './signageCanvas';
 export interface ExhibitionStallProps {
   id: string;
   code: string;
+  kind?: 'ZONE' | 'SUBJECT';
   title: string;
   position: readonly [number, number, number];
   rotationY?: number;
@@ -24,6 +25,7 @@ export interface ExhibitionStallProps {
 export function ExhibitionStall({
   id,
   code,
+  kind = 'ZONE',
   title,
   position,
   rotationY = 0,
@@ -45,8 +47,8 @@ export function ExhibitionStall({
 
   const drawWall = useMemo(
     () => (ctx: CanvasRenderingContext2D, w: number, h: number) =>
-      paintFasciaBanner(ctx, w, h, title, `ZONE ${code}`, 'navy'),
-    [code, title],
+      paintFasciaBanner(ctx, w, h, title, `${kind} ${code}`, 'navy'),
+    [code, kind, title],
   );
 
   return (

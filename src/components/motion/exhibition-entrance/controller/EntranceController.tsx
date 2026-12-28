@@ -1,3 +1,4 @@
+import { SVGExhibitionScene } from '../fallback/SVGExhibitionScene';
 import {
   useCallback,
   useEffect,
@@ -407,19 +408,24 @@ export function EntranceController({
           {(activeMode === 'FULL_3D' || activeMode === 'OPTIMIZED_3D') && render3D}
           {activeMode === 'SVG' && renderSVG}
           {activeMode === 'STATIC' && renderStatic}
+          {state === 'INITIALISING' && activeMode !== 'STATIC' && (
+            <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-navy">
+              <SVGExhibitionScene startCompleted />
+            </div>
+          )}
         </div>
       </EntranceSlotContext.Provider>
 
       {/* Subtle bottom-left editorial identifier (unobtrusive during playback) */}
       <div
         aria-hidden="true"
-        className="fixed pointer-events-none select-none flex flex-col gap-1 left-[max(env(safe-area-inset-left),clamp(1rem,3vw,2.25rem))] bottom-[max(env(safe-area-inset-bottom),clamp(1.25rem,3.2vh,2.25rem))]"
+        className="fixed pointer-events-none select-none flex flex-col justify-center min-h-11 px-2 sm:px-3 py-2 gap-1.5 bg-[#101827]/90 border-l-2 border-orange max-w-[calc(100vw-11rem)] left-[max(env(safe-area-inset-left),clamp(1rem,3vw,2.25rem))] bottom-[max(env(safe-area-inset-bottom),clamp(1.25rem,3.2vh,2.25rem))]"
         style={{ zIndex: TRANSITION_CONFIG.layers.controls }}
       >
-        <span className="font-display font-bold uppercase text-[0.75rem] tracking-[0.16em] text-ivory/85 leading-none">
+        <span className="font-display font-bold uppercase text-[0.625rem] sm:text-xs tracking-[0.10em] text-ivory leading-none">
           RRGI EXHIBITION 2026
         </span>
-        <span className="hidden sm:block font-sans font-medium uppercase text-[0.625rem] tracking-[0.2em] text-ivory/50 leading-none">
+        <span className="hidden sm:block font-sans font-medium uppercase text-[0.625rem] tracking-[0.2em] text-ivory/80 leading-none">
           Engineering • Innovation • Technology
         </span>
       </div>

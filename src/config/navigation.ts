@@ -1,3 +1,5 @@
+import { CHAPTER, EVENT } from './event';
+
 /**
  * Centralized seven-section SPA navigation configuration for RRGI Exhibition 2026.
  * Single source of truth for header links, fullscreen catalogue menu items,
@@ -17,8 +19,8 @@ export interface NavDestination {
 }
 
 export const SITE_BRAND = {
-  fullName: 'RRGI EXHIBITION 2026',
-  shortName: 'RRGI 2026',
+  fullName: EVENT.name.toUpperCase(),
+  shortName: 'RRGI Exhibition',
   edition: 'CATALOGUE',
   editionNote: 'Annual Campus Showcase — RRGI Exhibition 2026',
 } as const;
@@ -30,7 +32,7 @@ export const SITE_BRAND = {
 export const DESKTOP_NAV_LINKS: NavDestination[] = [
   {
     id: 'home',
-    index: '01',
+    index: CHAPTER.home,
     label: 'Home',
     to: '/#home',
     chapterLabel: 'The Grand Entrance',
@@ -38,7 +40,7 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
   },
   {
     id: 'about',
-    index: '02',
+    index: CHAPTER.about,
     label: 'About',
     to: '/#about',
     chapterLabel: 'Ideas Beyond Boundaries',
@@ -46,7 +48,7 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
   },
   {
     id: 'exhibition',
-    index: '03',
+    index: CHAPTER.exhibition,
     label: 'Exhibition',
     to: '/#exhibition',
     chapterLabel: 'Explore the Exhibition',
@@ -54,7 +56,7 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
   },
   {
     id: 'projects',
-    index: '04',
+    index: CHAPTER.projects,
     label: 'Projects',
     to: '/#projects',
     chapterLabel: 'Innovation on Display',
@@ -62,7 +64,7 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
   },
   {
     id: 'innovators',
-    index: '05',
+    index: CHAPTER.innovators,
     label: 'Innovators',
     to: '/#innovators',
     chapterLabel: 'Minds Behind the Ideas',
@@ -70,15 +72,15 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
   },
   {
     id: 'programme',
-    index: '06',
+    index: CHAPTER.programme,
     label: 'Programme',
     to: '/#programme',
-    chapterLabel: 'A Day of Discovery',
-    summary: 'Exhibition event flow, live demo hours, and gallery walk schedule.',
+    chapterLabel: 'Two-day programme',
+    summary: 'Online idea submissions on Day 1 and the campus exhibition on Day 2.',
   },
   {
     id: 'gallery',
-    index: '07',
+    index: CHAPTER.gallery,
     label: 'Gallery',
     to: '/#gallery',
     chapterLabel: 'Moments, Memories & Invitation',
@@ -88,7 +90,7 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
 
 export const VISIT_DESTINATION: NavDestination = {
   id: 'visit',
-  index: '08',
+  index: CHAPTER.visit,
   label: 'Visit',
   to: '/visit',
   chapterLabel: 'Plan Your Visit',
@@ -118,11 +120,11 @@ export const MENU_EDITORIAL_META = {
   statement: 'Where bold ideas step off the page and into the room.',
   statementCaption: 'RRGI Exhibition 2026',
   details: [
-    { label: 'Dates', value: 'Announcing Soon', note: 'Follow campus updates for the official reveal' },
-    { label: 'Venue', value: 'Main Campus Atrium', note: 'Across seven engineering disciplines' },
-    { label: 'Admission', value: 'Open Campus Showcase', note: 'Families, alumni, educators & guests welcome' },
+    { label: 'Dates', value: EVENT.date, note: 'Follow campus updates for the official reveal' },
+    { label: 'Venue', value: EVENT.venue, note: 'Across seven engineering disciplines' },
+    { label: 'Admission', value: EVENT.admission, note: 'Families, alumni, educators & guests welcome' },
   ],
   hostLabel: 'Hosted By',
   hostName: 'RRGI Campus Showcase Desk',
-  hostNote: 'On-campus guidance & visitor welcome at the Main Atrium.',
+  hostNote: 'Visitor guidance at the ' + EVENT.venue + '.',
 } as const;

@@ -229,7 +229,7 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
               onClick={() => handleExplicitReplay(idx)}
               aria-label={`Replay ${metric.label} animation`}
               title="Rewind and replay"
-              className="sm:hidden inline-flex items-center justify-center w-8 h-8 border border-navy/15 bg-white text-navy rounded-[2px] cursor-pointer focus-visible:outline-2 focus-visible:outline-orange"
+              className="sm:hidden inline-flex items-center justify-center w-11 h-11 border border-navy/15 bg-white text-navy rounded-[2px] cursor-pointer focus-visible:outline-2 focus-visible:outline-orange"
             >
               <RotateCcw size={12} aria-hidden="true" />
             </button>
@@ -242,14 +242,14 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
 
           {/* Stable Title, Description & Direct Navigation Link (consistent min-height aligns dividers across every row) */}
           <div className="flex flex-col gap-1.5 pt-2.5 border-t border-navy/10 min-h-[68px]">
-            <div className="flex items-baseline justify-between gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <h4 className="m-0 font-display font-bold text-navy text-[1.0625rem] lg:text-[1.125rem] leading-tight tracking-[-0.02em]">
                 {metric.label}
               </h4>
               {metric.ctaTo && metric.ctaLabel && (
                 <Link
                   to={metric.ctaTo}
-                  className="inline-flex items-center gap-1 type-label text-[0.6875rem] text-navy hover:text-red no-underline whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
+                  className="inline-flex items-center gap-1 type-action text-navy hover:text-red no-underline transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
                 >
                   <span>{metric.ctaLabel}</span>
                   <ArrowUpRight

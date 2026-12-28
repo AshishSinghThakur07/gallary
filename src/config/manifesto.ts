@@ -1,10 +1,11 @@
+import { CHAPTER } from '@/config/event';
 /**
  * Centralized copy & media metadata for the Exhibition Manifesto and About narrative.
  */
 
 export const MANIFESTO_CONTENT = {
   chapter: {
-    index: '01',
+    index: CHAPTER.about,
     label: 'RRGI Exhibition 2026',
   },
   statement: {
@@ -13,10 +14,10 @@ export const MANIFESTO_CONTENT = {
     line2Emphasis: 'see,',
     line3: 'touch & experience.',
     subnote:
-      'One campus. Seven engineering disciplines. Hundreds of student-built breakthroughs on live display.',
+      'One campus. Seven engineering disciplines. Meet the students behind the exhibits.',
   },
   about: {
-    chapterIndex: '02',
+    chapterIndex: CHAPTER.about,
     chapterLabel: 'The Experience',
     stickyHeadline: {
       line1: 'Learning',
@@ -38,7 +39,7 @@ export const MANIFESTO_CONTENT = {
           height: 756,
           figureNumber: 'FIG. 02',
           caption: 'Applied science & live prototype testing on the exhibition floor.',
-          credit: 'Science Zone',
+          credit: 'Science',
         },
       },
       creativity: {
@@ -53,7 +54,7 @@ export const MANIFESTO_CONTENT = {
           height: 1152,
           figureNumber: 'FIG. 03',
           caption: 'Studio pin-ups, printmaking & visual storytelling displays.',
-          credit: 'Creative Arts Zone',
+          credit: 'Creative Arts',
         },
       },
       editorialInterlude: {

@@ -1,4 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { StaticArenaFallback, StaticWorkspaceFallback } from './ProgrammePosters';
+import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
+import { lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Info } from 'lucide-react';
 import { Container, PaperTexture } from '@/components';
@@ -37,17 +39,11 @@ export function ProgrammeDaySection({
   const activeActions = config.actions.filter((a) => Boolean(a.href));
 
   const heroScene = (
-    <Suspense
+    <DeferredScene
+      className="w-full"
       fallback={
-        <div
-          className={cn(
-            'flex items-center justify-center w-full aspect-[16/10] border font-mono text-[11px] uppercase tracking-[0.12em]',
-            isDark
-              ? 'bg-[#0D1629] border-ivory/20 text-ivory/65'
-              : 'bg-[#EFEAE0] border-navy/20 text-slate-ink',
-          )}
-        >
-          Loading {config.label} miniature…
+        <div className="aspect-[16/10] overflow-hidden border border-navy/20">
+          {isDark ? <StaticArenaFallback /> : <StaticWorkspaceFallback />}
         </div>
       }
     >
@@ -56,7 +52,7 @@ export function ProgrammeDaySection({
       ) : (
         <LazyExhibitionArena reducedMotion={reducedMotion} />
       )}
-    </Suspense>
+    </DeferredScene>
   );
 
   return (

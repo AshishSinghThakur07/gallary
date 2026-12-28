@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export type SectionSurface = 'ivory' | 'white' | 'subtle' | 'navy' | 'orange';
-export type SectionSpacing = 'none' | 'compact' | 'default' | 'spacious';
+export type SectionSpacing = 'none' | 'directory' | 'compact' | 'default' | 'spacious';
 
 export interface SectionProps extends HTMLAttributes<HTMLElement> {
   children: ReactNode;
@@ -22,6 +22,7 @@ const SURFACE_CLASSES: Record<SectionSurface, string> = {
 
 const SPACING_STYLE: Record<SectionSpacing, string | undefined> = {
   none: undefined,
+  directory: 'var(--section-space-directory)',
   compact: 'var(--section-space-compact)',
   default: 'var(--section-space)',
   spacious: 'var(--section-space-spacious)',

@@ -1,3 +1,4 @@
+import { EVENT } from '@/config/event';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
@@ -93,7 +94,7 @@ export function ProjectDetailPage() {
             </div>
             <dl className="col-span-4 md:col-span-8 lg:col-span-4 m-0 border-t border-ivory-rule divide-y divide-ivory-rule">
               <div className="py-3 flex justify-between gap-4">
-                <dt className="type-label text-slate-ink">Category</dt>
+                <dt className="type-label text-slate-ink">Subject</dt>
                 <dd className="m-0 text-[0.9375rem] font-medium text-navy">{project.category}</dd>
               </div>
               <div className="py-3 flex justify-between gap-4">
@@ -105,7 +106,7 @@ export function ProjectDetailPage() {
               <div className="py-3 flex justify-between gap-4">
                 <dt className="type-label text-slate-ink">Location</dt>
                 <dd className="m-0 text-[0.9375rem] text-navy">
-                  {project.stall ?? 'Main Campus Atrium'}
+                  {project.stall ?? EVENT.venue}
                 </dd>
               </div>
             </dl>
@@ -173,8 +174,7 @@ export function ProjectDetailPage() {
               <div className="flex items-start gap-2.5 max-w-xl">
                 <OrangeAsterisk size={11} strokeWidth={2.6} className="mt-1 shrink-0" />
                 <p className="type-label text-slate-ink leading-relaxed">
-                  Presented live at RRGI Exhibition 2026 — visit the{' '}
-                  {project.category} Zone to meet the creators in person.
+                  Meet the student teams at the {EVENT.venue} during {EVENT.name}.
                 </p>
               </div>
               <Link

@@ -147,7 +147,7 @@ export function EditorialProjectCard({ project, className }: EditorialProjectCar
             <div className="flex flex-col gap-4">
               <span
                 aria-hidden="true"
-                className="font-display font-bold type-tabular text-orange/80 leading-none tracking-[-0.04em] text-[clamp(3.5rem,2.2rem+4vw,6.5rem)]"
+                className="font-display font-bold type-tabular text-red leading-none tracking-[-0.04em] text-[clamp(3.5rem,2.2rem+4vw,6.5rem)]"
               >
                 {project.index}
               </span>

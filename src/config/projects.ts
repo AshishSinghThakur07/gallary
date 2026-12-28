@@ -1,3 +1,5 @@
+import { CHAPTER } from './event.ts';
+
 /**
  * Centralized featured exhibits & project directory configuration for RRGI Exhibition 2026.
  */
@@ -23,7 +25,10 @@ export interface ExhibitionProject {
   previewNote?: string;
   description: string;
   team?: string;
+  /** Display a location only when it has been matched to the current hall. */
   stall?: string;
+  /** Historical subject-based labels retained for reconciliation only. */
+  legacyStall?: string;
   featured: boolean;
   status: 'placeholder' | 'confirmed';
   variant: FeaturedProjectVariant;
@@ -46,7 +51,7 @@ export interface ExhibitionProject {
 }
 
 export const FEATURED_PROJECTS_INTRO = {
-  chapterIndex: '05',
+  chapterIndex: CHAPTER.projects,
   chapterLabel: 'Featured Exhibits',
   heading: {
     line1: 'Built to',
@@ -56,8 +61,8 @@ export const FEATURED_PROJECTS_INTRO = {
   description:
     'Get a sneak peek at standout live prototypes, architectural models, and studio installations headlining RRGI Exhibition 2026.',
   closing: {
-    statement: 'See Every Exhibit Live.',
-    ctaLabel: 'Browse All Projects',
+    statement: 'Explore the online collection.',
+    ctaLabel: 'Browse selected projects',
     ctaTo: '/projects',
   },
   disclaimer: '',
@@ -74,7 +79,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     description:
       'An applied-physics demonstration pairing tabletop photovoltaic panels with a precision mechanical tracking linkage that follows shifting light.',
     team: 'Science Studio Collective',
-    stall: 'Main Atrium — Zone 01',
+    legacyStall: 'Main Atrium — Zone 01',
     featured: true,
     status: 'confirmed',
     variant: 'cinematic-photo',
@@ -85,7 +90,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
       width: 1344,
       height: 756,
       caption: 'Live tabletop solar tracking rig & irradiance testing station.',
-      credit: 'Science Zone',
+      credit: 'Science',
     },
     chapters: [
       {
@@ -115,7 +120,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     description:
       'A sleek robotics prototype uniting lightweight aluminum framing, clean cable routing, and sensor-driven obstacle avoidance across live terrain.',
     team: 'Robotics & Electronics Crew',
-    stall: 'Main Atrium — Zone 02',
+    legacyStall: 'Main Atrium — Zone 02',
     featured: true,
     status: 'confirmed',
     variant: 'asymmetric-split',
@@ -126,7 +131,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
       width: 1344,
       height: 756,
       caption: 'Autonomous chassis assembly and live obstacle-avoidance test track.',
-      credit: 'Technology Zone',
+      credit: 'Technology',
     },
     chapters: [
       {
@@ -156,7 +161,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     description:
       'Scale basswood massing models revealing how golden ratios, modular grids, and daylight angles shape welcoming community spaces.',
     team: 'Spatial Design Studio Team',
-    stall: 'Main Atrium — Zone 03',
+    legacyStall: 'Main Atrium — Zone 03',
     featured: true,
     status: 'confirmed',
     variant: 'typography-led',
@@ -167,7 +172,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
       width: 864,
       height: 1152,
       caption: 'Scale timber pavilion exploring modular rhythm and natural shadow play.',
-      credit: 'Mathematics Zone',
+      credit: 'Mathematics',
     },
     chapters: [
       {
@@ -192,7 +197,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     description:
       'A gallery-style print and drawing series exploring raw paper textures, architectural line weight, and high-contrast geometric balance.',
     team: 'Printmaking & Fine Arts Guild',
-    stall: 'Main Atrium — Zone 04',
+    legacyStall: 'Main Atrium — Zone 04',
     featured: true,
     status: 'confirmed',
     variant: 'magazine-feature',
@@ -203,7 +208,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
       width: 864,
       height: 1152,
       caption: 'Original charcoal compositions presented as an open pin-up gallery.',
-      credit: 'Creative Arts Zone',
+      credit: 'Creative Arts',
     },
     secondaryMedia: {
       src: '/images/category-culture-placeholder.jpg',
@@ -234,7 +239,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     description:
       'A luminous sustainability installation combining clear glass observation vessels, pale timber joinery, and solar-assisted water circulation.',
     team: 'Eco Systems Lab Team',
-    stall: 'Main Atrium — Zone 05',
+    legacyStall: 'Main Atrium — Zone 05',
     featured: true,
     status: 'confirmed',
     variant: 'cinematic-photo',
@@ -245,7 +250,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
       width: 1344,
       height: 756,
       caption: 'Transparent closed-loop hydroponic station using continuous filtration.',
-      credit: 'Environment Zone',
+      credit: 'Environment',
     },
     chapters: [
       {
@@ -274,7 +279,7 @@ export const ALL_PROJECTS: ExhibitionProject[] = [
     description:
       'A curated heritage display uniting handcrafted ceramics, woven textile swatches, and a miniature timber courtyard celebrating regional craft.',
     team: 'Heritage & History Curators',
-    stall: 'Main Atrium — Zone 06',
+    legacyStall: 'Main Atrium — Zone 06',
     featured: false,
     status: 'confirmed',
     variant: 'cinematic-photo',
@@ -285,7 +290,7 @@ export const ALL_PROJECTS: ExhibitionProject[] = [
       width: 1344,
       height: 756,
       caption: 'Curated material plinths celebrating regional textiles, clay & timber craft.',
-      credit: 'Heritage Zone',
+      credit: 'Heritage',
     },
     chapters: [
       {

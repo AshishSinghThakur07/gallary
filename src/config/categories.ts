@@ -1,5 +1,7 @@
+import { CHAPTER } from './event';
+
 /**
- * Centralized exhibition zones & categories configuration for RRGI Exhibition 2026.
+ * Project subjects retain their original IDs for saved directory links. Hall wayfinding uses EXHIBITION_THEMES.
  */
 
 export type CategoryVariant =
@@ -41,10 +43,10 @@ export interface ExhibitionCategory {
 }
 
 export const CATEGORIES_INTRO = {
-  chapterIndex: '04',
-  chapterLabel: 'Six Showcase Zones',
+  chapterIndex: CHAPTER.exhibition,
+  chapterLabel: 'Project subjects',
   heading: {
-    line1: 'Six Worlds.',
+    line1: 'Many ideas.',
     line2Emphasis: 'One',
     line2Rest: ' Campus.',
   },
@@ -70,9 +72,9 @@ export const EXHIBITION_CATEGORIES: ExhibitionCategory[] = [
       alt: 'Students testing a prototype circuit and solar mechanism on a workbench',
       width: 1344,
       height: 756,
-      figureNumber: 'ZONE 01',
+      figureNumber: 'SUBJECT 01',
       caption: 'Live physics experiments & benchtop solar demonstrations.',
-      credit: 'Science Zone',
+      credit: 'Science',
     },
   },
   {
@@ -92,9 +94,9 @@ export const EXHIBITION_CATEGORIES: ExhibitionCategory[] = [
       alt: 'Close-up of a minimalist autonomous rover prototype and electronics bench',
       width: 1344,
       height: 756,
-      figureNumber: 'ZONE 02',
+      figureNumber: 'SUBJECT 02',
       caption: 'Robotics, embedded electronics & working field prototypes.',
-      credit: 'Technology Zone',
+      credit: 'Technology',
     },
   },
   {
@@ -114,9 +116,9 @@ export const EXHIBITION_CATEGORIES: ExhibitionCategory[] = [
       alt: 'Students examining a geometric architectural timber model',
       width: 864,
       height: 1152,
-      figureNumber: 'ZONE 03',
+      figureNumber: 'SUBJECT 03',
       caption: 'Spatial proportion, structural grids & architectural modelling.',
-      credit: 'Mathematics Zone',
+      credit: 'Mathematics',
     },
   },
   {
@@ -136,9 +138,9 @@ export const EXHIBITION_CATEGORIES: ExhibitionCategory[] = [
       alt: 'Geometric charcoal and terracotta artwork pinned to an ivory gallery wall',
       width: 864,
       height: 1152,
-      figureNumber: 'ZONE 04',
+      figureNumber: 'SUBJECT 04',
       caption: 'Charcoal studies, printmaking & bold studio installations.',
-      credit: 'Creative Arts Zone',
+      credit: 'Creative Arts',
     },
   },
   {
@@ -158,9 +160,9 @@ export const EXHIBITION_CATEGORIES: ExhibitionCategory[] = [
       alt: 'Tabletop hydroponic planter and water filtration study inside a sunlit exhibition hall',
       width: 1344,
       height: 756,
-      figureNumber: 'ZONE 05',
+      figureNumber: 'SUBJECT 05',
       caption: 'Hydroponics, clean water loops & sustainable campus design.',
-      credit: 'Environment Zone',
+      credit: 'Environment',
     },
   },
   {
@@ -180,9 +182,9 @@ export const EXHIBITION_CATEGORIES: ExhibitionCategory[] = [
       alt: 'Exhibition display of handmade ceramics, woven textiles, and a wooden courtyard model',
       width: 1344,
       height: 756,
-      figureNumber: 'ZONE 06',
+      figureNumber: 'SUBJECT 06',
       caption: 'Regional craft traditions, textiles & architectural memory.',
-      credit: 'Heritage Zone',
+      credit: 'Heritage',
     },
   },
 ];

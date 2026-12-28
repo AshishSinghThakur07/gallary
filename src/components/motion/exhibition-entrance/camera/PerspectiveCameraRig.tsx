@@ -20,34 +20,27 @@ export interface PerspectiveCameraRigProps {
   onControllerReady?: (handle: PerspectiveCameraHandle) => void;
 }
 
-/**
- * Evaluates piecewise-linear FOV across authored camera waypoints so focal-length
- * shifts feel smooth and physically motivated (no artificial digital scaling).
- */
-function sampleFov(t: number): number {
-  const pts = CINEMATIC_CAMERA_WAYPOINTS;
-  if (t <= pts[0].t) return pts[0].fov;
-  const last = pts[pts.length - 1];
-  if (t >= last.t) return last.fov;
-
-  for (let i = 0; i < pts.length - 1; i += 1) {
-    const a = pts[i];
-    const b = pts[i + 1];
-    if (t >= a.t && t <= b.t) {
-      const u = (t - a.t) / Math.max(0.0001, b.t - a.t);
-      const smooth = u * u * (3 - 2 * u); // smoothstep
-      return a.fov + (b.fov - a.fov) * smooth;
-    }
-  }
-  return last.fov;
+// Three.js assigns equal time to every curve segment. Map the authored
+// timestamps onto that curve so movement and lens changes match the arm.
+function sampleShot(t: number) {
+  const points = CINEMATIC_CAMERA_WAYPOINTS;
+  const last = points.length - 1;
+  let i = 0;
+  while (i < last - 1 && t > points[i + 1].t) i++;
+  const a = points[i];
+  const b = points[i + 1];
+  const u = (t - a.t) / (b.t - a.t);
+  return {
+    progress: (i + u) / last,
+    fov: a.fov + (b.fov - a.fov) * u * u * (3 - 2 * u),
+  };
 }
 
 /**
- * Physical perspective spline camera rig driving the 10.00-second ABB/Apple-style
+ * Physical perspective spline camera rig driving the 12-second
  * dolly-in, close-up CPU pickup tracking, PCB placement shot, and wide exhibition reveal.
  *
- * Uses centripetal Catmull-Rom curves (zero overshoot, zero camera roll, zero
- * per-frame allocations) plus dedicated portrait mobile pull-back & FOV compensation.
+ * Uses centripetal Catmull-Rom curves (stable horizon) plus dedicated portrait mobile pull-back & FOV compensation.
  */
 export function PerspectiveCameraRig({
   onControllerReady,
@@ -86,15 +79,16 @@ export function PerspectiveCameraRig({
       progressRef.current = p;
 
       const cam = get().camera;
-      curves.posCurve.getPoint(p, scratchPos);
-      curves.tgtCurve.getPoint(p, scratchTgt);
+      const shot = sampleShot(p);
+      curves.posCurve.getPoint(shot.progress, scratchPos);
+      curves.tgtCurve.getPoint(shot.progress, scratchTgt);
 
       const w = Math.max(1, sizeRef.current.width);
       const h = Math.max(1, sizeRef.current.height);
       const aspect = w / h;
 
       // Dedicated portrait mobile framing (pull camera back & widen FOV slightly)
-      let fov = sampleFov(p);
+      let fov = shot.fov;
       if (aspect < 0.85) {
         const distScale =
           w < 380
@@ -105,7 +99,9 @@ export function PerspectiveCameraRig({
           .multiplyScalar(distScale);
         scratchPos.addVectors(scratchTgt, scratchOffset);
         // Protect upper RRGI EXHIBITION 2026 branding band on tall phones
-        scratchTgt.y += 0.28;
+        // Keep the focal point on the part through pickup and release.
+        const wide = Math.min(1, Math.max(0, (Math.abs(p - 0.485) - 0.17) / 0.1));
+        scratchTgt.y += 0.28 * wide;
         fov = Math.min(
           CINEMATIC_CAMERA_LIMITS.maxMobileFovDeg,
           fov + CINEMATIC_CAMERA_LIMITS.portraitFovBoostDeg,

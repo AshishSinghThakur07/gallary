@@ -1,3 +1,4 @@
+import { CHAPTER, EVENT } from '@/config/event';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight, Search, X } from 'lucide-react';
@@ -73,10 +74,11 @@ export function ProjectsPage() {
   return (
     <div>
       {/* HEADER */}
-      <Section surface="ivory" spacing="compact" paperTexture bordered>
+      <Section surface="ivory" spacing="directory" paperTexture bordered>
         <Container>
           <PageHeading
-            chapter="04"
+            variant="directory"
+            chapter={CHAPTER.projects}
             eyebrow="Exhibition Catalogue"
             title={
               <>
@@ -86,14 +88,14 @@ export function ProjectsPage() {
                 </span>
               </>
             }
-            subtitle="Search and filter featured student exhibits showcased at RRGI Exhibition 2026 across all six themed zones."
+            subtitle="Search by title or subject, or browse the projects selected for the online collection."
             meta={
-              <div className="flex flex-col gap-2">
-                <span className="type-label text-navy">Featured Count</span>
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="sr-only">Online collection</span>
                 <span className="font-display font-bold type-tabular text-[2rem] leading-none text-navy">
-                  {String(ALL_PROJECTS.length).padStart(2, '0')}
+                  {ALL_PROJECTS.length}
                 </span>
-                <span className="type-label text-slate-ink">Showcase highlights</span>
+                <span className="type-action text-slate-ink">projects online</span>
               </div>
             }
           />
@@ -101,7 +103,7 @@ export function ProjectsPage() {
       </Section>
 
       {/* SEARCH & FILTER BAR */}
-      <Section surface="white" spacing="compact" bordered>
+      <Section surface="white" spacing="directory" bordered>
         <Container>
           <div className="flex flex-col gap-6">
             <div className="editorial-grid items-end gap-y-4">
@@ -120,15 +122,15 @@ export function ProjectsPage() {
                     type="search"
                     value={query}
                     onChange={(e) => updateParam('q', e.target.value)}
-                    placeholder="Search by project title, theme, or discipline"
-                    className="editorial-input pl-11 pr-10"
+                    placeholder="Title or subject"
+                    className="editorial-input"
                   />
                   {query && (
                     <button
                       type="button"
                       onClick={() => updateParam('q', '')}
                       aria-label="Clear search query"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 inline-flex items-center justify-center text-navy hover:text-red cursor-pointer bg-transparent border-0"
+                      className="absolute right-0.5 top-1/2 -translate-y-1/2 h-11 w-11 inline-flex items-center justify-center text-navy hover:text-red cursor-pointer bg-transparent border-0"
                     >
                       <X size={16} aria-hidden="true" />
                     </button>
@@ -159,9 +161,9 @@ export function ProjectsPage() {
                   <button
                     type="button"
                     onClick={clearFilters}
-                    className="type-label text-red border-b border-red hover:text-navy hover:border-navy cursor-pointer bg-transparent py-0.5"
+                    className="min-h-11 type-action text-red border-b border-red hover:text-navy hover:border-navy cursor-pointer bg-transparent py-0.5"
                   >
-                    Clear All
+                    Clear all
                   </button>
                 )}
               </div>
@@ -170,7 +172,7 @@ export function ProjectsPage() {
             {/* Category Filter Pills */}
             <div
               role="group"
-              aria-label="Filter projects by category"
+              aria-label="Filter projects by subject"
               className="flex flex-wrap items-center gap-2"
             >
               <button
@@ -178,13 +180,13 @@ export function ProjectsPage() {
                 aria-pressed={selectedCategory === 'all'}
                 onClick={() => updateParam('category', 'all')}
                 className={cn(
-                  'px-3.5 py-2 type-label border rounded-none transition-colors cursor-pointer',
+                  'min-h-11 px-3.5 py-2 type-action border rounded-none transition-colors cursor-pointer',
                   selectedCategory === 'all'
                     ? 'bg-orange text-navy border-orange'
                     : 'bg-transparent text-navy border-navy/25 hover:border-navy',
                 )}
               >
-                All Categories
+                All subjects
               </button>
               {EXHIBITION_CATEGORIES.map((category) => {
                 const active = selectedCategory === category.id;
@@ -195,7 +197,7 @@ export function ProjectsPage() {
                     aria-pressed={active}
                     onClick={() => updateParam('category', category.id)}
                     className={cn(
-                      'px-3.5 py-2 type-label border rounded-none transition-colors cursor-pointer',
+                      'min-h-11 px-3.5 py-2 type-action border rounded-none transition-colors cursor-pointer',
                       active
                         ? 'bg-orange text-navy border-orange'
                         : 'bg-transparent text-navy border-navy/25 hover:border-navy',
@@ -211,16 +213,16 @@ export function ProjectsPage() {
       </Section>
 
       {/* EDITORIAL LIST + STABLE SIDE PREVIEW */}
-      <Section surface="ivory" spacing="default" paperTexture>
+      <Section surface="ivory" spacing="directory" paperTexture>
         <Container>
           {filteredProjects.length === 0 ? (
             <EmptyState
               label="No Matching Projects"
               title="No entries match your current filters."
-              description="Try a different keyword or reset the active category filter to browse the complete exhibition catalogue."
+              description="Try a different keyword or reset the subject filter to browse the online collection."
               action={
                 <SecondaryButton onClick={clearFilters}>
-                  Reset Filters
+                  Reset filters
                 </SecondaryButton>
               }
             />
@@ -259,7 +261,7 @@ export function ProjectsPage() {
                                   <span
                                     className={cn(
                                       'type-label type-tabular',
-                                      isActive ? 'text-orange' : 'text-red',
+                                      isActive ? 'text-navy underline decoration-orange decoration-2 underline-offset-4' : 'text-red',
                                     )}
                                   >
                                     {project.index}
@@ -327,7 +329,7 @@ export function ProjectsPage() {
                         {activePreview.title}
                       </span>
                       <span className="type-label text-slate-ink">
-                        {activePreview.category} · {activePreview.stall ?? 'Main Atrium'}
+                        {activePreview.category} · {activePreview.stall ?? EVENT.venue}
                       </span>
                     </div>
                   </div>

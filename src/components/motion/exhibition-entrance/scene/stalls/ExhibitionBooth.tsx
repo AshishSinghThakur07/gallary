@@ -69,6 +69,10 @@ export function ExhibitionBooth({
   const p = variant.pillarSize;
   const wt = variant.wallThickness;
   const bt = variant.beamThickness;
+  // The robot enters booth D from the aisle. Keep its work envelope clear
+  // by mounting the inner sign and crossbeam just ahead of the back wall.
+  const assemblyBay = booth.id === 'booth-d';
+  const headerZ = assemblyBay ? spec.rearLocalZ + 0.18 : spec.frontLocalZ;
   const spanX = spec.rightLocalX - spec.leftLocalX;
   const spanZ = spec.frontLocalZ - spec.rearLocalZ;
   const accentMat =
@@ -157,7 +161,7 @@ export function ExhibitionBooth({
             <boxGeometry args={[spanX + p, bt, bt]} />
           </mesh>
           <mesh
-            position={[0, h - bt / 2, spec.frontLocalZ]}
+            position={[0, h - bt / 2, headerZ]}
             material={materials.beamMat}
             castShadow={detail.castShadows}
           >
@@ -185,7 +189,7 @@ export function ExhibitionBooth({
             row={booth.row}
             spanX={spanX}
             frameY={h}
-            frontZ={spec.frontLocalZ}
+            frontZ={headerZ}
             rearZ={spec.rearLocalZ}
             tier={tier}
           />
@@ -193,7 +197,7 @@ export function ExhibitionBooth({
       )}
 
       {/* 4. PARTIAL OPEN-FRAME CANOPY SLATS (selected discovery booths only) */}
-      {detail.showCanopySlats && variant.hasCanopy && (
+      {detail.showCanopySlats && variant.hasCanopy && !assemblyBay && (
         <group ref={canopyRef} name={`BoothCanopy-${booth.code}`}>
           {Array.from({ length: variant.canopySlatCount }, (_, sIdx) => {
             const t =
@@ -277,7 +281,7 @@ export function ExhibitionBooth({
         <group ref={accentsRef} name={`BoothAccents-${booth.code}`}>
           {/* Thin front fascia beam accent */}
           <mesh
-            position={[0, h - bt * 0.48, spec.frontLocalZ + bt / 2 + 0.008]}
+            position={[0, h - bt * 0.48, headerZ + bt / 2 + 0.008]}
             material={accentMat}
           >
             <boxGeometry args={[spanX * 0.42, 0.028, 0.018]} />

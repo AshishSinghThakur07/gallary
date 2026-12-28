@@ -44,7 +44,7 @@ export function ImageCaption({
         <span className="text-[0.875rem] leading-snug">{children}</span>
       </div>
       {credit && (
-        <span className="type-label shrink-0 opacity-90">
+        <span className="text-sm font-medium">
           {credit}
         </span>
       )}
