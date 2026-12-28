@@ -4,14 +4,14 @@ export const EXHIBITION_BRAND = {
   eventName: 'RRGI EXHIBITION 2026',
   institution: 'RRGI',
   year: '2026',
-  eyebrow: 'EXHIBITION THEMES',
+  eyebrow: 'ENGINEERING ZONES',
   heading: {
-    line1: 'Seven Disciplines.',
-    line2Emphasis: 'One',
-    line2Rest: ' Future.',
+    line1: 'Engineering',
+    line2Emphasis: 'Disciplines',
+    line2Rest: '',
   },
   description:
-    'Explore seven engineering disciplines through interactive demonstrations, innovative prototypes and immersive technology showcases.',
+    'Discover seven engineering disciplines through interactive demonstrations and technical showcases.',
 } as const;
 
 export const EXHIBITION_PALETTE = {
