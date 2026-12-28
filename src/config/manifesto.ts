@@ -13,7 +13,7 @@ export const MANIFESTO_CONTENT = {
     line2Emphasis: 'see,',
     line3: 'touch & experience.',
     subnote:
-      'One campus. Six themed zones. Hundreds of student-built breakthroughs on live display.',
+      'One campus. Seven engineering disciplines. Hundreds of student-built breakthroughs on live display.',
   },
   about: {
     chapterIndex: '02',

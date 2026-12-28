@@ -129,7 +129,7 @@ export function EventHighlights() {
             <EditorialLabel variant="asterisk">06 / Why Attend</EditorialLabel>
             <h2
               id="highlights-heading"
-              className="m-0 font-display font-semibold text-navy leading-[0.98] tracking-[-0.032em] text-[clamp(2.25rem,1.1rem+4.3vw,5.5rem)]"
+              className="m-0 type-section-arch text-navy"
             >
               <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
                 <span data-hl-heading className="inline-block">

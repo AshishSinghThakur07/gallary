@@ -27,7 +27,7 @@ export const VISIT_INFO = {
     {
       label: 'Venue',
       value: 'Main Campus Atrium',
-      note: 'Spanning six themed exhibition zones plus the North Gallery Wing.',
+      note: 'Spanning seven engineering disciplines plus the North Gallery Wing.',
     },
     {
       label: 'Showcase Hours',
@@ -52,7 +52,7 @@ export const VISIT_INFO = {
       id: 'faq-who',
       question: 'Who can attend RRGI Exhibition 2026?',
       answer:
-        'Parents, families, alumni, educators, visiting schools, and friends of the community are warmly invited to explore all six zones and talk directly with student creators.',
+        'Parents, families, alumni, educators, visiting schools, and friends of the community are warmly invited to explore all seven engineering disciplines and talk directly with student creators.',
     },
     {
       id: 'faq-timing',
