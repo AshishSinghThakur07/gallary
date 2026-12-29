@@ -14,11 +14,11 @@ export function FooterEngineeringIllustration() {
   return (
     <div
       aria-hidden="true"
-      className="relative w-full border-y border-white/12 bg-[#0B1424]/75 overflow-hidden select-none"
+      className="relative w-full max-w-[380px] border border-white/14 bg-[#0B1424]/80 overflow-hidden select-none rounded-[2px]"
     >
       <svg
         viewBox="0 0 1440 124"
-        className="w-full h-[92px] sm:h-[108px] lg:h-[124px] block"
+        className="w-full h-[56px] sm:h-[64px] block"
         preserveAspectRatio="xMidYMid meet"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"

@@ -1,8 +1,8 @@
-import { ACCESS } from '@/config/visit';
-import { EVENT } from '@/config/event';
 import { Link } from 'react-router-dom';
 import { ArrowUp, ArrowUpRight, MapPin } from 'lucide-react';
 import { Container, PaperEdge } from '@/components';
+import { EVENT } from '@/config/event';
+import { ACCESS } from '@/config/visit';
 import { FooterEngineeringIllustration } from './FooterEngineeringIllustration';
 
 export interface FooterProps {
@@ -14,12 +14,14 @@ const EXPLORE_LINKS: ReadonlyArray<{ label: string; to: string }> = [
   { label: 'About', to: '/#about' },
   { label: 'Engineering Disciplines', to: '/#exhibition' },
   { label: 'Projects', to: '/#projects' },
-  { label: 'Student Innovators', to: '/#innovators' },
+  { label: 'Sponsors & Partners', to: '/#sponsors' },
+  { label: 'Our Team', to: '/#team' },
   { label: 'Gallery', to: '/#gallery' },
 ];
 
 const VISIT_LINKS: ReadonlyArray<{ label: string; to: string }> = [
-  { label: 'Exhibition Programme', to: '/#programme' },
+  { label: 'Event Programme', to: '/#programme' },
+  { label: 'Inaugural Impact', to: '/inaugural-impact' },
   { label: 'Plan Your Visit', to: '/visit' },
   { label: 'Project Directory', to: '/projects' },
   { label: 'Full Gallery', to: '/gallery' },
@@ -41,13 +43,17 @@ function FooterNavLink({ label, to }: { label: string; to: string }) {
 }
 
 /**
- * GR-03 Compact Institutional Footer (~340–390px desktop).
- * Balanced four-column grid retaining only verified institutional data,
- * clean un-numbered navigation, subtle animated 7-discipline SVG blueprint,
- * compact 44px back-to-top button, and visitor information.
+ * Compact Institutional Footer for RRGI TECHEXPO.
+ * Features the official RRGI TECHEXPO heading with the compact 7-discipline
+ * engineering strip anchored cleanly on the right side directly beneath it.
  */
 export function Footer({ isHomepage }: FooterProps) {
-  const email = ACCESS.contactEmail ?? (EVENT.contact && /^[^\s@]+@[^\s@]+$/.test(EVENT.contact) ? EVENT.contact : undefined);
+  const email =
+    ACCESS.contactEmail ??
+    (EVENT.contact && /^[^\s@]+@[^\s@]+$/.test(EVENT.contact)
+      ? EVENT.contact
+      : undefined);
+
   const handleBackToTop = () => {
     const prefersReduced =
       typeof window !== 'undefined' &&
@@ -66,21 +72,21 @@ export function Footer({ isHomepage }: FooterProps) {
       <PaperEdge
         variant="perforated"
         fill="#101A2D"
-        backFill={isHomepage ? 'var(--palette-orange)' : 'var(--palette-ivory)'}
+        backFill={isHomepage ? 'var(--palette-ivory)' : 'var(--palette-ivory)'}
         position="top"
       />
 
-      <Container className="relative z-[1] pt-9 pb-5 sm:pt-11 sm:pb-6">
-        {/* MAIN FOUR-COLUMN DESKTOP GRID (2-col tablet, compact stacked mobile) */}
-        <div className="grid grid-cols-2 lg:grid-cols-[1.5fr_0.85fr_0.95fr_1.1fr] gap-y-6 gap-x-4 lg:gap-x-10 pb-8">
-          {/* COLUMN 01 — Institutional Identity & Subtle Blueprint Illustration */}
+      <Container className="relative z-[1] pt-9 pb-6 sm:pt-11 sm:pb-7">
+        {/* MAIN FOUR-COLUMN DESKTOP GRID */}
+        <div className="grid grid-cols-2 lg:grid-cols-[1.5fr_0.85fr_0.95fr_1.1fr] gap-y-6 gap-x-4 lg:gap-x-10 pb-8 border-b border-white/12">
+          {/* COLUMN 01 — Identity */}
           <div className="col-span-2 lg:col-span-1 flex flex-col gap-3 min-w-0">
             <Link
               to="/#home"
               className="inline-flex items-baseline gap-2 font-display font-bold text-[1.625rem] sm:text-[1.75rem] lg:text-[1.875rem] leading-[1.08] tracking-[-0.025em] text-[#F7F4EC] no-underline w-fit focus-visible:outline-2 focus-visible:outline-[#FF8500] focus-visible:outline-offset-2 rounded-[2px]"
             >
-              <span>RRGI EXHIBITION</span>
-              <span className="text-[#FF8500]">2026</span>
+              <span>RRGI</span>
+              <span className="text-[#FF8500]">TECHEXPO</span>
             </Link>
 
             <p className="m-0 font-sans text-[0.875rem] leading-[1.55] text-[#AAB5C8] max-w-[34ch]">
@@ -96,7 +102,14 @@ export function Footer({ isHomepage }: FooterProps) {
             </h2>
             <ul className="m-0 p-0 list-none grid grid-cols-1 gap-0 lg:gap-2.5">
               {EXPLORE_LINKS.map((item) => (
-                <li key={item.to} className={['/#projects', '/#gallery'].includes(item.to) ? 'hidden lg:block' : undefined}>
+                <li
+                  key={item.to}
+                  className={
+                    ['/#projects', '/#gallery', '/#sponsors', '/#team'].includes(item.to)
+                      ? 'hidden lg:block'
+                      : undefined
+                  }
+                >
                   <FooterNavLink label={item.label} to={item.to} />
                 </li>
               ))}
@@ -133,7 +146,9 @@ export function Footer({ isHomepage }: FooterProps) {
                   <span className="font-sans font-medium text-[0.875rem] lg:text-[0.9375rem] text-[#F7F4EC]">
                     {EVENT.venue}
                   </span>
-                  {ACCESS.helpDesk && <span className="text-sm text-ivory/80">{ACCESS.helpDesk}</span>}
+                  {ACCESS.helpDesk && (
+                    <span className="text-sm text-ivory/80">{ACCESS.helpDesk}</span>
+                  )}
                 </div>
               </div>
 
@@ -156,40 +171,46 @@ export function Footer({ isHomepage }: FooterProps) {
           </div>
         </div>
 
-      </Container>
-
-      {/* Full-length realistic seven-discipline engineering strip spanning entire footer */}
-      <FooterEngineeringIllustration />
-
-      <Container className="relative z-[1] py-4 sm:py-5">
-        <p aria-hidden="true" className="text-center font-display font-bold leading-none tracking-[-.055em] text-ivory mb-5 text-[clamp(1.55rem,9.1vw,9rem)]">
-          RRGI EXHIBITION<span className="text-orange">.</span>
-        </p>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="m-0 font-sans text-[0.75rem] sm:text-[0.8125rem] text-[#AAB5C8]">
-            © 2026 RRGI Exhibition. All rights reserved.
+        {/* RRGI TECHEXPO HEADING + COMPACT RIGHT-ALIGNED ENGINEERING ELEMENT */}
+        <div className="pt-6 pb-5 flex flex-col gap-3">
+          <p
+            aria-hidden="true"
+            className="m-0 text-right font-display font-bold leading-none tracking-[-.045em] text-ivory text-[clamp(1.75rem,5.4vw,4.5rem)]"
+          >
+            RRGI TECHEXPO<span className="text-orange">.</span>
           </p>
 
-          <div className="flex items-center justify-between sm:justify-end gap-5">
-            {email && (
-              <a className="inline-flex items-center min-h-11 text-ivory underline" href={'mailto:' + email}>
-                Contact the exhibition
-              </a>
-            )}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <p className="m-0 font-sans text-[0.75rem] sm:text-[0.8125rem] text-[#AAB5C8]">
+              © 2026 RRGI TECHEXPO. All rights reserved.
+            </p>
 
-            <button
-              type="button"
-              onClick={handleBackToTop}
-              aria-label="Back to top"
-              title="Back to top"
-              className="group inline-flex items-center justify-center w-11 h-11 rounded-[2px] border border-white/20 bg-transparent text-[#F7F4EC] hover:border-[#FF8500] hover:bg-[#FF8500]/12 hover:text-[#FF8500] transition-colors duration-200 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#FF8500] focus-visible:outline-offset-2"
-            >
-              <ArrowUp
-                size={16}
-                aria-hidden="true"
-                className="transition-transform duration-200 group-hover:-translate-y-[3px]"
-              />
-            </button>
+            <div className="flex items-center gap-3 self-end sm:self-auto w-full sm:w-auto justify-end">
+              <FooterEngineeringIllustration />
+
+              {email && (
+                <a
+                  className="inline-flex items-center min-h-11 text-ivory underline shrink-0 text-sm"
+                  href={'mailto:' + email}
+                >
+                  Contact
+                </a>
+              )}
+
+              <button
+                type="button"
+                onClick={handleBackToTop}
+                aria-label="Back to top"
+                title="Back to top"
+                className="group inline-flex items-center justify-center w-11 h-11 rounded-[2px] border border-white/20 bg-transparent text-[#F7F4EC] hover:border-[#FF8500] hover:bg-[#FF8500]/12 hover:text-[#FF8500] transition-colors duration-200 cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#FF8500] focus-visible:outline-offset-2"
+              >
+                <ArrowUp
+                  size={16}
+                  aria-hidden="true"
+                  className="transition-transform duration-200 group-hover:-translate-y-[3px]"
+                />
+              </button>
+            </div>
           </div>
         </div>
       </Container>
