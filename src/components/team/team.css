@@ -1,0 +1,114 @@
+/* ==========================================================================
+   TEAM & LEADERSHIP — Dignified Formal & Organizing Committee Interactions
+   GPU-friendly transform/opacity transitions + prefers-reduced-motion support.
+   ========================================================================== */
+
+@keyframes teamPortraitReveal {
+  from {
+    clip-path: inset(0 0 12% 0);
+    opacity: 0.4;
+    transform: translateY(10px);
+  }
+  to {
+    clip-path: inset(0 0 0% 0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.team-dignitary-card {
+  transition:
+    border-color 220ms var(--ease-editorial),
+    box-shadow 260ms var(--ease-editorial),
+    transform 240ms var(--ease-editorial);
+}
+
+.team-dignitary-card:hover {
+  border-color: rgba(16, 27, 53, 0.34);
+  box-shadow: 0 10px 24px rgba(16, 27, 53, 0.06);
+  transform: translateY(-2px);
+}
+
+.team-committee-card {
+  transition:
+    border-color 220ms var(--ease-editorial),
+    box-shadow 260ms var(--ease-editorial),
+    transform 240ms var(--ease-editorial);
+}
+
+.team-committee-card:hover {
+  border-color: rgba(255, 133, 0, 0.6);
+  box-shadow: 0 12px 28px rgba(16, 27, 53, 0.08);
+  transform: translateY(-3px);
+}
+
+.team-portrait-img {
+  transition: transform 420ms var(--ease-editorial);
+}
+
+.team-dignitary-card:hover .team-portrait-img {
+  transform: scale(1.025);
+}
+
+.team-committee-card:hover .team-portrait-img {
+  transform: scale(1.045);
+}
+
+.team-designation-line {
+  position: relative;
+  display: inline-block;
+}
+
+.team-designation-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background: var(--palette-orange);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms var(--ease-editorial);
+}
+
+.team-dignitary-card:hover .team-designation-line::after,
+.team-committee-card:hover .team-designation-line::after {
+  transform: scaleX(1);
+}
+
+.team-socials {
+  opacity: 0.72;
+  transform: translateY(2px);
+  transition:
+    opacity 220ms var(--ease-editorial),
+    transform 220ms var(--ease-editorial);
+}
+
+.team-committee-card:hover .team-socials,
+.team-committee-card:focus-within .team-socials {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.team-card-enter {
+  animation: teamPortraitReveal 480ms var(--ease-editorial) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-card-enter {
+    animation: none !important;
+  }
+
+  .team-dignitary-card:hover,
+  .team-committee-card:hover,
+  .team-dignitary-card:hover .team-portrait-img,
+  .team-committee-card:hover .team-portrait-img {
+    transform: none;
+  }
+
+  .team-designation-line::after,
+  .team-socials {
+    transition: none;
+  }
+}
