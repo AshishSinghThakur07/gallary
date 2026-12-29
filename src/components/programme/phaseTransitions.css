@@ -1,0 +1,202 @@
+/* ==========================================================================
+   BATCH E — HARMONIZED LIGHT-THEME PHASE TRANSITIONS (E01, E02, E04)
+   Pure warm-ivory / beige / stone palette. Zero dark navy, zero blueprint blue.
+   GPU-composited transforms, opacity & stroke-dashoffset only.
+   ========================================================================== */
+
+/* Viewport play-state gating */
+.prog-v2[data-inview='false'] .e01-particle-x,
+.prog-v2[data-inview='false'] .e01-particle-y,
+.e02-band[data-entered='false'] *,
+.e02-band[data-inview='false'] *,
+.e04-conduit[data-inview='false'] * {
+  animation-play-state: paused !important;
+}
+
+/* --------------------------------------------------------------------------
+   E01 — DIGITAL INFORMATION FLOW (Registration -> PPT -> Online Selection)
+   -------------------------------------------------------------------------- */
+.e01-node-l {
+  position: absolute;
+  left: -2.5px;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  background: #252525;
+}
+.e01-node-t {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 5px;
+  height: 5px;
+  background: #252525;
+}
+.e01-arrow-r {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  border-left: 5px solid #b3262d;
+}
+.e01-particle-x {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 6px;
+  height: 4px;
+  background: #e88a24;
+  box-shadow: -5px 0 0 rgba(232, 138, 36, 0.34);
+  animation: e01-glide-x 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.e01-particle-y {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 5px;
+  height: 6px;
+  background: #e88a24;
+  animation: e01-glide-y 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   E02 — SELECTION TO CONFIRMATION (3.0s Document Handover Band)
+   -------------------------------------------------------------------------- */
+.e02-band {
+  background: linear-gradient(180deg, #f8f6f0 0%, #f3efe6 100%);
+}
+.e02-pathway {
+  stroke-dashoffset: 100;
+  animation: e-draw 1.9s cubic-bezier(0.35, 0, 0.2, 1) 0.1s forwards;
+}
+.e02-doc {
+  opacity: 0;
+  transform: translateX(-24px);
+  animation: e02-doc-glide 1.45s cubic-bezier(0.35, 0, 0.2, 1) 0.1s forwards;
+}
+.e02-verify {
+  opacity: 0;
+  transform: scale(0.84);
+  animation: e-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.7s forwards;
+}
+.e02-ring {
+  stroke-dashoffset: 100;
+  animation: e-draw 0.8s ease 0.8s forwards;
+}
+.e02-tick {
+  stroke-dashoffset: 100;
+  animation: e-draw 0.4s ease 1.3s forwards;
+}
+.e02-envelope {
+  opacity: 0;
+  transform: translateX(18px) scale(0.92);
+  animation: e02-env-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.45s forwards;
+}
+.e02-seal {
+  opacity: 0;
+  animation: e-fade-in 0.4s ease 2.05s forwards;
+}
+.e02-down {
+  opacity: 0;
+  animation: e-fade-in 0.5s ease 2.35s forwards;
+}
+
+/* --------------------------------------------------------------------------
+   E04 — EXHIBITION TO CELEBRATION CONDUIT (09-11 -> Stage 12)
+   -------------------------------------------------------------------------- */
+.e04-halo {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  width: 320px;
+  height: 76px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(197, 160, 90, 0.16) 0%, rgba(232, 138, 36, 0.04) 55%, transparent 75%);
+  animation: e04-breathe 4.4s ease-in-out infinite;
+}
+.e04-stem {
+  stroke-dashoffset: 100;
+  animation: e-draw 1.4s ease 0.15s forwards;
+}
+.e04-gold-dot {
+  animation: e04-drop 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.e04-mobile-dot {
+  position: absolute;
+  left: -2.5px;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  background: #e6c374;
+  animation: e04-drop-sm 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Keyframes */
+@keyframes e-draw { to { stroke-dashoffset: 0; } }
+@keyframes e-fade-in { to { opacity: 1; } }
+@keyframes e-pop { to { opacity: 1; transform: scale(1); } }
+@keyframes e01-glide-x {
+  0% { transform: translateX(0); opacity: 0; }
+  18%, 82% { opacity: 1; }
+  100% { transform: translateX(22px); opacity: 0; }
+}
+@keyframes e01-glide-y {
+  0% { transform: translateY(0); opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { transform: translateY(22px); opacity: 0; }
+}
+@keyframes e02-doc-glide {
+  0% { opacity: 0; transform: translateX(-28px); }
+  22% { opacity: 1; transform: translateX(0); }
+  80% { opacity: 1; transform: translateX(230px); }
+  100% { opacity: 0; transform: translateX(260px) scale(0.75); }
+}
+@keyframes e02-env-in {
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes e04-drop {
+  0% { transform: translateY(0); opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { transform: translateY(38px); opacity: 0; }
+}
+@keyframes e04-drop-sm {
+  0% { transform: translateY(0); opacity: 0; }
+  20%, 80% { opacity: 1; }
+  100% { transform: translateY(30px); opacity: 0; }
+}
+@keyframes e04-breathe {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+/* Reduced motion: clean static connectors and final settled states */
+@media (prefers-reduced-motion: reduce) {
+  .e01-particle-x,
+  .e01-particle-y,
+  .e04-gold-dot,
+  .e04-mobile-dot {
+    display: none !important;
+  }
+  .e02-band *,
+  .e04-conduit * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .e02-pathway,
+  .e02-ring,
+  .e02-tick,
+  .e02-verify,
+  .e02-envelope,
+  .e02-seal,
+  .e02-down,
+  .e04-stem {
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .e02-doc { opacity: 0 !important; }
+}
