@@ -4,7 +4,6 @@ import {
   GalleryPreviewSection,
   HeroSection,
   InauguralImpactPreview,
-  LeadershipMessage,
   ManifestoSection,
   ProgrammeTimeline,
   SponsorsSection,
@@ -18,7 +17,6 @@ export function FoundationHomePage() {
       <ManifestoSection />
       <ExhibitionCategories />
       <FeaturedProjects />
-      <LeadershipMessage />
       <ProgrammeTimeline />
       <InauguralImpactPreview />
       <SponsorsSection />
