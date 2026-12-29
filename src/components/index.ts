@@ -12,7 +12,6 @@ export * from './statistics';
 export * from './categories';
 export * from './projects';
 export * from './highlights';
-export * from './leadership';
 export * from './programme';
 export * from './inaugural';
 export * from './sponsors';
