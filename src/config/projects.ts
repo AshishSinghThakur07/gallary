@@ -59,7 +59,7 @@ export const FEATURED_PROJECTS_INTRO = {
     line2Emphasis: 'Wonder.',
   },
   description:
-    'Get a sneak peek at standout live prototypes, architectural models, and studio installations headlining RRGI Exhibition 2026.',
+    'Get a sneak peek at standout live prototypes, architectural models, and studio installations headlining RRGI TECHEXPO.',
   closing: {
     statement: 'Explore the online collection.',
     ctaLabel: 'Browse selected projects',

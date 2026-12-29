@@ -21,7 +21,7 @@ export function NotFoundPage() {
             <span className="type-editorial-italic font-normal text-red">exist yet.</span>
           </h1>
           <p className="type-body text-slate-ink leading-relaxed max-w-xl">
-            Return to the RRGI Exhibition 2026 homepage or browse the featured
+            Return to the RRGI TECHEXPO homepage or browse the featured
             project catalogue to continue exploring.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">

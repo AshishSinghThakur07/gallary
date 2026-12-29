@@ -92,8 +92,8 @@ export interface InnovathonBrandLockupProps {
  */
 export function InnovathonBrandLockup({
   institution = 'RRGI',
-  name = 'Exhibition',
-  year = '2026',
+  name = 'TECHEXPO',
+  year = '',
   descriptor = 'Annual Showcase',
   size = 'masthead',
   className,
@@ -154,16 +154,18 @@ export function InnovathonBrandLockup({
           >
             {name}
           </span>
-          <span
-            className={cn(
-              'inline-flex items-center bg-orange text-navy font-display font-bold type-tabular leading-none tracking-[0.04em] rounded-none border border-navy/15',
-              isMasthead
-                ? 'px-2 py-1 text-[0.75rem] sm:text-[0.875rem]'
-                : 'px-1.5 py-0.5 text-[0.6875rem]',
-            )}
-          >
-            {year}
-          </span>
+          {year && (
+            <span
+              className={cn(
+                'inline-flex items-center bg-orange text-navy font-display font-bold type-tabular leading-none tracking-[0.04em] rounded-none border border-navy/15',
+                isMasthead
+                  ? 'px-2 py-1 text-[0.75rem] sm:text-[0.875rem]'
+                  : 'px-1.5 py-0.5 text-[0.6875rem]',
+              )}
+            >
+              {year}
+            </span>
+          )}
         </div>
       </div>
     </div>

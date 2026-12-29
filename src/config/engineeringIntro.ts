@@ -85,7 +85,7 @@ export const ENGINEERING_INTRO_CONFIG: EngineeringIntroConfig = {
     },
   },
   narrativeDescription:
-    'Electronic circuit signals activate a six-axis industrial robotic arm, which assembles an inline-four engine and installs it alongside an electric motor into a compact hybrid vehicle. Solar panels unfold to charge a modular battery pack that the robot seats inside the vehicle. The completed car drives across a newly constructed cable-stayed bridge to an institutional research building, where a student exits, enters a laboratory, and releases an orange droplet into a clear beaker. The expanding liquid ripple resolves into the official RRGI EXHIBITION 2026 identity.',
+    'Electronic circuit signals activate a six-axis industrial robotic arm, which assembles an inline-four engine and installs it alongside an electric motor into a compact hybrid vehicle. Solar panels unfold to charge a modular battery pack that the robot seats inside the vehicle. The completed car drives across a newly constructed cable-stayed bridge to an institutional research building, where a student exits, enters a laboratory, and releases an orange droplet into a clear beaker. The expanding liquid ripple resolves into the official RRGI TECHEXPO identity.',
   plannedPublicPaths: {
     introDesktop: '/media/engineering-journey/intro-desktop.mp4',
     introMobile: '/media/engineering-journey/intro-mobile.mp4',

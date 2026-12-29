@@ -45,7 +45,7 @@ export const LEADERSHIP_INTRO = {
     line2Emphasis: 'Generation.',
   },
   institutionLabel: 'RRGI',
-  eventLabel: 'RRGI Exhibition 2026',
+  eventLabel: 'RRGI TECHEXPO',
   officialWebsiteUrl: undefined as string | undefined,
   disclaimer:
     'Text-led provisional layout — official leadership message, confirmed name, designation, and approved portrait are pending.',
@@ -53,12 +53,12 @@ export const LEADERSHIP_INTRO = {
 
 export const PRIMARY_LEADERSHIP_MESSAGE: LeadershipMessageRecord = {
   id: 'primary-leadership',
-  institution: 'RRGI — RRGI Exhibition 2026',
+  institution: 'RRGI — RRGI TECHEXPO',
   excerptPrefix: 'Nurturing curiosity, disciplined inquiry, and the confidence to imagine ',
   excerptEmphasis: 'thoughtful solutions',
   excerptSuffix: ' for tomorrow.',
   paragraphs: [
-    'This space is reserved for the verified leadership message introducing RRGI Exhibition 2026, celebrating experiential learning, creative collaboration, and the academic dedication of participating students.',
+    'This space is reserved for the verified leadership message introducing RRGI TECHEXPO, celebrating experiential learning, creative collaboration, and the academic dedication of participating students.',
     'Once approved institutional remarks and a verified portrait photograph are supplied, this editorial spread will automatically transition into its full portrait-and-message layout.',
   ],
   isApproved: false,

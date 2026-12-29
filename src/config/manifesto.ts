@@ -6,7 +6,7 @@ import { CHAPTER } from '@/config/event';
 export const MANIFESTO_CONTENT = {
   chapter: {
     index: CHAPTER.about,
-    label: 'RRGI Exhibition 2026',
+    label: 'RRGI TECHEXPO',
   },
   statement: {
     line1: 'Where bold curiosity',

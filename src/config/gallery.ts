@@ -29,7 +29,7 @@ export const GALLERY_INTRO = {
     line2Emphasis: 'Inspire.',
   },
   description:
-    'A closer look at the prototypes, studio pin-ups, and gallery spaces bringing RRGI Exhibition 2026 to life.',
+    'A closer look at the prototypes, studio pin-ups, and gallery spaces bringing RRGI TECHEXPO to life.',
   filters: [
     { id: 'all', label: 'All plates' },
     { id: 'projects', label: 'Projects' },

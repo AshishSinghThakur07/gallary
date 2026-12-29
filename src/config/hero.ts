@@ -7,10 +7,10 @@ import { EVENT } from './event';
 export const HERO_CONTENT = {
   brand: {
     institution: 'RRGI',
-    name: 'Exhibition',
-    year: '2026',
+    name: 'TECHEXPO',
+    year: '',
   },
-  eyebrow: 'RRGI Exhibition 2026',
+  eyebrow: 'RRGI TECHEXPO',
   edition: 'ANNUAL SHOWCASE',
   dateStatus: EVENT.date,
   venue: EVENT.venue,
@@ -20,7 +20,7 @@ export const HERO_CONTENT = {
     line3: 'Boundaries.',
   },
   introduction:
-    'Meet the students behind working prototypes and live demonstrations across seven engineering disciplines at RRGI Exhibition 2026.',
+    'Meet the students behind working prototypes and live demonstrations across seven engineering disciplines at RRGI TECHEXPO.',
   primaryCta: {
     label: 'Explore Exhibition',
     to: '/#exhibition',
@@ -36,7 +36,7 @@ export const HERO_CONTENT = {
     height: 1152,
     figureNumber: 'FIG. 01',
     caption: 'Two students examine a scale model by the window.',
-    credit: 'RRGI Exhibition 2026',
+    credit: 'RRGI TECHEXPO',
   },
   marqueeItems: ['Day 1 · Online', 'PPT preparation', 'Idea submission', 'Day 2 · On campus', 'Opening ceremony', 'Exhibits & live demos', 'Closing ceremony'],
 } as const;

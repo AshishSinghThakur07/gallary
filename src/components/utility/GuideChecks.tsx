@@ -21,7 +21,7 @@ export function GuideChecks() {
           <div>
             <div className="w-full max-w-[320px] bg-white p-3 border border-navy/30">
               <div className="flex items-center justify-between gap-2">
-                <strong>RRGI Exhibition</strong>
+                <strong>RRGI TECHEXPO</strong>
                 <Link to="/visit" className="inline-flex items-center min-h-11 bg-orange text-navy px-3">Visit ↗</Link>
               </div>
               <p className="my-3">Date · {EVENT.date}</p>

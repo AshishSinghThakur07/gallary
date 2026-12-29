@@ -40,6 +40,6 @@ export const ARCHITECTURAL_EXPERIENCE_CONFIG = {
     replay: 'Replay assembly animation',
     enterFullscreen: 'View architectural model fullscreen',
     exitFullscreen: 'Exit fullscreen view',
-    posterAlt: 'Isometric conceptual architectural layout of RRGI Exhibition 2026',
+    posterAlt: 'Isometric conceptual architectural layout of RRGI TECHEXPO',
   },
 } as const;

@@ -1,6 +1,6 @@
 // Public details shared by wayfinding, page headers, invitations and the programme.
 export const EVENT = {
-  name: 'RRGI Exhibition 2026',
+  name: 'RRGI TECHEXPO',
   date: 'Announcing soon',
   submissionDeadlineIST: null as string | null,
   contact: null as string | null,
