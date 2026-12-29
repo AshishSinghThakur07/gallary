@@ -14,5 +14,8 @@ export * from './projects';
 export * from './highlights';
 export * from './leadership';
 export * from './programme';
+export * from './inaugural';
+export * from './sponsors';
+export * from './team';
 export * from './gallery';
 export * from './closing';

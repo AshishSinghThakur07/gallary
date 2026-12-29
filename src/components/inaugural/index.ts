@@ -1,0 +1,1 @@
+export { InauguralImpactPreview } from './InauguralImpactPreview';

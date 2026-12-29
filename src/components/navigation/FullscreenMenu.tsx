@@ -391,7 +391,10 @@ export function FullscreenMenu({
                       key={link.to}
                       to={link.to}
                       onClick={onClose}
-                      className="flex items-center justify-between gap-1 px-3 min-h-11 text-sm font-semibold border border-ivory/35 text-ivory hover:border-orange hover:text-orange aria-[current=page]:text-orange"
+                      className={cn(
+                        'flex items-center justify-between gap-1 px-3 min-h-11 text-sm font-semibold border border-ivory/35 text-ivory hover:border-orange hover:text-orange aria-[current=page]:text-orange',
+                        link.to === '/inaugural-impact' && 'col-span-2 border-orange/55 text-orange',
+                      )}
                     >
                       {link.label}
                       <DirectionalArrow size={14} direction="up-right" />
@@ -427,7 +430,7 @@ export function FullscreenMenu({
                     <AbstractGeometricPattern size={132} tone="light" />
                   </div>
                   <span className="type-label text-ivory/60">
-                    RRGI Exhibition 2026 — Official Identity
+                    RRGI TECHEXPO — Official Identity
                   </span>
                 </div>
 

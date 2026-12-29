@@ -8,6 +8,9 @@ const SECTION_IDS = [
   'projects',
   'innovators',
   'programme',
+  'inaugural-impact-preview',
+  'sponsors',
+  'team',
   'gallery',
 ] as const;
 

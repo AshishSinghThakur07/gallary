@@ -31,6 +31,19 @@ function cataloguePreviews(): Plugin {
           if (route === '/') home.source = source;
           else this.emitFile({ type: 'asset', fileName: route.slice(1) + '/index.html', source });
         }
+        // Emit sitemap.xml only when a real production origin is supplied via VITE_SITE_URL.
+        const siteUrl = process.env.VITE_SITE_URL?.replace(/\/+$/, '');
+        if (siteUrl) {
+          const urls = pagePaths
+            .filter((route) => route !== '/style-guide')
+            .map((route) => `  <url><loc>${siteUrl}${route}</loc></url>`)
+            .join('\n');
+          this.emitFile({
+            type: 'asset',
+            fileName: 'sitemap.xml',
+            source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+          });
+        }
       },
     },
   };

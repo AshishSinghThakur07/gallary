@@ -3,9 +3,12 @@ import {
   FeaturedProjects,
   GalleryPreviewSection,
   HeroSection,
+  InauguralImpactPreview,
   LeadershipMessage,
   ManifestoSection,
   ProgrammeTimeline,
+  SponsorsSection,
+  TeamSection,
 } from '@/components';
 
 export function FoundationHomePage() {
@@ -17,6 +20,9 @@ export function FoundationHomePage() {
       <FeaturedProjects />
       <LeadershipMessage />
       <ProgrammeTimeline />
+      <InauguralImpactPreview />
+      <SponsorsSection />
+      <TeamSection />
       <GalleryPreviewSection />
     </>
   );

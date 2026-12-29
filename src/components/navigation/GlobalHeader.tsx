@@ -71,7 +71,7 @@ export function GlobalHeader() {
                 <span className="min-[22rem]:hidden">RRGI</span>
                 <span className="hidden sm:inline">{SITE_BRAND.fullName}</span>
               </span>
-              <span className="hidden 2xl:inline-block type-label type-tabular text-slate-ink pl-2.5 border-l border-ivory-rule">
+              <span className="hidden min-[106rem]:inline-block type-label type-tabular text-slate-ink pl-2.5 border-l border-ivory-rule">
                 {SITE_BRAND.edition}
               </span>
             </Link>
@@ -80,7 +80,7 @@ export function GlobalHeader() {
           {/* CENTRE — Seven SPA Section Anchors */}
           <nav
             aria-label="Primary navigation"
-            className="hidden min-[69rem]:flex items-center justify-center gap-4 xl:gap-6"
+            className="hidden min-[69rem]:flex items-center justify-center gap-3.5 xl:gap-[1.125rem]"
           >
             {DESKTOP_NAV_LINKS.map((item) => {
               const isActive = activeSection === item.id;
@@ -98,6 +98,33 @@ export function GlobalHeader() {
                   )}
                 >
                   {item.label}
+                </Link>
+              );
+            })}
+            <span aria-hidden="true" className="hidden min-[82rem]:block h-4 w-px bg-navy/18" />
+            {[
+              { id: 'sponsors', label: 'Sponsors', to: '/#sponsors' },
+              { id: 'team', label: 'Team', to: '/#team' },
+              { id: 'legacy', label: 'Inaugural Impact', to: '/inaugural-impact' },
+            ].map((extra) => {
+              const isActive =
+                extra.id === 'legacy'
+                  ? pathname.replace(/\/$/, '') === '/inaugural-impact'
+                  : activeSection === extra.id;
+              return (
+                <Link
+                  key={extra.id}
+                  to={extra.to}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={cn(
+                    'hidden min-[82rem]:inline-block nav-link-underline type-nav no-underline py-1 whitespace-nowrap',
+                    'transition-colors duration-200 ease-[var(--ease-standard)]',
+                    isActive
+                      ? 'text-navy font-semibold border-b-2 border-orange'
+                      : 'text-slate-ink hover:text-navy font-medium border-b-2 border-transparent',
+                  )}
+                >
+                  {extra.label}
                 </Link>
               );
             })}

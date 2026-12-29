@@ -19,13 +19,16 @@ const VisitPage = lazy(() =>
 const StyleGuidePage = lazy(() =>
   import('@/pages/StyleGuidePage').then((m) => ({ default: m.StyleGuidePage })),
 );
+const InauguralImpactPage = lazy(() =>
+  import('@/pages/InauguralImpactPage').then((m) => ({ default: m.InauguralImpactPage })),
+);
 const NotFoundPage = lazy(() =>
   import('@/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
 );
 
 export function App() {
   return (
-    <Suspense fallback={<LoadingScreen isLoading label="Loading RRGI Exhibition 2026" />}>
+    <Suspense fallback={<LoadingScreen isLoading label="Loading RRGI TECHEXPO" />}>
       <Routes>
         <Route element={<RootLayout />}>
           <Route index element={<FoundationHomePage />} />
@@ -37,6 +40,7 @@ export function App() {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/inaugural-impact" element={<InauguralImpactPage />} />
           <Route path="/visit" element={<VisitPage />} />
           <Route path="/style-guide" element={<StyleGuidePage />} />
           <Route path="*" element={<NotFoundPage />} />

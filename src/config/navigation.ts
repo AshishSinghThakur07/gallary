@@ -19,10 +19,10 @@ export interface NavDestination {
 }
 
 export const SITE_BRAND = {
-  fullName: EVENT.name.toUpperCase(),
-  shortName: 'RRGI Exhibition',
+  fullName: 'RRGI TECHEXPO',
+  shortName: 'RRGI TECHEXPO',
   edition: 'CATALOGUE',
-  editionNote: 'Annual Campus Showcase — RRGI Exhibition 2026',
+  editionNote: 'Annual Campus Showcase — RRGI TECHEXPO',
 } as const;
 
 /**
@@ -36,7 +36,7 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
     label: 'Home',
     to: '/#home',
     chapterLabel: 'The Grand Entrance',
-    summary: 'Flagship entrance and overview of RRGI Exhibition 2026.',
+    summary: 'Flagship entrance and overview of RRGI TECHEXPO.',
   },
   {
     id: 'about',
@@ -107,6 +107,9 @@ export const FULLSCREEN_MENU_LINKS: NavDestination[] = [...DESKTOP_NAV_LINKS];
  * and Grand Footer.
  */
 export const UTILITY_NAV_LINKS: ReadonlyArray<{ label: string; to: string }> = [
+  { label: 'Inaugural Impact', to: '/inaugural-impact' },
+  { label: 'Sponsors & Partners', to: '/#sponsors' },
+  { label: 'Our Team', to: '/#team' },
   { label: 'All Projects', to: '/projects' },
   { label: 'Full Gallery', to: '/gallery' },
   { label: 'Plan Your Visit', to: '/visit' },
@@ -118,7 +121,7 @@ export const UTILITY_NAV_LINKS: ReadonlyArray<{ label: string; to: string }> = [
  */
 export const MENU_EDITORIAL_META = {
   statement: 'Where bold ideas step off the page and into the room.',
-  statementCaption: 'RRGI Exhibition 2026',
+  statementCaption: 'RRGI TECHEXPO',
   details: [
     { label: 'Dates', value: EVENT.date, note: 'Follow campus updates for the official reveal' },
     { label: 'Venue', value: EVENT.venue, note: 'Across seven engineering disciplines' },
