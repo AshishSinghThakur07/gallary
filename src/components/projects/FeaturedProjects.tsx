@@ -1,14 +1,16 @@
-import { EVENT } from '@/config/event';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Box } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Box } from 'lucide-react';
 import {
   Container,
+  ImageFrame,
   PaperEdge,
   PaperFrame,
   PaperTexture,
   PrimaryButton,
   SectionHeader,
 } from '@/components';
+import { EVENT } from '@/config/event';
 import {
   ALL_PROJECTS,
   FEATURED_PROJECTS,
@@ -16,16 +18,99 @@ import {
   type ExhibitionProject,
 } from '@/config/projects';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { EditorialProjectCard } from './EditorialProjectCard';
+import { ProjectPodiumModal } from '@/components/internal-exhibition/scenes/ProjectPodiumModal';
 import { ProjectNavigation } from './ProjectNavigation';
 
-import { ProjectPodiumModal } from '@/components/internal-exhibition/scenes/ProjectPodiumModal';
+function HorizontalProjectCard({
+  project,
+  onOpenPodium,
+}: {
+  project: ExhibitionProject;
+  onOpenPodium: (project: ExhibitionProject) => void;
+}) {
+  const [imgError, setImgError] = useState(false);
+
+  return (
+    <PaperFrame tone="white" layered className="h-full flex flex-col">
+      <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-ivory-rule">
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="type-label text-navy truncate">
+            <span className="text-red">{project.index}</span> / {project.category}
+          </span>
+          <span className="text-xs text-slate-ink truncate">
+            {project.stall ?? EVENT.venue}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => onOpenPodium(project)}
+          className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 border border-navy/25 bg-ivory text-navy hover:bg-orange hover:border-navy rounded-none type-action text-[0.7rem] cursor-pointer shrink-0 transition-colors"
+        >
+          <Box size={12} aria-hidden="true" />
+          <span>3D Podium</span>
+        </button>
+      </div>
+
+      <article data-project-card className="group flex flex-col gap-4 flex-1 min-w-0">
+        <div className="relative w-full aspect-[16/10] overflow-hidden rounded-none border border-navy/15 bg-ivory-subtle">
+          {!imgError ? (
+            <img
+              src={project.media.src}
+              alt={project.media.alt}
+              width={project.media.width}
+              height={project.media.height}
+              loading="lazy"
+              decoding="async"
+              onError={() => setImgError(true)}
+              className="h-full w-full object-cover object-center transition-transform duration-500 ease-[var(--ease-editorial)] group-hover:scale-[1.03]"
+            />
+          ) : (
+            <ImageFrame
+              aspect="16/9"
+              placeholderLabel={project.media.caption}
+              className="border-0 h-full"
+            />
+          )}
+        </div>
+
+        <div className="flex flex-col gap-2 flex-1 min-w-0">
+          <h3 className="m-0 font-display font-bold text-navy tracking-[-0.025em] leading-[1.12] text-[clamp(1.25rem,1.05rem+0.6vw,1.625rem)]">
+            {project.title}
+          </h3>
+          {project.previewNote && (
+            <p className="m-0 type-editorial-italic text-red text-[0.95rem]">
+              {project.previewNote}
+            </p>
+          )}
+          <p className="m-0 text-[0.875rem] leading-[1.58] text-slate-ink line-clamp-3">
+            {project.description}
+          </p>
+        </div>
+
+        <div className="pt-2 mt-auto border-t border-navy/10">
+          <Link
+            to={project.to}
+            className="group/link inline-flex items-center gap-2 w-fit min-h-[38px] no-underline border-b-2 border-orange text-navy hover:text-red hover:border-red font-sans font-semibold text-[0.875rem] transition-colors duration-200"
+          >
+            <span>Explore project</span>
+            <ArrowUpRight
+              size={15}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+            />
+          </Link>
+        </div>
+      </article>
+    </PaperFrame>
+  );
+}
 
 /**
- * Section 04 (`#projects`) — Innovation on Display.
- * Museum-style horizontal exhibit gallery with native CSS scroll-snap,
- * tactile PaperFrame printed project sheets, keyboard navigation, and
- * full preservation of `/projects/:projectId` detail routes.
+ * Section 04 (`#projects`) — Project Showcase.
+ * Sleek horizontal scroll-snap gallery displaying multiple compact editorial
+ * project cards side-by-side with peeking next card, arrow controls, keyboard
+ * left/right navigation, and 3D podium preview modal.
  */
 export function FeaturedProjects() {
   const prefersReducedMotion = useReducedMotion();
@@ -43,7 +128,8 @@ export function FeaturedProjects() {
       const slides = Array.from(track.querySelectorAll<HTMLElement>('[data-project-slide]'));
       if (slides.length === 0) return;
 
-      const trackLeft = track.getBoundingClientRect().left + parseFloat(getComputedStyle(track).paddingLeft);
+      const trackLeft =
+        track.getBoundingClientRect().left + parseFloat(getComputedStyle(track).paddingLeft);
       let nearestIdx = 0;
       let nearestDist = Infinity;
       slides.forEach((slide, idx) => {
@@ -99,7 +185,6 @@ export function FeaturedProjects() {
       aria-labelledby="featured-projects-heading"
       className="relative w-full bg-ivory text-navy overflow-x-clip scroll-mt-[var(--header-height-mobile-scrolled)] lg:scroll-mt-[var(--header-height-desktop-scrolled)]"
     >
-      {/* S03 -> S04 Straight Printed Edge */}
       <PaperEdge
         variant="straight"
         fill="var(--palette-ivory)"
@@ -111,13 +196,13 @@ export function FeaturedProjects() {
       <div className="relative z-[1]" style={{ paddingBlock: 'var(--section-space)' }}>
         <Container>
           <SectionHeader
-            eyebrow={FEATURED_PROJECTS.length + " featured projects"}
+            eyebrow={`${FEATURED_PROJECTS.length} featured projects`}
             title="Project Showcase"
-            description="From working prototypes to architectural models, explore the ideas behind each build."
+            description="Scroll horizontally to explore working prototypes, architectural models, and studio builds."
             headingId="featured-projects-heading"
           />
 
-          <div className="py-6 md:py-8">
+          <div className="py-5 md:py-7">
             <ProjectNavigation
               currentIndex={currentIndex}
               total={FEATURED_PROJECTS.length}
@@ -127,11 +212,11 @@ export function FeaturedProjects() {
           </div>
         </Container>
 
-        {/* Native Horizontal Scroll-Snap Gallery — Printed Project Sheets */}
+        {/* Horizontal Scroll-Snap Rail (multiple cards visible with peek) */}
         <div
           ref={trackRef}
           role="region"
-          aria-label={FEATURED_PROJECTS.length + " featured projects"}
+          aria-label="Featured projects horizontal gallery"
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight') {
@@ -142,45 +227,28 @@ export function FeaturedProjects() {
               scrollToSlide(currentIndex - 1);
             }
           }}
-          className="relative flex gap-3 md:gap-10 lg:gap-12 overflow-x-auto snap-x snap-mandatory scroll-pl-[var(--grid-margin)] px-[var(--grid-margin)] pb-8 focus-visible:outline-2 focus-visible:outline-navy"
+          className="flex items-stretch gap-4 sm:gap-6 lg:gap-7 overflow-x-auto snap-x snap-mandatory scroll-pl-[var(--grid-margin)] px-[var(--grid-margin)] pb-6 cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-navy"
           style={{ scrollbarWidth: 'thin' }}
         >
           {FEATURED_PROJECTS.map((project) => (
             <div
               key={project.id}
               data-project-slide
-              className="snap-start shrink-0 w-[82vw] sm:w-[80vw] lg:w-[74vw] max-w-[1140px]"
+              className="snap-start shrink-0 w-[84vw] sm:w-[420px] lg:w-[480px] flex flex-col"
             >
-              <PaperFrame tone="white" layered>
-                <div className="flex flex-wrap items-center justify-between gap-4 pb-3 mb-4 border-b border-ivory-rule">
-                  <div className="flex flex-col gap-1">
-                    <span className="type-label text-navy"><span className="text-red">{project.index}</span> / {project.category}</span>
-                    <span className="text-sm text-slate-ink">{project.stall ?? EVENT.venue}</span>
-                  </div>
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setPodiumProject(project)}
-                      className="inline-flex items-center gap-1.5 min-h-11 px-3 py-1.5 border border-navy/25 bg-ivory text-navy hover:bg-orange hover:border-navy rounded-none type-action cursor-pointer transition-colors"
-                    >
-                      <Box size={13} aria-hidden="true" />
-                      <span>3D Podium</span>
-                    </button>
-                  </div>
-                </div>
-                <EditorialProjectCard project={project} />
-              </PaperFrame>
+              <HorizontalProjectCard
+                project={project}
+                onOpenPodium={setPodiumProject}
+              />
             </div>
           ))}
         </div>
 
         <Container>
-          <div className="mt-5 pt-6 border-t border-navy/25 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="flex flex-col gap-2 max-w-2xl">
-              <h3 className="m-0 font-display font-semibold text-navy tracking-[-0.03em] leading-[1.05] text-[clamp(1.875rem,1.2rem+2.5vw,3.5rem)]">
-                {closing.statement}
-              </h3>
-            </div>
+          <div className="mt-4 pt-6 border-t border-navy/25 flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <h3 className="m-0 font-display font-semibold text-navy tracking-[-0.03em] leading-[1.05] text-[clamp(1.75rem,1.2rem+2.2vw,3rem)] max-w-2xl">
+              {closing.statement}
+            </h3>
             <PrimaryButton to={closing.ctaTo} size="md" className="max-sm:px-3">
               Browse {ALL_PROJECTS.length} online projects
             </PrimaryButton>
