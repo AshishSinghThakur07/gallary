@@ -15,7 +15,7 @@ export interface StaticSceneFallbackProps {
  */
 export function StaticSceneFallback({
   title,
-  subtitle = 'RRGI EXHIBITION 2026',
+  subtitle = 'RRGI TECHEXPO',
   variant = 'pavilion',
   className,
 }: StaticSceneFallbackProps) {

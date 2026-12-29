@@ -24,7 +24,7 @@ export interface PaperSceneFrameProps {
 export function PaperSceneFrame({
   children,
   stampLabel,
-  stampSublabel = 'RRGI Exhibition 2026',
+  stampSublabel = 'RRGI TECHEXPO',
   caption,
   figureRef,
   metaRight = 'Architectural View',

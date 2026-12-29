@@ -182,25 +182,21 @@ function renderGateWordmark(
   mode: 'color' | 'side' | 'shadow',
 ): void {
   const { display } = exhibitionBranding.fontFamily;
-  const { navy, orange, deepNavy } = exhibitionBranding.palette;
+  const { navy, orange } = exhibitionBranding.palette;
 
-  const fontRRGI = `700 104px ${display}`;
-  const fontEXH = `800 112px ${display}`;
-  const fontYear = `800 110px ${display}`;
-  const gapWord = 42;
+  const fontRRGI = `700 108px ${display}`;
+  const fontEXH = `800 116px ${display}`;
+  const gapWord = 46;
   const trackRRGI = 10;
-  const trackEXH = 7;
-  const trackYear = 6;
+  const trackEXH = 8;
 
   ctx.font = fontRRGI;
   const wRRGI = measureTrackedWidth(ctx, 'RRGI', trackRRGI);
   ctx.font = fontEXH;
-  const wEXH = measureTrackedWidth(ctx, 'EXHIBITION', trackEXH);
-  ctx.font = fontYear;
-  const wYear = measureTrackedWidth(ctx, '2026', trackYear);
+  const wEXH = measureTrackedWidth(ctx, 'TECHEXPO', trackEXH);
 
   // Offset slightly right of center so the left official mark balances visually
-  const groupW = wRRGI + gapWord + wEXH + gapWord + wYear;
+  const groupW = wRRGI + gapWord + wEXH;
   const startX = (w - groupW) / 2 + 114;
   const baselineY = h * 0.655;
 
@@ -217,24 +213,13 @@ function renderGateWordmark(
   drawTrackedText(ctx, 'RRGI', startX, baselineY, trackRRGI, 'left');
 
   ctx.font = fontEXH;
-  ctx.fillStyle = mode === 'color' ? deepNavy : mode === 'side' ? '#17223B' : 'rgba(16,27,53,0.45)';
-  drawTrackedText(
-    ctx,
-    'EXHIBITION',
-    startX + wRRGI + gapWord,
-    baselineY,
-    trackEXH,
-    'left',
-  );
-
-  ctx.font = fontYear;
   ctx.fillStyle = mode === 'color' ? orange : mode === 'side' ? '#B85F00' : 'rgba(16,27,53,0.38)';
   drawTrackedText(
     ctx,
-    '2026',
-    startX + wRRGI + gapWord + wEXH + gapWord,
+    'TECHEXPO',
+    startX + wRRGI + gapWord,
     baselineY,
-    trackYear,
+    trackEXH,
     'left',
   );
   ctx.restore();

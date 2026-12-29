@@ -20,8 +20,8 @@ export const BRANDING_CONFIG = {
     fullName: SITE_BRAND.fullName,
     /** Primary wordmark tokens derived directly from SITE_BRAND.fullName */
     prefix: BRAND_TOKENS[0] ?? 'RRGI',
-    title: BRAND_TOKENS[1] ?? 'EXHIBITION',
-    year: BRAND_TOKENS[2] ?? '2026',
+    title: BRAND_TOKENS[1] ?? 'TECHEXPO',
+    year: BRAND_TOKENS[2] ?? '',
     /** Verified approved tagline reused verbatim from MENU_EDITORIAL_META */
     tagline: MENU_EDITORIAL_META.statement,
   },

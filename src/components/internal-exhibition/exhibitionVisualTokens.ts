@@ -3,7 +3,7 @@
  * RRGI EXHIBITION 2026 preloader (isolated copy — zero runtime coupling).
  */
 export const INTERNAL_SCENE_TOKENS = {
-  eventName: 'RRGI EXHIBITION 2026',
+  eventName: 'RRGI TECHEXPO',
   institution: 'RRGI',
   year: '2026',
 

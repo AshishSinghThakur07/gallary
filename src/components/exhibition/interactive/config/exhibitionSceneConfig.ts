@@ -1,7 +1,7 @@
 import type { CameraPreset, ExhibitionQualityTier, Vec3 } from '../types/exhibition.types';
 
 export const EXHIBITION_BRAND = {
-  eventName: 'RRGI EXHIBITION 2026',
+  eventName: 'RRGI TECHEXPO',
   institution: 'RRGI',
   year: '2026',
   eyebrow: 'ENGINEERING ZONES',

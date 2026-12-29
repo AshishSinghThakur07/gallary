@@ -28,8 +28,8 @@ export interface StallBrandingSpec {
 export const exhibitionBranding = {
   eventName: SITE_BRAND.fullName,
   institution: 'RRGI',
-  eventWord: 'EXHIBITION',
-  year: '2026',
+  eventWord: 'TECHEXPO',
+  year: '',
 
   palette: {
     navy: '#243354',

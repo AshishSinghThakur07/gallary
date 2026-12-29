@@ -423,7 +423,7 @@ export function EntranceController({
         style={{ zIndex: TRANSITION_CONFIG.layers.controls }}
       >
         <span className="font-display font-bold uppercase text-[0.625rem] sm:text-xs tracking-[0.10em] text-ivory leading-none">
-          RRGI EXHIBITION 2026
+          RRGI TECHEXPO
         </span>
         <span className="hidden sm:block font-sans font-medium uppercase text-[0.625rem] tracking-[0.2em] text-ivory/80 leading-none">
           Engineering • Innovation • Technology

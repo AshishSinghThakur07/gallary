@@ -176,7 +176,7 @@ export function paintGateHeroBanner(
   w: number,
   h: number,
 ): void {
-  const { deepNavy, industrialNavy, warmIvory, signatureOrange } =
+  const { industrialNavy, warmIvory, signatureOrange } =
     INTERNAL_SCENE_TOKENS.palette;
   const { display } = INTERNAL_SCENE_TOKENS.fonts;
   ctx.fillStyle = warmIvory;
@@ -192,16 +192,12 @@ export function paintGateHeroBanner(
 
   ctx.font = `800 96px ${display}`;
   const baseW =
-    ctx.measureText('RRGI EXHIBITION ').width +
-    ctx.measureText('2026').width +
-    20 * 6;
+    ctx.measureText('RRGI TECHEXPO').width + 13 * 6;
   let sx = (w - baseW) / 2 + 95;
   ctx.fillStyle = industrialNavy;
   sx += drawTracked(ctx, 'RRGI ', sx, h * 0.63, 7, 'left') + 16;
-  ctx.fillStyle = deepNavy;
-  sx += drawTracked(ctx, 'EXHIBITION ', sx, h * 0.63, 6, 'left') + 16;
   ctx.fillStyle = signatureOrange;
-  drawTracked(ctx, '2026', sx, h * 0.63, 6, 'left');
+  drawTracked(ctx, 'TECHEXPO', sx, h * 0.63, 6, 'left');
 }
 
 export function paintVerticalBanner(
