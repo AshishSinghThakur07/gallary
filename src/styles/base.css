@@ -116,10 +116,10 @@
 }
 
 .type-directory {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 4.75rem);
+  font-family: var(--font-heading-arch);
+  font-size: var(--text-section-arch);
   font-weight: var(--weight-bold);
-  line-height: 1.03;
+  line-height: 1.04;
   letter-spacing: var(--tracking-display);
 }
 
@@ -139,13 +139,13 @@
   letter-spacing: var(--tracking-display);
 }
 
-/* Uniform monumental section heading matching the Hero display scale */
+/* Uniform compact section heading scale shared by all main homepage sections */
 .type-section-arch {
   font-family: var(--font-heading-arch);
   font-size: var(--text-section-arch);
   font-weight: var(--weight-bold);
-  line-height: 0.96;
-  letter-spacing: var(--tracking-hero);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-display);
 }
 
 .type-subsection {

@@ -43,9 +43,9 @@
     3px 6px 12px rgba(16, 27, 53, 0.08),
     6px 12px 28px rgba(16, 27, 53, 0.05);
 
-  /* Uniform section heading typography matching the Hero display scale */
+  /* Uniform compact editorial section heading scale across all main sections */
   --font-heading-arch: var(--font-display);
-  --text-section-arch: clamp(2.5rem, 0.9rem + 7.8vw, 9.25rem); /* 40px -> 148px */
+  --text-section-arch: clamp(2rem, 1.35rem + 2.4vw, 3.5rem); /* 32px -> 56px */
 
   /* ------------------------------------------------------------------------
      02. SEMANTIC COLOUR TOKENS
