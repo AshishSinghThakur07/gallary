@@ -1,273 +1,171 @@
 import { lazy, useEffect, useRef, useState } from 'react';
-import { ArrowRight, CircleHelp, Grid2X2, Maximize2, Minimize2, Route } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
-import { AccessibleDialog } from '@/components/utility/AccessibleDialog';
-import { getIllustrationDefinition, IllustrationFallback, type IllustrationId } from '@/components/engineering-illustrations';
-import { ILLUSTRATION_ANNOTATIONS } from '@/components/engineering-illustrations/annotations/annotationConfig';
+import { getIllustrationDefinition, IllustrationFallback } from '@/components/engineering-illustrations';
 import { CHAPTER } from '@/config/event';
-import { ALL_PROJECTS } from '@/config/projects';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { cn } from '@/lib/cn';
 import { EXHIBITION_THEMES as zones } from './config/exhibitionThemes';
-import { StallStudy } from './StallStudy';
-import './hall.css';
 
-const Viewer = lazy(() => import('@/components/engineering-illustrations/components/EngineeringIllustrationViewer'));
+const Viewer = lazy(
+  () => import('@/components/engineering-illustrations/components/EngineeringIllustrationViewer'),
+);
 
-// Editorial connections to online projects, independent of physical stall assignments.
-const related: Record<IllustrationId, string[]> = {
-  'computing-ai': ['autonomous-rover-platform'],
-  'robotics-mechatronics': ['autonomous-rover-platform', 'solar-prototype-study'],
-  'mechanical-engineering': ['solar-prototype-study', 'autonomous-rover-platform'],
-  'electronics-communication': ['autonomous-rover-platform', 'solar-prototype-study'],
-  'civil-engineering': ['spatial-proportion-pavilion', 'heritage-craft-archive'],
-  'biotechnology-healthcare': ['hydroponic-water-loop'],
-  'energy-sustainability': ['solar-prototype-study', 'hydroponic-water-loop'],
-};
-
-type Tour = 'off' | 'running' | 'paused';
-
+/**
+ * Section 03 (`#exhibition`) — Engineering Disciplines.
+ * Twin pixel-aligned architectural frames:
+ *   - Left  (4 cols): All seven disciplines (01–07), evenly stretched & left-aligned
+ *   - Right (8 cols): Clean gesture-only 3D simulation viewer (zero visible buttons,
+ *     hold to pause, double-tap/click to fullscreen, plays one complete loop per visit/switch)
+ */
 export function InteractiveExhibition() {
-  const reduced = useReducedMotion();
-  const [index, setIndex] = useState<number | null>(null);
-  const [tour, setTour] = useState<Tour>('off');
-  const [help, setHelp] = useState(false);
-  const [large, setLarge] = useState(false);
-  const [fallback, setFallback] = useState(false);
-  const [component, setComponent] = useState(0);
-  const seekRef = useRef<((seconds: number) => void) | null>(null);
-  const host = useRef<HTMLDivElement>(null);
-  const strip = useRef<HTMLDivElement>(null);
-  const map = useRef<HTMLDivElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const expandTrigger = useRef<HTMLButtonElement>(null);
-  const active = index === null ? null : zones[index];
-  const definition = active && getIllustrationDefinition(active.id);
-  const parts = definition ? ILLUSTRATION_ANNOTATIONS[definition.id] : [];
-
-  function select(next: number | null, mode: Tour = 'off') {
-    setIndex(next);
-    setComponent(0);
-    setTour(mode);
-  }
+  const [index, setIndex] = useState<number>(0);
+  const stripRef = useRef<HTMLDivElement>(null);
+  const active = zones[index];
+  const definition = getIllustrationDefinition(active.id)!;
 
   useEffect(() => {
-    const rail = strip.current;
+    const rail = stripRef.current;
     const selected = rail?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (!rail || !selected) return;
     const dx = selected.getBoundingClientRect().left - rail.getBoundingClientRect().left;
     rail.scrollLeft += dx + (selected.offsetWidth - rail.clientWidth) / 2;
-  }, [index, large]);
-
-  useEffect(() => {
-    if (tour !== 'running' || reduced || help || index === null) return;
-    let timer: number;
-    const run = () => {
-      window.clearTimeout(timer);
-      if (document.hidden) return;
-      timer = window.setTimeout(() => {
-        if (index === zones.length - 1) {
-          setTour('off');
-        } else {
-          setIndex(index + 1);
-          setComponent(0);
-        }
-      }, 12000);
-    };
-    run();
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) setTour('paused');
-    });
-    if (host.current) observer.observe(host.current);
-    document.addEventListener('visibilitychange', run);
-    return () => {
-      window.clearTimeout(timer);
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', run);
-    };
-  }, [tour, reduced, help, index]);
-
-  useEffect(() => {
-    const sync = () => {
-      const showing = document.fullscreenElement === host.current;
-      setLarge(showing);
-      if (showing) expandTrigger.current?.focus({ preventScroll: true });
-    };
-    document.addEventListener('fullscreenchange', sync);
-    return () => document.removeEventListener('fullscreenchange', sync);
-  }, []);
-
-  useEffect(() => {
-    function escape(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || help || !host.current || document.fullscreenElement !== host.current) return;
-      event.preventDefault();
-      void document.exitFullscreen();
-    }
-    document.addEventListener('keydown', escape);
-    return () => document.removeEventListener('keydown', escape);
-  }, [help]);
-
-  const expanded = large || fallback;
-  const previouslyExpanded = useRef(false);
-  useEffect(() => {
-    if (previouslyExpanded.current && !expanded) expandTrigger.current?.focus({ preventScroll: true });
-    previouslyExpanded.current = expanded;
-  }, [expanded]);
-
-  function enterZone(i: number, mode: Tour = 'off') {
-    select(i, mode);
-    requestAnimationFrame(() => {
-      const hall = strip.current;
-      if (hall && hall.getBoundingClientRect().top < (expanded ? 0 : 80)) {
-        hall.scrollIntoView({ block: 'start', behavior: 'instant' });
-      }
-      heading.current?.focus({ preventScroll: true });
-    });
-  }
-
-  function returnToHall() {
-    select(null);
-    requestAnimationFrame(() => {
-      const stall = map.current?.querySelectorAll('button')[index ?? 0];
-      if (!stall) return;
-      stall.focus({ preventScroll: true });
-      stall.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    });
-  }
-
-  async function expand() {
-    if (document.fullscreenElement === host.current) {
-      await document.exitFullscreen();
-      return;
-    }
-    if (fallback) {
-      setFallback(false);
-      return;
-    }
-    try {
-      await host.current!.requestFullscreen();
-    } catch {
-      setFallback(true);
-    }
-  }
-
-  const pauseTour = () => { if (tour === 'running') setTour('paused'); };
-  const toolbar = (
-    <div className="hall-tools" role="group" aria-label="Exhibition controls">
-      <button type="button" onClick={() => enterZone(0, reduced ? 'paused' : 'running')}>
-        <Route size={16} aria-hidden /> Guided tour
-      </button>
-      <button type="button" onClick={returnToHall} aria-pressed={index === null}>
-        <Grid2X2 size={16} aria-hidden /> Hall view
-      </button>
-      <button type="button" onClick={() => setHelp(true)}><CircleHelp size={16} aria-hidden /> Help</button>
-      <button ref={expandTrigger} type="button" onClick={expand}>
-        {expanded ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
-        {expanded ? 'Exit fullscreen' : 'Fullscreen'}
-      </button>
-    </div>
-  );
-
-  const content = (
-    <div className="hall">
-      {index !== null && (
-        <div className="hall-strip" ref={strip} role="group" aria-label="Choose a discipline">
-          {zones.map((zone, i) => (
-            <button type="button" key={zone.id} aria-pressed={index === i} onClick={() => select(i)}>
-              {zone.code} · {zone.shortTitle}
-            </button>
-          ))}
-        </div>
-      )}
-      {tour !== 'off' && index !== null && (
-        <div className="hall-tour">
-          <strong role="status">Tour {index + 1} of {zones.length}</strong>
-          <button type="button" disabled={!index} onClick={() => select(index - 1, tour)}>Previous</button>
-          {!reduced && <button type="button" onClick={() => setTour(tour === 'running' ? 'paused' : 'running')}>
-            {tour === 'running' ? 'Pause tour' : 'Resume tour'}
-          </button>}
-          <button type="button" onClick={() => index === zones.length - 1 ? returnToHall() : select(index + 1, tour)}>
-            {index === zones.length - 1 ? 'Finish tour' : 'Next'}
-          </button>
-        </div>
-      )}
-      <div className="hall-main">
-        {!active || !definition ? (
-          <div ref={map} className="hall-map" role="group" aria-label="Seven-discipline exhibition map">
-            {zones.map((zone, i) => (
-              <button type="button" key={zone.id} onClick={() => enterZone(i)}>
-                <span className="hall-index">{zone.code}<ArrowRight size={17} aria-hidden /></span>
-                <strong>{zone.title}</strong>
-                <span>{getIllustrationDefinition(zone.id)?.subtitle}</span>
-              </button>
-            ))}
-            <span aria-hidden className="hall-aisle">Central aisle</span>
-          </div>
-        ) : (
-          <div className="grid min-w-0 gap-5 lg:grid-cols-[1.55fr_1fr]">
-            <div className="min-w-0" onClickCapture={pauseTour} onInputCapture={pauseTour} onKeyDownCapture={pauseTour}>
-              <h3 ref={heading} tabIndex={-1} className="text-xl sm:text-2xl font-display font-bold mb-2">
-                {definition.title}
-              </h3>
-              <DeferredScene className="w-full"
-                fallback={<div className="aspect-[16/10]"><IllustrationFallback definition={definition} /></div>}>
-                <Viewer definition={definition} onExpand={expand} seekRef={seekRef} />
-              </DeferredScene>
-              <StallStudy key={definition.id} id={definition.id} seekRef={seekRef} reduced={reduced} />
-            </div>
-            <aside className="hall-info">
-              <span className="type-label text-red">{definition.zoneCode} · {definition.durationSec}s demo</span>
-              <h4 className="font-display text-2xl font-semibold mt-2">{definition.subtitle}</h4>
-              <p className="my-3">{definition.description}</p>
-              <h5 className="font-bold">Explore components</h5>
-              <div className="flex gap-1 flex-wrap my-2">
-                {parts.map((part, i) => (
-                  <button type="button" key={part.id} aria-pressed={component === i}
-                    onClick={() => { pauseTour(); setComponent(i); }}>
-                    {part.title}
-                  </button>
-                ))}
-              </div>
-              <p aria-live="polite" className="border-l-2 border-orange pl-3 my-3">
-                {parts[component]?.description ?? parts[component]?.title}
-              </p>
-              <details onToggle={e => { if (e.currentTarget.open) pauseTour(); }}>
-                <summary className="py-3 cursor-pointer font-semibold">Sequence breakdown</summary>
-                {definition.stages.map(stage => (
-                  <p key={stage.id} className="my-2"><strong>{stage.startSec}s · {stage.shortLabel}</strong> {stage.summary}</p>
-                ))}
-              </details>
-              <h5 className="font-bold pt-3 border-t border-navy/20">Related projects</h5>
-              {ALL_PROJECTS.filter(p => related[definition.id].includes(p.id)).map(p => (
-                <Link key={p.id} to={p.to} className="flex gap-2 items-center min-h-11 text-navy underline underline-offset-4">
-                  {p.title} <ArrowRight size={15} aria-hidden />
-                </Link>
-              ))}
-            </aside>
-          </div>
-        )}
-      </div>
-      {toolbar}
-      <AccessibleDialog open={help} onClose={() => setHelp(false)} title="Explore the hall">
-        <p>Choose a numbered discipline to inspect its model. Select a component to read how it works. Hall view brings back all seven disciplines.</p>
-        <p className="mt-4">Use Previous and Next to move through the tour. With reduced motion, the tour advances only when you choose Next.</p>
-        <p className="mt-4">When a 3D demo is available, drag the timeline to pause and inspect a moment. Open View options to change speed, orbit or zoom. Press Escape to close this panel or exit fullscreen.</p>
-      </AccessibleDialog>
-    </div>
-  );
+  }, [index]);
 
   return (
-    <>
+    <div className="flex flex-col">
       <span className="type-label text-red">{CHAPTER.exhibition} / Exhibition hall</span>
-      <h2 id="explore-exhibition-heading" className="type-directory mt-3 mb-4">Engineering disciplines</h2>
-      <p className="type-body text-slate-ink mb-6">Choose a numbered discipline to explore the model, its components and related student projects.</p>
-      <div ref={host} className="hall-host">
-        {fallback ? (
-          <AccessibleDialog open fullscreen title="Exhibition hall" onClose={() => setFallback(false)}>
-            <div className="w-full overflow-y-auto p-3 bg-white text-navy">{content}</div>
-          </AccessibleDialog>
-        ) : content}
+      <h2 id="explore-exhibition-heading" className="type-directory mt-3 mb-3">
+        Engineering disciplines
+      </h2>
+      <p className="type-body text-slate-ink mb-6 max-w-[60ch]">
+        Choose a discipline on the left. Hold on the simulation to pause, or double-tap to view fullscreen.
+      </p>
+
+      {/* Mobile / tablet horizontal strip */}
+      <div
+        ref={stripRef}
+        role="group"
+        aria-label="Choose a discipline"
+        className="flex lg:hidden gap-2 overflow-x-auto pb-3 mb-4 border-b border-ivory-rule"
+      >
+        {zones.map((zone, i) => {
+          const isSelected = index === i;
+          return (
+            <button
+              type="button"
+              key={zone.id}
+              aria-pressed={isSelected}
+              onClick={() => setIndex(i)}
+              className={cn(
+                'shrink-0 min-h-[42px] inline-flex items-center gap-2 px-3.5 py-2 border rounded-[2px] type-label type-tabular cursor-pointer whitespace-nowrap transition-colors',
+                isSelected
+                  ? 'bg-navy text-ivory border-navy font-bold'
+                  : 'bg-white text-navy border-navy/20 hover:border-navy',
+              )}
+            >
+              <span className={isSelected ? 'text-orange' : 'text-red'}>{zone.code}</span>
+              <span>{zone.shortTitle}</span>
+            </button>
+          );
+        })}
       </div>
-    </>
+
+      {/* Twin Pixel-Aligned Architectural Frames (exact matching top, header rule & bottom edges) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+        {/* LEFT FRAME — 7 Disciplines stretching full height */}
+        <nav
+          aria-label="Seven engineering disciplines"
+          className={cn(
+            'hidden lg:flex lg:col-span-4 flex-col bg-white border rounded-[2px] p-3 sm:p-4 lg:p-[18px] min-w-0',
+            'border-t-white border-l-[#ECE9E2] border-r-[#D2CFC7] border-b-[#C5C0B5]',
+          )}
+          style={{ boxShadow: 'var(--shadow-paper-board)' }}
+        >
+          <div className="flex items-center justify-between gap-3 pb-2.5 mb-3 border-b border-[#E4E0D8] shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <span aria-hidden="true" className="block w-1.5 h-4 bg-orange shrink-0" />
+              <span className="font-sans font-semibold uppercase text-[0.6875rem] tracking-[0.12em] text-navy truncate">
+                INDEX 01–07 / DIRECTORY
+              </span>
+            </div>
+            <span className="font-sans font-medium uppercase text-[0.6875rem] tracking-[0.12em] text-[#59626E] shrink-0">
+              7 ZONES
+            </span>
+          </div>
+
+          <div className="flex-1 flex flex-col divide-y divide-[#ECE9E2] min-h-0">
+            {zones.map((zone, i) => {
+              const isSelected = index === i;
+              return (
+                <button
+                  key={zone.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setIndex(i)}
+                  className={cn(
+                    'group flex-1 w-full flex items-center justify-between gap-3 px-3 py-3 text-left border-0 border-l-[3px] rounded-none cursor-pointer transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-orange focus-visible:-outline-offset-2',
+                    isSelected
+                      ? 'border-l-orange bg-navy text-ivory font-semibold'
+                      : 'border-l-transparent bg-transparent text-slate-ink hover:text-navy hover:bg-ivory/60',
+                  )}
+                >
+                  <span className="flex items-baseline gap-3 min-w-0">
+                    <span
+                      className={cn(
+                        'type-label type-tabular text-[0.75rem] shrink-0',
+                        isSelected ? 'text-orange font-bold' : 'text-slate-ink group-hover:text-navy',
+                      )}
+                    >
+                      {zone.code}
+                    </span>
+                    <span
+                      className={cn(
+                        'font-display text-[0.98rem] leading-tight truncate',
+                        isSelected ? 'text-ivory font-bold' : 'text-navy/80 group-hover:text-navy font-medium',
+                      )}
+                    >
+                      {zone.title}
+                    </span>
+                  </span>
+                  <ArrowRight
+                    size={15}
+                    aria-hidden="true"
+                    className={cn(
+                      'shrink-0 transition-transform duration-200',
+                      isSelected
+                        ? 'text-orange translate-x-0.5'
+                        : 'text-navy/25 group-hover:text-navy group-hover:translate-x-0.5',
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* RIGHT FRAME — Clean Gesture-Only 3D Simulation */}
+        <div className="lg:col-span-8 flex flex-col min-w-0">
+          <DeferredScene
+            className="flex-1 flex flex-col w-full"
+            fallback={
+              <div
+                className="flex-1 flex flex-col bg-white border border-t-white border-l-[#ECE9E2] border-r-[#D2CFC7] border-b-[#C5C0B5] rounded-[2px] p-3 sm:p-4 lg:p-[18px]"
+                style={{ boxShadow: 'var(--shadow-paper-board)' }}
+              >
+                <div className="flex-1 aspect-[16/10] overflow-hidden rounded-[2px] border border-[#B8BDC5]">
+                  <IllustrationFallback definition={definition} mode="loading" />
+                </div>
+              </div>
+            }
+          >
+            <Viewer
+              className="flex-1 h-full"
+              definition={definition}
+              minimal
+            />
+          </DeferredScene>
+        </div>
+      </div>
+    </div>
   );
 }

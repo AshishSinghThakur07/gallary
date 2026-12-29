@@ -66,7 +66,7 @@ export function createIllustrationController(
   let disposed = false;
 
   const initialTime = reducedMotion ? definition.staticCompletionSec : 0;
-  let clock = createAnimationClock(definition.durationSec, initialTime);
+  let clock = createAnimationClock(definition.durationSec, initialTime, 2.0);
   let lastStage = resolveStage(definition, initialTime);
   let statusAnnouncement = reducedMotion
     ? `${definition.title} static completed illustration ready. Press Play to animate.`
@@ -148,7 +148,7 @@ export function createIllustrationController(
       definition = nextDef;
       activeId = nextDef.id;
       const startTime = reducedMotion ? nextDef.staticCompletionSec : 0;
-      clock = createAnimationClock(nextDef.durationSec, startTime);
+      clock = createAnimationClock(nextDef.durationSec, startTime, 2.0);
       lastStage = resolveStage(definition, startTime);
       userPaused = reducedMotion;
       isReady = false;

@@ -111,6 +111,8 @@ export interface EngineeringIllustrationViewerProps {
   onHoverDiscipline?: (id: IllustrationId | null) => void;
   onSelectDiscipline?: (id: IllustrationId) => void;
   onReturnOverview?: () => void;
+  /** Gesture-only minimal frame: zero visible buttons/controls/captions, hold to pause, double-tap to fullscreen, single complete loop per visit/switch. */
+  minimal?: boolean;
   className?: string;
 }
 
@@ -129,6 +131,7 @@ export function EngineeringIllustrationViewer({
   onHoverDiscipline,
   onSelectDiscipline,
   onReturnOverview,
+  minimal = false,
   className,
 }: EngineeringIllustrationViewerProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -186,6 +189,9 @@ export function EngineeringIllustrationViewer({
   const recoveryAttemptsRef = useRef(0);
   const switchTimerRef = useRef<number | null>(null);
   const cleanupListenersRef = useRef<(() => void) | null>(null);
+  const prevTickRef = useRef(0);
+  const holdingRef = useRef(false);
+  const lastTapRef = useRef(0);
 
   const isAnyFullscreen = isFullscreen || isExpandedFallback;
   const canUseWebGL = profile.tier !== 'FALLBACK' && !contextLost;
@@ -215,6 +221,8 @@ export function EngineeringIllustrationViewer({
     setIsSwitching(true);
 
     if (!isOverview) {
+      prevTickRef.current = 0;
+      holdingRef.current = false;
       if (timelineRef.current) timelineRef.current.valueAsNumber = prefersReducedMotion ? definition.staticCompletionSec : 0;
       if (timeReadoutRef.current) {
         const startSec = prefersReducedMotion ? definition.staticCompletionSec : 0;
@@ -312,13 +320,44 @@ export function EngineeringIllustrationViewer({
 
   const handleClockTick = useCallback(
     (timeSec: number) => {
-      if (timelineRef.current) timelineRef.current.valueAsNumber = timeSec;
+      prevTickRef.current = timeSec;
+      const clampedDisplay = Math.min(timeSec, definition.durationSec);
+      if (timelineRef.current) timelineRef.current.valueAsNumber = clampedDisplay;
       if (timeReadoutRef.current) {
-        timeReadoutRef.current.textContent = `${timeSec.toFixed(1)} / ${definition.durationSec.toFixed(1)}s`;
+        timeReadoutRef.current.textContent =
+          timeSec >= definition.durationSec
+            ? `${definition.durationSec.toFixed(1)}s · LIVE`
+            : `${clampedDisplay.toFixed(1)} / ${definition.durationSec.toFixed(1)}s`;
       }
     },
     [definition.durationSec],
   );
+
+  const handleHoldStart = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!minimal) return;
+      if (e.pointerType === 'touch') {
+        const now = Date.now();
+        if (now - lastTapRef.current < 320) {
+          lastTapRef.current = 0;
+          void handleToggleFullscreen();
+          return;
+        }
+        lastTapRef.current = now;
+      }
+      holdingRef.current = true;
+      if (!isOverview) controller.pause();
+    },
+    [controller, handleToggleFullscreen, isOverview, minimal],
+  );
+
+  const handleHoldEnd = useCallback(() => {
+    if (!minimal || !holdingRef.current) return;
+    holdingRef.current = false;
+    if (!isOverview && !prefersReducedMotion) {
+      controller.play();
+    }
+  }, [controller, isOverview, minimal, prefersReducedMotion]);
 
   const seek = useCallback((seconds: number) => {
     controller.pause();
@@ -424,16 +463,16 @@ export function EngineeringIllustrationViewer({
       </span>
 
       {!onExpand && (
-        <div className="flex items-center justify-between gap-3 pb-2.5 mb-3 border-b border-[#E4E0D8]">
+        <div className="flex items-center justify-between gap-3 pb-2.5 mb-3 border-b border-[#E4E0D8] shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <span aria-hidden="true" className="block w-1.5 h-4 bg-orange shrink-0" />
             <span className="font-sans font-semibold uppercase text-[0.6875rem] tracking-[0.12em] text-navy truncate">
-              {isOverview ? 'ALL 07 / CONNECTED ECOSYSTEM' : definition.frameMetaLeft}
+              {isOverview ? 'ALL 07 / CONNECTED ECOSYSTEM' : `${definition.zoneCode} / ${definition.title}`}
             </span>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            {!isOverview && onReturnOverview && (
+            {!minimal && !isOverview && onReturnOverview && (
               <button
                 type="button"
                 onClick={onReturnOverview}
@@ -444,18 +483,26 @@ export function EngineeringIllustrationViewer({
               </button>
             )}
             <span className="hidden sm:inline font-sans font-medium uppercase text-[0.625rem] sm:text-[0.6875rem] tracking-[0.12em] text-[#59626E]">
-              {isOverview ? 'ENGINEERING OVERVIEW' : definition.frameMetaRight}
+              {isOverview ? 'ENGINEERING OVERVIEW' : `${definition.durationSec.toFixed(0)}S + LIVE LOOP`}
             </span>
           </div>
         </div>
       )}
 
-      {/* Isolated Studio Visualization Panel */}
+      {/* Isolated Studio Visualization Panel (hold to pause, double-tap/click to fullscreen in minimal mode) */}
       <div
         ref={viewportRef}
+        onPointerDown={handleHoldStart}
+        onPointerUp={handleHoldEnd}
+        onPointerLeave={handleHoldEnd}
+        onPointerCancel={handleHoldEnd}
+        onDoubleClick={() => {
+          if (minimal) void handleToggleFullscreen();
+        }}
         className={cn(
           'relative w-full aspect-square sm:aspect-[16/10] sm:min-h-[300px] max-h-[600px] overflow-hidden rounded-[2px] border border-[#B8BDC5] touch-pan-y',
           !isOverview && 'aspect-[4/3] min-h-[250px]',
+          minimal && 'flex-1 cursor-pointer select-none',
           isAnyFullscreen &&
             'fixed inset-0 z-50 h-[100dvh] w-screen max-h-none aspect-auto rounded-none border-0 p-[env(safe-area-inset-top)_env(safe-area-inset-right)_env(safe-area-inset-bottom)_env(safe-area-inset-left)]',
         )}
@@ -667,7 +714,7 @@ export function EngineeringIllustrationViewer({
           />
         )}
 
-        {!onExpand && (
+        {!minimal && !onExpand && (
           <div className="pointer-events-none absolute top-3.5 left-3.5 sm:top-4 sm:left-4 z-10 flex flex-col gap-0.5 px-2.5 py-1.5 bg-[#101827]/72 border border-[#F7F4EC]/16 rounded-[2px] backdrop-blur-sm">
             <span className="font-sans font-semibold uppercase text-[0.625rem] tracking-[0.14em] text-[#FF8500]">
               {isOverview ? 'Seven Disciplines' : definition.title}
@@ -689,8 +736,8 @@ export function EngineeringIllustrationViewer({
         )}
       </div>
 
-      {/* Minimal playback bar */}
-      {isOverview ? (
+      {/* Minimal playback bar & caption (omitted in gesture-only minimal mode) */}
+      {!minimal && (isOverview ? (
         <div
           role="group"
           aria-label="Ecosystem overview playback controls"
@@ -774,14 +821,15 @@ export function EngineeringIllustrationViewer({
           onSpeed={rate => controller.clock.setRate(rate)}
           onCamera={(orbit, zoom) => scene.current?.setView(orbit, zoom)}
         />
-      )}
+      ))}
 
-      {/* Inside-sheet technical caption */}
-      <figcaption className="mt-auto pt-2.5 border-t border-[#ECE9E2] font-sans text-[0.75rem] leading-[1.5] text-[#59626E]">
-        {isOverview
-          ? 'Conceptual interdisciplinary visualization — all seven engineering disciplines connected around a central computing hub on a continuous 24-second cycle.'
-          : definition.caption}
-      </figcaption>
+      {!minimal && (
+        <figcaption className="mt-auto pt-2.5 border-t border-[#ECE9E2] font-sans text-[0.75rem] leading-[1.5] text-[#59626E]">
+          {isOverview
+            ? 'Conceptual interdisciplinary visualization — all seven engineering disciplines connected around a central computing hub on a continuous 24-second cycle.'
+            : definition.caption}
+        </figcaption>
+      )}
     </figure>
   );
 }
