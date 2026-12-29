@@ -199,6 +199,8 @@ export function CivilEngineeringScene({
   const cableScaleRefs = useRef<Array<THREE.Group | null>>([]);
   const carGroupRef = useRef<THREE.Group>(null);
   const wheelRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const car2GroupRef = useRef<THREE.Group>(null);
+  const wheel2Refs = useRef<Array<THREE.Mesh | null>>([]);
   const superstructureRef = useRef<THREE.Group>(null);
 
   // 16 instanced deep foundation piles + steel collar rings
@@ -353,7 +355,7 @@ export function CivilEngineeringScene({
       g.scale.set(1, Math.max(0.001, p * spec.length), 1);
     });
 
-    // 6. Miniature vehicle with rotating wheels gliding smoothly along asphalt (y = 0.440)
+    // 6. Two miniature vehicles crossing continuously in opposite lanes
     if (carGroupRef.current) {
       carGroupRef.current.visible = f.vehicleOpacity > 0.01;
       carGroupRef.current.position.set(f.vehicleX, CIVIL_LAYOUT.deckTopY, 0.12);
@@ -363,8 +365,17 @@ export function CivilEngineeringScene({
       const wMesh = wheelRefs.current[i];
       if (wMesh) wMesh.rotation.z = wheelAngle;
     }
-    m.carBody.opacity = f.vehicleOpacity;
-    m.carGlass.opacity = f.vehicleOpacity;
+    if (car2GroupRef.current) {
+      car2GroupRef.current.visible = f.vehicle2Opacity > 0.01;
+      car2GroupRef.current.position.set(f.vehicle2X, CIVIL_LAYOUT.deckTopY, -0.12);
+    }
+    const wheel2Angle = rollingWheelAngle(f.vehicle2X, 0.02);
+    for (let i = 0; i < 4; i++) {
+      const w2Mesh = wheel2Refs.current[i];
+      if (w2Mesh) w2Mesh.rotation.z = wheel2Angle;
+    }
+    m.carBody.opacity = Math.max(f.vehicleOpacity, f.vehicle2Opacity);
+    m.carGlass.opacity = Math.max(f.vehicleOpacity, f.vehicle2Opacity);
 
     // 7. Restrained conceptual orange load-path sequence
     m.loadDeck.opacity = f.loadDeck * 0.72;
@@ -661,6 +672,38 @@ export function CivilEngineeringScene({
               key={`wh-${idx}`}
               ref={(el) => {
                 wheelRefs.current[idx] = el;
+              }}
+              material={materials.asphalt}
+              position={[wx, wy, wz]}
+              rotation={[Math.PI / 2, 0, 0]}
+            >
+              <cylinderGeometry args={[0.02, 0.02, 0.016, 10]} />
+            </mesh>
+          ))}
+        </group>
+        {/* Miniature Architectural Scale Vehicle #2 (opposite lane, staggered loop) */}
+        <group ref={car2GroupRef} name="ScaleVehicle2" rotation={[0, Math.PI, 0]} visible={false}>
+          <mesh
+            geometry={carBodyGeom}
+            material={materials.concrete}
+            position={[0, 0.044, 0]}
+            castShadow={profile.enableShadows}
+          />
+          <mesh
+            geometry={carCabinGeom}
+            material={materials.carGlass}
+            position={[-0.01, 0.082, 0]}
+          />
+          {[
+            [-0.072, 0.02, 0.056],
+            [0.072, 0.02, 0.056],
+            [-0.072, 0.02, -0.056],
+            [0.072, 0.02, -0.056],
+          ].map(([wx, wy, wz], idx) => (
+            <mesh
+              key={`wh2-${idx}`}
+              ref={(el) => {
+                wheel2Refs.current[idx] = el;
               }}
               material={materials.asphalt}
               position={[wx, wy, wz]}

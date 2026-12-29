@@ -136,7 +136,11 @@ export function evaluateRoboticsTimeline(
   isDesktopAspect = true,
   rig: ResponsiveCameraRigConfig = ROBOTICS_CAMERA_RIG,
 ): RoboticsFrameState {
-  const t = Math.max(0, Math.min(ROBOTICS_DURATION_SEC, rawTimeSec));
+  // After 7.0s intro, continuously loop automated pick -> arc transfer -> place -> reset every 2.0s!
+  const isLive = rawTimeSec >= ROBOTICS_DURATION_SEC;
+  const t = isLive
+    ? 1.0 + ((((rawTimeSec - ROBOTICS_DURATION_SEC) % 2.0) + 2.0) % 2.0) / 2.0 * 5.8
+    : Math.max(0, Math.min(ROBOTICS_DURATION_SEC, rawTimeSec));
   const { restTip, gripperOpenSpread, gripperClosedSpread } = ROBOTICS_LAYOUT.robot;
   const pickup = ROBOTICS_LAYOUT.pickup.workpieceCenter;
   const place = ROBOTICS_LAYOUT.fixture.workpieceCenter;

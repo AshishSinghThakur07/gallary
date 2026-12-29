@@ -114,10 +114,12 @@ export function evaluateMechanicalTimeline(
   isDesktopAspect = true,
   rig: ResponsiveCameraRigConfig = MECHANICAL_CAMERA_RIG,
 ): MechanicalFrameState {
+  const isLive = rawTimeSec >= 6.35;
+  const loopU = isLive ? ((((rawTimeSec - 6.35) % 2.0) + 2.0) % 2.0) / 2.0 : 0;
   const t = Math.max(0, Math.min(MECHANICAL_DURATION_SEC, rawTimeSec));
   const { exploded, phaseOffsets, gears } = MECHANICAL_LAYOUT;
 
-  // --- Sequenced CAD Exploded <-> Assembled Translations ---
+  // --- Sequenced CAD Exploded -> Assembled (stays assembled permanently in live loop) ---
   let crankOffsetY: number;
   let rodOffsetY: number;
   let pistonOffsetY: number;
@@ -132,35 +134,25 @@ export function evaluateMechanicalTimeline(
     headOffsetY = exploded.headY + breathe * 1.2;
     gearOffsetX = exploded.gearX + breathe * 0.8;
   } else if (t < 2.1) {
-    // 1. Crankshaft aligns (0.85–1.30) -> 2. Rods drop (1.08–1.52) -> 3. Pistons enter (1.30–1.74)
-    // -> 4. Head settles (1.56–1.96) -> 5. Gears engage snout (1.66–2.10)
     crankOffsetY = lerp(exploded.crankY, 0, easeInOutCubic(seg01(t, 0.85, 1.3)));
     rodOffsetY = lerp(exploded.rodY, 0, easeInOutCubic(seg01(t, 1.08, 1.52)));
     pistonOffsetY = lerp(exploded.pistonY, 0, easeInOutCubic(seg01(t, 1.3, 1.74)));
     headOffsetY = lerp(exploded.headY, 0, easeInOutCubic(seg01(t, 1.56, 1.96)));
     gearOffsetX = lerp(exploded.gearX, 0, easeInOutCubic(seg01(t, 1.66, 2.1)));
-  } else if (t < 6.35) {
+  } else {
     crankOffsetY = 0;
     rodOffsetY = 0;
     pistonOffsetY = 0;
     headOffsetY = 0;
     gearOffsetX = 0;
-  } else {
-    // Scene 07 (6.35–7.00): smooth reverse separation back to exact t=0.000
-    const u = easeInOutCubic(seg01(t, 6.35, 7.0));
-    crankOffsetY = lerp(0, exploded.crankY, u);
-    rodOffsetY = lerp(0, exploded.rodY, u);
-    pistonOffsetY = lerp(0, exploded.pistonY, u);
-    headOffsetY = lerp(0, exploded.headY, u);
-    gearOffsetX = lerp(0, exploded.gearX, u);
   }
 
-  // --- Kinematics (exact periodicity: 8π crank == 4π cam == -6π gear B!) ---
-  const crankAngle = evaluateCrankAngle(t);
+  // --- Kinematics: exact 8π crank == 4π cam == -6π gear B every 2.0s live loop! ---
+  const crankAngle = isLive
+    ? Math.PI * 8 + loopU * Math.PI * 8
+    : evaluateCrankAngle(t);
   const camAngle = crankAngle * 0.5;
   const gearAAngle = crankAngle;
-  // Exact involute tooth-valley mesh offset between Gear A (18T) and Gear B (24T)
-  // around +X axis along line angle `meshAngleRad` from +Y toward +Z.
   const ratio = gears.teethA / gears.teethB; // 0.75
   const gearBPhase =
     Math.PI / gears.teethB + gears.meshAngleRad * (1 + ratio);
@@ -170,39 +162,33 @@ export function evaluateMechanicalTimeline(
     solveSliderCrank(crankAngle + phi),
   );
 
-  // Status indicator active during operation (0 at t=0.00 and t=7.00)
-  const statusActive =
-    easeOutCubic(seg01(t, 2.12, 2.45)) * (1 - easeInOutCubic(seg01(t, 6.35, 6.65)));
+  // Status indicator stays illuminated during continuous engine operation
+  const statusActive = isLive ? 0.85 + 0.15 * Math.sin(loopU * Math.PI * 2) : easeOutCubic(seg01(t, 2.12, 2.45));
 
-  // --- Camera Choreography (strictly exact base pose at t=0.000 and t=7.000) ---
+  // --- Camera Choreography (steady showcase angle with gentle breath in live loop) ---
   const base = isDesktopAspect ? rig.desktop : rig.mobile;
-  const invRestore = 1 - easeInOutSine(seg01(t, 6.35, 7.0));
-
-  const asmBias =
-    easeInOutSine(seg01(t, 0.85, 2.0)) * (1 - easeInOutSine(seg01(t, 2.6, 3.3)));
-  const opBias =
-    easeInOutSine(seg01(t, 2.4, 3.4)) * (1 - easeInOutSine(seg01(t, 4.35, 5.1)));
-  const gearBias =
-    easeInOutSine(seg01(t, 4.45, 5.05)) * (1 - easeInOutSine(seg01(t, 5.5, 6.2)));
+  const asmBias = easeInOutSine(seg01(t, 0.85, 2.0)) * (1 - easeInOutSine(seg01(t, 2.6, 3.3)));
+  const opBias = easeInOutSine(seg01(t, 2.4, 3.4)) * (1 - easeInOutSine(seg01(t, 4.35, 5.1)));
+  const gearBias = easeInOutSine(seg01(t, 4.45, 5.05)) * (1 - easeInOutSine(seg01(t, 5.5, 6.2)));
   const scale = isDesktopAspect ? 1 : 1.05;
 
+  const liveOrbit = isLive ? Math.sin(loopU * Math.PI * 2) * 0.08 : 0;
   const posX =
     base.position[0] +
-    (opBias * -0.55 + gearBias * 0.48 + asmBias * -0.18) * invRestore * scale;
+    (isLive ? liveOrbit : (opBias * -0.55 + gearBias * 0.48 + asmBias * -0.18) * scale);
   const posY =
-    base.position[1] +
-    (opBias * -0.26 + gearBias * -0.3 + asmBias * -0.14) * invRestore;
+    base.position[1] + (isLive ? 0 : opBias * -0.26 + gearBias * -0.3 + asmBias * -0.14);
   const posZ =
     base.position[2] +
-    (opBias * -0.45 + gearBias * -0.78 + asmBias * -0.3) * invRestore * scale;
+    (isLive ? 0 : (opBias * -0.45 + gearBias * -0.78 + asmBias * -0.3) * scale);
 
-  const tgtX = base.target[0] + (gearBias * 0.56 + opBias * -0.08) * invRestore;
-  const tgtY = base.target[1] + (opBias * -0.06 + gearBias * -0.22) * invRestore;
-  const tgtZ = base.target[2] + gearBias * 0.14 * invRestore;
-  const fov = base.fov + (opBias * -1.2 + gearBias * -2.2) * invRestore;
+  const tgtX = base.target[0] + (isLive ? 0 : gearBias * 0.56 + opBias * -0.08);
+  const tgtY = base.target[1] + (isLive ? 0 : opBias * -0.06 + gearBias * -0.22);
+  const tgtZ = base.target[2] + (isLive ? 0 : gearBias * 0.14);
+  const fov = base.fov + (isLive ? 0 : opBias * -1.2 + gearBias * -2.2);
 
   return {
-    timeSec: t,
+    timeSec: isLive ? 6.35 + loopU * 2.0 : t,
     crankAngle,
     camAngle,
     gearAAngle,

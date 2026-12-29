@@ -31,6 +31,8 @@ export interface CivilFrameState {
   // Vehicle & conceptual sequential load-path highlights
   readonly vehicleX: number;
   readonly vehicleOpacity: number;
+  readonly vehicle2X: number;
+  readonly vehicle2Opacity: number;
   readonly loadDeck: number;
   readonly loadCable: number;
   readonly loadPylon: number;
@@ -80,113 +82,102 @@ export function evaluateCivilTimeline(
   isDesktopAspect = true,
   rig: ResponsiveCameraRigConfig = CIVIL_CAMERA_RIG,
 ): CivilFrameState {
+  // Bridge stays 100% constructed after 5.1s and loops two passing cars continuously every 2.0s!
+  const isLive = rawTimeSec >= 6.35;
+  const loopU = isLive ? ((((rawTimeSec - 6.35) % 2.0) + 2.0) % 2.0) / 2.0 : 0;
   const t = Math.max(0, Math.min(CIVIL_DURATION_SEC, rawTimeSec));
   const ex = CIVIL_LAYOUT.exploded;
 
-  // --- Non-destructive Cutaway Loop Reset Envelope ---
-  // Superstructure gently fades down 6.35..6.62s, resets invisibly at 6.62s while
-  // foundations re-open into their exact t=0.000 state, then foundations sit crisp by 6.92s
-  let superstructureOpacity = 1;
+  const superstructureOpacity = 1;
   let pileOffsetY: number;
   let capOffsetY: number;
-  let abutmentProgress: number;
-  let pylonLowerProgress: number;
-  let pylonUpperProgress: number;
-  let crossbeamProgress: number;
-  let deckStarterProg: number;
-  let deckApproachProg: number;
-  let deckCantileverProg: number;
-  let deckClosureProg: number;
-  let cableTierProg: [number, number, number, number];
 
-  if (t < 6.62) {
-    if (t < 0.8) {
-      const breathe = Math.sin((t / 0.8) * Math.PI) * 0.012;
-      pileOffsetY = ex.pileLiftY + breathe * 0.8;
-      capOffsetY = ex.capLiftY + breathe;
-    } else if (t < 1.75) {
-      pileOffsetY = lerp(ex.pileLiftY, 0, easeInOutCubic(seg01(t, 0.8, 1.38)));
-      capOffsetY = lerp(ex.capLiftY, 0, easeInOutCubic(seg01(t, 1.2, 1.72)));
-    } else {
-      pileOffsetY = 0;
-      capOffsetY = 0;
-    }
-
-    abutmentProgress = heavyEase01(seg01(t, 1.32, 1.75));
-    pylonLowerProgress = heavyEase01(seg01(t, 1.75, 2.2));
-    pylonUpperProgress = heavyEase01(seg01(t, 2.08, 2.58));
-    crossbeamProgress = heavyEase01(seg01(t, 2.38, 2.75));
-
-    deckStarterProg = heavyEase01(seg01(t, 2.75, 3.16));
-    deckApproachProg = heavyEase01(seg01(t, 2.95, 3.42));
-    deckCantileverProg = heavyEase01(seg01(t, 3.22, 3.7));
-    deckClosureProg = heavyEase01(seg01(t, 3.58, 4.0));
-
-    cableTierProg = [
-      heavyEase01(seg01(t, 4.0, 4.44)),
-      heavyEase01(seg01(t, 4.2, 4.66)),
-      heavyEase01(seg01(t, 4.42, 4.88)),
-      heavyEase01(seg01(t, 4.62, 5.1)),
-    ];
-
-    if (t >= 6.35) {
-      superstructureOpacity = 1 - easeInOutSine(seg01(t, 6.35, 6.62));
-    }
+  if (t < 0.8) {
+    const breathe = Math.sin((t / 0.8) * Math.PI) * 0.012;
+    pileOffsetY = ex.pileLiftY + breathe * 0.8;
+    capOffsetY = ex.capLiftY + breathe;
+  } else if (t < 1.75) {
+    pileOffsetY = lerp(ex.pileLiftY, 0, easeInOutCubic(seg01(t, 0.8, 1.38)));
+    capOffsetY = lerp(ex.capLiftY, 0, easeInOutCubic(seg01(t, 1.2, 1.72)));
   } else {
-    // Cleanly reset behind zero opacity at t = 6.62s and rise foundation caps/piles smoothly to exact t=0.000
-    superstructureOpacity = 0;
-    const ret = easeInOutCubic(seg01(t, 6.62, 7.0));
-    pileOffsetY = lerp(0, ex.pileLiftY, ret);
-    capOffsetY = lerp(0, ex.capLiftY, ret);
-    abutmentProgress = 0;
-    pylonLowerProgress = 0;
-    pylonUpperProgress = 0;
-    crossbeamProgress = 0;
-    deckStarterProg = 0;
-    deckApproachProg = 0;
-    deckCantileverProg = 0;
-    deckClosureProg = 0;
-    cableTierProg = [0, 0, 0, 0];
+    pileOffsetY = 0;
+    capOffsetY = 0;
   }
 
-  // --- Miniature Vehicle & Conceptual Load Path (Scene 06: 5.10–6.35s) ---
-  const vehU = seg01(t, 5.12, 6.3);
-  const vehicleX = lerp(-1.92, 1.92, easeInOutSine(vehU));
-  const vehicleOpacity =
-    t >= 5.1 && t < 6.55
-      ? easeOutCubic(seg01(t, 5.1, 5.28)) *
-        (1 - easeInOutSine(seg01(t, 6.18, 6.45)))
-      : 0;
+  const abutmentProgress = heavyEase01(seg01(t, 1.32, 1.75));
+  const pylonLowerProgress = heavyEase01(seg01(t, 1.75, 2.2));
+  const pylonUpperProgress = heavyEase01(seg01(t, 2.08, 2.58));
+  const crossbeamProgress = heavyEase01(seg01(t, 2.38, 2.75));
 
-  const loadEnv = 1 - easeInOutSine(seg01(t, 6.22, 6.48));
-  const loadDeck = easeOutCubic(seg01(t, 5.25, 5.55)) * loadEnv;
-  const loadCable = easeOutCubic(seg01(t, 5.45, 5.75)) * loadEnv;
-  const loadPylon = easeOutCubic(seg01(t, 5.62, 5.92)) * loadEnv;
-  const loadFoundation = easeOutCubic(seg01(t, 5.8, 6.1)) * loadEnv;
+  const deckStarterProg = heavyEase01(seg01(t, 2.75, 3.16));
+  const deckApproachProg = heavyEase01(seg01(t, 2.95, 3.42));
+  const deckCantileverProg = heavyEase01(seg01(t, 3.22, 3.7));
+  const deckClosureProg = heavyEase01(seg01(t, 3.58, 4.0));
 
-  // --- Camera Choreography (strictly exact base pose at t=0.000 and t=7.000) ---
+  const cableTierProg: [number, number, number, number] = [
+    heavyEase01(seg01(t, 4.0, 4.44)),
+    heavyEase01(seg01(t, 4.2, 4.66)),
+    heavyEase01(seg01(t, 4.42, 4.88)),
+    heavyEase01(seg01(t, 4.62, 5.1)),
+  ];
+
+  // --- Two Cars Crossing & Looping Continuously Every 2.0s ---
+  let vehicleX: number;
+  let vehicleOpacity: number;
+  let vehicle2X: number;
+  let vehicle2Opacity: number;
+
+  if (isLive) {
+    // Car 1 glides left -> right; Car 2 glides opposite lane right -> left staggered 0.5 cycle
+    vehicleX = lerp(-2.05, 2.05, loopU);
+    vehicleOpacity =
+      Math.min(1, loopU / 0.08) * Math.min(1, (1 - loopU) / 0.08);
+    const u2 = (loopU + 0.5) % 1;
+    vehicle2X = lerp(2.05, -2.05, u2);
+    vehicle2Opacity =
+      Math.min(1, u2 / 0.08) * Math.min(1, (1 - u2) / 0.08);
+  } else {
+    const vehU = seg01(t, 5.12, 6.35);
+    vehicleX = lerp(-1.92, 1.92, vehU);
+    vehicleOpacity = t >= 5.1 ? easeOutCubic(seg01(t, 5.1, 5.28)) : 0;
+    const veh2U = seg01(t, 5.7, 6.35);
+    vehicle2X = lerp(1.92, 0.0, veh2U);
+    vehicle2Opacity = t >= 5.65 ? easeOutCubic(seg01(t, 5.65, 5.85)) : 0;
+  }
+
+  // Subtle traveling load-path wave Deck -> Cables -> Pylon -> Foundation
+  const loadDeck = isLive
+    ? 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(loopU * Math.PI * 2)), 2)
+    : easeOutCubic(seg01(t, 5.25, 5.55));
+  const loadCable = isLive
+    ? 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(loopU * Math.PI * 2 - 1.0)), 2)
+    : easeOutCubic(seg01(t, 5.45, 5.75));
+  const loadPylon = isLive
+    ? 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(loopU * Math.PI * 2 - 2.0)), 2)
+    : easeOutCubic(seg01(t, 5.62, 5.92));
+  const loadFoundation = isLive
+    ? 0.35 + 0.65 * Math.pow(Math.max(0, Math.sin(loopU * Math.PI * 2 - 3.0)), 2)
+    : easeOutCubic(seg01(t, 5.8, 6.1));
+
+  // --- Camera Choreography (steady hero view with slight breeze sway in live loop) ---
   const base = isDesktopAspect ? rig.desktop : rig.mobile;
-  const invRestore = 1 - easeInOutSine(seg01(t, 6.35, 7.0));
-
-  const foundBias =
-    easeInOutSine(seg01(t, 0.4, 1.5)) * (1 - easeInOutSine(seg01(t, 1.85, 2.75)));
-  const pylonBias =
-    easeInOutSine(seg01(t, 1.75, 2.75)) * (1 - easeInOutSine(seg01(t, 3.6, 4.4)));
-  const cableBias =
-    easeInOutSine(seg01(t, 3.9, 4.9)) * (1 - easeInOutSine(seg01(t, 5.4, 6.2)));
+  const foundBias = isLive ? 0 : easeInOutSine(seg01(t, 0.4, 1.5)) * (1 - easeInOutSine(seg01(t, 1.85, 2.75)));
+  const pylonBias = isLive ? 0 : easeInOutSine(seg01(t, 1.75, 2.75)) * (1 - easeInOutSine(seg01(t, 3.6, 4.4)));
+  const cableBias = isLive ? 0 : easeInOutSine(seg01(t, 3.9, 4.9)) * (1 - easeInOutSine(seg01(t, 5.4, 6.2)));
   const scale = isDesktopAspect ? 1 : 1.04;
+  const liveSway = isLive ? Math.sin(loopU * Math.PI * 2) * 0.08 : 0;
 
-  const posX = base.position[0] + (foundBias * -0.45 + pylonBias * 0.28 + cableBias * 0.12) * invRestore * scale;
-  const posY = base.position[1] + (foundBias * -0.4 + pylonBias * 0.16 + cableBias * -0.1) * invRestore;
-  const posZ = base.position[2] + (foundBias * -0.58 + pylonBias * -0.25 + cableBias * 0.18) * invRestore * scale;
+  const posX = base.position[0] + (isLive ? liveSway : (foundBias * -0.45 + pylonBias * 0.28 + cableBias * 0.12) * scale);
+  const posY = base.position[1] + (foundBias * -0.4 + pylonBias * 0.16 + cableBias * -0.1);
+  const posZ = base.position[2] + (foundBias * -0.58 + pylonBias * -0.25 + cableBias * 0.18) * scale;
 
-  const tgtX = base.target[0] + foundBias * -0.12 * invRestore;
-  const tgtY = base.target[1] + (foundBias * -0.26 + pylonBias * 0.12) * invRestore;
+  const tgtX = base.target[0] + foundBias * -0.12;
+  const tgtY = base.target[1] + (foundBias * -0.26 + pylonBias * 0.12);
   const tgtZ = base.target[2];
-  const fov = base.fov + (foundBias * -1.4 + cableBias * 0.8) * invRestore;
+  const fov = base.fov + (foundBias * -1.4 + cableBias * 0.8);
 
   return {
-    timeSec: t,
+    timeSec: isLive ? 6.35 + loopU * 2.0 : t,
     pileOffsetY,
     capOffsetY,
     abutmentProgress,
@@ -201,6 +192,8 @@ export function evaluateCivilTimeline(
     superstructureOpacity,
     vehicleX,
     vehicleOpacity,
+    vehicle2X,
+    vehicle2Opacity,
     loadDeck,
     loadCable,
     loadPylon,

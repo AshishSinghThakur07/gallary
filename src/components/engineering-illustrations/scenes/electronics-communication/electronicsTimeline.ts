@@ -75,10 +75,12 @@ export function evaluateElectronicsTimeline(
   isDesktopAspect = true,
   rig: ResponsiveCameraRigConfig = ELECTRONICS_CAMERA_RIG,
 ): ElectronicsFrameState {
+  const isLive = rawTimeSec >= 6.35;
+  const loopU = isLive ? ((((rawTimeSec - 6.35) % 2.0) + 2.0) % 2.0) / 2.0 : 0;
   const t = Math.max(0, Math.min(ELECTRONICS_DURATION_SEC, rawTimeSec));
   const ex = ELECTRONICS_LAYOUT.exploded;
 
-  // --- Staggered Exploded -> Seated PCB Component Assembly ---
+  // --- Staggered Exploded -> Seated PCB Assembly (stays permanently mounted in live loop) ---
   let mcuOffsetY: number;
   let passivesOffsetY: number;
   let rfModuleOffsetY: number;
@@ -95,58 +97,45 @@ export function evaluateElectronicsTimeline(
     passivesOffsetY = lerp(ex.passivesY, 0, easeInOutCubic(seg01(t, 1.0, 1.46)));
     rfModuleOffsetY = lerp(ex.rfModuleY, 0, easeInOutCubic(seg01(t, 1.22, 1.68)));
     connectorOffsetY = lerp(ex.connectorY, 0, easeInOutCubic(seg01(t, 1.44, 1.92)));
-  } else if (t < 6.46) {
+  } else {
     mcuOffsetY = 0;
     passivesOffsetY = 0;
     rfModuleOffsetY = 0;
     connectorOffsetY = 0;
-  } else {
-    const lift = easeInOutCubic(seg01(t, 6.46, 7.0));
-    mcuOffsetY = lerp(0, ex.mcuY, lift);
-    passivesOffsetY = lerp(0, ex.passivesY, lift);
-    rfModuleOffsetY = lerp(0, ex.rfModuleY, lift);
-    connectorOffsetY = lerp(0, ex.connectorY, lift);
   }
 
-  // --- Electrical Activation & Sequential Trace Pulses ---
-  const fadeOut = 1 - easeInOutCubic(seg01(t, 6.35, 6.56));
-  const txPowerLed = easeOutCubic(seg01(t, 2.02, 2.26)) * fadeOut;
-  const mcuActive = easeOutCubic(seg01(t, 2.22, 2.58)) * fadeOut;
+  // --- Continuous Signal Pulses & RF Transmission every 2.0s ---
+  const txPowerLed = isLive ? 0.85 + 0.15 * Math.sin(loopU * Math.PI * 2) : easeOutCubic(seg01(t, 2.02, 2.26));
+  const mcuActive = isLive ? 0.78 + 0.22 * Math.sin(loopU * Math.PI * 2 + 0.4) : easeOutCubic(seg01(t, 2.22, 2.58));
 
-  const powerTraceProg = seg01(t, 2.85, 3.28);
-  const clockTraceProg = seg01(t, 3.12, 3.48);
-  const rfTraceProg = seg01(t, 3.38, 4.0);
-  const traceFade = easeOutCubic(seg01(t, 2.82, 3.05)) * fadeOut;
+  const powerTraceProg = isLive ? (loopU * 1.4) % 1 : seg01(t, 2.85, 3.28);
+  const clockTraceProg = isLive ? ((loopU + 0.28) * 1.4) % 1 : seg01(t, 3.12, 3.48);
+  const rfTraceProg = isLive ? ((loopU + 0.56) * 1.4) % 1 : seg01(t, 3.38, 4.0);
+  const traceFade = isLive ? 1 : easeOutCubic(seg01(t, 2.82, 3.05));
 
-  // --- Wireless RF Wavefronts (TX Antenna -> RX Antenna) ---
-  const rfWaveEnvelope =
-    easeOutCubic(seg01(t, 3.98, 4.24)) * (1 - easeInOutCubic(seg01(t, 6.3, 6.52)));
-  const rfWavePhase = t >= 4.0 && t < 6.52 ? (t - 4.0) * 0.92 : 0;
-  const txAntActive = easeOutCubic(seg01(t, 3.95, 4.22)) * fadeOut;
-  const rxAntActive = easeOutCubic(seg01(t, 4.72, 5.02)) * fadeOut;
-  const rxDataLed = easeOutCubic(seg01(t, 4.96, 5.32)) * fadeOut;
+  const rfWaveEnvelope = isLive ? 1 : easeOutCubic(seg01(t, 3.98, 4.24));
+  const rfWavePhase = isLive ? loopU * 2.0 : t >= 4.0 ? (t - 4.0) * 0.92 : 0;
+  const txAntActive = isLive ? 0.7 + 0.3 * Math.sin(loopU * Math.PI * 4) : easeOutCubic(seg01(t, 3.95, 4.22));
+  const rxAntActive = isLive ? 0.7 + 0.3 * Math.sin(loopU * Math.PI * 4 - 1.5) : easeOutCubic(seg01(t, 4.72, 5.02));
+  const rxDataLed = isLive ? 0.65 + 0.35 * Math.sin(loopU * Math.PI * 4 - 2.0) : easeOutCubic(seg01(t, 4.96, 5.32));
 
-  // --- Camera Choreography (strictly exact base pose at t=0.000 and t=7.000) ---
+  // --- Camera Choreography (calm wide view showing TX -> RF waves -> RX in live loop) ---
   const base = isDesktopAspect ? rig.desktop : rig.mobile;
-  const invRestore = 1 - easeInOutSine(seg01(t, 6.35, 7.0));
-
-  const txFocus =
-    easeInOutSine(seg01(t, 0.85, 2.2)) * (1 - easeInOutSine(seg01(t, 3.7, 4.35)));
-  const rfWide =
-    easeInOutSine(seg01(t, 3.9, 4.65)) * (1 - easeInOutSine(seg01(t, 5.6, 6.35)));
+  const txFocus = isLive ? 0 : easeInOutSine(seg01(t, 0.85, 2.2)) * (1 - easeInOutSine(seg01(t, 3.7, 4.35)));
+  const rfWide = isLive ? 0.3 : easeInOutSine(seg01(t, 3.9, 4.65)) * (1 - easeInOutSine(seg01(t, 5.6, 6.35)));
   const scale = isDesktopAspect ? 1 : 1.05;
 
-  const posX = base.position[0] + (txFocus * -0.45 + rfWide * 0.25) * invRestore * scale;
-  const posY = base.position[1] + (txFocus * -0.3 + rfWide * -0.1) * invRestore;
-  const posZ = base.position[2] + (txFocus * -0.78 + rfWide * -0.15) * invRestore * scale;
+  const posX = base.position[0] + (txFocus * -0.45 + rfWide * 0.25) * scale;
+  const posY = base.position[1] + (txFocus * -0.3 + rfWide * -0.1);
+  const posZ = base.position[2] + (txFocus * -0.78 + rfWide * -0.15) * scale;
 
-  const tgtX = base.target[0] + (txFocus * -0.5 + rfWide * 0.14) * invRestore;
-  const tgtY = base.target[1] + (txFocus * -0.12 + rfWide * 0.04) * invRestore;
-  const tgtZ = base.target[2] + txFocus * 0.08 * invRestore;
-  const fov = base.fov + (txFocus * -1.4 + rfWide * 0.6) * invRestore;
+  const tgtX = base.target[0] + (txFocus * -0.5 + rfWide * 0.14);
+  const tgtY = base.target[1] + (txFocus * -0.12 + rfWide * 0.04);
+  const tgtZ = base.target[2] + txFocus * 0.08;
+  const fov = base.fov + (txFocus * -1.4 + rfWide * 0.6);
 
   return {
-    timeSec: t,
+    timeSec: isLive ? 6.35 + loopU * 2.0 : t,
     mcuOffsetY,
     passivesOffsetY,
     rfModuleOffsetY,
