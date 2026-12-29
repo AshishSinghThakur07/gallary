@@ -15,8 +15,7 @@ export const CHAPTER = {
   about: '02',
   exhibition: '03',
   projects: '04',
-  innovators: '05',
-  programme: '06',
-  gallery: '07',
-  visit: '08',
+  programme: '05',
+  gallery: '06',
+  visit: '07',
 } as const;
