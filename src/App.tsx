@@ -4,12 +4,6 @@ import { RootLayout } from '@/layouts/RootLayout';
 import { LoadingScreen } from '@/components';
 import { FoundationHomePage } from '@/pages/FoundationHomePage';
 
-const ProjectsPage = lazy(() =>
-  import('@/pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),
-);
-const ProjectDetailPage = lazy(() =>
-  import('@/pages/ProjectDetailPage').then((m) => ({ default: m.ProjectDetailPage })),
-);
 const GalleryPage = lazy(() =>
   import('@/pages/GalleryPage').then((m) => ({ default: m.GalleryPage })),
 );
@@ -34,8 +28,8 @@ export function App() {
           <Route path="/exhibition" element={<Navigate to="/#exhibition" replace />} />
           <Route path="/programme" element={<Navigate to="/#programme" replace />} />
           {/* Functional supporting directory, detail, gallery & visitor routes preserved */}
-          <Route path="/projects" element={<ProjectsPage />} />
-          <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
+          <Route path="/projects" element={<Navigate to="/#exhibition" replace />} />
+          <Route path="/projects/:projectId" element={<Navigate to="/#exhibition" replace />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/visit" element={<VisitPage />} />
           <Route path="/style-guide" element={<StyleGuidePage />} />

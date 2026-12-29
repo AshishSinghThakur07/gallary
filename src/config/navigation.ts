@@ -55,14 +55,6 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
     summary: 'Seven engineering disciplines across computing, robotics, mechanical, electronics, civil, biotech, and energy.',
   },
   {
-    id: 'projects',
-    index: CHAPTER.projects,
-    label: 'Projects',
-    to: '/#projects',
-    chapterLabel: 'Innovation on Display',
-    summary: 'Curated student prototypes, architectural models, and live installations.',
-  },
-  {
     id: 'innovators',
     index: CHAPTER.innovators,
     label: 'Innovators',
@@ -83,8 +75,8 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
     index: CHAPTER.gallery,
     label: 'Gallery',
     to: '/#gallery',
-    chapterLabel: 'Moments, Memories & Invitation',
-    summary: 'Photographic archive plates and the visitor invitation.',
+    chapterLabel: 'Gallery',
+    summary: 'Revealing Soon',
   },
 ];
 
@@ -107,7 +99,6 @@ export const FULLSCREEN_MENU_LINKS: NavDestination[] = [...DESKTOP_NAV_LINKS];
  * and Grand Footer.
  */
 export const UTILITY_NAV_LINKS: ReadonlyArray<{ label: string; to: string }> = [
-  { label: 'All Projects', to: '/projects' },
   { label: 'Full Gallery', to: '/gallery' },
   { label: 'Plan Your Visit', to: '/visit' },
 ];
