@@ -1,149 +1,62 @@
-import { CHAPTER } from '@/config/event';
-import { useState } from 'react';
-import { Container, PageHeading, Section } from '@/components';
+import { useSearchParams } from 'react-router-dom';
+import { Maximize2 } from 'lucide-react';
+import { Container } from '@/components/layout';
 import { GalleryLightbox } from '@/components/gallery';
-import {
-  GALLERY_INTRO,
-  GALLERY_PLATES,
-  type GalleryFilterId,
-} from '@/config/gallery';
-import { cn } from '@/lib/cn';
+import { PhotoPreview } from '@/components/gallery/PhotoPreview';
+import { GALLERY_INTRO, GALLERY_PLATES } from '@/config/gallery';
+import './catalogue.css';
+import './gallery.css';
 
-/**
- * Dedicated Gallery Page (Prompt 15) featuring masonry-inspired varied spans,
- * category filter tabs, and accessible fullscreen lightbox viewer.
- */
+const focus: Record<string, string> = {
+  'plate-01': '49% 48%', 'plate-02': '46% 56%', 'plate-03': '54% 59%',
+  'plate-04': '50% 41%', 'plate-05': '46% 57%', 'plate-06': '50% 63%',
+};
+
 export function GalleryPage() {
-  const [filter, setFilter] = useState<GalleryFilterId>('all');
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [params, setParams] = useSearchParams();
+  const filter = GALLERY_INTRO.filters.find(item => item.id === params.get('filter'))?.id ?? 'all';
+  const photos = GALLERY_PLATES.filter(item => filter === 'all' || item.category === filter);
+  const selected = photos.findIndex(item => item.id === params.get('image'));
 
-  const visiblePlates =
-    filter === 'all'
-      ? GALLERY_PLATES
-      : GALLERY_PLATES.filter((p) => p.category === filter);
+  function change(key: 'filter' | 'image', value?: string) {
+    const next = new URLSearchParams(params);
+    if (key === 'filter') next.delete('image');
+    if (!value || value === 'all') next.delete(key);
+    else next.set(key, value);
+    setParams(next, { replace: true });
+  }
 
   return (
-    <div>
-      <Section surface="ivory" spacing="directory" paperTexture bordered>
-        <Container>
-          <PageHeading
-            variant="directory"
-            chapter={CHAPTER.gallery}
-            eyebrow="Photography Archive"
-            title={
-              <>
-                Moments That{' '}
-                <span className="type-editorial-italic text-red font-normal">
-                  Inspire.
-                </span>
-              </>
-            }
-            subtitle={GALLERY_INTRO.description}
-            meta={
-              <div className="flex flex-wrap items-baseline gap-2">
-                <span className="sr-only">Archive Plates</span>
-                <span className="font-display font-bold type-tabular text-[2rem] leading-none text-navy">
-                  {String(visiblePlates.length).padStart(2, '0')}
-                </span>
-                <span className="type-action text-slate-ink">curated plates</span>
-              </div>
-            }
-          />
-
-          <div
-            role="group"
-            aria-label="Filter gallery plates"
-            className="flex flex-wrap gap-2 pt-5"
-          >
-            {GALLERY_INTRO.filters.map((item) => {
-              const active = filter === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setFilter(item.id);
-                    setLightboxIdx(null);
-                  }}
-                  className={cn(
-                    'min-h-11 px-3.5 py-2 type-action border rounded-none transition-colors cursor-pointer',
-                    active
-                      ? 'bg-orange text-navy border-orange'
-                      : 'bg-transparent text-navy border-navy/25 hover:border-navy',
-                  )}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-        </Container>
-      </Section>
-
-      <Section surface="white" spacing="directory">
-        <Container>
-          <div className="editorial-grid gap-y-10 items-start">
-            {visiblePlates.map((plate, idx) => {
-              const spanClass =
-                plate.aspect === 'wide'
-                  ? 'col-span-4 md:col-span-8 lg:col-span-8'
-                  : plate.aspect === 'portrait'
-                    ? 'col-span-4 md:col-span-4 lg:col-span-4'
-                    : 'col-span-4 md:col-span-4 lg:col-span-6';
-              const aspectClass =
-                plate.aspect === 'portrait'
-                  ? 'aspect-[4/5]'
-                  : plate.aspect === 'wide'
-                    ? 'aspect-[16/9]'
-                    : 'aspect-[16/10]';
-              return (
-                <div key={plate.id} className={spanClass}>
-                  <button
-                    type="button"
-                    onClick={() => setLightboxIdx(idx)}
-                    className="group block w-full text-left p-0 bg-transparent border-0 cursor-pointer"
-                    aria-label={`Open full view: ${plate.title}`}
-                  >
-                    <div
-                      className={cn(
-                        'relative w-full overflow-hidden border border-navy/15 bg-ivory-subtle',
-                        aspectClass,
-                      )}
-                    >
-                      <img
-                        src={plate.src}
-                        alt={plate.alt}
-                        width={plate.width}
-                        height={plate.height}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover object-center transition-transform duration-500 ease-[var(--ease-editorial)] group-hover:scale-[1.03]"
-                      />
-                    </div>
-                    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 pt-3 mt-3 border-t border-ivory-rule">
-                      <div className="flex items-baseline gap-3">
-                        <span className="type-label type-tabular text-red">{plate.index}</span>
-                        <span className="font-display font-semibold text-navy text-[1.0625rem]">
-                          {plate.title}
-                        </span>
-                      </div>
-                      <span className="type-label text-slate-ink">{plate.categoryLabel}</span>
-                    </div>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </Container>
-      </Section>
-
-      <GalleryLightbox
-        plates={visiblePlates}
-        activeIndex={lightboxIdx}
-        onClose={() => setLightboxIdx(null)}
-        onNavigate={(next) => setLightboxIdx(next)}
-      />
-    </div>
+    <Container className="py-8 md:py-12">
+      <div className="catalogue">
+        <span className="type-label text-red">{GALLERY_INTRO.chapterIndex} / {GALLERY_INTRO.chapterLabel}</span>
+        <h1 className="catalogue-title my-4">Photo <em className="type-editorial-italic text-red font-normal">gallery.</em></h1>
+        <div role="group" aria-label="Filter photos" className="flex flex-wrap items-center gap-2 pb-6">
+          {GALLERY_INTRO.filters.map(item => (
+            <button type="button" key={item.id} aria-pressed={filter === item.id}
+              onClick={() => change('filter', item.id)}>{item.label}</button>
+          ))}
+          <span role="status" className="text-sm ml-auto">{photos.length} photos</span>
+        </div>
+      </div>
+      <div className="gallery-wall" data-filter={filter}>
+        {photos.map((photo, i) => (
+          <button key={photo.id} type="button" className="gallery-plate group" data-shape={photo.aspect}
+            onClick={() => change('image', photo.id)} aria-label={'Open image ' + (i + 1) + ' · ' + photo.title}>
+            <span className="gallery-crop">
+              <PhotoPreview src={photo.src} alt={photo.alt} width={photo.width} height={photo.height}
+                loading={i < 2 ? 'eager' : 'lazy'} style={{ objectPosition: focus[photo.id] }}
+                sizes="(max-width: 639px) 94vw, (max-width: 1023px) 48vw, 42vw"
+                className="size-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-105" />
+              <Maximize2 className="absolute bottom-3 right-3 bg-navy text-ivory p-2" size={34} aria-hidden />
+            </span>
+            <span className="flex items-baseline gap-3 pt-3"><span className="type-label text-red">{photo.index}</span>
+              <span className="font-display text-lg font-semibold">{photo.title}</span></span>
+          </button>
+        ))}
+      </div>
+      <GalleryLightbox plates={photos} activeIndex={selected < 0 ? null : selected}
+        onClose={() => change('image')} onNavigate={i => change('image', photos[i].id)} />
+    </Container>
   );
 }

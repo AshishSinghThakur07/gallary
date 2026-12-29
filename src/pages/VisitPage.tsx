@@ -1,171 +1,79 @@
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Plus } from 'lucide-react';
+import { Container } from '@/components/layout';
 import { CHAPTER, EVENT } from '@/config/event';
-import { useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
-import {
-  Container,
-  EditorialLabel,
-  OrangeAsterisk,
-  PageHeading,
-  PrimaryButton,
-  SecondaryButton,
-  Section,
-} from '@/components';
-import { VISIT_INFO } from '@/config/visit';
-import { cn } from '@/lib/cn';
+import { PROGRAMME_SUBMISSION_ACTIONS } from '@/config/programme';
+import { ACCESS, EXHIBITOR_FAQS, VISITOR_FAQS } from '@/config/visit';
+import './catalogue.css';
 
-/**
- * Visitor Experience & Event Information page for RRGI Exhibition 2026.
- */
+const audiences = [
+  { title: 'Visitors', items: VISITOR_FAQS, day: 2, programme: 'Campus exhibition' },
+  { title: 'Exhibitors', items: EXHIBITOR_FAQS, day: 1, programme: 'Idea and PPT submission' },
+];
+
 export function VisitPage() {
-  const [openFaqId, setOpenFaqId] = useState<string | null>(VISIT_INFO.faqs[0]?.id ?? null);
+  const submission = PROGRAMME_SUBMISSION_ACTIONS.find(action => action.id === 'submit-idea')?.href;
+  const travel = [
+    ['Directions', ACCESS.directions], ['Campus gate', ACCESS.gate],
+    ['Hours (IST)', ACCESS.hoursIST], ['Accessible route', ACCESS.accessibleRoute],
+    ['Help desk', ACCESS.helpDesk], ['Contact', EVENT.contact],
+  ].filter(([, value]) => value);
 
   return (
-    <div>
-      {/* HEADER */}
-      <Section surface="ivory" spacing="directory" paperTexture bordered>
-        <Container>
-          <PageHeading
-            variant="directory"
-            chapter={CHAPTER.visit}
-            eyebrow="Visitor Information"
-            title={
-              <>
-                {VISIT_INFO.heading.line1}{' '}
-                <span className="type-editorial-italic text-red font-normal">
-                  {VISIT_INFO.heading.line2Emphasis}
-                </span>
-              </>
-            }
-            subtitle={VISIT_INFO.subtitle}
-            meta={
-              <div className="flex flex-col gap-2">
-                <span className="type-label text-navy">Event Date</span>
-                <span className="font-display font-bold text-[1.75rem] leading-tight text-navy">
-                  {VISIT_INFO.primaryDateDisplay}
-                </span>
-                <span className="text-[0.8125rem] text-slate-ink">
-                  {VISIT_INFO.primaryDateNote}
-                </span>
-              </div>
-            }
-            actions={
-              <>
-                <PrimaryButton to="/programme">View programme</PrimaryButton>
-                <SecondaryButton to="/exhibition" surface="ivory">
-                  Explore halls
-                </SecondaryButton>
-              </>
-            }
-          />
-        </Container>
-      </Section>
-
-      {/* EVENT LOGISTICS SPLIT */}
-      <Section surface="white" spacing="directory" bordered>
-        <Container>
-          <div className="editorial-grid items-start gap-y-12">
-            {/* LEFT — Large Date & Details */}
-            <div className="col-span-4 md:col-span-8 lg:col-span-7 flex flex-col gap-8">
-              <EditorialLabel variant="asterisk">Event Details &amp; Venue</EditorialLabel>
-              <dl className="m-0 border-t border-navy/25 divide-y divide-ivory-rule border-b">
-                {VISIT_INFO.details.map((item) => (
-                  <div
-                    key={item.label}
-                    className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 items-baseline"
-                  >
-                    <dt className="sm:col-span-4 type-label text-slate-ink">{item.label}</dt>
-                    <dd className="sm:col-span-8 m-0 flex flex-col gap-1">
-                      <span className="font-display font-semibold text-navy text-[1.25rem] leading-tight">
-                        {item.value}
-                      </span>
-                      <span className="text-[0.875rem] text-slate-ink">{item.note}</span>
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-
-            {/* RIGHT — Event Highlights & Date Reveal Panel */}
-            <aside className="col-span-4 md:col-span-8 lg:col-span-5 lg:pl-8">
-              <div
-                data-surface="navy"
-                className="p-7 md:p-9 bg-navy text-ivory border border-navy flex flex-col gap-5"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="type-label text-orange">Save the Date</span>
-                  <OrangeAsterisk size={13} strokeWidth={2.5} />
-                </div>
-                <h2 className="m-0 font-display font-semibold text-ivory text-[1.75rem] leading-tight tracking-[-0.02em]">
-                  {EVENT.date}
-                </h2>
-                <p className="text-[0.9375rem] text-ivory/80 leading-relaxed">
-                  {VISIT_INFO.registrationNotice}
-                </p>
-                <div className="pt-3 border-t border-ivory/20 flex flex-col gap-1">
-                  <span className="type-label text-ivory/65">Location</span>
-                  <span className="text-[0.875rem] text-ivory/85">
-                    {EVENT.venue} · North Gallery Wing
-                  </span>
-                </div>
-              </div>
-            </aside>
-          </div>
-        </Container>
-      </Section>
-
-      {/* ACCESSIBLE FAQ ACCORDION */}
-      <Section surface="ivory" spacing="directory" paperTexture>
-        <Container>
-          <div className="editorial-grid items-start gap-y-10">
-            <div className="col-span-4 md:col-span-8 lg:col-span-4 flex flex-col gap-4">
-              <EditorialLabel variant="dot">Frequently Asked</EditorialLabel>
-              <h2 className="m-0 font-display font-semibold text-navy tracking-[-0.03em] leading-[1.02] text-[clamp(2rem,1.25rem+2.5vw,3.5rem)]">
-                Visitor{' '}
-                <span className="type-editorial-italic font-normal text-red">FAQ</span>
-              </h2>
-            </div>
-
-            <div className="col-span-4 md:col-span-8 lg:col-span-8 border-t border-navy/25 divide-y divide-navy/15 border-b">
-              {VISIT_INFO.faqs.map((faq) => {
-                const isOpen = openFaqId === faq.id;
-                const panelId = `faq-panel-${faq.id}`;
-                return (
-                  <div key={faq.id} className="py-5 md:py-6">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                      className="w-full flex items-center justify-between gap-6 text-left cursor-pointer bg-transparent border-0 p-0 text-navy"
-                    >
-                      <span className="font-display font-semibold text-[1.125rem] md:text-[1.375rem] leading-snug tracking-[-0.015em]">
-                        {faq.question}
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          'inline-flex items-center justify-center h-9 w-9 shrink-0 border transition-colors',
-                          isOpen ? 'bg-orange border-navy text-navy' : 'border-navy/25 text-navy',
-                        )}
-                      >
-                        {isOpen ? <Minus size={16} /> : <Plus size={16} />}
-                      </span>
-                    </button>
-                    {isOpen && (
-                      <p
-                        id={panelId}
-                        className="mt-4 text-[0.9375rem] md:text-[1rem] text-slate-ink leading-[1.7] max-w-2xl"
-                      >
-                        {faq.answer}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </Container>
-      </Section>
-    </div>
+    <Container className="py-8 md:py-12">
+      <span className="type-label text-red">{CHAPTER.visit} / Day 2 · On campus</span>
+      <h1 className="catalogue-title mt-3 mb-6">Plan your <em className="type-editorial-italic text-red font-normal">visit.</em></h1>
+      <section aria-label="Visit essentials" className="p-5 md:p-8 bg-navy text-ivory border-l-4 border-orange">
+        <dl className="grid md:grid-cols-3 gap-4 md:gap-7">
+          {[
+            ['Exhibition date', EVENT.date],
+            ['Venue', EVENT.venue],
+            ['Entry', ACCESS.entryPolicy ?? 'Policy awaiting confirmation'],
+          ].map(([label, value]) => (
+            <div key={label}><dt className="type-label text-orange">{label}</dt>
+              <dd className="m-0 mt-1 text-xl font-semibold font-display">{value}</dd></div>
+          ))}
+        </dl>
+        <div className="mt-6 flex flex-wrap gap-3 items-center">
+          <Link className="inline-flex min-h-12 px-4 gap-2 items-center bg-orange text-navy no-underline font-semibold"
+            to="/?day=2#programme">Day 2 programme <ArrowUpRight size={17}/></Link>
+          <Link className="inline-flex min-h-11 items-center px-2 text-ivory underline" to="/#exhibition">Explore the hall</Link>
+        </div>
+      </section>
+      <section className="border-b border-navy/25 py-7">
+        <h2 className="type-subsection mb-3">Getting there</h2>
+        <dl className="grid sm:grid-cols-2 gap-3">
+          {travel.map(([label, value]) => (
+            <div key={label}><dt className="font-semibold">{label}</dt><dd className="m-0">{value}</dd></div>
+          ))}
+        </dl>
+        {(!ACCESS.gate || !ACCESS.hoursIST || !ACCESS.accessibleRoute) &&
+          <p className="text-slate-ink mt-2">Check the gate, opening hours and accessible route here before travelling. Some details are still pending.</p>}
+        <div className="flex flex-wrap gap-x-6">
+          {ACCESS.mapUrl && <a className="py-3" href={ACCESS.mapUrl}>Open campus map ↗</a>}
+          {ACCESS.accessibilityEmail && <a className="py-3" href={'mailto:' + ACCESS.accessibilityEmail}>Email accessibility support</a>}
+          {ACCESS.contactEmail && <a className="py-3" href={'mailto:' + ACCESS.contactEmail}>Email the help desk</a>}
+        </div>
+      </section>
+      <div className="grid gap-8 lg:grid-cols-2 py-8">
+        {audiences.map(group => (
+          <section key={group.title}>
+            <h2 className="type-subsection mb-4">{group.title}</h2>
+            {group.items.map(faq => (
+              <details key={faq.id} className="group border-t border-navy/20">
+                <summary className="flex items-center justify-between gap-3 list-none min-h-14 py-3 cursor-pointer font-semibold">
+                  {faq.question}<Plus className="shrink-0 group-open:rotate-45" size={18} aria-hidden />
+                </summary>
+                <p className="text-slate-ink pb-4">{faq.answer}</p>
+              </details>
+            ))}
+            <Link to={'/?day=' + group.day + '#programme'} className="inline-flex items-center min-h-12 underline font-semibold">
+              Day {group.day} · {group.programme} ↗
+            </Link>
+            {group.day === 1 && submission && <a href={submission} className="block py-3 underline">Submit your idea</a>}
+          </section>
+        ))}
+      </div>
+    </Container>
   );
 }

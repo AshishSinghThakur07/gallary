@@ -1,7 +1,4 @@
-import { EVENT } from '@/config/event';
-/**
- * Centralized Visitor Experience & FAQ configuration for RRGI Exhibition 2026.
- */
+import { EVENT } from './event';
 
 export interface VisitorDetail {
   label: string;
@@ -15,63 +12,50 @@ export interface VisitorFaqItem {
   answer: string;
 }
 
+// Add only confirmed, public information from the organisers.
+interface CampusAccess {
+  directions?: string;
+  gate?: string;
+  mapUrl?: string;
+  hoursIST?: string;
+  entryPolicy?: string;
+  accessibleRoute?: string;
+  accessibilityEmail?: string;
+  helpDesk?: string;
+  contactEmail?: string;
+}
+
+export const ACCESS: CampusAccess = {};
+
+export const VISITOR_FAQS: VisitorFaqItem[] = [
+  { id: 'day', question: 'Which day should I visit?',
+    answer: 'Day 2 is the on-campus exhibition with the opening ceremony, student exhibits, live demonstrations and closing ceremony.' },
+  { id: 'entry', question: 'Do I need a pass?',
+    answer: ACCESS.entryPolicy ?? 'Entry requirements are awaiting confirmation. The invitation on the homepage is decorative and does not serve as an entry pass.' },
+  { id: 'access', question: 'How can I plan an accessible visit?',
+    answer: ACCESS.accessibleRoute ?? 'The campus team has yet to confirm the accessible route. Check this page for access instructions before travelling.' },
+];
+
+export const EXHIBITOR_FAQS: VisitorFaqItem[] = [
+  { id: 'slides', question: 'What should I prepare for Day 1?',
+    answer: 'Explain the problem, the idea, how it works and one practical application. Prepare a presentation for online submission.' },
+  { id: 'submission', question: 'Where and when do I submit?',
+    answer: EVENT.submissionDeadlineIST ? 'Submit by ' + EVENT.submissionDeadlineIST + ' IST.' :
+      'The deadline is pending. The Day 1 programme will list the official submission link and file requirements when available.' },
+  { id: 'display', question: 'When do teams demonstrate their projects?',
+    answer: 'Teams present their work on campus on Day 2. Use the programme to see the order of sessions.' },
+];
+
+// Preserve the public configuration shape for other catalogue consumers.
 export const VISIT_INFO = {
-  heading: {
-    line1: 'Plan Your',
-    line2Emphasis: 'Visit.',
-  },
-  subtitle:
-    'Everything you need to experience RRGI Exhibition 2026 — venue access, showcase highlights, and answers to common visitor questions.',
+  heading: { line1: 'Plan Your', line2Emphasis: 'Visit.' },
+  subtitle: 'Plan your visit to the campus exhibition.',
   primaryDateDisplay: EVENT.date,
   primaryDateNote: 'Day 1 online · Day 2 on campus',
   details: [
-    {
-      label: 'Venue',
-      value: EVENT.venue,
-      note: 'Spanning seven engineering disciplines plus the North Gallery Wing.',
-    },
-    {
-      label: 'Showcase Hours',
-      value: 'Day 2 · On campus',
-      note: 'Exact opening and live demo slot timings will be shared ahead of launch.',
-    },
-    {
-      label: 'Admission',
-      value: EVENT.admission,
-      note: 'Families, alumni, educators, and curious guests are warmly invited.',
-    },
-    {
-      label: 'Accessibility',
-      value: 'Step-Free Pathways',
-      note: 'Spacious aisles and welcome desk guidance throughout the venue.',
-    },
+    { label: 'Venue', value: EVENT.venue, note: ACCESS.directions ?? '' },
+    { label: 'Admission', value: EVENT.admission, note: ACCESS.entryPolicy ?? 'Entry policy pending' },
   ] satisfies VisitorDetail[],
-  registrationNotice:
-    'RRGI Exhibition 2026 welcomes campus visitors on Day 2. Check here for guest pass updates.',
-  faqs: [
-    {
-      id: 'faq-who',
-      question: 'Who can attend RRGI Exhibition 2026?',
-      answer:
-        'Parents, families, alumni, educators, visiting schools, and friends of the community are warmly invited to explore all seven engineering disciplines and talk directly with student creators.',
-    },
-    {
-      id: 'faq-timing',
-      question: 'When will the exact dates and demo timings be released?',
-      answer:
-        'The official exhibition date and hour-by-hour live demo schedule will be announced right here ahead of the event. Explore the two-day programme to see what to expect.',
-    },
-    {
-      id: 'faq-explore',
-      question: 'Can I preview exhibition zones and featured projects before visiting?',
-      answer:
-        'Yes. Browse the Exhibition and Projects pages to discover each engineering discipline, preview standout prototypes, and plan your route through the atrium.',
-    },
-    {
-      id: 'faq-interactive',
-      question: 'Are the exhibits hands-on and family friendly?',
-      answer:
-        'Absolutely. Many stalls feature live robotics runs, working solar rigs, interactive geometry puzzles, and studio installations built to engage visitors of all ages.',
-    },
-  ] satisfies VisitorFaqItem[],
-} as const;
+  registrationNotice: ACCESS.entryPolicy ?? 'Entry policy pending',
+  faqs: VISITOR_FAQS,
+};

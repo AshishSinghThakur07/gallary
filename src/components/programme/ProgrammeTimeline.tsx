@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
 import { Container } from '@/components/layout';
@@ -54,10 +55,18 @@ function PrintedProgramme() {
   );
 }
 
-export function ProgrammeTimeline({ compact = false }: ProgrammeTimelineProps) {
+export function ProgrammeTimeline(props: ProgrammeTimelineProps) {
+  const [params] = useSearchParams();
+  const day = params.get('day');
+  return <ProgrammeBook key={day} {...props} initialDay={day === '2' ? 1 : 0} linked={day === '1' || day === '2'} />;
+}
+
+function ProgrammeBook({ compact = false, initialDay, linked }: ProgrammeTimelineProps & {
+  initialDay: number; linked: boolean;
+}) {
   const book = useDesktopLayout();
   const reduced = useReducedMotion();
-  const [day, setDay] = useState(0);
+  const [day, setDay] = useState(initialDay);
   const [stage, setStage] = useState<string | null>(null);
   const tabs = useRef<HTMLDivElement>(null);
 
@@ -99,7 +108,7 @@ export function ProgrammeTimeline({ compact = false }: ProgrammeTimelineProps) {
           {days.map((item, i) => (
             <div key={item.id} id={'panel-' + item.id} hidden={!book && i !== day}
               role={book ? undefined : 'tabpanel'} aria-labelledby={book ? undefined : 'tab-' + item.id}
-              className="min-w-0">
+              className={book && linked && day === i ? 'min-w-0 border-t-4 border-orange' : 'min-w-0'}>
               <ProgrammeDaySection config={item} reducedMotion={reduced}
                 activeStageId={stage} onActivateStage={setStage} />
             </div>

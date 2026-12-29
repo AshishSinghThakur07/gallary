@@ -1,0 +1,27 @@
+.catalogue-title {
+  font: 700 clamp(2.1rem, 6vw, 5.75rem)/1.05 var(--font-display);
+  letter-spacing: -.045em;
+}
+.catalogue button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  border: 1px solid #101b3540;
+  font-size: .875rem;
+  font-weight: 600;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+}
+.catalogue button:is(:hover,:focus-visible) { border-color: var(--palette-navy); }
+.catalogue button[aria-pressed="true"] { color: white; background: var(--palette-navy); }
+.catalogue select { min-width: 0; width: 100%; min-height: 48px; padding-inline: .625rem; }
+.catalogue input[type="search"] { padding-inline: 46px; }
+.catalogue input[type="search"] + button { border: none; }
+.catalogue ul { list-style: none; padding: 0; margin: 0; }
+@media (max-width: 370px) {
+  .catalogue-title { font-size: 1.9rem; }
+  .catalogue select { font-size: .875rem; }
+}

@@ -24,6 +24,7 @@ function cataloguePreviews(): Plugin {
             .replaceAll('&', '&amp;').replaceAll('"', '&quot;')
             .replaceAll('<', '&lt;').replaceAll('>', '&gt;');
           const source = template
+            .replace('</head>', route === '/style-guide' ? '<meta name="robots" content="noindex, nofollow" /></head>' : '</head>')
             .replace(/<title>.*?<\/title>/, () => '<title>' + escaped('title') + '</title>')
             .replace(/(data-share="(title|description|image)" content=")[^"]*"/g,
               (_, prefix, key: keyof typeof fields) => prefix + escaped(key) + '"');

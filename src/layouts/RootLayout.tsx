@@ -1,3 +1,4 @@
+import { PageLoadBoundary } from '@/components/utility/PageLoadBoundary';
 import { usePageMetadata } from '@/hooks/usePageMetadata';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
@@ -44,7 +45,7 @@ export function RootLayout() {
         <GlobalHeader />
 
         <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-          <Outlet />
+          <PageLoadBoundary key={pathname}><Outlet /></PageLoadBoundary>
         </main>
 
         {/* GR-03 Compact Institutional Footer */}

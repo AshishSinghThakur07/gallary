@@ -4,6 +4,7 @@ import { ArrowUp, ArrowUpRight, CalendarPlus, Maximize2 } from 'lucide-react';
 import { Container, OrangeAsterisk, PaperEdge, PaperTexture } from '@/components';
 import { CHAPTER, EVENT } from '@/config/event';
 import { GALLERY_PLATES } from '@/config/gallery';
+import { PhotoPreview } from './PhotoPreview';
 import { GalleryLightbox } from './GalleryLightbox';
 
 const sequence = ['plate-05', 'plate-01', 'plate-02', 'plate-04'];
@@ -41,7 +42,8 @@ export function GalleryPreviewSection() {
                 ? 'flex flex-col gap-3 md:row-span-3'
                 : 'grid grid-cols-[36%_1fr] items-center gap-4 border-t border-ivory/25 pt-4')}>
               <span className={'relative block overflow-hidden w-full ' + (index === 0 ? 'aspect-[16/10] md:flex-1' : 'aspect-[4/3]')}>
-                <img className="absolute inset-0 size-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-105"
+                <PhotoPreview sizes={index === 0 ? '(min-width: 768px) 58vw, 95vw' : '(min-width: 768px) 14vw, 34vw'}
+                  className="absolute inset-0 size-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-105"
                   src={plate.src} width={plate.width} height={plate.height} alt={plate.alt} loading="lazy" />
                 {!index && <Maximize2 aria-hidden className="absolute bottom-3 right-3 bg-navy text-ivory p-3 size-11" />}
               </span>

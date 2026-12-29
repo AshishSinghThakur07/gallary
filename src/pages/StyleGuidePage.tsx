@@ -1,3 +1,4 @@
+import { GuideChecks } from '@/components/utility/GuideChecks';
 import { lazy, Suspense, useState } from 'react';
 
 const DevEnvironmentPreview = import.meta.env.DEV
@@ -58,6 +59,7 @@ import { useRouteTransition } from '@/hooks/useRouteTransition';
 import { cn } from '@/lib/cn';
 
 const GUIDE_JUMP_LINKS = [
+  { href: '#review-cases', label: 'Review cases' },
   { href: '#colors', label: '01 Colour' },
   { href: '#typography', label: '02 Typography' },
   { href: '#grid', label: '03 Grid' },
@@ -174,6 +176,8 @@ export function StyleGuidePage() {
       {/* =================================================================
           01. COLOUR SYSTEM & ACCESSIBLE COMBINATIONS
           ================================================================= */}
+      <GuideChecks />
+
       <Section id="colors" surface="white" spacing="default" bordered>
         <Container>
           <SectionHeading

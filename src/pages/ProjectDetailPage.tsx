@@ -1,211 +1,92 @@
-import { EVENT } from '@/config/event';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
-import {
-  AnimatedArrowLink,
-  Container,
-  EditorialGrid,
-  EditorialLabel,
-  EmptyState,
-  GridItem,
-  ImageCaption,
-  ImageFrame,
-  OrangeAsterisk,
-  PrimaryButton,
-  Section,
-} from '@/components';
+import { Container } from '@/components/layout';
 import { ALL_PROJECTS } from '@/config/projects';
+import { directoryQuery, previousQuery } from '@/lib/directory';
+import './catalogue.css';
 
-/**
- * Individual Project Details Exhibit Page (Prompt 14).
- * Framed like a curated museum exhibit with breadcrumb, oversized title,
- * chapter storytelling, honest team/stall status, and next/previous navigation.
- */
+const pairs = [
+  ['autonomous-rover-platform', 'hydroponic-water-loop'],
+  ['solar-prototype-study', 'spatial-proportion-pavilion'],
+  ['geometric-print-series', 'heritage-craft-archive'],
+];
+
 export function ProjectDetailPage() {
-  const { projectId } = useParams<{ projectId: string }>();
-  const [imgError, setImgError] = useState(false);
+  const { projectId } = useParams();
+  const [params] = useSearchParams();
+  const [failed, setFailed] = useState('');
+  const index = ALL_PROJECTS.findIndex(item => item.id === projectId);
+  const project = ALL_PROJECTS[index];
+  const query = directoryQuery(params);
 
-  const index = ALL_PROJECTS.findIndex((p) => p.id === projectId);
-  const project = index >= 0 ? ALL_PROJECTS[index] : undefined;
+  if (!project) return (
+    <Container className="py-16">
+      <p className="type-label text-red">Exhibition directory</p>
+      <h1 className="catalogue-title my-5">Project unavailable</h1>
+      <p>This project may have moved or its link may be incomplete.</p>
+      <Link className="inline-flex items-center gap-2 min-h-12 mt-4" to={'/projects' + (query || previousQuery())}>
+        <ArrowLeft size={16}/> Back to results
+      </Link>
+    </Container>
+  );
 
-  if (!project) {
-    return (
-      <Section surface="ivory" spacing="spacious" paperTexture>
-        <Container>
-          <EmptyState
-            label="Exhibit Not Found"
-            title="This project record is unavailable."
-            description="Return to the exhibition catalogue to browse available student projects."
-            action={<PrimaryButton to="/projects">Return to Projects</PrimaryButton>}
-          />
-        </Container>
-      </Section>
-    );
-  }
-
-  const prev = ALL_PROJECTS[(index - 1 + ALL_PROJECTS.length) % ALL_PROJECTS.length];
-  const next = ALL_PROJECTS[(index + 1) % ALL_PROJECTS.length];
+  const total = ALL_PROJECTS.length;
+  const previous = ALL_PROJECTS[(index + total - 1) % total];
+  const next = ALL_PROJECTS[(index + 1) % total];
+  const pair = pairs.find(ids => ids.includes(project.id));
+  const related = ALL_PROJECTS.find(item => item.id !== project.id && pair?.includes(item.id));
+  const photo = project.media;
 
   return (
-    <div>
-      {/* PROJECT HERO */}
-      <Section surface="ivory" spacing="compact" paperTexture bordered>
-        <Container>
-          {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="pb-8 flex flex-wrap items-center gap-2 type-label text-slate-ink">
-            <Link to="/" className="hover:text-navy no-underline">Home</Link>
-            <span aria-hidden="true">/</span>
-            <Link to="/projects" className="hover:text-navy no-underline">Projects</Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-navy">{project.title}</span>
-          </nav>
-
-          <div className="editorial-grid items-end gap-y-8 pb-10 border-b border-navy/20">
-            <div className="col-span-4 md:col-span-8 lg:col-span-9 flex flex-col gap-5 min-w-0">
-              <EditorialLabel variant="asterisk">
-                {project.index} / {project.category}
-              </EditorialLabel>
-              <h1 className="m-0 font-display font-bold text-navy leading-[0.96] tracking-[-0.036em] text-[clamp(2.5rem,1.2rem+4.8vw,6.25rem)]">
-                {project.title}
-              </h1>
-              {project.previewNote && (
-                <p className="m-0 type-editorial-italic text-red text-[clamp(1.25rem,1rem+1vw,2rem)]">
-                  {project.previewNote}
-                </p>
-              )}
-            </div>
-            <div className="col-span-4 md:col-span-8 lg:col-span-3 lg:text-right">
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-2 type-label text-navy hover:text-red border-b border-navy/30 hover:border-red py-1 no-underline"
-              >
-                <ArrowLeft size={14} aria-hidden="true" />
-                <span>All Projects</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="pt-8 editorial-grid gap-y-8 items-start">
-            <div className="col-span-4 md:col-span-8 lg:col-span-8">
-              <p className="type-lead text-slate-ink max-w-2xl leading-[1.6]">
-                {project.description}
-              </p>
-            </div>
-            <dl className="col-span-4 md:col-span-8 lg:col-span-4 m-0 border-t border-ivory-rule divide-y divide-ivory-rule">
-              <div className="py-3 flex justify-between gap-4">
-                <dt className="type-label text-slate-ink">Subject</dt>
-                <dd className="m-0 text-[0.9375rem] font-medium text-navy">{project.category}</dd>
-              </div>
-              <div className="py-3 flex justify-between gap-4">
-                <dt className="type-label text-slate-ink">Team</dt>
-                <dd className="m-0 text-[0.9375rem] text-navy">
-                  {project.team ?? 'RRGI Student Collective'}
-                </dd>
-              </div>
-              <div className="py-3 flex justify-between gap-4">
-                <dt className="type-label text-slate-ink">Location</dt>
-                <dd className="m-0 text-[0.9375rem] text-navy">
-                  {project.stall ?? EVENT.venue}
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </Container>
-      </Section>
-
-      {/* FULL-WIDTH EXHIBIT PLATE */}
-      <Section surface="white" spacing="compact" bordered>
-        <Container>
-          <figure className="m-0 flex flex-col gap-3">
-            <div className="relative w-full aspect-[16/9] overflow-hidden border border-navy/15 bg-ivory-subtle">
-              {!imgError ? (
-                <img
-                  src={project.media.src}
-                  alt={project.media.alt}
-                  width={project.media.width}
-                  height={project.media.height}
-                  loading="eager"
-                  decoding="async"
-                  onError={() => setImgError(true)}
-                  className="h-full w-full object-cover object-center"
-                />
-              ) : (
-                <ImageFrame
-                  aspect="16/9"
-                  placeholderLabel={project.media.caption}
-                  className="border-0 h-full"
-                />
-              )}
-            </div>
-            <ImageCaption figure={`EX. ${project.index}`} credit={project.media.credit}>
-              {project.media.caption}
-            </ImageCaption>
+    <Container className="pb-12 pt-3 md:pt-6">
+      <Link className="inline-flex items-center gap-2 min-h-11 font-semibold mb-3" to={'/projects' + query}>
+        <ArrowLeft size={16} aria-hidden/> Back to results
+      </Link>
+      <article>
+        <div className="grid gap-5 lg:grid-cols-2 lg:gap-x-12 items-center">
+          <header>
+            <span className="type-label text-red">Exhibit {project.index}</span>
+            <h1 className="catalogue-title my-3">{project.title}</h1>
+            <p className="type-body max-w-xl text-slate-ink">{project.description}</p>
+          </header>
+          <figure className="lg:row-span-2 m-0">
+            {failed !== photo.src
+              ? <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height}
+                  className="w-full max-h-[50svh] lg:max-h-[65svh] object-contain bg-ivory-subtle"
+                  onError={() => setFailed(photo.src)} />
+              : <p className="p-6 bg-white">Photograph unavailable</p>}
+            <figcaption className="text-sm text-slate-ink mt-2">{photo.caption}</figcaption>
           </figure>
-        </Container>
-      </Section>
-
-      {/* CHAPTER STORYTELLING */}
-      {project.chapters && project.chapters.length > 0 && (
-        <Section surface="ivory" spacing="default" paperTexture bordered>
-          <Container>
-            <div className="flex flex-col divide-y divide-navy/15 border-t border-b border-navy/20">
-              {project.chapters.map((chapter) => (
-                <div
-                  key={chapter.index}
-                  className="py-8 md:py-12 editorial-grid items-baseline gap-y-4"
-                >
-                  <div className="col-span-4 md:col-span-3 lg:col-span-4 flex items-baseline gap-3">
-                    <span className="type-label type-tabular text-red">{chapter.index}</span>
-                    <h2 className="m-0 font-display font-semibold text-navy text-[1.5rem] md:text-[2rem] tracking-[-0.02em]">
-                      {chapter.title}
-                    </h2>
-                  </div>
-                  <div className="col-span-4 md:col-span-5 lg:col-span-8">
-                    <p className="type-body text-slate-ink leading-[1.75] max-w-2xl">
-                      {chapter.body}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-8 flex items-start justify-between gap-6 flex-wrap">
-              <div className="flex items-start gap-2.5 max-w-xl">
-                <OrangeAsterisk size={11} strokeWidth={2.6} className="mt-1 shrink-0" />
-                <p className="type-label text-slate-ink leading-relaxed">
-                  Meet the student teams at the {EVENT.venue} during {EVENT.name}.
-                </p>
-              </div>
-              <Link
-                to={`/projects?category=${project.categoryId}`}
-                className="inline-flex items-center gap-2 font-sans font-semibold text-[0.9375rem] text-navy border-b-2 border-orange hover:text-red hover:border-red py-1 no-underline"
-              >
-                <span>More in {project.category}</span>
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          </Container>
-        </Section>
-      )}
-
-      {/* PREV / NEXT EXHIBIT NAVIGATION */}
-      <Section surface="white" spacing="compact">
-        <Container>
-          <EditorialGrid rowGap="var(--space-4)">
-            <GridItem span={4} mdSpan={4} lgSpan={6}>
-              <AnimatedArrowLink to={prev.to} sublabel={`Previous — ${prev.index}`}>
-                {prev.title}
-              </AnimatedArrowLink>
-            </GridItem>
-            <GridItem span={4} mdSpan={4} lgSpan={6}>
-              <AnimatedArrowLink to={next.to} sublabel={`Next — ${next.index}`}>
-                {next.title}
-              </AnimatedArrowLink>
-            </GridItem>
-          </EditorialGrid>
-        </Container>
-      </Section>
-    </div>
+          <dl className="grid grid-cols-2 border-y border-navy/20 gap-4 py-5">
+            {[
+              ['Team', project.team ?? 'To be announced'],
+              ['Discipline', project.category],
+              ['Stall', project.stall ?? 'Assignment pending'],
+            ].map(([label, value], i) => <div key={label} className={i === 0 ? 'col-span-2' : ''}>
+              <dt className="type-label text-red">{label}</dt><dd className="m-0 mt-1 font-semibold">{value}</dd>
+            </div>)}
+          </dl>
+        </div>
+        <div className="my-9 md:my-14 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+          {project.chapters?.map(chapter => (
+            <section key={chapter.index} className="border-t border-navy/25 pt-4">
+              <span className="type-label text-red">{chapter.index}</span>
+              <h2 className="text-2xl font-display font-bold my-2">{chapter.title}</h2>
+              <p className="text-slate-ink leading-relaxed">{chapter.body}</p>
+            </section>
+          ))}
+        </div>
+      </article>
+      {related && <Link to={related.to + query} className="flex items-center justify-between gap-4 p-5 bg-navy text-ivory no-underline">
+        <span><span className="type-label text-orange block">Related exhibit</span>
+          <span className="font-display text-xl font-semibold">{related.title}</span></span>
+        <ArrowUpRight className="shrink-0" aria-hidden />
+      </Link>}
+      {total > 1 && <nav aria-label="Browse projects" className="grid grid-cols-2 gap-4 mt-6">
+        <Link to={previous.to + query} className="py-2"><span className="type-label block">← Previous</span>{previous.title}</Link>
+        <Link to={next.to + query} className="py-2 text-right"><span className="type-label block">Next →</span>{next.title}</Link>
+      </nav>}
+    </Container>
   );
 }
