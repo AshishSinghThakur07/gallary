@@ -1,7 +1,7 @@
 import { CHAPTER, EVENT } from './event';
 
 /**
- * Centralized seven-section SPA navigation configuration for RRGI Exhibition 2026.
+ * Centralized SPA navigation configuration for RRGI TECHEXPO.
  * Single source of truth for header links, fullscreen catalogue menu items,
  * footer links, and branding metadata.
  */
@@ -26,7 +26,7 @@ export const SITE_BRAND = {
 } as const;
 
 /**
- * Exact seven semantic SPA section links rendered in GlobalHeader,
+ * Primary SPA section links rendered in GlobalHeader,
  * FullscreenMenu, and the Grand Footer.
  */
 export const DESKTOP_NAV_LINKS: NavDestination[] = [
@@ -61,14 +61,6 @@ export const DESKTOP_NAV_LINKS: NavDestination[] = [
     to: '/#projects',
     chapterLabel: 'Innovation on Display',
     summary: 'Curated student prototypes, architectural models, and live installations.',
-  },
-  {
-    id: 'innovators',
-    index: CHAPTER.innovators,
-    label: 'Innovators',
-    to: '/#innovators',
-    chapterLabel: 'Minds Behind the Ideas',
-    summary: 'Student creator collectives and institutional leadership message.',
   },
   {
     id: 'programme',
