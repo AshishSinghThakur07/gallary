@@ -1,11 +1,91 @@
+/* ==========================================================================
+   EVENT PROGRAMME — UNIFIED WARM-IVORY THREE-PHASE DESIGN SYSTEM
+   Disciplined architectural grid (3 cols desktop / 2 cols tablet / 1 col mobile).
+   Reserved 16:10 & 21:9 canvas aspect ratios for zero layout shift.
+   ========================================================================== */
+
+/* Phase 01 — Warm Ivory Architectural Studio */
+.prog-phase-ivory {
+  background-color: #f8f6f0;
+}
+
+/* Phase 02 — Soft Warm Stone Atelier (subtle tonal rhythm, zero blueprint blue) */
+.prog-phase-blueprint {
+  background-color: #f3efe6;
+}
+
+/* Phase 03 — Warm Ivory Architectural Exhibition Catalogue */
+.prog-phase-exhibition {
+  background-color: #f8f6f0;
+}
+
+/* Animated Printer Icon on hover/focus */
+.prog-printer-sheet {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.prog-print-btn:hover .prog-printer-sheet,
+.prog-print-btn:focus-visible .prog-printer-sheet {
+  transform: translateY(2px);
+}
+
+/* Decorative horizontal & vertical reading-order connectors */
+.prog-conn-right {
+  position: absolute;
+  top: 50%;
+  right: -1.5rem;
+  width: 1.5rem;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+@media (min-width: 1024px) {
+  .prog-conn-right {
+    right: -1.75rem;
+    width: 1.75rem;
+  }
+  .prog-conn-right.prog-conn-gap-lg {
+    right: -2rem;
+    width: 2rem;
+  }
+}
+
+.prog-conn-down {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: 0.25rem;
+  pointer-events: none;
+}
+
+/* Ensure stage SVG artwork fills reserved 16:10 / 21:9 frames proportionally */
+.prog-canvas > svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
+/* Subtle ambient motion only for non-reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .prog-v2 *,
+  .prog-v2 *::before,
+  .prog-v2 *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Clean Chronological Print Broadsheet (zero decorative animations) */
 .printed-programme { display: none; }
 @media print {
   body:has(.printed-programme) > :not(.printed-programme) { display: none !important; }
   body:has(.printed-programme) { overflow: visible !important; height: auto !important; }
-  .printed-programme { display: block; font-size: 11pt; line-height: 1.45; }
-  .printed-programme article + article { break-before: page; }
-  .printed-programme h2 { font: bold 26pt var(--font-display); margin: 5mm 0; }
-  .printed-programme section { break-inside: avoid; border-top: 1px solid; padding: 4mm 0; }
-  .printed-programme h3 { font: bold 15pt var(--font-display); margin-bottom: 2mm; }
-  .printed-programme p { margin: 2mm 0; }
+  .printed-programme { display: block; font-size: 10.5pt; line-height: 1.45; color: #252525; }
+  .printed-programme .printed-head { border-bottom: 2pt solid #252525; padding-bottom: 4mm; margin-bottom: 6mm; }
+  .printed-programme h2 { font: bold 24pt var(--font-display); margin: 2mm 0; }
+  .printed-programme article { margin-bottom: 6mm; break-inside: avoid; }
+  .printed-programme .printed-eyebrow { font: bold 8.5pt monospace; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 1mm; color: #b3262d; }
+  .printed-programme h3 { font: bold 15pt var(--font-display); margin: 0 0 3mm; }
+  .printed-programme section { border-top: 0.5pt solid #252525; padding: 2.5mm 0; break-inside: avoid; }
+  .printed-programme p { margin: 1mm 0 0; }
+  .printed-programme .printed-note { margin-top: 6mm; padding-top: 3mm; border-top: 1pt solid #252525; font-size: 8.5pt; }
 }

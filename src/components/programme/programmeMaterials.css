@@ -1,0 +1,164 @@
+/* ==========================================================================
+   UNIFIED VISUAL FIDELITY & MATERIAL LAYER (ALL 12 STAGES + E01–E04)
+   Scoped strictly to `.prog-v2`. Pure warm-ivory light architectural palette.
+   Zero dark navy, zero blueprint blue, zero wireframe grids.
+   Explicitly distinguishes SVG/CSS material approximations from WebGL/3D PBR.
+   ========================================================================== */
+
+.prog-v2 {
+  --prog-ivory: #f8f6f0;
+  --prog-canvas: #fdfbf7;
+  --prog-beige: #e9e3d8;
+  --prog-stone: #dcd7ce;
+  --prog-border: #ded9cf;
+  --prog-charcoal: #252525;
+  --prog-muted: #746e64;
+  --prog-red: #b3262d;
+  --prog-orange: #e88a24;
+  --prog-gold: #c5a05a;
+  --prog-silver: #bfc2c4;
+  --prog-green: #718568;
+  --prog-confirm: #25875a;
+  --prog-daylight-key: rgba(255, 252, 245, 0.72);
+}
+
+/* Subtle diffused studio daylight grading across all three warm bands */
+.prog-phase-ivory,
+.prog-phase-exhibition {
+  background-color: #f8f6f0;
+  background-image: radial-gradient(ellipse 85% 55% at 50% 0%, var(--prog-daylight-key), transparent 68%);
+}
+
+.prog-phase-blueprint {
+  background-color: #f3efe6;
+  background-image: radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255, 252, 245, 0.56), transparent 68%);
+}
+
+/* Uniform museum-grade elevation & warm contact shadows across ALL 12 cards */
+.prog-v2 .prog-card {
+  box-shadow:
+    0 1px 2px rgba(54, 48, 40, 0.04),
+    0 6px 20px rgba(54, 48, 40, 0.05);
+}
+
+.prog-v2 .prog-card[data-stage-number='12'] {
+  box-shadow:
+    0 2px 4px rgba(54, 48, 40, 0.05),
+    0 12px 30px rgba(54, 48, 40, 0.07);
+}
+
+.prog-v2 .prog-canvas {
+  background-color: #fdfbf7;
+  box-shadow: none;
+}
+
+/* Restrained glow only on small energy/signal tokens */
+.e01-particle-x,
+.e01-particle-y {
+  filter: drop-shadow(0 0 2px rgba(232, 138, 36, 0.42));
+}
+.e04-gold-dot,
+.e04-mobile-dot {
+  filter: drop-shadow(0 0 3px rgba(197, 160, 90, 0.48));
+}
+
+/* Selective compositing hint only on velocity-animated layers */
+.b01-pass-float,
+.b02-file-transfer,
+.b03-doc-pass,
+.c01-letter,
+.c02-gear-cw,
+.c02-gear-ccw,
+.fc-curtain-l,
+.fc-curtain-r {
+  will-change: transform, opacity;
+}
+
+/* Crisp anti-aliased vector geometry & typography */
+.prog-v2 .prog-canvas svg,
+.prog-v2 .e02-band svg,
+.prog-v2 .e04-conduit svg {
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
+
+/* Mobile quality tier: bypass expensive feTurbulence SVG filters on narrow phones */
+@media (max-width: 639px) {
+  .prog-v2 svg [filter] {
+    filter: none;
+  }
+  .e01-particle-x,
+  .e01-particle-y,
+  .e04-gold-dot,
+  .e04-mobile-dot {
+    filter: none;
+  }
+}
+
+/* Uniform accessible focus ring */
+.prog-v2 .b-stage:focus-visible,
+.prog-v2 .c-stage:focus-visible,
+.prog-v2 .d-stage:focus-visible,
+.prog-v2 .fc-stage:focus-visible,
+.prog-v2 .e02-band:focus-visible {
+  outline: 2px solid var(--prog-orange);
+  outline-offset: -2px;
+}
+
+/* Highlight adjacent outgoing connector when a stage card is hovered/focused */
+.relative:has(> .prog-card:hover) > .prog-conn-right > span,
+.relative:has(> .prog-card:focus-within) > .prog-conn-right > span {
+  filter: saturate(1.3);
+  opacity: 1;
+}
+.relative:has(> .prog-card:hover) > .e01-flow-x > span,
+.relative:has(> .prog-card:focus-within) > .e01-flow-x > span {
+  background-color: var(--prog-orange);
+}
+.relative:has(> .prog-card:hover) > .prog-conn-right > span.bg-\[\#CFC8BC\],
+.relative:has(> .prog-card:focus-within) > .prog-conn-right > span.bg-\[\#CFC8BC\] {
+  background-color: #b3262d;
+}
+
+/* Adaptive Quality Tiers (lite / static) & WCAG Pause Motion toggle */
+.prog-v2[data-quality='lite'] svg [filter] {
+  filter: none;
+}
+.prog-v2[data-quality='lite'] .e01-particle-x,
+.prog-v2[data-quality='lite'] .e01-particle-y,
+.prog-v2[data-quality='lite'] .e04-gold-dot,
+.prog-v2[data-quality='lite'] .e04-mobile-dot {
+  filter: none;
+}
+
+.prog-v2[data-paused='true'] *,
+.prog-v2[data-paused='true'] *::before,
+.prog-v2[data-paused='true'] *::after {
+  animation-play-state: paused !important;
+}
+
+.prog-v2[data-quality='static'] *,
+.prog-v2[data-quality='static'] *::before,
+.prog-v2[data-quality='static'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.prog-v2[data-quality='static'] .e01-particle-x,
+.prog-v2[data-quality='static'] .e01-particle-y,
+.prog-v2[data-quality='static'] .e04-gold-dot,
+.prog-v2[data-quality='static'] .e04-mobile-dot {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .b01-pass-float,
+  .b02-file-transfer,
+  .b03-doc-pass,
+  .c01-letter,
+  .c02-gear-cw,
+  .c02-gear-ccw,
+  .fc-curtain-l,
+  .fc-curtain-r {
+    will-change: auto;
+  }
+}
