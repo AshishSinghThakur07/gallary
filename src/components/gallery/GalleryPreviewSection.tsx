@@ -34,7 +34,7 @@ function calendarLink(day: string) {
 }
 
 /**
- * Section 07 (`#gallery`) — Architectural 12-column Bento Grid gallery preview
+ * Section 06 (`#gallery`) — Architectural 12-column Bento Grid gallery preview
  * paired with the perforated Signature Orange visitor invitation card.
  */
 export function GalleryPreviewSection() {
