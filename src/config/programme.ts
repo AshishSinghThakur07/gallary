@@ -210,7 +210,7 @@ export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
     themeEmphasis: 'Life.',
     surface: 'navy',
     description:
-      'Step into the exhibition and experience student innovations, working prototypes, creative projects and live engineering demonstrations.',
+      'Explore student prototypes and live engineering demos on campus.',
     statusNote: 'On campus · ' + EVENT.venue + ' & exhibition zones',
     disclaimerNote:
       'Arena visuals present an original conceptual miniature rather than a verified architectural floor plan.',
@@ -243,10 +243,8 @@ export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
         category: 'Launch',
         title: 'Opening & Inaugural Ceremony',
         modeOrVenue: EVENT.venue,
-        summary:
-          'Ceremonial welcome and ribbon cutting launching RRGI EXHIBITION 2026 across every participating zone on campus.',
-        details:
-          'Opening remarks, exhibition highlights overview, and student guide introductions welcoming families, alumni, and visitors.',
+        summary: 'Ceremonial welcome and ribbon cutting launching RRGI TECHEXPO.',
+        details: '',
         illustration: 'inauguration',
         isConfirmed: true,
       },
@@ -256,47 +254,28 @@ export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
         index: '02',
         shortLabel: 'Exhibition',
         category: 'Showcase',
-        title: 'Physical Exhibition Showcase',
+        title: 'Exhibition & Live Demonstrations',
         modeOrVenue: 'Zones 01–07',
         summary:
-          'Walk through student-built models, engineering displays, and creative architectural showcases at your own pace.',
-        details:
-          'Creators stand beside each stall to discuss prototypes, build notebooks, design choices, and real-world applications.',
+          'Working prototypes, robotics, and live engineering demos across all seven zones.',
+        details: '',
         illustration: 'showcase',
         isConfirmed: true,
         action: { label: 'Explore Zones', to: '/#exhibition' },
       },
       {
-        id: 'live-demonstrations',
-        dayId: 'day-02',
-        index: '03',
-        shortLabel: 'Demonstration',
-        category: 'Interactive',
-        title: 'Live Engineering Demonstrations',
-        modeOrVenue: 'Exhibition Arena',
-        summary:
-          'Experience live robotics operation, mechanical systems, solar setups, electronics, and hands-on science experiments.',
-        details:
-          'Interactive stations allow visitors to observe working mechanisms up close and ask technical questions directly to student teams.',
-        illustration: 'demos',
-        isConfirmed: true,
-        action: { label: 'Browse Projects', to: '/projects' },
-      },
-      {
         id: 'closing-ceremony',
         dayId: 'day-02',
-        index: '04',
+        index: '03',
         shortLabel: 'Finale',
         category: 'Closing',
         title: 'Closing Ceremony',
         modeOrVenue: EVENT.venue,
-        summary:
-          'Concluding reflections celebrating student creativity and teamwork across RRGI EXHIBITION 2026.',
-        details:
-          'Join the teams for a final look at what they learned while building and presenting their exhibits.',
+        summary: 'Concluding session celebrating student teams and creativity.',
+        details: '',
         illustration: 'finale',
         isConfirmed: true,
-        note: 'Awards & prize details not implied unless confirmed',
+        note: 'Awards & prizes pending confirmation',
       },
     ],
   },
@@ -378,7 +357,7 @@ export const PROGRAMME_SESSIONS: ProgrammeSession[] = [
     venue: EVENT.venue,
     category: 'Launch',
     summary:
-      'Kick off RRGI EXHIBITION 2026 with the ceremonial welcome and ribbon cutting across campus zones.',
+      'Kick off RRGI TECHEXPO with the ceremonial welcome and ribbon cutting across campus zones.',
     isProvisional: false,
   },
   {
@@ -403,7 +382,7 @@ export const PROGRAMME_SESSIONS: ProgrammeSession[] = [
     venue: EVENT.venue,
     category: 'Finale',
     summary:
-      'Celebrate the student teams, creativity, and engineering spirit behind RRGI EXHIBITION 2026.',
+      'Celebrate the student teams, creativity, and engineering spirit behind RRGI TECHEXPO.',
     categoryLink: { label: 'Plan Your Visit', to: '/visit' },
     isProvisional: true,
   },

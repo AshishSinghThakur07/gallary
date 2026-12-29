@@ -1,125 +1,360 @@
-import { useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
-import { Printer } from 'lucide-react';
-import { Container } from '@/components/layout';
+import { ArrowRight, ArrowUpRight, Info, MapPin, Printer } from 'lucide-react';
+import { Container, OrangeAsterisk, PaperEdge, PaperTexture } from '@/components';
 import { EVENT } from '@/config/event';
-import { PROGRAMME_INTRO, PROGRAMME_TWO_DAY_CONFIG as days } from '@/config/programme';
-import { useDesktopLayout } from '@/hooks/useDesktopLayout';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { IdeaToRealityTransition } from './IdeaToRealityTransition';
-import { ProgrammeDaySection } from './ProgrammeDaySection';
+import {
+  PROGRAMME_INTRO,
+  PROGRAMME_TWO_DAY_CONFIG as days,
+  type ProgrammeDayConfig,
+} from '@/config/programme';
 import './programme.css';
 
 export interface ProgrammeTimelineProps {
   compact?: boolean;
 }
 
-function SubmissionNote() {
-  const hasPortal = days[0].actions.some(action => action.id === 'submit-idea' && action.href);
+function DayColumn({ config }: { config: ProgrammeDayConfig }) {
+  const isDark = config.surface === 'navy';
+  const unconfigured = config.actions.filter((a) => !a.href);
+  const configured = config.actions.filter((a) => Boolean(a.href));
+
   return (
-    <div className="border-l-4 border-orange bg-white text-navy p-4 sm:px-6 mb-6">
-      <p className="font-semibold">Day 1 · Submit your idea and PPT online</p>
-      <p className="mt-1 text-sm leading-relaxed">
-        Describe the problem, explain how your idea works and include a practical application. Prepare one presentation file.
-        {' '}{EVENT.submissionDeadlineIST ? 'Submit by ' + EVENT.submissionDeadlineIST + ' IST.' : 'Deadline to be announced.'}
-        {' '}{hasPortal ? 'Use the submission link under Day 1.' : 'The submission link and file requirements will appear here once confirmed.'}
-      </p>
+    <div
+      id={`programme-${config.id}`}
+      data-surface={config.surface}
+      className={
+        isDark
+          ? 'flex flex-col justify-between p-6 sm:p-8 lg:p-10 bg-navy text-ivory border-t-[3px] border-t-orange'
+          : 'flex flex-col justify-between p-6 sm:p-8 lg:p-10 bg-white text-navy border-t-[3px] border-t-navy'
+      }
+    >
+      <div className="flex flex-col gap-6">
+        {/* Day Masthead */}
+        <div
+          className={
+            isDark
+              ? 'flex flex-col gap-3 pb-6 border-b border-ivory/18'
+              : 'flex flex-col gap-3 pb-6 border-b border-navy/16'
+          }
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={
+                isDark
+                  ? 'font-mono text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-1 bg-orange text-navy'
+                  : 'font-mono text-[10px] font-bold uppercase tracking-[0.16em] px-2.5 py-1 bg-navy text-ivory'
+              }
+            >
+              {config.label}
+            </span>
+            <span
+              className={
+                isDark
+                  ? 'font-mono text-[10px] font-semibold uppercase tracking-[0.16em] px-2.5 py-1 border border-ivory/25 text-orange'
+                  : 'font-mono text-[10px] font-semibold uppercase tracking-[0.16em] px-2.5 py-1 border border-navy/25 text-red'
+              }
+            >
+              {config.modeLabel}
+            </span>
+          </div>
+
+          <h3 className="m-0 font-display font-bold tracking-[-0.035em] leading-[1.02] text-[clamp(1.85rem,1.4rem+1.6vw,2.75rem)]">
+            {config.themeLine1}{' '}
+            <span
+              className={
+                isDark
+                  ? 'type-editorial-italic font-normal text-orange'
+                  : 'type-editorial-italic font-normal text-red'
+              }
+            >
+              {config.themeEmphasis}
+            </span>
+          </h3>
+
+          <p
+            className={
+              isDark
+                ? 'm-0 text-[0.9375rem] leading-[1.6] text-ivory/82 max-w-[46ch]'
+                : 'm-0 text-[0.9375rem] leading-[1.6] text-slate-ink max-w-[46ch]'
+            }
+          >
+            {config.description}
+          </p>
+
+          <span
+            className={
+              isDark
+                ? 'font-mono text-[10px] uppercase tracking-[0.1em] text-ivory/68'
+                : 'font-mono text-[10px] uppercase tracking-[0.1em] text-slate-ink'
+            }
+          >
+            {config.statusNote}
+          </span>
+        </div>
+
+        {/* Static Ordered Stage Schedule (zero animations, zero SVG/WebGL) */}
+        <ol
+          className={
+            isDark
+              ? 'm-0 p-0 list-none flex flex-col divide-y divide-ivory/15'
+              : 'm-0 p-0 list-none flex flex-col divide-y divide-navy/12'
+          }
+        >
+          {config.stages.map((stage) => (
+            <li key={stage.id} className="py-5 first:pt-0 last:pb-0 flex gap-4 sm:gap-5 items-start">
+              <span
+                className={
+                  isDark
+                    ? 'font-display font-bold type-tabular leading-none text-[1.65rem] text-orange shrink-0 w-9'
+                    : 'font-display font-bold type-tabular leading-none text-[1.65rem] text-navy shrink-0 w-9'
+                }
+              >
+                {stage.index}
+              </span>
+
+              <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={
+                      isDark
+                        ? 'font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-orange'
+                        : 'font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-red'
+                    }
+                  >
+                    {stage.category}
+                  </span>
+                  <span
+                    className={
+                      isDark
+                        ? 'inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ivory/65'
+                        : 'inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] text-slate-ink'
+                    }
+                  >
+                    <MapPin size={11} aria-hidden="true" />
+                    {stage.modeOrVenue}
+                  </span>
+                </div>
+
+                <h4 className="m-0 font-display font-semibold text-[1.125rem] leading-[1.22] tracking-[-0.015em]">
+                  {stage.title}
+                </h4>
+                <p
+                  className={
+                    isDark
+                      ? 'm-0 text-[0.875rem] leading-[1.58] text-ivory/82'
+                      : 'm-0 text-[0.875rem] leading-[1.58] text-slate-ink'
+                  }
+                >
+                  {stage.summary}
+                </p>
+                {stage.details && (
+                  <p
+                    className={
+                      isDark
+                        ? 'm-0 text-[0.8125rem] leading-[1.52] text-ivory/65'
+                        : 'm-0 text-[0.8125rem] leading-[1.52] text-slate-ink/85'
+                    }
+                  >
+                    {stage.details}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  {stage.note && (
+                    <span
+                      className={
+                        isDark
+                          ? 'font-mono text-[9.5px] uppercase tracking-[0.07em] text-orange/85'
+                          : 'font-mono text-[9.5px] uppercase tracking-[0.07em] text-red'
+                      }
+                    >
+                      {stage.note}
+                    </span>
+                  )}
+                  {stage.action && (
+                    <Link
+                      to={stage.action.to}
+                      className={
+                        isDark
+                          ? 'inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-orange no-underline border-b border-orange/60 hover:text-ivory'
+                          : 'inline-flex items-center gap-1 text-[0.8125rem] font-semibold text-navy no-underline border-b border-orange hover:text-red'
+                      }
+                    >
+                      <span>{stage.action.label}</span>
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {/* Footer actions / honest confirmation notice */}
+      <div
+        className={
+          isDark
+            ? 'mt-8 pt-6 border-t border-ivory/18 flex flex-col gap-3'
+            : 'mt-8 pt-6 border-t border-navy/16 flex flex-col gap-3'
+        }
+      >
+        {configured.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            {configured.map((act) => (
+              <Link
+                key={act.id}
+                to={act.href!}
+                className={
+                  act.variant === 'primary'
+                    ? 'inline-flex items-center gap-2 min-h-[42px] px-4 py-2 bg-orange text-navy text-[0.875rem] font-semibold no-underline border border-orange hover:bg-[#E67700]'
+                    : isDark
+                      ? 'inline-flex items-center gap-2 min-h-[42px] px-4 py-2 bg-transparent text-ivory text-[0.875rem] font-semibold no-underline border border-ivory/30 hover:border-orange hover:text-orange'
+                      : 'inline-flex items-center gap-2 min-h-[42px] px-4 py-2 bg-ivory text-navy text-[0.875rem] font-semibold no-underline border border-navy/25 hover:border-navy'
+                }
+              >
+                <span>{act.label}</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {unconfigured.length > 0 && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 p-3.5 border border-navy/18 bg-ivory/65 text-slate-ink"
+          >
+            <Info size={14} className="mt-0.5 text-orange shrink-0" aria-hidden="true" />
+            <p className="m-0 text-[0.8125rem] leading-snug">
+              <strong className="text-navy font-semibold">Submission Links Pending:</strong>{' '}
+              Official URLs for {unconfigured.map((a) => a.label).join(', ')} will be published
+              once confirmed — no live portal is connected yet.
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-/** Keep paper output independent of active tabs, collapsed rows and WebGL. */
+/** Static print broadsheet independent of screen layout. */
 function PrintedProgramme() {
   return createPortal(
     <div className="printed-programme">
-      {days.map(day => (
+      {days.map((day) => (
         <article key={day.id}>
           <p>{EVENT.name} · {EVENT.date}</p>
           <h2>Day {Number(day.dayNumber)} · {day.modeLabel}</h2>
           <p>{day.description}</p>
-          {day.id === 'day-01' ? <SubmissionNote /> : <p>{EVENT.venue}</p>}
-          {day.stages.map(stage => (
+          {day.stages.map((stage) => (
             <section key={stage.id}>
-              <h3>{stage.timeIST ? stage.timeIST + ' IST' : stage.index} · {stage.title}</h3>
+              <h3>{stage.index} · {stage.title}</h3>
               <strong>{stage.modeOrVenue}</strong>
-              <p>{stage.summary} {stage.details}</p>
+              <p>{[stage.summary, stage.details].filter(Boolean).join(' ')}</p>
             </section>
           ))}
-          {day.actions.filter(action => action.href && day.id === 'day-01').map(action =>
-            <p key={action.id}>{action.label} · {action.href}</p>)}
-          {EVENT.contact && <p>Contact · {EVENT.contact}</p>}
         </article>
       ))}
-    </div>, document.body,
+    </div>,
+    document.body,
   );
 }
 
-export function ProgrammeTimeline(props: ProgrammeTimelineProps) {
-  const [params] = useSearchParams();
-  const day = params.get('day');
-  return <ProgrammeBook key={day} {...props} initialDay={day === '2' ? 1 : 0} linked={day === '1' || day === '2'} />;
-}
-
-function ProgrammeBook({ compact = false, initialDay, linked }: ProgrammeTimelineProps & {
-  initialDay: number; linked: boolean;
-}) {
-  const book = useDesktopLayout();
-  const reduced = useReducedMotion();
-  const [day, setDay] = useState(initialDay);
-  const [stage, setStage] = useState<string | null>(null);
-  const tabs = useRef<HTMLDivElement>(null);
-
+/**
+ * Section 06 (`#programme`) — Event Programme.
+ * Redesigned as a pure static two-day Swiss editorial broadsheet with ZERO
+ * animations, ZERO WebGL scenes, and ZERO hover motion.
+ */
+export function ProgrammeTimeline({ compact = false }: ProgrammeTimelineProps) {
   return (
-    <section id="programme" aria-labelledby="programme-heading" className="scroll-mt-20 bg-ivory text-navy py-10 md:py-16">
-      <Container>
-        <span className="type-label text-red">{PROGRAMME_INTRO.chapterIndex} / Event programme</span>
-        <div className="flex flex-wrap items-end justify-between gap-4 my-5">
-          <h2 id="programme-heading" className="type-directory">
-            {PROGRAMME_INTRO.heading.line1} <em className="type-editorial-italic text-red font-normal">{PROGRAMME_INTRO.heading.line2Emphasis}</em>
-          </h2>
-          <button type="button" onClick={() => window.print()}
-            className="inline-flex gap-2 items-center min-h-11 px-4 border border-navy text-sm font-semibold hover:bg-orange cursor-pointer">
-            <Printer size={16} aria-hidden /> Print programme
-          </button>
-        </div>
-        <p className="mb-5 text-slate-ink">Two days · {EVENT.date} · All confirmed times in IST</p>
-        <SubmissionNote />
-        {!book && (
-          <div role="tablist" aria-label="Programme days" className="grid grid-cols-2 gap-1" ref={tabs}
-            onKeyDown={event => {
-              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-              event.preventDefault();
-              const next = event.key === 'Home' ? 0 : event.key === 'End' ? days.length - 1 :
-                (day + (event.key === 'ArrowRight' ? 1 : -1) + days.length) % days.length;
-              setDay(next);
-              tabs.current?.querySelectorAll('button')[next].focus();
-            }}>
-            {days.map((item, i) => (
-              <button key={item.id} type="button" id={'tab-' + item.id} role="tab" aria-selected={day === i}
-                aria-controls={'panel-' + item.id} onClick={() => setDay(i)} tabIndex={day === i ? 0 : -1}
-                className="cursor-pointer py-3 border border-navy/25 text-sm font-semibold aria-selected:bg-orange">
-                Day {i + 1} <span className="block text-xs">{item.modeLabel}</span>
-              </button>
+    <section
+      id="programme"
+      data-surface="ivory"
+      aria-labelledby="programme-heading"
+      className="relative w-full bg-ivory text-navy overflow-x-clip scroll-mt-[var(--header-height-mobile-scrolled)] lg:scroll-mt-[var(--header-height-desktop-scrolled)] print:hidden"
+    >
+      <PaperEdge
+        variant="folded"
+        fill="var(--palette-ivory)"
+        backFill="var(--palette-ivory-subtle)"
+        layerFill="#D9D3C4"
+        position="top"
+      />
+      <PaperTexture tone="light" />
+
+      <Container className="relative z-[1]">
+        <div
+          style={{
+            paddingBlock: compact
+              ? 'var(--section-space-compact)'
+              : 'var(--section-space)',
+          }}
+        >
+          {/* Editorial Masthead */}
+          <div className="flex flex-col gap-3 pb-7 border-b-2 border-navy">
+            <div className="flex items-center justify-between gap-4">
+              <span className="type-label text-red">
+                {PROGRAMME_INTRO.chapterIndex} / Event Programme
+              </span>
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-ink">
+                {EVENT.name}
+              </span>
+            </div>
+
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+              <h2
+                id="programme-heading"
+                className="m-0 type-section-arch normal-case not-italic text-navy"
+              >
+                {PROGRAMME_INTRO.heading.line1}{' '}
+                <span className="type-editorial-italic font-normal text-red tracking-[-0.02em]">
+                  {PROGRAMME_INTRO.heading.line2Emphasis}
+                </span>
+              </h2>
+
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3 shrink-0">
+                <div className="flex flex-col lg:items-end leading-tight">
+                  <span className="type-label text-navy">Two-Day Schedule</span>
+                  <span className="text-[0.8125rem] text-slate-ink">
+                    {EVENT.date} · Day 01 Online · Day 02 On Campus
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 border border-navy bg-white text-navy hover:bg-orange rounded-none type-label cursor-pointer"
+                >
+                  <Printer size={14} aria-hidden="true" />
+                  <span>Print Programme</span>
+                </button>
+              </div>
+            </div>
+
+            <p className="m-0 pt-1 text-[0.95rem] sm:text-[1.0625rem] leading-[1.6] text-slate-ink max-w-[66ch]">
+              {PROGRAMME_INTRO.description}
+            </p>
+          </div>
+
+          {/* Static Side-by-Side Two-Day Broadsheet */}
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 border border-navy/22 shadow-[0_12px_28px_rgba(16,27,53,0.06)]">
+            {days.map((day) => (
+              <DayColumn key={day.id} config={day} />
             ))}
           </div>
-        )}
-        <div className="grid lg:grid-cols-2 border border-navy/20 shadow-[0_10px_26px_rgba(16,27,53,.08)]">
-          {days.map((item, i) => (
-            <div key={item.id} id={'panel-' + item.id} hidden={!book && i !== day}
-              role={book ? undefined : 'tabpanel'} aria-labelledby={book ? undefined : 'tab-' + item.id}
-              className={book && linked && day === i ? 'min-w-0 border-t-4 border-orange' : 'min-w-0'}>
-              <ProgrammeDaySection config={item} reducedMotion={reduced}
-                activeStageId={stage} onActivateStage={setStage} />
-            </div>
-          ))}
+
+          {/* Honest Disclaimer */}
+          <div className="mt-6 pt-5 border-t border-navy/18 flex items-start gap-2.5">
+            <OrangeAsterisk size={11} strokeWidth={2.6} className="mt-1 shrink-0" />
+            <p className="type-label text-slate-ink leading-relaxed m-0">
+              {PROGRAMME_INTRO.disclaimer}
+            </p>
+          </div>
         </div>
-        {EVENT.contact && <p className="my-5">Contact · {EVENT.contact}</p>}
-        {!compact && <details className="mt-4">
-          <summary className="py-4 cursor-pointer font-semibold">Follow an idea from slide to prototype</summary>
-          <IdeaToRealityTransition reducedMotion={reduced} />
-        </details>}
       </Container>
+
       <PrintedProgramme />
     </section>
   );
