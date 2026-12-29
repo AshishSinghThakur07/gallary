@@ -29,6 +29,7 @@ export interface ResonanceFieldSim {
 
 export function createResonanceSimulation(
   n: number = RESONANCE_CONFIG.gridCount,
+  customSpacing?: number,
 ): ResonanceFieldSim {
   const total = n * n;
   const heights = new Float32Array(total);
@@ -39,7 +40,8 @@ export function createResonanceSimulation(
   const ripNext = new Float32Array(total);
 
   const half = (n - 1) * 0.5;
-  const { spacing, physics } = RESONANCE_CONFIG;
+  const { physics } = RESONANCE_CONFIG;
+  const spacing = customSpacing ?? RESONANCE_CONFIG.spacing;
 
   const evaluateBase = (
     gx: number,

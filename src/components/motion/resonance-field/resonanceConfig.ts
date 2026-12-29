@@ -1,18 +1,18 @@
 /**
- * Resonance Field — Pure Configuration & Identity for RRGI EXHIBITION 2026 Hero.
+ * Resonance Field — Pure Configuration & Identity for RRGI TECHEXPO Hero.
  * Zero Three.js imports so entry bundles stay lean and deterministic.
  */
 
 export type ResonanceMode = 'wave' | 'spiral' | 'pulse';
 
 export const RESONANCE_IDENTITY = {
-  frameStampLabel: 'RRGI · 2026',
+  frameStampLabel: 'RRGI · TECHEXPO',
   frameStampSublabel: 'Resonance Field',
   frameMetaRight: 'Interactive Sculpture',
   frameCaption:
     'Move across or tap the field to send ripples through 400 kinetic anodized rods.',
   accessibilityDescription:
-    'Interactive three-dimensional kinetic sculpture composed of 400 machined anodized rods rising and falling in smooth interference waves across deep slate, warm ivory, and signature orange crests.',
+    'Interactive three-dimensional kinetic piston sculpture composed of 400 machined anodized rods rising and falling in a continuous waveform across deep slate, warm ivory, and signature orange crests.',
 } as const;
 
 export const RESONANCE_CONFIG = {
@@ -25,9 +25,7 @@ export const RESONANCE_CONFIG = {
   maxHeight: 1.92,
   defaultMode: 'wave' as ResonanceMode,
   modes: [
-    { id: 'wave' as ResonanceMode, label: 'Wave' },
-    { id: 'spiral' as ResonanceMode, label: 'Spiral' },
-    { id: 'pulse' as ResonanceMode, label: 'Pulse' },
+    { id: 'wave' as ResonanceMode, label: 'Waveform' },
   ],
   palette: {
     studioBg:

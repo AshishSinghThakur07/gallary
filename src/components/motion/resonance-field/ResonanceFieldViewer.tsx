@@ -32,10 +32,19 @@ class SceneErrorBoundary extends Component<
   }
 }
 
+export interface ResonancePointerState {
+  nx: number;
+  ny: number;
+  inside: boolean;
+  clickSeq?: number;
+  clickNx?: number;
+  clickNy?: number;
+}
+
 export interface ResonanceFieldViewerProps {
   className?: string;
   variant?: 'framed' | 'background';
-  externalPointerRef?: { current: { nx: number; ny: number; inside: boolean } };
+  externalPointerRef?: { current: ResonancePointerState };
 }
 
 export function ResonanceFieldViewer({
@@ -50,11 +59,7 @@ export function ResonanceFieldViewer({
   const prefersReducedMotion = useReducedMotion();
   const { hasEntranceSettled } = useRouteTransition();
 
-  const [mode, setMode] = useState<ResonanceMode>(() => {
-    if (typeof window === 'undefined') return RESONANCE_CONFIG.defaultMode;
-    const q = new URLSearchParams(window.location.search).get('resonanceMode')?.toLowerCase();
-    return q === 'spiral' || q === 'pulse' || q === 'wave' ? q : RESONANCE_CONFIG.defaultMode;
-  });
+  const mode: ResonanceMode = 'wave';
   const [paused, setPaused] = useState(false);
   const [liveReady, setLiveReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -103,7 +108,7 @@ export function ResonanceFieldViewer({
       {canRender && (
         <div
           className="absolute inset-0"
-          style={isBg ? { opacity: 0.78 } : undefined}
+          style={isBg ? { opacity: 0.92 } : undefined}
         >
           <SceneErrorBoundary
             fallback={<ResonanceFieldFallback variant={variant} />}
@@ -133,46 +138,15 @@ export function ResonanceFieldViewer({
         <ResonanceFieldFallback variant={variant} />
       </div>
 
-      {/* Minimalist subtle controls — bottom-right strip above marquee when in background mode */}
+      {/* Minimalist pause/play toggle (fixed waveform mode) */}
       {liveReady && (
         <div
           className={
             isBg
               ? 'pointer-events-auto absolute bottom-5 right-5 sm:right-8 lg:right-12 z-20 flex items-center gap-1.5'
-              : 'pointer-events-auto absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-center justify-between'
+              : 'pointer-events-auto absolute bottom-2.5 right-2.5 z-10 flex items-center'
           }
         >
-          <div
-            role="group"
-            aria-label="Resonance pattern modes"
-            className={
-              isBg
-                ? 'flex items-center gap-0.5 rounded-[2px] border border-navy/15 bg-ivory/80 backdrop-blur-[2px] p-0.5'
-                : 'flex items-center gap-0.5 rounded-[2px] border border-ivory/20 bg-[#0A1120]/70 p-0.5'
-            }
-          >
-            {RESONANCE_CONFIG.modes.map((m) => {
-              const active = m.id === mode;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setMode(m.id)}
-                  aria-pressed={active}
-                  className={`min-h-11 min-w-11 rounded-[1px] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.09em] transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-orange text-navy font-semibold'
-                      : isBg
-                        ? 'text-navy/60 hover:text-navy'
-                        : 'text-ivory/72 hover:text-ivory'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
-
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}

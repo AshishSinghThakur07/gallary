@@ -4,3 +4,4 @@ export {
   type ResonanceMode,
 } from './resonanceConfig';
 export { ResonanceFieldFallback } from './ResonanceFieldFallback';
+export type { ResonancePointerState } from './ResonanceFieldViewer';

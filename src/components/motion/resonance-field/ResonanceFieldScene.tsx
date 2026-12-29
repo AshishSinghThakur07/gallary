@@ -5,6 +5,7 @@ import {
   RESONANCE_CONFIG,
   type ResonanceMode,
 } from './resonanceConfig';
+import type { ResonancePointerState } from './ResonanceFieldViewer';
 import { createResonanceSimulation } from './resonanceSimulation';
 
 const _dummy = new THREE.Object3D();
@@ -76,7 +77,7 @@ interface KineticMatrixProps {
   variant: 'framed' | 'background';
   paused: boolean;
   reducedMotion: boolean;
-  pointerRef: { current: { nx: number; ny: number; inside: boolean } };
+  pointerRef: { current: ResonancePointerState };
   onFirstFrame: () => void;
 }
 
@@ -122,7 +123,7 @@ function KineticMatrix({
     };
   }, [isBg, lightPalette, palette]);
 
-  const sim = useMemo(() => createResonanceSimulation(N), [N]);
+  const sim = useMemo(() => createResonanceSimulation(N, spacing), [N, spacing]);
   const rigRef = useRef<THREE.Group>(null);
   const shaftsRef = useRef<THREE.InstancedMesh>(null);
   const capsRef = useRef<THREE.InstancedMesh>(null);
@@ -131,6 +132,7 @@ function KineticMatrix({
   const camTiltRef = useRef({ rx: 0, ry: 0 });
   const lastHoverCellRef = useRef({ x: -1, z: -1 });
   const lastGlobalPtrRef = useRef({ nx: 0, ny: 0 });
+  const lastClickSeqRef = useRef(0);
 
   const geometries = useMemo(() => {
     const shaft = new THREE.CylinderGeometry(shaftRadius, shaftRadius * 1.04, 1, isBg ? 14 : 20);
@@ -246,16 +248,35 @@ function KineticMatrix({
   useFrame((_, rawDelta) => {
     const dt = Math.min(0.05, Math.max(0, rawDelta));
 
-    // In background mode, moving mouse anywhere over the Hero emits subtle ripples
+    // Forward hero click ripples directly into the simulation even over scrims
+    const clickSeq = pointerRef.current.clickSeq ?? 0;
+    if (isBg && clickSeq !== lastClickSeqRef.current) {
+      lastClickSeqRef.current = clickSeq;
+      const cnx = pointerRef.current.clickNx ?? 0;
+      const cny = pointerRef.current.clickNy ?? 0;
+      const gx = (cnx * 0.42 + 0.5) * (N - 1);
+      const gz = (cny * 0.42 + 0.5) * (N - 1);
+      sim.disturbGrid(gx, gz, physics.clickImpulse * 1.15, 3.4);
+      sim.step(timeRef.current, 0.016, mode);
+      writeInstances();
+      invalidate();
+    }
+
+    // In background mode, moving pointer anywhere over the Hero emits responsive ripples
     if (isBg && pointerRef.current.inside && !reducedMotion) {
       const { nx, ny } = pointerRef.current;
       const moved =
         Math.hypot(nx - lastGlobalPtrRef.current.nx, ny - lastGlobalPtrRef.current.ny);
-      if (moved > 0.04) {
+      if (moved > 0.025) {
         lastGlobalPtrRef.current = { nx, ny };
-        const gx = (nx * 0.45 + 0.5) * (N - 1);
-        const gz = (ny * 0.45 + 0.5) * (N - 1);
-        sim.disturbGrid(gx, gz, physics.hoverImpulse * 0.85, 2.2);
+        const gx = (nx * 0.42 + 0.5) * (N - 1);
+        const gz = (ny * 0.42 + 0.5) * (N - 1);
+        sim.disturbGrid(gx, gz, physics.hoverImpulse * 1.65, 2.5);
+        if (paused) {
+          sim.step(timeRef.current, 0.016, mode);
+          writeInstances();
+          invalidate();
+        }
       }
     }
 
@@ -368,7 +389,7 @@ export interface ResonanceFieldSceneProps {
   variant?: 'framed' | 'background';
   paused: boolean;
   reducedMotion: boolean;
-  pointerRef: { current: { nx: number; ny: number; inside: boolean } };
+  pointerRef: { current: ResonancePointerState };
   onFirstFrame: () => void;
   onContextLost: () => void;
 }

@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { PavilionGate } from './PavilionGate';
 import { EVENT } from '@/config/event';
 import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -7,9 +6,10 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Container,
+  InnovathonBrandLockup,
   PaperTexture,
 } from '@/components';
-import { ResonanceFieldFallback } from '@/components/motion/resonance-field';
+import { ResonanceFieldFallback, type ResonancePointerState } from '@/components/motion/resonance-field';
 import { ENGINEERING_INTRO_CONFIG } from '@/config/engineeringIntro';
 import { HERO_CONTENT } from '@/config/hero';
 import { ENTRANCE_POLICY } from '@/components/motion/exhibition-entrance/config/entrancePolicy';
@@ -32,9 +32,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Section 01 (`#home`) — The Grand Entrance.
- * Monumental editorial typography floating over the full-bleed, softly faded
- * interactive `Resonance Field` kinetic wave background, anchored cleanly by
- * the printed `KineticMarquee` exhibition ribbon.
+ * Bold left-aligned editorial typography & RRGI TECHEXPO brand lockup floating
+ * over the full-bleed, interactive `Resonance Field` kinetic wave background,
+ * anchored by the printed `KineticMarquee` exhibition ribbon.
  */
 export function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
@@ -43,7 +43,14 @@ export function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
   const filmTriggerRef = useRef<HTMLButtonElement>(null);
   const [filmOpen, setFilmOpen] = useState(false);
-  const pointerRef = useRef({ nx: 0, ny: 0, inside: false });
+  const pointerRef = useRef<ResonancePointerState>({
+    nx: 0,
+    ny: 0,
+    inside: false,
+    clickSeq: 0,
+    clickNx: 0,
+    clickNy: 0,
+  });
   const hasPlayedRef = useRef(false);
   const hasFullFilm = Boolean(
     ENGINEERING_INTRO_CONFIG.hasAvailableMedia &&
@@ -52,11 +59,24 @@ export function HeroSection() {
 
   const handleHeroPointerMove = useCallback((e: ReactPointerEvent<HTMLElement>) => {
     const el = heroRef.current;
-    if (!el || e.pointerType !== 'mouse') return;
+    if (!el) return;
     const r = el.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) return;
     pointerRef.current.nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
     pointerRef.current.ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    pointerRef.current.inside = true;
+  }, []);
+
+  const handleHeroPointerDown = useCallback((e: ReactPointerEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('a, button')) return;
+    const el = heroRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    pointerRef.current.clickNx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    pointerRef.current.clickNy = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    pointerRef.current.clickSeq = (pointerRef.current.clickSeq ?? 0) + 1;
     pointerRef.current.inside = true;
   }, []);
 
@@ -115,14 +135,15 @@ export function HeroSection() {
       data-surface="ivory"
       aria-labelledby="hero-headline"
       onPointerMove={handleHeroPointerMove}
+      onPointerDown={handleHeroPointerDown}
       onPointerLeave={handleHeroPointerLeave}
       className="relative w-full bg-ivory text-navy overflow-x-clip scroll-mt-[var(--header-height-mobile-scrolled)] lg:scroll-mt-[var(--header-height-desktop-scrolled)]"
     >
       <PaperTexture tone="light" />
 
-      {/* Full-bleed faded interactive kinetic sculpture background */}
+      {/* Full-bleed faded interactive waveform piston background */}
       <div className="relative w-full overflow-hidden">
-        <div className="absolute inset-0 opacity-35">
+        <div className="absolute inset-0 opacity-65">
           <DeferredScene fallback={<ResonanceFieldFallback variant="background" />}>
             <ResonanceFieldViewer
               variant="background"
@@ -151,33 +172,42 @@ export function HeroSection() {
           />
         </div>
 
-        {/* Foreground Editorial Headline & Actions floating cleanly over the faded wave */}
-        <Container className="relative z-10 grid items-center gap-4 py-7 md:py-12 lg:py-16 md:grid-cols-[1.03fr_1fr]">
-          <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-5 text-xs sm:text-sm font-medium">
-              <strong className="text-red max-sm:w-full">{EVENT.name}</strong>
-              <span>{EVENT.venue}</span>
-              <span className="border-l border-navy/40 pl-3">{EVENT.date}</span>
-            </p>
+        {/* Foreground Editorial Branding, Bold Headline & Actions over the waveform pistons */}
+        <Container className="relative z-10 pointer-events-none py-14 md:py-20 lg:py-24 min-h-[min(78vh,680px)] flex items-center">
+          <div className="min-w-0 max-w-3xl">
+            <div data-hero-support className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-7">
+              <InnovathonBrandLockup
+                institution="RRGI"
+                name="TECHEXPO"
+                year=""
+                descriptor="Annual Showcase"
+                size="masthead"
+              />
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm font-semibold text-navy/85 border-l-2 border-orange pl-3.5">
+                <span>{EVENT.venue}</span>
+                <span className="border-l border-navy/35 pl-3">{EVENT.date}</span>
+              </div>
+            </div>
             <h1
               id="hero-headline"
-              className="m-0 font-display font-bold text-navy leading-[0.93] tracking-[-0.04em] text-[clamp(2.65rem,13vw,5rem)] md:text-[clamp(3rem,7.2vw,7.5rem)]"
+              className="m-0 font-display font-black text-navy leading-[0.92] tracking-[-0.045em] text-[clamp(2.75rem,13vw,5.25rem)] md:text-[clamp(3.25rem,7.5vw,7.75rem)]"
             >
               <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
-                <span data-hero-line className="inline-block">
+                <span data-hero-line className="inline-block font-black">
                   {HERO_CONTENT.headline.line1}
                 </span>
               </span>
               <span className="block overflow-hidden pb-[0.14em] -mb-[0.14em] pt-[0.04em] -mt-[0.04em]">
                 <span
                   data-hero-line
-                  className="inline-block type-editorial-italic font-normal text-red tracking-[-0.025em] leading-[0.96] md:pl-[0.42em]"
+                  className="inline-block type-editorial-italic font-bold text-red tracking-[-0.025em] leading-[0.96] md:pl-[0.42em]"
+                  style={{ fontWeight: 700 }}
                 >
                   {HERO_CONTENT.headline.line2Emphasis}
                 </span>
               </span>
               <span className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
-                <span data-hero-line className="inline-block">
+                <span data-hero-line className="inline-block font-black">
                   {HERO_CONTENT.headline.line3}
                 </span>
               </span>
@@ -192,12 +222,16 @@ export function HeroSection() {
               </p>
 
               <div data-hero-support className="grid grid-cols-2 gap-2 sm:max-w-[25rem]">
-                <Link to={HERO_CONTENT.primaryCta.to}
-                  className="inline-flex items-center justify-center text-center bg-orange text-navy min-h-12 px-1 py-2 text-[clamp(.75rem,3.6vw,.9375rem)] font-semibold no-underline hover:bg-orange-hover">
+                <Link
+                  to={HERO_CONTENT.primaryCta.to}
+                  className="inline-flex items-center justify-center text-center bg-orange text-navy min-h-12 px-1 py-2 text-[clamp(.75rem,3.6vw,.9375rem)] font-semibold no-underline hover:bg-orange-hover"
+                >
                   {HERO_CONTENT.primaryCta.label}
                 </Link>
-                <Link to={HERO_CONTENT.secondaryCta.to}
-                  className="inline-flex items-center justify-center text-center border border-navy text-navy min-h-12 px-1 py-2 text-[clamp(.75rem,3.6vw,.9375rem)] font-semibold no-underline hover:bg-navy hover:text-ivory">
+                <Link
+                  to={HERO_CONTENT.secondaryCta.to}
+                  className="inline-flex items-center justify-center text-center border border-navy text-navy min-h-12 px-1 py-2 text-[clamp(.75rem,3.6vw,.9375rem)] font-semibold no-underline hover:bg-navy hover:text-ivory"
+                >
                   {HERO_CONTENT.secondaryCta.label}
                 </Link>
                 {hasFullFilm && (
@@ -213,7 +247,6 @@ export function HeroSection() {
               </div>
             </div>
           </div>
-          <PavilionGate />
         </Container>
       </div>
 
