@@ -6,7 +6,6 @@ const SECTION_IDS = [
   'about',
   'exhibition',
   'projects',
-  'innovators',
   'programme',
   'inaugural-impact-preview',
   'sponsors',
@@ -19,7 +18,7 @@ export type HomepageSectionId = (typeof SECTION_IDS)[number];
 /**
  * Tracks the currently visible homepage section anchor via IntersectionObserver
  * so the header & fullscreen catalogue menu stay accurately highlighted as the
- * visitor scrolls through all seven sections.
+ * visitor scrolls through the homepage sections.
  */
 export function useActiveSection(): HomepageSectionId | null {
   const { pathname, hash } = useLocation();
