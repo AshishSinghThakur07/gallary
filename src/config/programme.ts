@@ -1,65 +1,73 @@
 import { CHAPTER, EVENT } from '@/config/event';
+
 /**
- * Centralized Two-Day Exhibition Programme configuration for RRGI EXHIBITION 2026.
+ * Centralized Three-Phase, 12-Stage Event Programme configuration for RRGI TECHEXPO.
  *
  * Strict data honesty policy:
- * - No fabricated dates, timings, submission deadlines, judging criteria, or prize claims.
- * - Day 01 submission URLs / templates remain configurable (`null` until officially released).
- * - Preserves `PROGRAMME_SESSIONS` for compatibility with `ProgrammeBookletScene.tsx`.
+ * - Zero fabricated dates, timings, deadlines, preparation durations, venues, or awards.
+ * - Optional `date` and `timeIST` fields remain undefined until officially confirmed.
+ * - Preserves `PROGRAMME_SUBMISSION_ACTIONS` (consumed by `VisitPage.tsx`) and `PROGRAMME_SESSIONS`.
  */
 
-export type ProgrammeIllustrationId =
-  | 'idea'
+export type ProgrammePhaseId = 'phase-01' | 'phase-02' | 'phase-03';
+
+export type ProgrammeStageVisualId =
+  | 'registration'
   | 'ppt'
-  | 'submission'
+  | 'selection'
+  | 'confirmation'
+  | 'preparation'
   | 'inauguration'
+  | 'stall-allotment'
+  | 'project-setup'
   | 'showcase'
-  | 'demos'
+  | 'lunch-break'
+  | 'result-declaration'
   | 'finale';
 
-export interface ProgrammeStage {
+export type ProgrammeAvailability = 'upcoming' | 'pending-portal' | 'tba';
+
+export interface ProgrammeStageConfig {
   id: string;
-  dayId: 'day-01' | 'day-02';
-  index: string;
-  shortLabel: string;
-  category: string;
+  phaseId: ProgrammePhaseId;
+  /** Continuous stage number across the entire exhibition (`01` through `12`). */
+  number: string;
   title: string;
-  modeOrVenue: string;
-  /** Confirmed local starting time, for example 10:30. */
+  /** Optional single-line subordinate metadata (no long paragraphs). */
+  meta?: string;
+  /** Visual slot rendered inside the dedicated 16:10 (or 21:9 panoramic) canvas. */
+  visual: ProgrammeStageVisualId;
+  /** Future cinematic refinement batch identifier (e.g. `B01`, `C01`, `D04`). */
+  batchSlot: string;
+  /** Whether stage occupies the full-width panoramic 21:9 finale slot. */
+  panoramic?: boolean;
+  /** Optional confirmed date/time — keep undefined until officially released. */
+  date?: string;
   timeIST?: string;
-  summary: string;
-  details: string;
-  illustration: ProgrammeIllustrationId;
-  /** Whether this activity is part of the confirmed exhibition flow. */
-  isConfirmed: boolean;
-  /** Optional honest caveat shown alongside illustrative/configurable details. */
-  note?: string;
-  /** Optional real internal route link. Never add placeholder or fake external URLs. */
-  action?: { label: string; to: string };
+  mode: 'online' | 'preparation' | 'on-campus';
+  availability: ProgrammeAvailability;
+  /** Accessible description for screen readers while visible UI stays minimal. */
+  ariaDescription: string;
+}
+
+export interface ProgrammePhaseConfig {
+  id: ProgrammePhaseId;
+  eyebrow: string;
+  label: string;
+  headingLine1: string;
+  headingEmphasis: string;
+  theme: 'ivory' | 'blueprint' | 'navy';
+  layout: 'three-col' | 'two-col-centered' | 'exhibition-rows';
+  stages: ProgrammeStageConfig[];
 }
 
 export interface ProgrammeAction {
   id: string;
   label: string;
-  /** Existing internal route or official external URL; `null` renders an honest awaiting-confirmation state. */
+  /** Existing internal route or official external URL; `null` indicates pending confirmation. */
   href: string | null;
   isExternal?: boolean;
   variant: 'primary' | 'secondary';
-}
-
-export interface ProgrammeDayConfig {
-  id: 'day-01' | 'day-02';
-  dayNumber: '01' | '02';
-  label: string;
-  modeLabel: 'ONLINE' | 'ON CAMPUS';
-  themeLine1: string;
-  themeEmphasis: string;
-  surface: 'ivory' | 'navy';
-  description: string;
-  statusNote: string;
-  disclaimerNote?: string;
-  actions: ProgrammeAction[];
-  stages: ProgrammeStage[];
 }
 
 export interface ProgrammeSession {
@@ -71,23 +79,8 @@ export interface ProgrammeSession {
   venue: string;
   category: string;
   summary: string;
-  details?: string;
   categoryLink?: { label: string; to: string };
   isProvisional: boolean;
-}
-
-export interface ProgrammeDay {
-  id: string;
-  label: string;
-  dateNote: string;
-}
-
-export interface TransitionStep {
-  id: string;
-  index: string;
-  label: string;
-  caption: string;
-  progress: number;
 }
 
 export const PROGRAMME_INTRO = {
@@ -97,23 +90,21 @@ export const PROGRAMME_INTRO = {
     line1: 'From Ideas to',
     line2Emphasis: 'Reality.',
   },
-  description:
-    'Prepare your idea online on Day 1. See the prototypes and meet their makers on campus on Day 2.',
-  tagline: 'Imagine. Present. Build. Exhibit.',
-  dateStatus: 'Two-day programme · ' + EVENT.date,
-  timezoneNote: 'Day 01 Online · Day 02 On Campus (IST)',
-  disclaimer:
-    'Exact event dates, submission deadlines, session timings, room allocations, and award details will be published only once officially confirmed.',
+  description: 'Register. Create. Showcase. Celebrate.',
+  datesLabel: EVENT.date === 'Announcing soon' ? 'Dates Announcing Soon' : EVENT.date,
+  printDisclaimer:
+    'Dates, timings, room allocations, and award details will be published once officially confirmed.',
 } as const;
 
-export const PROGRAMME_DAYS: ProgrammeDay[] = [
-  { id: 'day-01', label: 'Day 01 — Online', dateNote: 'Ideas Take Shape' },
-  { id: 'day-02', label: 'Day 02 — On Campus', dateNote: 'Ideas Come to Life' },
-];
+export const PREPARATION_WINDOW_MILESTONES = [
+  { id: 'confirmed', label: 'Selection Confirmed' },
+  { id: 'window', label: 'Preparation Window' },
+  { id: 'exhibition', label: 'Exhibition Day' },
+] as const;
 
 /**
- * Configurable Day 01 submission links.
- * Replace `null` with official verified URLs when published.
+ * Configurable online registration & submission links.
+ * Replace `null` with official verified URLs when released.
  */
 export const PROGRAMME_SUBMISSION_ACTIONS: ProgrammeAction[] = [
   {
@@ -136,254 +127,200 @@ export const PROGRAMME_SUBMISSION_ACTIONS: ProgrammeAction[] = [
   },
 ];
 
-export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
+export const PROGRAMME_PHASES: ProgrammePhaseConfig[] = [
   {
-    id: 'day-01',
-    dayNumber: '01',
-    label: 'DAY 01',
-    modeLabel: 'ONLINE',
-    themeLine1: 'Ideas Take',
-    themeEmphasis: 'Shape.',
-    surface: 'ivory',
-    description:
-      'Develop your concept, prepare your presentation and submit your innovative idea online.',
-    statusNote: 'Online Participation · Guidelines & Portal Awaiting Confirmation',
-    disclaimerNote:
-      'Submission animations and slide categories (Problem, Idea, Working Principle, Application) are illustrative previews — no live file upload occurs here.',
-    actions: PROGRAMME_SUBMISSION_ACTIONS,
+    id: 'phase-01',
+    eyebrow: '01 / ONLINE PHASE',
+    label: 'ONLINE REGISTRATION & SELECTION',
+    headingLine1: 'Every Innovation',
+    headingEmphasis: 'Starts Here.',
+    theme: 'ivory',
+    layout: 'three-col',
     stages: [
       {
-        id: 'idea-development',
-        dayId: 'day-01',
-        index: '01',
-        shortLabel: 'Ideation',
-        category: 'Concept',
-        title: 'Idea Development',
-        modeOrVenue: 'Online / Self-Paced',
-        summary:
-          'Brainstorm real-world challenges, sketch early mechanisms, and shape a clear engineering direction before building slides.',
-        details:
-          'Document observations, rough schematics, and core goals in your notebook to anchor the presentation narrative.',
-        illustration: 'idea',
-        isConfirmed: true,
+        id: 'registration',
+        phaseId: 'phase-01',
+        number: '01',
+        title: 'Registration',
+        meta: 'Online · Portal pending',
+        visual: 'registration',
+        batchSlot: 'B01',
+        mode: 'online',
+        availability: 'pending-portal',
+        ariaDescription: 'Stage 01: Online team registration.',
       },
       {
-        id: 'ppt-preparation',
-        dayId: 'day-01',
-        index: '02',
-        shortLabel: 'Presentation',
-        category: 'Slide Deck',
-        title: 'PPT Preparation',
-        modeOrVenue: 'Online / Digital Deck',
-        summary:
-          'Organize your concept into a concise digital presentation communicating the problem, solution, and working principle.',
-        details:
-          'A suggested outline covers the problem, proposed idea, working principle and a practical application. Official slide rules are pending.',
-        illustration: 'ppt',
-        isConfirmed: true,
-        note: 'Illustrative slide categories',
+        id: 'ppt-submission',
+        phaseId: 'phase-01',
+        number: '02',
+        title: 'PPT Submission',
+        meta: 'Online · Portal pending',
+        visual: 'ppt',
+        batchSlot: 'B02',
+        mode: 'online',
+        availability: 'pending-portal',
+        ariaDescription: 'Stage 02: Online presentation and idea deck submission.',
       },
       {
-        id: 'online-submission',
-        dayId: 'day-01',
-        index: '03',
-        shortLabel: 'Submission',
-        category: 'Portal',
-        title: 'Online Submission',
-        modeOrVenue: 'Online',
-        summary:
-          'Package your finalized presentation deck into a single digital file for online idea and PPT submission.',
-        details:
-          'Official submission portal URL, accepted file formats, and deadline will appear here once released.',
-        illustration: 'submission',
-        isConfirmed: true,
-        note: 'Preview animation only — not a live upload',
+        id: 'online-selection',
+        phaseId: 'phase-01',
+        number: '03',
+        title: 'Online Selection',
+        meta: 'Online screening',
+        visual: 'selection',
+        batchSlot: 'B03',
+        mode: 'online',
+        availability: 'upcoming',
+        ariaDescription: 'Stage 03: Online screening and shortlisting of submitted ideas.',
       },
     ],
   },
   {
-    id: 'day-02',
-    dayNumber: '02',
-    label: 'DAY 02',
-    modeLabel: 'ON CAMPUS',
-    themeLine1: 'Ideas Come to',
-    themeEmphasis: 'Life.',
-    surface: 'navy',
-    description:
-      'Explore student prototypes and live engineering demos on campus.',
-    statusNote: 'On campus · ' + EVENT.venue + ' & exhibition zones',
-    disclaimerNote:
-      'Arena visuals present an original conceptual miniature rather than a verified architectural floor plan.',
-    actions: [
-      {
-        id: 'explore-zones',
-        label: 'Explore Exhibition Zones',
-        href: '/#exhibition',
-        variant: 'primary',
-      },
-      {
-        id: 'browse-projects',
-        label: 'Browse Projects',
-        href: '/projects',
-        variant: 'secondary',
-      },
-      {
-        id: 'plan-visit',
-        label: 'Plan Your Visit',
-        href: '/visit',
-        variant: 'secondary',
-      },
-    ],
+    id: 'phase-02',
+    eyebrow: '02 / PREPARATION PHASE',
+    label: 'CONFIRMATION & PREPARATION',
+    headingLine1: 'From Selection to',
+    headingEmphasis: 'Creation.',
+    theme: 'blueprint',
+    layout: 'two-col-centered',
     stages: [
       {
-        id: 'inaugural-ceremony',
-        dayId: 'day-02',
-        index: '01',
-        shortLabel: 'Inauguration',
-        category: 'Launch',
-        title: 'Opening & Inaugural Ceremony',
-        modeOrVenue: EVENT.venue,
-        summary: 'Ceremonial welcome and ribbon cutting launching RRGI TECHEXPO.',
-        details: '',
-        illustration: 'inauguration',
-        isConfirmed: true,
+        id: 'selection-confirmation',
+        phaseId: 'phase-02',
+        number: '04',
+        title: 'Selection Confirmation',
+        meta: 'Shortlist notice',
+        visual: 'confirmation',
+        batchSlot: 'C01',
+        mode: 'preparation',
+        availability: 'upcoming',
+        ariaDescription: 'Stage 04: Official confirmation for shortlisted teams.',
       },
       {
-        id: 'exhibition-showcase',
-        dayId: 'day-02',
-        index: '02',
-        shortLabel: 'Exhibition',
-        category: 'Showcase',
-        title: 'Exhibition & Live Demonstrations',
-        modeOrVenue: 'Zones 01–07',
-        summary:
-          'Working prototypes, robotics, and live engineering demos across all seven zones.',
-        details: '',
-        illustration: 'showcase',
-        isConfirmed: true,
-        action: { label: 'Explore Zones', to: '/#exhibition' },
+        id: 'project-preparation',
+        phaseId: 'phase-02',
+        number: '05',
+        title: 'Project Preparation',
+        meta: 'Prototype development',
+        visual: 'preparation',
+        batchSlot: 'C02',
+        mode: 'preparation',
+        availability: 'upcoming',
+        ariaDescription: 'Stage 05: Engineering model and prototype build before exhibition day.',
+      },
+    ],
+  },
+  {
+    id: 'phase-03',
+    eyebrow: '03 / EXHIBITION DAY',
+    label: 'ON CAMPUS · EXHIBITION DAY',
+    headingLine1: 'Where Ideas Come',
+    headingEmphasis: 'Alive.',
+    theme: 'navy',
+    layout: 'exhibition-rows',
+    stages: [
+      {
+        id: 'inauguration',
+        phaseId: 'phase-03',
+        number: '06',
+        title: 'Inauguration',
+        meta: EVENT.venue,
+        visual: 'inauguration',
+        batchSlot: 'D01',
+        mode: 'on-campus',
+        availability: 'tba',
+        ariaDescription: 'Stage 06: On-campus inauguration and official launch of RRGI TechExpo.',
       },
       {
-        id: 'closing-ceremony',
-        dayId: 'day-02',
-        index: '03',
-        shortLabel: 'Finale',
-        category: 'Closing',
-        title: 'Closing Ceremony',
-        modeOrVenue: EVENT.venue,
-        summary: 'Concluding session celebrating student teams and creativity.',
-        details: '',
-        illustration: 'finale',
-        isConfirmed: true,
-        note: 'Awards & prizes pending confirmation',
+        id: 'stall-allotment',
+        phaseId: 'phase-03',
+        number: '07',
+        title: 'Stall Allotment',
+        meta: 'Zones 01–07',
+        visual: 'stall-allotment',
+        batchSlot: 'D02',
+        mode: 'on-campus',
+        availability: 'tba',
+        ariaDescription: 'Stage 07: Assignment of exhibition spaces across Zones 01 to 07.',
+      },
+      {
+        id: 'project-setup',
+        phaseId: 'phase-03',
+        number: '08',
+        title: 'Project Setup',
+        meta: 'On campus',
+        visual: 'project-setup',
+        batchSlot: 'D03',
+        mode: 'on-campus',
+        availability: 'tba',
+        ariaDescription: 'Stage 08: Physical installation and calibration of student projects.',
+      },
+      {
+        id: 'exhibition-evaluation',
+        phaseId: 'phase-03',
+        number: '09',
+        title: 'Exhibition & Evaluation',
+        meta: 'Zones 01–07',
+        visual: 'showcase',
+        batchSlot: 'D04',
+        mode: 'on-campus',
+        availability: 'tba',
+        ariaDescription: 'Stage 09: Live public exhibition showcase and project evaluation.',
+      },
+      {
+        id: 'lunch-break',
+        phaseId: 'phase-03',
+        number: '10',
+        title: 'Lunch Break',
+        meta: 'Campus dining',
+        visual: 'lunch-break',
+        batchSlot: 'D05',
+        mode: 'on-campus',
+        availability: 'tba',
+        ariaDescription: 'Stage 10: Scheduled lunch interval for participants and guests.',
+      },
+      {
+        id: 'result-declaration',
+        phaseId: 'phase-03',
+        number: '11',
+        title: 'Result Declaration',
+        meta: 'Schedule pending',
+        visual: 'result-declaration',
+        batchSlot: 'D06',
+        mode: 'on-campus',
+        availability: 'tba',
+        ariaDescription: 'Stage 11: Announcement of final exhibition results once confirmed.',
+      },
+      {
+        id: 'prize-closing-ceremony',
+        phaseId: 'phase-03',
+        number: '12',
+        title: 'Prize & Closing Ceremony',
+        visual: 'finale',
+        batchSlot: 'D07',
+        panoramic: true,
+        mode: 'on-campus',
+        availability: 'tba',
+        ariaDescription: 'Stage 12: Panoramic closing ceremony and celebration of participants.',
       },
     ],
   },
 ];
 
-export const PROGRAMME_TRANSITION_STEPS: TransitionStep[] = [
-  {
-    id: 'slide',
-    index: '01',
-    label: 'Slide',
-    caption: 'A submitted digital slide separates from the Day 01 deck.',
-    progress: 0.08,
-  },
-  {
-    id: 'blueprint',
-    index: '02',
-    label: 'Blueprint',
-    caption: 'The presentation sheet expands into an isometric technical blueprint.',
-    progress: 0.3,
-  },
-  {
-    id: 'extrude',
-    index: '03',
-    label: 'Extrude',
-    caption: 'Drafted construction lines lift into three-dimensional structural geometry.',
-    progress: 0.55,
-  },
-  {
-    id: 'prototype',
-    index: '04',
-    label: 'Prototype',
-    caption: 'Beveled mechanical modules converge onto an illuminated base plinth.',
-    progress: 0.78,
-  },
-  {
-    id: 'reality',
-    index: '05',
-    label: 'Reality',
-    caption: 'The concept enters the deep-navy Day 02 campus exhibition arena.',
-    progress: 1.0,
-  },
-];
+/** Flat chronological list of all 12 stages for print & data lookups. */
+export const PROGRAMME_ALL_STAGES: ProgrammeStageConfig[] = PROGRAMME_PHASES.flatMap(
+  (phase) => phase.stages,
+);
 
-/**
- * Backward-compatible flat list aligned to the two-day flow
- * (consumed by `ProgrammeBookletScene.tsx` and print views).
- */
-export const PROGRAMME_SESSIONS: ProgrammeSession[] = [
-  {
-    id: 'idea-development',
-    dayId: 'day-01',
-    time: '01',
-    duration: 'Day 01 · Online',
-    title: 'Idea Development & Concept Preparation',
-    venue: 'Online',
-    category: 'Ideation',
-    summary:
-      'Brainstorm real-world problems, sketch technical concepts, and structure your innovation direction.',
-    isProvisional: false,
-  },
-  {
-    id: 'ppt-preparation',
-    dayId: 'day-01',
-    time: '02',
-    duration: 'Day 01 · Online',
-    title: 'PPT Preparation & Online Submission',
-    venue: 'Online',
-    category: 'Submission',
-    summary:
-      'Assemble a digital presentation covering your concept and submit your idea online once portal links open.',
-    isProvisional: false,
-  },
-  {
-    id: 'opening-assembly',
-    dayId: 'day-02',
-    time: '03',
-    duration: 'Day 02 · On Campus',
-    title: 'Opening & Inaugural Ceremony',
-    venue: EVENT.venue,
-    category: 'Launch',
-    summary:
-      'Kick off RRGI TECHEXPO with the ceremonial welcome and ribbon cutting across campus zones.',
-    isProvisional: false,
-  },
-  {
-    id: 'hall-walkthroughs',
-    dayId: 'day-02',
-    time: '04',
-    duration: 'Day 02 · On Campus',
-    title: 'Physical Exhibition & Live Demonstrations',
-    venue: 'Zones 01–07',
-    category: 'Showcase',
-    summary:
-      'Explore working prototypes, robotics demos, mechanical models, solar systems, and architectural showcases.',
-    categoryLink: { label: 'Explore Zones', to: '/#exhibition' },
-    isProvisional: false,
-  },
-  {
-    id: 'closing-celebration',
-    dayId: 'day-02',
-    time: '05',
-    duration: 'Day 02 · On Campus',
-    title: 'Closing Ceremony',
-    venue: EVENT.venue,
-    category: 'Finale',
-    summary:
-      'Celebrate the student teams, creativity, and engineering spirit behind RRGI TECHEXPO.',
-    categoryLink: { label: 'Plan Your Visit', to: '/visit' },
-    isProvisional: true,
-  },
-];
+/** Backward-compatible session list aligned to the 12-stage chronological flow. */
+export const PROGRAMME_SESSIONS: ProgrammeSession[] = PROGRAMME_ALL_STAGES.map((stage) => ({
+  id: stage.id,
+  dayId: stage.phaseId,
+  time: stage.number,
+  duration: stage.phaseId === 'phase-01' ? 'Online Phase' : stage.phaseId === 'phase-02' ? 'Preparation Phase' : 'Exhibition Day',
+  title: stage.title,
+  venue: stage.meta ?? (stage.mode === 'online' ? 'Online' : EVENT.venue),
+  category: stage.batchSlot,
+  summary: stage.ariaDescription,
+  isProvisional: stage.availability !== 'upcoming',
+}));
