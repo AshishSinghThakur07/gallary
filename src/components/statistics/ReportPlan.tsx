@@ -9,7 +9,7 @@ interface ReportPlanProps {
   reducedMotion: boolean;
 }
 
-/** One seat or booth per record. The aisle separates the two banks of marks. */
+/** One institution building or exhibit booth per record. The aisle separates the two banks of marks. */
 export function ReportPlan({ ref, value, seats, reducedMotion }: ReportPlanProps) {
   const plan = useRef<SVGSVGElement>(null);
   const animation = useRef<gsap.core.Timeline | null>(null);
@@ -39,19 +39,22 @@ export function ReportPlan({ ref, value, seats, reducedMotion }: ReportPlanProps
   return (
     <div aria-hidden className="w-full flex items-center justify-center gap-5 sm:gap-9">
       <strong className="font-display type-tabular text-[clamp(2.75rem,5vw,5rem)] tracking-tight leading-none">{value}</strong>
-      <svg ref={plan} className="w-3/5 max-w-[230px] h-32" viewBox={'-5 -12 ' + (columns*cell + 20) + ' ' + (rows*cell + 22)}>
-        {seats && <path d="M30 -7H136" stroke="#101b35" strokeWidth="4" />}
+      <svg ref={plan} className="w-3/5 max-w-[230px] h-32" viewBox={'-5 -8 ' + (columns*cell + 20) + ' ' + (rows*cell + 16)}>
         {Array.from({ length: value }, (_, i) => {
           const col = i % columns;
           const row = Math.floor(i / columns);
           const x = cell * col + (col >= 3 ? 10 : 0);
           return (
             <g key={i} transform={'translate(' + x + ' ' + (row * cell) + ')'}>
-              <g data-mark={seats ? 'seat' : 'stall'} fill={col < 3 ? '#101b35' : '#c93632'}>
+              <g data-mark={seats ? 'institution' : 'stall'} fill={col < 3 ? '#101b35' : '#c93632'}>
                 {seats ? (
                   <>
-                    <rect width="20" height="14" rx="3" />
-                    <path d="M0 15v4h20v-4" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <path d="M10 0L0 6h20Z" />
+                    <rect x="2" y="7" width="16" height="10" />
+                    <rect x="5" y="9" width="2" height="5" fill="#f7f4ec" />
+                    <rect x="9" y="9" width="2" height="5" fill="#f7f4ec" />
+                    <rect x="13" y="9" width="2" height="5" fill="#f7f4ec" />
+                    <rect x="0" y="17" width="20" height="2" />
                   </>
                 ) : (
                   <>
