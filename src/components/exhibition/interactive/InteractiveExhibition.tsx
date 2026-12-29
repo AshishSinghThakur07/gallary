@@ -9,6 +9,7 @@ import { CHAPTER } from '@/config/event';
 import { ALL_PROJECTS } from '@/config/projects';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { EXHIBITION_THEMES as zones } from './config/exhibitionThemes';
+import { StallStudy } from './StallStudy';
 import './hall.css';
 
 const Viewer = lazy(() => import('@/components/engineering-illustrations/components/EngineeringIllustrationViewer'));
@@ -34,6 +35,7 @@ export function InteractiveExhibition() {
   const [large, setLarge] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [component, setComponent] = useState(0);
+  const seekRef = useRef<((seconds: number) => void) | null>(null);
   const host = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const map = useRef<HTMLDivElement>(null);
@@ -209,8 +211,9 @@ export function InteractiveExhibition() {
               </h3>
               <DeferredScene className="w-full"
                 fallback={<div className="aspect-[16/10]"><IllustrationFallback definition={definition} /></div>}>
-                <Viewer definition={definition} onExpand={expand} />
+                <Viewer definition={definition} onExpand={expand} seekRef={seekRef} />
               </DeferredScene>
+              <StallStudy key={definition.id} id={definition.id} seekRef={seekRef} reduced={reduced} />
             </div>
             <aside className="hall-info">
               <span className="type-label text-red">{definition.zoneCode} · {definition.durationSec}s demo</span>

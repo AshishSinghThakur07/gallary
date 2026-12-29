@@ -34,9 +34,10 @@ export function IllustrationControls({
         <button type="button" onClick={onReplay} aria-label="Replay illustration">
           <RotateCcw size={16} /><span className="hidden sm:inline">Replay</span>
         </button>
+        {/* Listen for every seek, including Home after a direct valueAsNumber update. */}
         <input type="range" className="flex-1 min-w-0 h-11 accent-navy" aria-label="Demo timeline in seconds"
           ref={timelineRef} min={0} max={durationSec} step={0.01} defaultValue={0}
-          onChange={e => onSeek(Math.min(durationSec - .001, e.target.valueAsNumber))} />
+          onInput={e => onSeek(Math.min(durationSec - .001, e.currentTarget.valueAsNumber))} />
       </div>
       <div className="flex justify-between gap-2 py-2 text-slate-ink">
         <span>{stageLabel}</span>

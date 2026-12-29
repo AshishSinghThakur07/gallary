@@ -7,6 +7,8 @@ import {
   useMemo,
   useRef,
   useState,
+  useImperativeHandle,
+  type Ref,
   type ReactNode,
 } from 'react';
 import { Canvas } from '@react-three/fiber';
@@ -103,6 +105,7 @@ class IllustrationErrorBoundary extends Component<
 export interface EngineeringIllustrationViewerProps {
   definition: IllustrationDefinition;
   onExpand?: () => void;
+  seekRef?: Ref<(seconds: number) => void>;
   viewMode?: 'overview' | 'discipline';
   hoveredDiscipline?: IllustrationId | null;
   onHoverDiscipline?: (id: IllustrationId | null) => void;
@@ -121,6 +124,7 @@ export function EngineeringIllustrationViewer({
   definition,
   viewMode = 'discipline',
   onExpand,
+  seekRef,
   hoveredDiscipline = null,
   onHoverDiscipline,
   onSelectDiscipline,
@@ -315,6 +319,15 @@ export function EngineeringIllustrationViewer({
     },
     [definition.durationSec],
   );
+
+  const seek = useCallback((seconds: number) => {
+    controller.pause();
+    controller.seek(seconds);
+    handleClockTick(seconds);
+    scene.current?.invalidate();
+  }, [controller, handleClockTick]);
+
+  useImperativeHandle(seekRef, () => seek, [seek]);
 
   const handleSceneReady = useCallback(() => {
     const req = switchReqIdRef.current;
@@ -757,12 +770,7 @@ export function EngineeringIllustrationViewer({
           }}
           showLabels={showLabels}
           onToggleLabels={() => setShowLabels((v) => !v)}
-          onSeek={time => {
-            controller.pause();
-            controller.seek(time);
-            handleClockTick(time);
-            scene.current?.invalidate();
-          }}
+          onSeek={seek}
           onSpeed={rate => controller.clock.setRate(rate)}
           onCamera={(orbit, zoom) => scene.current?.setView(orbit, zoom)}
         />
