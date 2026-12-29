@@ -27,7 +27,7 @@ export function ProjectNavigation({
   return (
     <div className={cn('flex flex-wrap items-center justify-between gap-6', className)}>
       {/* Index + Progress Track */}
-      <div className="flex items-center gap-4 flex-1 min-w-[200px] max-w-md">
+      <div className="flex items-center gap-4 flex-1 min-w-[115px] max-w-md">
         <div
           aria-live="polite"
           className="inline-flex items-baseline gap-1.5 font-display type-tabular shrink-0"

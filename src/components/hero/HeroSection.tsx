@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { PavilionGate } from './PavilionGate';
+import { EVENT } from '@/config/event';
 import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import gsap from 'gsap';
@@ -5,8 +8,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Container,
   PaperTexture,
-  TextLink,
-  VisitButton,
 } from '@/components';
 import { ResonanceFieldFallback } from '@/components/motion/resonance-field';
 import { ENGINEERING_INTRO_CONFIG } from '@/config/engineeringIntro';
@@ -121,7 +122,7 @@ export function HeroSection() {
 
       {/* Full-bleed faded interactive kinetic sculpture background */}
       <div className="relative w-full overflow-hidden">
-        <div className="absolute inset-0">
+        <div className="absolute inset-0 opacity-35">
           <DeferredScene fallback={<ResonanceFieldFallback variant="background" />}>
             <ResonanceFieldViewer
               variant="background"
@@ -151,11 +152,16 @@ export function HeroSection() {
         </div>
 
         {/* Foreground Editorial Headline & Actions floating cleanly over the faded wave */}
-        <Container className="relative z-[10] pointer-events-none pt-14 pb-20 sm:pt-16 sm:pb-24 md:pt-20 md:pb-28 lg:pt-20 lg:pb-28 min-h-[540px] lg:min-h-[640px] flex flex-col justify-center">
-          <div className="max-w-3xl">
+        <Container className="relative z-10 grid items-center gap-4 py-7 md:py-12 lg:py-16 md:grid-cols-[1.03fr_1fr]">
+          <div className="min-w-0">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-5 text-xs sm:text-sm font-medium">
+              <strong className="text-red max-sm:w-full">{EVENT.name}</strong>
+              <span>{EVENT.venue}</span>
+              <span className="border-l border-navy/40 pl-3">{EVENT.date}</span>
+            </p>
             <h1
               id="hero-headline"
-              className="m-0 font-display font-bold text-navy leading-[0.93] tracking-[-0.04em] text-[clamp(3rem,0.9rem+8.4vw,9.5rem)]"
+              className="m-0 font-display font-bold text-navy leading-[0.93] tracking-[-0.04em] text-[clamp(2.65rem,13vw,5rem)] md:text-[clamp(3rem,7.2vw,7.5rem)]"
             >
               <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
                 <span data-hero-line className="inline-block">
@@ -177,7 +183,7 @@ export function HeroSection() {
               </span>
             </h1>
 
-            <div className="flex flex-col gap-6 pt-8 md:pt-10 lg:pt-11 max-w-xl pointer-events-auto">
+            <div className="flex flex-col gap-4 pt-5 md:pt-7 max-w-xl pointer-events-auto">
               <p
                 data-hero-support
                 className="type-body md:text-[1.125rem] leading-[1.6] text-navy/80 max-w-[44ch] m-0"
@@ -185,19 +191,15 @@ export function HeroSection() {
                 {HERO_CONTENT.introduction}
               </p>
 
-              <div data-hero-support className="flex flex-wrap items-center gap-x-7 gap-y-4">
-                <VisitButton
-                  to={HERO_CONTENT.primaryCta.to}
-                  label={HERO_CONTENT.primaryCta.label}
-                  className="min-h-[52px] px-7 py-3.5 text-[0.9375rem]"
-                />
-                <TextLink
-                  to={HERO_CONTENT.secondaryCta.to}
-                  showArrow
-                  className="text-[0.9375rem] font-semibold"
-                >
+              <div data-hero-support className="grid grid-cols-2 gap-2 sm:max-w-[25rem]">
+                <Link to={HERO_CONTENT.primaryCta.to}
+                  className="inline-flex items-center justify-center text-center bg-orange text-navy min-h-12 px-1 py-2 text-[clamp(.75rem,3.6vw,.9375rem)] font-semibold no-underline hover:bg-orange-hover">
+                  {HERO_CONTENT.primaryCta.label}
+                </Link>
+                <Link to={HERO_CONTENT.secondaryCta.to}
+                  className="inline-flex items-center justify-center text-center border border-navy text-navy min-h-12 px-1 py-2 text-[clamp(.75rem,3.6vw,.9375rem)] font-semibold no-underline hover:bg-navy hover:text-ivory">
                   {HERO_CONTENT.secondaryCta.label}
-                </TextLink>
+                </Link>
                 {hasFullFilm && (
                   <button
                     ref={filmTriggerRef}
@@ -211,6 +213,7 @@ export function HeroSection() {
               </div>
             </div>
           </div>
+          <PavilionGate />
         </Container>
       </div>
 

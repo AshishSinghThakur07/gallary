@@ -4,6 +4,7 @@ import { ARCHITECTURAL_EXPERIENCE_CONFIG } from '@/config/architecturalExperienc
 import { cn } from '@/lib/cn';
 
 export interface ArchitecturalControlsProps {
+  canPlay: boolean;
   isPlaying: boolean;
   hasCompleted: boolean;
   isFullscreen: boolean;
@@ -22,6 +23,7 @@ const { labels } = ARCHITECTURAL_EXPERIENCE_CONFIG;
  * Architectural View card. Accessible, keyboard/touch-ready, zero bloat.
  */
 export function ArchitecturalControls({
+  canPlay,
   isPlaying,
   hasCompleted,
   isFullscreen,
@@ -58,7 +60,7 @@ export function ArchitecturalControls({
         </span>
 
         <div className="pointer-events-auto flex items-center gap-1 shrink-0">
-          {!hasCompleted && (
+          {canPlay && !hasCompleted && (
             <button
               type="button"
               onClick={onTogglePlay}
@@ -78,22 +80,24 @@ export function ArchitecturalControls({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={onReplay}
-            aria-label={labels.replay}
-            title="Replay"
-            className={cn(
-              'inline-flex h-11 min-w-11 items-center justify-center gap-1 px-2 rounded-[2px] border border-ivory/22 bg-navy/82 text-ivory backdrop-blur-xs transition-colors cursor-pointer',
-              'hover:border-orange hover:bg-orange hover:text-navy',
-              'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-1',
-            )}
-          >
-            <RotateCcw size={12.5} aria-hidden="true" />
-            <span className="hidden sm:inline font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em]">
-              Replay
-            </span>
-          </button>
+          {canPlay && (
+            <button
+              type="button"
+              onClick={onReplay}
+              aria-label={labels.replay}
+              title="Replay"
+              className={cn(
+                'inline-flex h-11 min-w-11 items-center justify-center gap-1 px-2 rounded-[2px] border border-ivory/22 bg-navy/82 text-ivory backdrop-blur-xs transition-colors cursor-pointer',
+                'hover:border-orange hover:bg-orange hover:text-navy',
+                'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-1',
+              )}
+            >
+              <RotateCcw size={12.5} aria-hidden="true" />
+              <span className="hidden sm:inline font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em]">
+                Replay
+              </span>
+            </button>
+          )}
 
           {fullscreenSupported && (
             <button

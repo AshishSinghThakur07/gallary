@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Box } from 'lucide-react';
 import {
   Container,
-  ExhibitionStamp,
   PaperEdge,
   PaperFrame,
   PaperTexture,
@@ -44,7 +43,7 @@ export function FeaturedProjects() {
       const slides = Array.from(track.querySelectorAll<HTMLElement>('[data-project-slide]'));
       if (slides.length === 0) return;
 
-      const trackLeft = track.getBoundingClientRect().left;
+      const trackLeft = track.getBoundingClientRect().left + parseFloat(getComputedStyle(track).paddingLeft);
       let nearestIdx = 0;
       let nearestDist = Infinity;
       slides.forEach((slide, idx) => {
@@ -62,9 +61,13 @@ export function FeaturedProjects() {
       rafId = window.requestAnimationFrame(syncIndex);
     };
 
+    const observer = new ResizeObserver(onScroll);
+    observer.observe(track);
+    syncIndex();
     track.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
       track.removeEventListener('scroll', onScroll);
     };
   }, []);
@@ -80,7 +83,7 @@ export function FeaturedProjects() {
 
       setCurrentIndex(clamped);
       track.scrollTo({
-        left: target.offsetLeft - track.offsetLeft,
+        left: target.offsetLeft - slides[0].offsetLeft,
         behavior: prefersReducedMotion ? 'auto' : 'smooth',
       });
     },
@@ -108,9 +111,9 @@ export function FeaturedProjects() {
       <div className="relative z-[1]" style={{ paddingBlock: 'var(--section-space)' }}>
         <Container>
           <SectionHeader
-            eyebrow="PROJECT SHOWCASE"
+            eyebrow={FEATURED_PROJECTS.length + " featured projects"}
             title="Project Showcase"
-            description={'Explore ' + FEATURED_PROJECTS.length + ' featured projects, including working prototypes and architectural models.'}
+            description="From working prototypes to architectural models, explore the ideas behind each build."
             headingId="featured-projects-heading"
           />
 
@@ -128,7 +131,7 @@ export function FeaturedProjects() {
         <div
           ref={trackRef}
           role="region"
-          aria-label="Featured exhibition projects gallery"
+          aria-label={FEATURED_PROJECTS.length + " featured projects"}
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight') {
@@ -139,26 +142,22 @@ export function FeaturedProjects() {
               scrollToSlide(currentIndex - 1);
             }
           }}
-          className="flex gap-6 md:gap-10 lg:gap-12 overflow-x-auto snap-x snap-mandatory scroll-pl-[var(--grid-margin)] px-[var(--grid-margin)] pb-8 focus-visible:outline-2 focus-visible:outline-navy"
+          className="relative flex gap-3 md:gap-10 lg:gap-12 overflow-x-auto snap-x snap-mandatory scroll-pl-[var(--grid-margin)] px-[var(--grid-margin)] pb-8 focus-visible:outline-2 focus-visible:outline-navy"
           style={{ scrollbarWidth: 'thin' }}
         >
           {FEATURED_PROJECTS.map((project) => (
             <div
               key={project.id}
               data-project-slide
-              className="snap-start shrink-0 w-[88vw] sm:w-[82vw] lg:w-[74vw] max-w-[1140px]"
+              className="snap-start shrink-0 w-[82vw] sm:w-[80vw] lg:w-[74vw] max-w-[1140px]"
             >
               <PaperFrame tone="white" layered>
                 <div className="flex flex-wrap items-center justify-between gap-4 pb-3 mb-4 border-b border-ivory-rule">
-                  <ExhibitionStamp
-                    label={`EXH · ${project.index}`}
-                    sublabel={project.category}
-                    tone="dark"
-                  />
-                  <div className="flex items-center gap-3">
-                    <span className="hidden sm:inline type-label text-slate-ink">
-                      {project.stall ?? EVENT.venue}
-                    </span>
+                  <div className="flex flex-col gap-1">
+                    <span className="type-label text-navy"><span className="text-red">{project.index}</span> / {project.category}</span>
+                    <span className="text-sm text-slate-ink">{project.stall ?? EVENT.venue}</span>
+                  </div>
+                  <div>
                     <button
                       type="button"
                       onClick={() => setPodiumProject(project)}
@@ -176,15 +175,14 @@ export function FeaturedProjects() {
         </div>
 
         <Container>
-          <div className="mt-10 md:mt-14 pt-10 border-t border-navy/25 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="mt-5 pt-6 border-t border-navy/25 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="flex flex-col gap-2 max-w-2xl">
-              <span className="type-action text-slate-ink">{ALL_PROJECTS.length} projects online</span>
               <h3 className="m-0 font-display font-semibold text-navy tracking-[-0.03em] leading-[1.05] text-[clamp(1.875rem,1.2rem+2.5vw,3.5rem)]">
                 {closing.statement}
               </h3>
             </div>
-            <PrimaryButton to={closing.ctaTo} size="lg">
-              {closing.ctaLabel}
+            <PrimaryButton to={closing.ctaTo} size="md" className="max-sm:px-3">
+              Browse {ALL_PROJECTS.length} online projects
             </PrimaryButton>
           </div>
         </Container>

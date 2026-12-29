@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, RotateCcw } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, RotateCcw } from 'lucide-react';
 import type { ProgrammeStage } from '@/config/programme';
 import { cn } from '@/lib/cn';
 import { ClosingCeremonyAnim } from './activities/ClosingCeremonyAnim';
@@ -84,156 +84,32 @@ export function ProgrammeActivity({
   };
 
   return (
-    <article
-      id={`programme-stage-${stage.id}`}
-      data-programme-stage={stage.id}
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
-      className={cn(
-        'group relative flex flex-col justify-between gap-4 p-5 sm:p-6 border rounded-none transition-colors duration-200 min-w-0 scroll-mt-32',
-        isDark
-          ? cn(
-              'border-ivory/18 bg-[#152242]/80 text-ivory hover:bg-[#1A294E]',
-              active && 'border-orange/80 bg-[#1A294E]',
-            )
-          : cn(
-              'border-navy/18 bg-white text-navy hover:bg-[#F3EFE5]',
-              active && 'border-orange bg-[#F3EFE5]',
-            ),
-      )}
-    >
-      {/* Top orange active indicator rule */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          'pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-orange origin-left transition-transform duration-200',
-          active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100 group-focus-within:scale-x-100',
-        )}
-      />
-
-      {/* Header row: index + category + preview button (for tap/keyboard replay) */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span
-            className={cn(
-              'font-mono text-[11px] font-bold type-tabular tracking-[0.12em]',
-              isDark ? 'text-orange' : 'text-red',
-            )}
-          >
-            {stage.index}
-          </span>
-          <span
-            className={cn(
-              'font-mono text-[10px] font-semibold uppercase tracking-[0.14em] px-1.5 py-0.5 border truncate',
-              isDark
-                ? 'border-ivory/22 text-ivory/82'
-                : 'border-navy/20 text-navy/80',
-            )}
-          >
-            {stage.category}
-          </span>
+    <details id={'programme-stage-' + stage.id} data-programme-stage={stage.id}
+      onToggle={e => { if (e.currentTarget.open) handlePreview(); }}
+      className={cn('group border-t', isDark ? 'border-ivory/25' : 'border-navy/20')}>
+      <summary className="flex items-center gap-3 py-4 cursor-pointer list-none min-h-16">
+        <span className={cn('type-label shrink-0', isDark ? 'text-orange' : 'text-red')}>
+          {stage.timeIST ? stage.timeIST + ' IST' : stage.index}
+        </span>
+        <span className="flex-1 font-display text-lg leading-tight font-semibold">{stage.title}</span>
+        <ChevronDown className="group-open:rotate-180 shrink-0" aria-hidden size={18} />
+      </summary>
+      <div className="pb-5 text-sm leading-relaxed">
+        <p className="font-semibold">{stage.modeOrVenue}</p>
+        <p className="my-2">{stage.summary}</p>
+        <p>{stage.details}</p>
+        <div className="my-3" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>{renderAnim()}</div>
+        <div className="flex flex-wrap justify-between items-center gap-2">
+          {!reducedMotion && <button type="button" onClick={handlePreview}
+            className="inline-flex min-h-11 gap-2 items-center border border-current px-3 cursor-pointer"
+            aria-label={'Replay ' + stage.title} data-active={active}>
+            <RotateCcw size={15} aria-hidden />Replay
+          </button>}
+          {stage.action && <Link className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4 text-inherit" to={stage.action.to}>
+            {stage.action.label}<ArrowUpRight size={15} aria-hidden />
+          </Link>}
         </div>
-
-        <button
-          type="button"
-          onClick={handlePreview}
-          aria-label={`Replay ${stage.title} preview animation`}
-          title="Rewind and replay preview"
-          className={cn(
-            'inline-flex items-center gap-1 min-h-11 min-w-11 px-2 border rounded-none font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] cursor-pointer shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
-            isDark
-              ? 'border-ivory/22 bg-[#0E182E] text-ivory/85 hover:border-orange hover:text-orange'
-              : 'border-navy/20 bg-ivory text-navy hover:border-navy hover:bg-orange',
-          )}
-        >
-          <RotateCcw size={10} aria-hidden="true" />
-          <span className="hidden sm:inline">Preview</span>
-        </button>
       </div>
-
-      {/* Lightweight GSAP-controlled illustration stage */}
-      <div
-        className={cn(
-          'w-full border p-2.5 sm:p-3',
-          isDark
-            ? 'border-ivory/12 bg-[#0E182E]'
-            : 'border-navy/10 bg-[#FAF7F0]',
-        )}
-      >
-        {renderAnim()}
-      </div>
-
-      {/* Stable editorial copy */}
-      <div className="flex flex-col gap-2 min-w-0 flex-1">
-        <h4
-          className={cn(
-            'm-0 font-display font-bold text-[1.125rem] sm:text-[1.1875rem] leading-[1.2] tracking-[-0.02em]',
-            isDark ? 'text-ivory' : 'text-navy',
-          )}
-        >
-          {stage.title}
-        </h4>
-        <p
-          className={cn(
-            'm-0 font-sans text-[0.875rem] leading-[1.58]',
-            isDark ? 'text-ivory/82' : 'text-slate-ink',
-          )}
-        >
-          {stage.summary}
-        </p>
-        <p
-          className={cn(
-            'm-0 font-sans text-[0.8125rem] leading-[1.52]',
-            isDark ? 'text-ivory/65' : 'text-slate-ink/85',
-          )}
-        >
-          {stage.details}
-        </p>
-      </div>
-
-      {/* Grounded metadata footer + optional working link (min-height aligns dividers across rows) */}
-      <div
-        className={cn(
-          'pt-3 border-t flex flex-wrap items-center justify-between gap-2 min-h-[48px]',
-          isDark ? 'border-ivory/14' : 'border-navy/12',
-        )}
-      >
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <span
-            className={cn(
-              'font-mono text-[10px] font-semibold uppercase tracking-[0.1em]',
-              isDark ? 'text-ivory/78' : 'text-navy/78',
-            )}
-          >
-            {stage.modeOrVenue}
-          </span>
-          {stage.note && (
-            <span
-              className={cn(
-                'font-mono text-[9.5px] uppercase tracking-[0.06em]',
-                isDark ? 'text-orange/90' : 'text-red',
-              )}
-            >
-              {stage.note}
-            </span>
-          )}
-        </div>
-
-        {stage.action && (
-          <Link
-            to={stage.action.to}
-            className={cn(
-              'inline-flex items-center gap-1 font-sans text-[0.8125rem] font-semibold no-underline border-b pb-0.5 shrink-0 focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
-              isDark
-                ? 'text-orange border-orange/70 hover:text-ivory hover:border-ivory'
-                : 'text-navy border-orange hover:text-red hover:border-red',
-            )}
-          >
-            <span>{stage.action.label}</span>
-            <ArrowUpRight size={13} aria-hidden="true" />
-          </Link>
-        )}
-      </div>
-    </article>
+    </details>
   );
 }

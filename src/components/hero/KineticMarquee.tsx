@@ -49,7 +49,7 @@ export function KineticMarquee({
   return (
     <div
       data-surface={isRibbon ? 'ivory' : 'navy'}
-      aria-label="Exhibition themes"
+      aria-label="Exhibition programme"
       className={cn(
         'marquee-wrapper relative w-full border-y',
         isRibbon
@@ -59,20 +59,8 @@ export function KineticMarquee({
       )}
     >
       {prefersReducedMotion ? (
-        <Container className="py-4 md:py-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-          {items.map((word) => (
-            <div key={word} className="inline-flex items-center gap-3">
-              <OrangeAsterisk size={12} strokeWidth={2.6} />
-              <span
-                className={cn(
-                  'font-display font-semibold uppercase tracking-[0.08em] text-[0.95rem] md:text-[1.0625rem]',
-                  isRibbon ? 'text-navy' : 'text-ivory',
-                )}
-              >
-                {word}
-              </span>
-            </div>
-          ))}
+        <Container className="py-4 flex items-center justify-center gap-3 text-xs sm:text-base font-semibold">
+          Day 1 · Online <OrangeAsterisk size={12} /> Day 2 · On campus
         </Container>
       ) : (
         <div className="relative flex items-center py-3.5 md:py-4">
@@ -102,9 +90,9 @@ export function KineticMarquee({
               type="button"
               onClick={() => setIsPaused((prev) => !prev)}
               aria-pressed={isPaused}
-              aria-label={isPaused ? 'Resume theme ticker' : 'Pause theme ticker'}
+              aria-label={isPaused ? 'Resume programme ticker' : 'Pause programme ticker'}
               className={cn(
-                'inline-flex items-center justify-center h-9 w-9 rounded-none border transition-colors duration-200 cursor-pointer',
+                'inline-flex items-center justify-center h-11 w-11 rounded-none border transition-colors duration-200 cursor-pointer',
                 isRibbon
                   ? 'border-navy/25 text-navy hover:border-orange hover:text-orange'
                   : 'border-ivory/30 text-ivory hover:border-orange hover:text-orange',

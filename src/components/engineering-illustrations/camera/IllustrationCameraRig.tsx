@@ -30,6 +30,12 @@ export function IllustrationCameraRig({ poseRef }: IllustrationCameraRigProps) {
 
     posVec.current.set(pose.position[0], pose.position[1], pose.position[2]);
     targetVec.current.set(pose.target[0], pose.target[1], pose.target[2]);
+    const orbit = persp.userData.orbitDegrees ?? 0;
+    if (orbit) {
+      posVec.current.sub(targetVec.current)
+        .applyAxisAngle(upVec.current, THREE.MathUtils.degToRad(orbit))
+        .add(targetVec.current);
+    }
     lookMat.current.lookAt(posVec.current, targetVec.current, upVec.current);
     desiredQuat.current.setFromRotationMatrix(lookMat.current);
 

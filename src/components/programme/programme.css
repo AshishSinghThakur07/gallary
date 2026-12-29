@@ -1,0 +1,11 @@
+.printed-programme { display: none; }
+@media print {
+  body:has(.printed-programme) > :not(.printed-programme) { display: none !important; }
+  body:has(.printed-programme) { overflow: visible !important; height: auto !important; }
+  .printed-programme { display: block; font-size: 11pt; line-height: 1.45; }
+  .printed-programme article + article { break-before: page; }
+  .printed-programme h2 { font: bold 26pt var(--font-display); margin: 5mm 0; }
+  .printed-programme section { break-inside: avoid; border-top: 1px solid; padding: 4mm 0; }
+  .printed-programme h3 { font: bold 15pt var(--font-display); margin-bottom: 2mm; }
+  .printed-programme p { margin: 2mm 0; }
+}

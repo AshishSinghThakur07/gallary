@@ -1,3 +1,4 @@
+import { ReportPlan } from './ReportPlan';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
@@ -8,8 +9,6 @@ import { STATISTICS_CONTENT, type ExhibitionMetric } from '@/config/statistics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/cn';
 import { EngineeringRadialNetwork } from './st01/EngineeringRadialNetwork';
-import { IsometricStallMap } from './st01/IsometricStallMap';
-import { MechanicalClassCounter } from './st01/MechanicalClassCounter';
 import { ParticipationAreaChart } from './st01/ParticipationAreaChart';
 import { PrecisionGauge } from './st01/PrecisionGauge';
 import { ST01_TIMING, type StatVisualHandle } from './st01/useStatisticsAnimation';
@@ -162,24 +161,9 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
           />
         );
       case 'flip-counter':
-        return (
-          <MechanicalClassCounter
-            ref={setRef}
-            value={metric.value}
-            microLabel={metric.microLabel}
-            reducedMotion={prefersReducedMotion}
-          />
-        );
       case 'segments':
-      default:
-        return (
-          <IsometricStallMap
-            ref={setRef}
-            value={metric.value}
-            microLabel={metric.microLabel}
-            reducedMotion={prefersReducedMotion}
-          />
-        );
+        return <ReportPlan ref={setRef} seats={metric.instrument === 'flip-counter'}
+          value={metric.value} reducedMotion={prefersReducedMotion} />;
     }
   };
 
@@ -199,9 +183,11 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
           key={metric.id}
           data-impact-tile
           onMouseEnter={() => handleEnter(idx)}
+          onFocus={event => { if (event.target.matches(":focus-visible")) handleEnter(idx); }}
+          onBlur={() => handleLeave(idx)}
           onMouseLeave={() => handleLeave(idx)}
           className={cn(
-            'group relative flex flex-col justify-between gap-4 min-w-0 min-h-[214px] lg:min-h-[230px] p-4 sm:p-5 lg:p-6 scroll-mt-24',
+            'group relative flex flex-col justify-between gap-1 min-w-0 lg:min-h-[230px] p-3 sm:p-5 lg:p-6 scroll-mt-24',
             'border-r border-b border-navy/20 rounded-none',
             idx % 2 === 0 ? 'bg-ivory' : 'bg-white',
             'hover:bg-[#F3EFE5] focus-within:bg-[#F3EFE5] transition-colors duration-200',
@@ -226,10 +212,11 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
             </span>
             <button
               type="button"
+              hidden={prefersReducedMotion}
               onClick={() => handleExplicitReplay(idx)}
               aria-label={`Replay ${metric.label} animation`}
               title="Rewind and replay"
-              className="sm:hidden inline-flex items-center justify-center w-11 h-11 border border-navy/15 bg-white text-navy rounded-[2px] cursor-pointer focus-visible:outline-2 focus-visible:outline-orange"
+              className="inline-flex items-center justify-center w-11 h-11 border border-navy/15 bg-white text-navy rounded-[2px] cursor-pointer focus-visible:outline-2 focus-visible:outline-orange"
             >
               <RotateCcw size={12} aria-hidden="true" />
             </button>
@@ -242,14 +229,14 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
 
           {/* Stable Title, Description & Direct Navigation Link (consistent min-height aligns dividers across every row) */}
           <div className="flex flex-col gap-1.5 pt-2.5 border-t border-navy/10 min-h-[68px]">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <div className="flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-baseline justify-between gap-x-3 gap-y-1">
               <h4 className="m-0 font-display font-bold text-navy text-[1.0625rem] lg:text-[1.125rem] leading-tight tracking-[-0.02em]">
                 {metric.label}
               </h4>
               {metric.ctaTo && metric.ctaLabel && (
                 <Link
                   to={metric.ctaTo}
-                  className="inline-flex items-center gap-1 type-action text-navy hover:text-red no-underline transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
+                  className="inline-flex min-h-11 items-center gap-1 type-action text-navy hover:text-red no-underline transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
                 >
                   <span>{metric.ctaLabel}</span>
                   <ArrowUpRight
@@ -260,11 +247,7 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
                 </Link>
               )}
             </div>
-            {metric.description && (
-              <p className="m-0 text-[0.8125rem] lg:text-[0.875rem] text-slate-ink leading-snug line-clamp-2 max-w-[44ch]">
-                {metric.description}
-              </p>
-            )}
+
           </div>
         </article>
       ))}

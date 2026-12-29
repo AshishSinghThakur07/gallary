@@ -40,6 +40,7 @@ export interface ScrollSceneControllerProps {
   cameraFov?: number;
   frameloop?: 'always' | 'demand';
   fallbackTitle: string;
+  fallbackContent?: ReactNode;
   fallbackVariant?: 'pavilion' | 'miniature' | 'stall' | 'booklet';
   ariaLabel?: string;
   className?: string;
@@ -57,6 +58,7 @@ export function ScrollSceneController({
   cameraFov = 38,
   frameloop = 'always',
   fallbackTitle,
+  fallbackContent,
   fallbackVariant = 'pavilion',
   ariaLabel,
   className,
@@ -83,7 +85,7 @@ export function ScrollSceneController({
     return () => io.disconnect();
   }, [prefersReduced, webglOk]);
 
-  const fallback = (
+  const fallback = fallbackContent ?? (
     <StaticSceneFallback title={fallbackTitle} variant={fallbackVariant} />
   );
 

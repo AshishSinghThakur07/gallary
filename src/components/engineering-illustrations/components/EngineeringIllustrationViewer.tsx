@@ -102,6 +102,7 @@ class IllustrationErrorBoundary extends Component<
 
 export interface EngineeringIllustrationViewerProps {
   definition: IllustrationDefinition;
+  onExpand?: () => void;
   viewMode?: 'overview' | 'discipline';
   hoveredDiscipline?: IllustrationId | null;
   onHoverDiscipline?: (id: IllustrationId | null) => void;
@@ -119,6 +120,7 @@ export interface EngineeringIllustrationViewerProps {
 export function EngineeringIllustrationViewer({
   definition,
   viewMode = 'discipline',
+  onExpand,
   hoveredDiscipline = null,
   onHoverDiscipline,
   onSelectDiscipline,
@@ -169,7 +171,8 @@ export function EngineeringIllustrationViewer({
   );
 
   const viewportRef = useRef<HTMLDivElement>(null);
-  const progressFillRef = useRef<HTMLDivElement>(null);
+  const timelineRef = useRef<HTMLInputElement>(null);
+  const scene = useRef<{ setView: (orbit: number, zoom: number) => void; invalidate: () => void } | null>(null);
   const timeReadoutRef = useRef<HTMLSpanElement>(null);
   const annotationRefsMap = useRef<Record<string, AnnotationDomRefs>>({});
   const overviewRefsMap = useRef<Record<string, OverviewMarkerDomRef>>({});
@@ -208,15 +211,13 @@ export function EngineeringIllustrationViewer({
     setIsSwitching(true);
 
     if (!isOverview) {
-      if (progressFillRef.current) {
-        const startSec = prefersReducedMotion ? definition.staticCompletionSec : 0;
-        progressFillRef.current.style.width = `${((startSec / definition.durationSec) * 100).toFixed(2)}%`;
-      }
+      if (timelineRef.current) timelineRef.current.valueAsNumber = prefersReducedMotion ? definition.staticCompletionSec : 0;
       if (timeReadoutRef.current) {
         const startSec = prefersReducedMotion ? definition.staticCompletionSec : 0;
         timeReadoutRef.current.textContent = `${startSec.toFixed(1)} / ${definition.durationSec.toFixed(1)}s`;
       }
       controller.setActiveDefinition(definition);
+      scene.current?.setView(0, 1);
     }
 
     if (switchTimerRef.current !== null) window.clearTimeout(switchTimerRef.current);
@@ -285,6 +286,7 @@ export function EngineeringIllustrationViewer({
   }, [isExpandedFallback]);
 
   const handleToggleFullscreen = useCallback(async () => {
+    if (onExpand) return onExpand();
     const el = viewportRef.current;
     if (!el || typeof document === 'undefined') return;
     if (isExpandedFallback) {
@@ -302,14 +304,11 @@ export function EngineeringIllustrationViewer({
     } catch {
       setIsExpandedFallback(true);
     }
-  }, [isExpandedFallback]);
+  }, [isExpandedFallback, onExpand]);
 
   const handleClockTick = useCallback(
     (timeSec: number) => {
-      if (progressFillRef.current) {
-        const pct = Math.max(0, Math.min(100, (timeSec / definition.durationSec) * 100));
-        progressFillRef.current.style.width = `${pct.toFixed(2)}%`;
-      }
+      if (timelineRef.current) timelineRef.current.valueAsNumber = timeSec;
       if (timeReadoutRef.current) {
         timeReadoutRef.current.textContent = `${timeSec.toFixed(1)} / ${definition.durationSec.toFixed(1)}s`;
       }
@@ -339,7 +338,7 @@ export function EngineeringIllustrationViewer({
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       const target = e.target as HTMLElement | null;
-      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'SUMMARY'].includes(target.tagName)) return;
       if (e.key === ' ') {
         e.preventDefault();
         if (isOverview) setOverviewPauseOverride((p) => !(p ?? prefersReducedMotion));
@@ -411,37 +410,38 @@ export function EngineeringIllustrationViewer({
           : snapshot.statusAnnouncement}
       </span>
 
-      {/* Clean GR-02 architectural metadata header strip */}
-      <div className="flex items-center justify-between gap-3 pb-2.5 mb-3 border-b border-[#E4E0D8]">
-        <div className="flex items-center gap-2 min-w-0">
-          <span aria-hidden="true" className="block w-1.5 h-4 bg-orange shrink-0" />
-          <span className="font-sans font-semibold uppercase text-[0.6875rem] tracking-[0.12em] text-navy truncate">
-            {isOverview ? 'ALL 07 / CONNECTED ECOSYSTEM' : definition.frameMetaLeft}
-          </span>
-        </div>
+      {!onExpand && (
+        <div className="flex items-center justify-between gap-3 pb-2.5 mb-3 border-b border-[#E4E0D8]">
+          <div className="flex items-center gap-2 min-w-0">
+            <span aria-hidden="true" className="block w-1.5 h-4 bg-orange shrink-0" />
+            <span className="font-sans font-semibold uppercase text-[0.6875rem] tracking-[0.12em] text-navy truncate">
+              {isOverview ? 'ALL 07 / CONNECTED ECOSYSTEM' : definition.frameMetaLeft}
+            </span>
+          </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          {!isOverview && onReturnOverview && (
-            <button
-              type="button"
-              onClick={onReturnOverview}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[30px] rounded-[2px] border border-navy/25 bg-ivory text-navy hover:bg-orange hover:border-navy font-sans font-semibold uppercase text-[0.625rem] tracking-[0.08em] cursor-pointer transition-colors"
-            >
-              <ArrowLeft size={12} aria-hidden="true" />
-              <span>Explore All Disciplines</span>
-            </button>
-          )}
-          <span className="hidden sm:inline font-sans font-medium uppercase text-[0.625rem] sm:text-[0.6875rem] tracking-[0.12em] text-[#59626E]">
-            {isOverview ? 'ENGINEERING OVERVIEW' : definition.frameMetaRight}
-          </span>
+          <div className="flex items-center gap-2.5 shrink-0">
+            {!isOverview && onReturnOverview && (
+              <button
+                type="button"
+                onClick={onReturnOverview}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[30px] rounded-[2px] border border-navy/25 bg-ivory text-navy hover:bg-orange hover:border-navy font-sans font-semibold uppercase text-[0.625rem] tracking-[0.08em] cursor-pointer transition-colors"
+              >
+                <ArrowLeft size={12} aria-hidden="true" />
+                <span>Explore All Disciplines</span>
+              </button>
+            )}
+            <span className="hidden sm:inline font-sans font-medium uppercase text-[0.625rem] sm:text-[0.6875rem] tracking-[0.12em] text-[#59626E]">
+              {isOverview ? 'ENGINEERING OVERVIEW' : definition.frameMetaRight}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Isolated Studio Visualization Panel */}
       <div
         ref={viewportRef}
         className={cn(
-          'relative w-full aspect-square sm:aspect-[16/10] sm:min-h-[380px] lg:min-h-[460px] xl:min-h-[500px] max-h-[600px] overflow-hidden rounded-[2px] border border-[#B8BDC5] touch-pan-y',
+          'relative w-full aspect-square sm:aspect-[16/10] sm:min-h-[300px] max-h-[600px] overflow-hidden rounded-[2px] border border-[#B8BDC5] touch-pan-y',
           !isOverview && 'aspect-[4/3] min-h-[250px]',
           isAnyFullscreen &&
             'fixed inset-0 z-50 h-[100dvh] w-screen max-h-none aspect-auto rounded-none border-0 p-[env(safe-area-inset-top)_env(safe-area-inset-right)_env(safe-area-inset-bottom)_env(safe-area-inset-left)]',
@@ -483,7 +483,17 @@ export function EngineeringIllustrationViewer({
                   toneMapping: THREE.ACESFilmicToneMapping,
                   toneMappingExposure: 1.08,
                 }}
-                onCreated={({ gl }) => {
+                onCreated={({ gl, camera, invalidate }) => {
+                  scene.current = {
+                    invalidate,
+                    setView(orbit, zoom) {
+                      if (!(camera instanceof THREE.PerspectiveCamera)) return;
+                      camera.userData.orbitDegrees = orbit;
+                      camera.zoom = zoom;
+                      camera.updateProjectionMatrix();
+                      invalidate();
+                    },
+                  };
                   cleanupListenersRef.current?.();
                   const dom = gl.domElement;
                   const onLost = (e: Event) => {
@@ -644,15 +654,16 @@ export function EngineeringIllustrationViewer({
           />
         )}
 
-        {/* Restrained technical title overlay */}
-        <div className="pointer-events-none absolute top-3.5 left-3.5 sm:top-4 sm:left-4 z-10 flex flex-col gap-0.5 px-2.5 py-1.5 bg-[#101827]/72 border border-[#F7F4EC]/16 rounded-[2px] backdrop-blur-sm">
-          <span className="font-sans font-semibold uppercase text-[0.625rem] tracking-[0.14em] text-[#FF8500]">
-            {isOverview ? 'Seven Disciplines' : definition.title}
-          </span>
-          <span className="font-sans font-medium text-[0.75rem] text-[#F7F4EC]/92 leading-tight">
-            {isOverview ? 'One Connected Ecosystem' : definition.subtitle}
-          </span>
-        </div>
+        {!onExpand && (
+          <div className="pointer-events-none absolute top-3.5 left-3.5 sm:top-4 sm:left-4 z-10 flex flex-col gap-0.5 px-2.5 py-1.5 bg-[#101827]/72 border border-[#F7F4EC]/16 rounded-[2px] backdrop-blur-sm">
+            <span className="font-sans font-semibold uppercase text-[0.625rem] tracking-[0.14em] text-[#FF8500]">
+              {isOverview ? 'Seven Disciplines' : definition.title}
+            </span>
+            <span className="font-sans font-medium text-[0.75rem] text-[#F7F4EC]/92 leading-tight">
+              {isOverview ? 'One Connected Ecosystem' : definition.subtitle}
+            </span>
+          </div>
+        )}
 
         {isAnyFullscreen && (
           <button
@@ -732,13 +743,12 @@ export function EngineeringIllustrationViewer({
           </button>
         </div>
       ) : (
-        <IllustrationControls
+        canUseWebGL && <IllustrationControls
+          key={definition.id}
           isPlaying={snapshot.isPlaying}
-          isFullscreen={isAnyFullscreen}
-          disabled={!canUseWebGL}
           durationSec={definition.durationSec}
           stageLabel={snapshot.stageLabel}
-          progressFillRef={progressFillRef}
+          timelineRef={timelineRef}
           timeReadoutRef={timeReadoutRef}
           onTogglePlayPause={() => controller.togglePlayPause()}
           onReplay={() => {
@@ -747,7 +757,14 @@ export function EngineeringIllustrationViewer({
           }}
           showLabels={showLabels}
           onToggleLabels={() => setShowLabels((v) => !v)}
-          onToggleFullscreen={() => void handleToggleFullscreen()}
+          onSeek={time => {
+            controller.pause();
+            controller.seek(time);
+            handleClockTick(time);
+            scene.current?.invalidate();
+          }}
+          onSpeed={rate => controller.clock.setRate(rate)}
+          onCamera={(orbit, zoom) => scene.current?.setView(orbit, zoom)}
         />
       )}
 

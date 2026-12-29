@@ -1,0 +1,15 @@
+.pavilion-gate svg { filter: drop-shadow(0 12px 10px rgb(16 27 53 / 12%)); }
+.gate-route { opacity: .24; }
+.gate-light, .gate-route { transition: opacity .2s, filter .2s; }
+.pavilion-gate:is(:hover, :focus-visible, [data-opening="true"]) .gate-light {
+  filter: drop-shadow(0 0 5px #ff8500);
+}
+.pavilion-gate:is(:hover, :focus-visible, [data-opening="true"]) .gate-route { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .pavilion-gate:is(:hover, :focus-visible) .gate-route { animation: gate-flow .8s linear infinite; }
+  .pavilion-gate[data-opening="true"] .gate-ribbon { animation: ribbon-cut .38s ease-in forwards; }
+  .gate-ribbon.right { transform-origin: 170px 0; --swing: -48deg; }
+  .pavilion-gate[data-opening="true"] .gate-seal { opacity: 0; }
+}
+@keyframes ribbon-cut { to { transform: rotate(var(--swing, 48deg)) scaleX(.45); opacity: 0; } }
+@keyframes gate-flow { to { stroke-dashoffset: 36; } }

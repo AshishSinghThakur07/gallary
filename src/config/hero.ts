@@ -31,12 +31,12 @@ export const HERO_CONTENT = {
   },
   media: {
     src: '/images/hero-exhibition-placeholder.jpg',
-    alt: 'Students inspecting a minimalist timber architectural model in a sunlit exhibition hall',
+    alt: 'Two students studying a timber model beside a tall window',
     width: 864,
     height: 1152,
     figureNumber: 'FIG. 01',
-    caption: 'Spatial design & student studio showcase at RRGI Exhibition 2026.',
+    caption: 'Two students examine a scale model by the window.',
     credit: 'RRGI Exhibition 2026',
   },
-  marqueeItems: ['LIVE DEMOS', 'CREATIVITY', 'SCIENCE & ART', 'INNOVATION', 'RRGI 2026'],
+  marqueeItems: ['Day 1 · Online', 'PPT preparation', 'Idea submission', 'Day 2 · On campus', 'Opening ceremony', 'Exhibits & live demos', 'Closing ceremony'],
 } as const;

@@ -1,281 +1,270 @@
+import { lazy, useEffect, useRef, useState } from 'react';
+import { ArrowRight, CircleHelp, Grid2X2, Maximize2, Minimize2, Route } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
-import { lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { SectionHeader } from '@/components';
-import {
-  getIllustrationDefinition,
-  IllustrationFallback,
-  type IllustrationId,
-} from '@/components/engineering-illustrations';
-import { cn } from '@/lib/cn';
-import { EXHIBITION_BRAND } from './config/exhibitionSceneConfig';
-import { EXHIBITION_THEMES } from './config/exhibitionThemes';
-import type { ExhibitionThemeId } from './types/exhibition.types';
+import { AccessibleDialog } from '@/components/utility/AccessibleDialog';
+import { getIllustrationDefinition, IllustrationFallback, type IllustrationId } from '@/components/engineering-illustrations';
+import { ILLUSTRATION_ANNOTATIONS } from '@/components/engineering-illustrations/annotations/annotationConfig';
+import { CHAPTER } from '@/config/event';
+import { ALL_PROJECTS } from '@/config/projects';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { EXHIBITION_THEMES as zones } from './config/exhibitionThemes';
+import './hall.css';
 
-const EngineeringIllustrationViewer = lazy(
-  () => import('@/components/engineering-illustrations/components/EngineeringIllustrationViewer'),
-);
+const Viewer = lazy(() => import('@/components/engineering-illustrations/components/EngineeringIllustrationViewer'));
 
-/**
- * RRGI EXHIBITION 2026 — Engineering Disciplines Section (`#exhibition`).
- * HG-01 Restored Scope: exclusively renders the seven individual 7.000s
- * engineering illustrations (`01–07`, default: `Computing & AI`) inside the
- * pixel-aligned twin architectural presentation frames. The unified
- * seven-discipline sculpture belongs solely to the homepage Hero (`Engineering Genesis`).
- */
+// Editorial connections to online projects, independent of physical stall assignments.
+const related: Record<IllustrationId, string[]> = {
+  'computing-ai': ['autonomous-rover-platform'],
+  'robotics-mechatronics': ['autonomous-rover-platform', 'solar-prototype-study'],
+  'mechanical-engineering': ['solar-prototype-study', 'autonomous-rover-platform'],
+  'electronics-communication': ['autonomous-rover-platform', 'solar-prototype-study'],
+  'civil-engineering': ['spatial-proportion-pavilion', 'heritage-craft-archive'],
+  'biotechnology-healthcare': ['hydroponic-water-loop'],
+  'energy-sustainability': ['solar-prototype-study', 'hydroponic-water-loop'],
+};
+
+type Tour = 'off' | 'running' | 'paused';
+
 export function InteractiveExhibition() {
-  const [activeId, setActiveId] = useState<IllustrationId>('computing-ai');
-  const mobileListRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const [index, setIndex] = useState<number | null>(null);
+  const [tour, setTour] = useState<Tour>('off');
+  const [help, setHelp] = useState(false);
+  const [large, setLarge] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const [component, setComponent] = useState(0);
+  const host = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const map = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const expandTrigger = useRef<HTMLButtonElement>(null);
+  const active = index === null ? null : zones[index];
+  const definition = active && getIllustrationDefinition(active.id);
+  const parts = definition ? ILLUSTRATION_ANNOTATIONS[definition.id] : [];
 
-  const activeDefinition = getIllustrationDefinition(activeId)!;
+  function select(next: number | null, mode: Tour = 'off') {
+    setIndex(next);
+    setComponent(0);
+    setTour(mode);
+  }
 
   useEffect(() => {
-    const list = mobileListRef.current;
-    if (!list) return;
-    const btn = list.querySelector<HTMLButtonElement>(`[data-theme-pill="${activeId}"]`);
-    // Scroll only the pill strip. Scrolling the entire document on mount
-    // steals deep links and moves phone visitors past the hero.
-    if (btn && list.clientWidth) {
-      const offset = btn.getBoundingClientRect().left - list.getBoundingClientRect().left;
-      list.scrollTo({ left: list.scrollLeft + offset + (btn.clientWidth - list.clientWidth) / 2 });
-    }
-  }, [activeId]);
+    const rail = strip.current;
+    const selected = rail?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!rail || !selected) return;
+    const dx = selected.getBoundingClientRect().left - rail.getBoundingClientRect().left;
+    rail.scrollLeft += dx + (selected.offsetWidth - rail.clientWidth) / 2;
+  }, [index, large]);
 
-  const handleSelectTheme = useCallback((id: ExhibitionThemeId) => {
-    setActiveId(id as IllustrationId);
+  useEffect(() => {
+    if (tour !== 'running' || reduced || help || index === null) return;
+    let timer: number;
+    const run = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      timer = window.setTimeout(() => {
+        if (index === zones.length - 1) {
+          setTour('off');
+        } else {
+          setIndex(index + 1);
+          setComponent(0);
+        }
+      }, 12000);
+    };
+    run();
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) setTour('paused');
+    });
+    if (host.current) observer.observe(host.current);
+    document.addEventListener('visibilitychange', run);
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', run);
+    };
+  }, [tour, reduced, help, index]);
+
+  useEffect(() => {
+    const sync = () => {
+      const showing = document.fullscreenElement === host.current;
+      setLarge(showing);
+      if (showing) expandTrigger.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
   }, []);
 
-  const handleTabKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLDivElement>) => {
-      const idx = EXHIBITION_THEMES.findIndex((t) => t.id === activeId);
-      const count = EXHIBITION_THEMES.length;
-      let next: number;
-      switch (e.key) {
-        case 'ArrowRight':
-        case 'ArrowDown': next = (idx + 1) % count; break;
-        case 'ArrowLeft':
-        case 'ArrowUp': next = (idx + count - 1) % count; break;
-        case 'Home': next = 0; break;
-        case 'End': next = count - 1; break;
-        default: return;
+  useEffect(() => {
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || help || !host.current || document.fullscreenElement !== host.current) return;
+      event.preventDefault();
+      void document.exitFullscreen();
+    }
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [help]);
+
+  const expanded = large || fallback;
+  const previouslyExpanded = useRef(false);
+  useEffect(() => {
+    if (previouslyExpanded.current && !expanded) expandTrigger.current?.focus({ preventScroll: true });
+    previouslyExpanded.current = expanded;
+  }, [expanded]);
+
+  function enterZone(i: number, mode: Tour = 'off') {
+    select(i, mode);
+    requestAnimationFrame(() => {
+      const hall = strip.current;
+      if (hall && hall.getBoundingClientRect().top < (expanded ? 0 : 80)) {
+        hall.scrollIntoView({ block: 'start', behavior: 'instant' });
       }
-      e.preventDefault();
-      handleSelectTheme(EXHIBITION_THEMES[next].id);
-      e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
-    },
-    [activeId, handleSelectTheme],
+      heading.current?.focus({ preventScroll: true });
+    });
+  }
+
+  function returnToHall() {
+    select(null);
+    requestAnimationFrame(() => {
+      const stall = map.current?.querySelectorAll('button')[index ?? 0];
+      if (!stall) return;
+      stall.focus({ preventScroll: true });
+      stall.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    });
+  }
+
+  async function expand() {
+    if (document.fullscreenElement === host.current) {
+      await document.exitFullscreen();
+      return;
+    }
+    if (fallback) {
+      setFallback(false);
+      return;
+    }
+    try {
+      await host.current!.requestFullscreen();
+    } catch {
+      setFallback(true);
+    }
+  }
+
+  const pauseTour = () => { if (tour === 'running') setTour('paused'); };
+  const toolbar = (
+    <div className="hall-tools" role="group" aria-label="Exhibition controls">
+      <button type="button" onClick={() => enterZone(0, reduced ? 'paused' : 'running')}>
+        <Route size={16} aria-hidden /> Guided tour
+      </button>
+      <button type="button" onClick={returnToHall} aria-pressed={index === null}>
+        <Grid2X2 size={16} aria-hidden /> Hall view
+      </button>
+      <button type="button" onClick={() => setHelp(true)}><CircleHelp size={16} aria-hidden /> Help</button>
+      <button ref={expandTrigger} type="button" onClick={expand}>
+        {expanded ? <Minimize2 size={16} aria-hidden /> : <Maximize2 size={16} aria-hidden />}
+        {expanded ? 'Exit fullscreen' : 'Fullscreen'}
+      </button>
+    </div>
+  );
+
+  const content = (
+    <div className="hall">
+      {index !== null && (
+        <div className="hall-strip" ref={strip} role="group" aria-label="Choose a discipline">
+          {zones.map((zone, i) => (
+            <button type="button" key={zone.id} aria-pressed={index === i} onClick={() => select(i)}>
+              {zone.code} · {zone.shortTitle}
+            </button>
+          ))}
+        </div>
+      )}
+      {tour !== 'off' && index !== null && (
+        <div className="hall-tour">
+          <strong role="status">Tour {index + 1} of {zones.length}</strong>
+          <button type="button" disabled={!index} onClick={() => select(index - 1, tour)}>Previous</button>
+          {!reduced && <button type="button" onClick={() => setTour(tour === 'running' ? 'paused' : 'running')}>
+            {tour === 'running' ? 'Pause tour' : 'Resume tour'}
+          </button>}
+          <button type="button" onClick={() => index === zones.length - 1 ? returnToHall() : select(index + 1, tour)}>
+            {index === zones.length - 1 ? 'Finish tour' : 'Next'}
+          </button>
+        </div>
+      )}
+      <div className="hall-main">
+        {!active || !definition ? (
+          <div ref={map} className="hall-map" role="group" aria-label="Seven-discipline exhibition map">
+            {zones.map((zone, i) => (
+              <button type="button" key={zone.id} onClick={() => enterZone(i)}>
+                <span className="hall-index">{zone.code}<ArrowRight size={17} aria-hidden /></span>
+                <strong>{zone.title}</strong>
+                <span>{getIllustrationDefinition(zone.id)?.subtitle}</span>
+              </button>
+            ))}
+            <span aria-hidden className="hall-aisle">Central aisle</span>
+          </div>
+        ) : (
+          <div className="grid min-w-0 gap-5 lg:grid-cols-[1.55fr_1fr]">
+            <div className="min-w-0" onClickCapture={pauseTour} onInputCapture={pauseTour} onKeyDownCapture={pauseTour}>
+              <h3 ref={heading} tabIndex={-1} className="text-xl sm:text-2xl font-display font-bold mb-2">
+                {definition.title}
+              </h3>
+              <DeferredScene className="w-full"
+                fallback={<div className="aspect-[16/10]"><IllustrationFallback definition={definition} /></div>}>
+                <Viewer definition={definition} onExpand={expand} />
+              </DeferredScene>
+            </div>
+            <aside className="hall-info">
+              <span className="type-label text-red">{definition.zoneCode} · {definition.durationSec}s demo</span>
+              <h4 className="font-display text-2xl font-semibold mt-2">{definition.subtitle}</h4>
+              <p className="my-3">{definition.description}</p>
+              <h5 className="font-bold">Explore components</h5>
+              <div className="flex gap-1 flex-wrap my-2">
+                {parts.map((part, i) => (
+                  <button type="button" key={part.id} aria-pressed={component === i}
+                    onClick={() => { pauseTour(); setComponent(i); }}>
+                    {part.title}
+                  </button>
+                ))}
+              </div>
+              <p aria-live="polite" className="border-l-2 border-orange pl-3 my-3">
+                {parts[component]?.description ?? parts[component]?.title}
+              </p>
+              <details onToggle={e => { if (e.currentTarget.open) pauseTour(); }}>
+                <summary className="py-3 cursor-pointer font-semibold">Sequence breakdown</summary>
+                {definition.stages.map(stage => (
+                  <p key={stage.id} className="my-2"><strong>{stage.startSec}s · {stage.shortLabel}</strong> {stage.summary}</p>
+                ))}
+              </details>
+              <h5 className="font-bold pt-3 border-t border-navy/20">Related projects</h5>
+              {ALL_PROJECTS.filter(p => related[definition.id].includes(p.id)).map(p => (
+                <Link key={p.id} to={p.to} className="flex gap-2 items-center min-h-11 text-navy underline underline-offset-4">
+                  {p.title} <ArrowRight size={15} aria-hidden />
+                </Link>
+              ))}
+            </aside>
+          </div>
+        )}
+      </div>
+      {toolbar}
+      <AccessibleDialog open={help} onClose={() => setHelp(false)} title="Explore the hall">
+        <p>Choose a numbered discipline to inspect its model. Select a component to read how it works. Hall view brings back all seven disciplines.</p>
+        <p className="mt-4">Use Previous and Next to move through the tour. With reduced motion, the tour advances only when you choose Next.</p>
+        <p className="mt-4">When a 3D demo is available, drag the timeline to pause and inspect a moment. Open View options to change speed, orbit or zoom. Press Escape to close this panel or exit fullscreen.</p>
+      </AccessibleDialog>
+    </div>
   );
 
   return (
-    <div className="flex flex-col gap-6 lg:gap-8">
-      {/* SECTION HEADER (uniform Hero display scale) */}
-      <SectionHeader
-        eyebrow={EXHIBITION_BRAND.eyebrow}
-        title="Engineering Disciplines"
-        description={EXHIBITION_BRAND.description}
-        headingId="explore-exhibition-heading"
-      />
-
-      {/* MOBILE / TABLET HORIZONTAL SEVEN-DISCIPLINE NAVIGATION (44px+ touch targets) */}
-      <div
-        ref={mobileListRef}
-        role="tablist"
-        aria-label="Engineering exhibition disciplines"
-        onKeyDown={handleTabKeyDown}
-        className="flex lg:hidden gap-2 overflow-x-auto pb-3 border-b border-ivory-rule -mx-[var(--grid-margin)] px-[var(--grid-margin)] snap-x snap-mandatory"
-      >
-        {EXHIBITION_THEMES.map((theme) => {
-          const isSelected = activeId === theme.id;
-          return (
-            <button
-              key={theme.id}
-              type="button"
-              role="tab"
-              data-theme-pill={theme.id}
-              tabIndex={isSelected ? 0 : -1}
-              aria-controls="ie-panel"
-              aria-selected={isSelected}
-              onClick={() => handleSelectTheme(theme.id)}
-              className={cn(
-                'shrink-0 snap-center min-h-[44px] inline-flex items-center gap-2 px-4 py-2 border rounded-[2px] type-action type-tabular cursor-pointer whitespace-nowrap transition-colors duration-200',
-                'focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2',
-                isSelected
-                  ? 'bg-navy text-ivory border-navy font-bold'
-                  : 'bg-ivory text-navy border-navy/20 hover:border-navy',
-              )}
-            >
-              <span className={isSelected ? 'text-orange' : 'text-red'}>
-                {theme.code}
-              </span>
-              <span>{theme.title}</span>
-            </button>
-          );
-        })}
+    <>
+      <span className="type-label text-red">{CHAPTER.exhibition} / Exhibition hall</span>
+      <h2 id="explore-exhibition-heading" className="type-directory mt-3 mb-4">Engineering disciplines</h2>
+      <p className="type-body text-slate-ink mb-6">Choose a numbered discipline to explore the model, its components and related student projects.</p>
+      <div ref={host} className="hall-host">
+        {fallback ? (
+          <AccessibleDialog open fullscreen title="Exhibition hall" onClose={() => setFallback(false)}>
+            <div className="w-full overflow-y-auto p-3 bg-white text-navy">{content}</div>
+          </AccessibleDialog>
+        ) : content}
       </div>
-
-      {/* ROW 1 — ALIGNED TWIN ARCHITECTURAL FRAMES (exact matching top, header, footer & bottom lines) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* LEFT FRAME — Restored Seven-Discipline Directory (01–07) */}
-        <div
-          className={cn(
-            'hidden lg:flex lg:col-span-4 flex-col bg-white border rounded-[2px] p-3 sm:p-4 lg:p-[18px] min-w-0',
-            'border-t-white border-l-[#ECE9E2] border-r-[#D2CFC7] border-b-[#C5C0B5]',
-          )}
-          style={{ boxShadow: 'var(--shadow-paper-board)' }}
-        >
-          <div className="flex items-center justify-between gap-3 pb-2.5 mb-3 border-b border-[#E4E0D8] shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
-              <span aria-hidden="true" className="block w-1.5 h-4 bg-orange shrink-0" />
-              <span className="font-sans font-semibold uppercase text-[0.6875rem] tracking-[0.12em] text-navy truncate">
-                INDEX 01–07 / DIRECTORY
-              </span>
-            </div>
-            <span className="font-sans font-medium uppercase text-[0.6875rem] tracking-[0.12em] text-[#59626E] shrink-0">
-              7 ZONES
-            </span>
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="Engineering exhibition disciplines directory"
-            aria-orientation="vertical"
-            onKeyDown={handleTabKeyDown}
-            className="flex-1 flex flex-col divide-y divide-[#ECE9E2] min-h-0 mb-2"
-          >
-            {EXHIBITION_THEMES.map((theme) => {
-              const isSelected = activeId === theme.id;
-              return (
-                <button
-                  key={theme.id}
-                  type="button"
-                  role="tab"
-                  id={`ie-tab-${theme.id}`}
-                  aria-selected={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
-                  aria-controls="ie-panel"
-                  aria-label={theme.accessibilityDescription}
-                  onClick={() => handleSelectTheme(theme.id)}
-                  className={cn(
-                    'group relative flex-1 w-full flex items-center justify-between gap-3 px-3 text-left border-l-[3px] rounded-none cursor-pointer bg-transparent',
-                    'transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-orange focus-visible:-outline-offset-2',
-                    isSelected
-                      ? 'border-l-orange bg-ivory/75 text-navy'
-                      : 'border-l-transparent text-slate-ink hover:text-navy hover:bg-ivory/40',
-                  )}
-                >
-                  <span className="flex items-baseline gap-3 min-w-0">
-                    <span
-                      className={cn(
-                        'type-label type-tabular text-[0.75rem] shrink-0 transition-colors',
-                        isSelected ? 'text-orange font-bold' : 'text-slate-ink group-hover:text-navy',
-                      )}
-                    >
-                      {theme.code}
-                    </span>
-                    <span
-                      className={cn(
-                        'font-display leading-tight tracking-[-0.02em] text-[clamp(0.98rem,0.88rem+0.36vw,1.18rem)] transition-all duration-200 truncate',
-                        isSelected ? 'font-bold text-navy' : 'font-medium text-navy/75 group-hover:text-navy',
-                      )}
-                    >
-                      {theme.title}
-                    </span>
-                  </span>
-                  <ArrowRight
-                    size={15}
-                    aria-hidden="true"
-                    className={cn(
-                      'shrink-0 transition-transform duration-200',
-                      isSelected
-                        ? 'text-orange translate-x-0.5'
-                        : 'text-navy/25 group-hover:text-navy group-hover:translate-x-0.5',
-                    )}
-                  />
-                </button>
-              );
-            })}
-          </div>
-
-          <p className="m-0 mt-auto pt-2.5 border-t border-[#ECE9E2] font-sans text-[0.75rem] leading-[1.5] text-[#59626E] shrink-0">
-            Select any discipline to explore its dedicated 7-second showcase.
-          </p>
-        </div>
-
-        {/* RIGHT FRAME — Single Persistent WebGL Engineering Illustration Viewer */}
-        <div
-          role="tabpanel"
-          id="ie-panel"
-          aria-label={activeDefinition.title}
-          tabIndex={0}
-          className="lg:col-span-8 flex flex-col min-w-0"
-        >
-          <DeferredScene
-            className="flex flex-1 flex-col"
-            fallback={
-              <div
-                className="flex-1 flex flex-col bg-white border border-t-white border-l-[#ECE9E2] border-r-[#D2CFC7] border-b-[#C5C0B5] rounded-[2px] p-3 sm:p-4 lg:p-[18px]"
-                style={{ boxShadow: 'var(--shadow-paper-board)' }}
-              >
-                <div className="flex-1 aspect-[4/3] sm:aspect-[16/10] overflow-hidden rounded-[2px] border border-[#B8BDC5]">
-                  <IllustrationFallback definition={activeDefinition} mode="static" />
-                </div>
-              </div>
-            }
-          >
-            <EngineeringIllustrationViewer
-              className="flex-1 h-full"
-              definition={activeDefinition}
-              viewMode="discipline"
-            />
-          </DeferredScene>
-        </div>
-      </div>
-
-      {/* ROW 2 — FULL-WIDTH DISCIPLINE INFORMATION & SEQUENCE BREAKDOWN */}
-      <div className="pt-5 border-t border-ivory-rule flex flex-col gap-2.5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div className="flex items-baseline gap-2.5">
-            <span className="type-label type-tabular text-red font-bold">
-              {activeDefinition.zoneCode} / 07
-            </span>
-            <span aria-hidden="true" className="h-px w-4 bg-navy/25 self-center" />
-            <span className="font-sans text-[0.75rem] font-medium text-[#59626E]">
-              {activeDefinition.subtitle}
-            </span>
-          </div>
-          <span className="font-sans text-[0.6875rem] font-medium type-tabular text-[#59626E]">
-            {activeDefinition.durationSec.toFixed(1)}s loop
-          </span>
-        </div>
-
-        <h3
-          className="m-0 font-bold text-navy text-[clamp(1.25rem,1.05rem+0.7vw,1.625rem)] leading-[1.2] tracking-[-0.025em]"
-          style={{ fontFamily: 'var(--font-heading-arch)' }}
-        >
-          {activeDefinition.title}
-        </h3>
-
-        <p className="m-0 font-sans text-[0.9375rem] text-slate-ink leading-[1.6] max-w-[68ch]">
-          {activeDefinition.description}
-        </p>
-
-        <details className="mt-1 border-t border-[#E4E0D8] pt-2.5">
-          <summary className="font-sans text-[0.75rem] font-semibold text-navy/85 cursor-pointer select-none hover:text-navy min-h-[36px] flex items-center">
-            Sequence breakdown ({activeDefinition.stages.length} stages)
-          </summary>
-          <ol className="m-0 mt-2 pl-4 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 font-sans text-[0.8125rem] text-slate-ink leading-[1.5]">
-            {activeDefinition.stages.map((stage) => (
-              <li key={stage.id}>
-                <span className="font-semibold text-navy type-tabular">
-                  {stage.startSec.toFixed(2)}–{stage.endSec.toFixed(2)}s
-                </span>{' '}
-                <span className="font-medium text-navy">{stage.shortLabel}:</span>{' '}
-                {stage.summary}
-              </li>
-            ))}
-          </ol>
-        </details>
-      </div>
-    </div>
+    </>
   );
 }

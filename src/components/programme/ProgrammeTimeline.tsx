@@ -1,292 +1,117 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Printer } from 'lucide-react';
-import { Container, OrangeAsterisk, PaperEdge } from '@/components';
-import { PROGRAMME_INTRO, PROGRAMME_TWO_DAY_CONFIG } from '@/config/programme';
+import { Container } from '@/components/layout';
+import { EVENT } from '@/config/event';
+import { PROGRAMME_INTRO, PROGRAMME_TWO_DAY_CONFIG as days } from '@/config/programme';
+import { useDesktopLayout } from '@/hooks/useDesktopLayout';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { cn } from '@/lib/cn';
 import { IdeaToRealityTransition } from './IdeaToRealityTransition';
 import { ProgrammeDaySection } from './ProgrammeDaySection';
+import './programme.css';
 
 export interface ProgrammeTimelineProps {
   compact?: boolean;
 }
 
-/**
- * Section 06 (`#programme`) — PG-02 Interactive Two-Day Exhibition Journey.
- *
- * Structure:
- *  1. Warm Ivory Editorial Masthead ("From Ideas to Reality.")
- *  2. Horizontal Two-Day Journey Navigation Bar with animated orange progress line
- *  3. Day 01 — Online · Ideas Take Shape (Warm Ivory + 3D Digital Workspace + 3 stages)
- *  4. Signature Bridge — Digital Blueprint to Physical Prototype (Ivory → Navy scrub)
- *  5. Day 02 — On Campus · Ideas Come to Life (Deep Navy + 3D Arena + 4 stages)
- *  6. Honest Schedule Disclaimer & Print Control
- */
+function SubmissionNote() {
+  const hasPortal = days[0].actions.some(action => action.id === 'submit-idea' && action.href);
+  return (
+    <div className="border-l-4 border-orange bg-white text-navy p-4 sm:px-6 mb-6">
+      <p className="font-semibold">Day 1 · Submit your idea and PPT online</p>
+      <p className="mt-1 text-sm leading-relaxed">
+        Describe the problem, explain how your idea works and include a practical application. Prepare one presentation file.
+        {' '}{EVENT.submissionDeadlineIST ? 'Submit by ' + EVENT.submissionDeadlineIST + ' IST.' : 'Deadline to be announced.'}
+        {' '}{hasPortal ? 'Use the submission link under Day 1.' : 'The submission link and file requirements will appear here once confirmed.'}
+      </p>
+    </div>
+  );
+}
+
+/** Keep paper output independent of active tabs, collapsed rows and WebGL. */
+function PrintedProgramme() {
+  return createPortal(
+    <div className="printed-programme">
+      {days.map(day => (
+        <article key={day.id}>
+          <p>{EVENT.name} · {EVENT.date}</p>
+          <h2>Day {Number(day.dayNumber)} · {day.modeLabel}</h2>
+          <p>{day.description}</p>
+          {day.id === 'day-01' ? <SubmissionNote /> : <p>{EVENT.venue}</p>}
+          {day.stages.map(stage => (
+            <section key={stage.id}>
+              <h3>{stage.timeIST ? stage.timeIST + ' IST' : stage.index} · {stage.title}</h3>
+              <strong>{stage.modeOrVenue}</strong>
+              <p>{stage.summary} {stage.details}</p>
+            </section>
+          ))}
+          {day.actions.filter(action => action.href && day.id === 'day-01').map(action =>
+            <p key={action.id}>{action.label} · {action.href}</p>)}
+          {EVENT.contact && <p>Contact · {EVENT.contact}</p>}
+        </article>
+      ))}
+    </div>, document.body,
+  );
+}
+
 export function ProgrammeTimeline({ compact = false }: ProgrammeTimelineProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const rootRef = useRef<HTMLElement>(null);
-  const [activeDayId, setActiveDayId] = useState<'day-01' | 'day-02'>('day-01');
-  const [activeStageId, setActiveStageId] = useState<string>('idea-development');
-
-  const day01 = PROGRAMME_TWO_DAY_CONFIG[0];
-  const day02 = PROGRAMME_TWO_DAY_CONFIG[1];
-
-  const allStages = useMemo(
-    () => [
-      ...day01.stages.map((s) => ({ ...s, dayNumber: '01' as const })),
-      ...day02.stages.map((s) => ({ ...s, dayNumber: '02' as const })),
-    ],
-    [day01.stages, day02.stages],
-  );
-
-  const activeStageIdx = Math.max(
-    0,
-    allStages.findIndex((s) => s.id === activeStageId),
-  );
-  const progressPct = ((activeStageIdx + 1) / Math.max(1, allStages.length)) * 100;
-
-  // Scroll-spy illuminating relevant day/stage without shifting surrounding layout
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || typeof IntersectionObserver === 'undefined') return;
-
-    const stageNodes = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-programme-stage]'),
-    );
-    const dayNodes = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-programme-day]'),
-    );
-
-    const stageObs = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.find((e) => e.isIntersecting);
-        if (!hit) return;
-        const id = hit.target.getAttribute('data-programme-stage');
-        if (id) setActiveStageId(id);
-      },
-      { rootMargin: '-28% 0px -48% 0px', threshold: 0.1 },
-    );
-
-    const dayObs = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.find((e) => e.isIntersecting);
-        if (!hit) return;
-        const dId = hit.target.getAttribute('data-programme-day');
-        if (dId === 'day-01' || dId === 'day-02') setActiveDayId(dId);
-      },
-      { rootMargin: '-22% 0px -55% 0px', threshold: 0.05 },
-    );
-
-    stageNodes.forEach((n) => stageObs.observe(n));
-    dayNodes.forEach((n) => dayObs.observe(n));
-
-    return () => {
-      stageObs.disconnect();
-      dayObs.disconnect();
-    };
-  }, []);
-
-  const jumpToId = (domId: string, dayId: 'day-01' | 'day-02', stageId?: string) => {
-    setActiveDayId(dayId);
-    if (stageId) setActiveStageId(stageId);
-    document.getElementById(domId)?.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  };
+  const book = useDesktopLayout();
+  const reduced = useReducedMotion();
+  const [day, setDay] = useState(0);
+  const [stage, setStage] = useState<string | null>(null);
+  const tabs = useRef<HTMLDivElement>(null);
 
   return (
-    <section
-      ref={rootRef}
-      id="programme"
-      data-surface="ivory"
-      aria-labelledby="programme-heading"
-      className="relative w-full bg-ivory text-navy overflow-x-clip scroll-mt-[var(--header-height-mobile-scrolled)] lg:scroll-mt-[var(--header-height-desktop-scrolled)] print:bg-white"
-    >
-      <PaperEdge
-        variant="folded"
-        fill="var(--palette-ivory)"
-        backFill="var(--palette-ivory-subtle)"
-        layerFill="#D9D3C4"
-        position="top"
-      />
-
-      {/* Masthead Header */}
-      <Container className="relative z-[1]">
-        <div
-          className={cn(
-            'flex flex-col gap-3 pb-7 border-b-2 border-navy',
-            compact ? 'pt-10' : 'pt-16 sm:pt-20',
-          )}
-        >
-          <div className="flex items-center justify-between gap-4">
-            <span className="font-sans font-semibold uppercase text-[0.6875rem] sm:text-[0.75rem] tracking-[0.14em] text-red">
-              {PROGRAMME_INTRO.chapterLabel.toUpperCase()}
-            </span>
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-ink">
-              {PROGRAMME_INTRO.tagline}
-            </span>
-          </div>
-
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-            <h2
-              id="programme-heading"
-              className="m-0 type-section-arch normal-case not-italic text-navy"
-            >
-              {PROGRAMME_INTRO.heading.line1}{' '}
-              <span className="type-editorial-italic font-normal text-red tracking-[-0.02em]">
-                {PROGRAMME_INTRO.heading.line2Emphasis}
-              </span>
-            </h2>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 lg:justify-end shrink-0">
-              <div className="flex flex-col lg:items-end leading-tight">
-                <span className="type-label text-navy">{PROGRAMME_INTRO.dateStatus}</span>
-                <span className="text-[0.8125rem] text-slate-ink">
-                  {PROGRAMME_INTRO.timezoneNote}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-2 min-h-[40px] px-4 py-2 border border-navy bg-white text-navy hover:bg-orange rounded-none type-label cursor-pointer transition-colors print:hidden focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
-              >
-                <Printer size={14} aria-hidden="true" />
-                <span>Print Schedule</span>
-              </button>
-            </div>
-          </div>
-
-          <p className="m-0 pt-1 font-sans text-[0.95rem] sm:text-[1.0625rem] leading-[1.6] text-slate-ink max-w-[66ch]">
-            {PROGRAMME_INTRO.description}
-          </p>
+    <section id="programme" aria-labelledby="programme-heading" className="scroll-mt-20 bg-ivory text-navy py-10 md:py-16">
+      <Container>
+        <span className="type-label text-red">{PROGRAMME_INTRO.chapterIndex} / Event programme</span>
+        <div className="flex flex-wrap items-end justify-between gap-4 my-5">
+          <h2 id="programme-heading" className="type-directory">
+            {PROGRAMME_INTRO.heading.line1} <em className="type-editorial-italic text-red font-normal">{PROGRAMME_INTRO.heading.line2Emphasis}</em>
+          </h2>
+          <button type="button" onClick={() => window.print()}
+            className="inline-flex gap-2 items-center min-h-11 px-4 border border-navy text-sm font-semibold hover:bg-orange cursor-pointer">
+            <Printer size={16} aria-hidden /> Print programme
+          </button>
         </div>
+        <p className="mb-5 text-slate-ink">Two days · {EVENT.date} · All confirmed times in IST</p>
+        <SubmissionNote />
+        {!book && (
+          <div role="tablist" aria-label="Programme days" className="grid grid-cols-2 gap-1" ref={tabs}
+            onKeyDown={event => {
+              if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+              event.preventDefault();
+              const next = event.key === 'Home' ? 0 : event.key === 'End' ? days.length - 1 :
+                (day + (event.key === 'ArrowRight' ? 1 : -1) + days.length) % days.length;
+              setDay(next);
+              tabs.current?.querySelectorAll('button')[next].focus();
+            }}>
+            {days.map((item, i) => (
+              <button key={item.id} type="button" id={'tab-' + item.id} role="tab" aria-selected={day === i}
+                aria-controls={'panel-' + item.id} onClick={() => setDay(i)} tabIndex={day === i ? 0 : -1}
+                className="cursor-pointer py-3 border border-navy/25 text-sm font-semibold aria-selected:bg-orange">
+                Day {i + 1} <span className="block text-xs">{item.modeLabel}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="grid lg:grid-cols-2 border border-navy/20 shadow-[0_10px_26px_rgba(16,27,53,.08)]">
+          {days.map((item, i) => (
+            <div key={item.id} id={'panel-' + item.id} hidden={!book && i !== day}
+              role={book ? undefined : 'tabpanel'} aria-labelledby={book ? undefined : 'tab-' + item.id}
+              className="min-w-0">
+              <ProgrammeDaySection config={item} reducedMotion={reduced}
+                activeStageId={stage} onActivateStage={setStage} />
+            </div>
+          ))}
+        </div>
+        {EVENT.contact && <p className="my-5">Contact · {EVENT.contact}</p>}
+        {!compact && <details className="mt-4">
+          <summary className="py-4 cursor-pointer font-semibold">Follow an idea from slide to prototype</summary>
+          <IdeaToRealityTransition reducedMotion={reduced} />
+        </details>}
       </Container>
-
-      {/* Interactive Two-Day Journey Navigation Bar (sticky only on md+ to keep mobile clean) */}
-      <nav
-        aria-label="Two-day exhibition journey navigation"
-        className="md:sticky md:top-[var(--header-height-desktop-scrolled)] z-20 w-full bg-ivory/96 backdrop-blur-sm border-b border-navy/20 print:hidden"
-      >
-        {/* Thin animated orange progress connector line */}
-        <div className="relative h-[3px] w-full bg-navy/10 overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="h-full bg-orange transition-[width] duration-300 ease-out"
-            style={{ width: `${progressPct.toFixed(1)}%` }}
-          />
-        </div>
-
-        <Container>
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 py-2.5">
-            {/* Day 01 Jump Group */}
-            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => jumpToId('programme-day-01', 'day-01', day01.stages[0].id)}
-                className={cn(
-                  'px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] border rounded-none cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-orange',
-                  activeDayId === 'day-01'
-                    ? 'bg-navy border-navy text-ivory'
-                    : 'bg-white border-navy/22 text-navy hover:border-navy',
-                )}
-              >
-                Day 01 · Online
-              </button>
-              {day01.stages.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => jumpToId(`programme-stage-${s.id}`, 'day-01', s.id)}
-                  className={cn(
-                    'px-1.5 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] bg-transparent border-0 border-b-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-orange',
-                    activeStageId === s.id
-                      ? 'text-navy border-orange'
-                      : 'text-slate-ink border-transparent hover:text-navy',
-                  )}
-                >
-                  {s.shortLabel}
-                </button>
-              ))}
-            </div>
-
-            {/* Thin desktop connecting bridge */}
-            <span
-              aria-hidden="true"
-              className="hidden xl:inline-block h-[1px] flex-1 mx-4 bg-gradient-to-r from-navy/20 via-orange to-navy/20"
-            />
-
-            {/* Day 02 Jump Group */}
-            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => jumpToId('programme-day-02', 'day-02', day02.stages[0].id)}
-                className={cn(
-                  'px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] border rounded-none cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-orange',
-                  activeDayId === 'day-02'
-                    ? 'bg-orange border-orange text-navy'
-                    : 'bg-white border-navy/22 text-navy hover:border-navy',
-                )}
-              >
-                Day 02 · On Campus
-              </button>
-              {day02.stages.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => jumpToId(`programme-stage-${s.id}`, 'day-02', s.id)}
-                  className={cn(
-                    'px-1.5 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] bg-transparent border-0 border-b-2 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-orange',
-                    activeStageId === s.id
-                      ? 'text-navy border-orange'
-                      : 'text-slate-ink border-transparent hover:text-navy',
-                  )}
-                >
-                  {s.shortLabel}
-                </button>
-              ))}
-            </div>
-          </div>
-        </Container>
-      </nav>
-
-      {/* DAY 01 — ONLINE: Ideas Take Shape (Warm Ivory) */}
-      <ProgrammeDaySection
-        config={day01}
-        activeStageId={activeStageId}
-        reducedMotion={prefersReducedMotion}
-        onActivateStage={(id) => {
-          setActiveDayId('day-01');
-          setActiveStageId(id);
-        }}
-      />
-
-      {/* SIGNATURE TRANSITION — Digital Blueprint to Physical Prototype */}
-      <IdeaToRealityTransition reducedMotion={prefersReducedMotion} />
-
-      {/* DAY 02 — ON CAMPUS: Ideas Come to Life (Deep Navy) */}
-      <ProgrammeDaySection
-        config={day02}
-        activeStageId={activeStageId}
-        reducedMotion={prefersReducedMotion}
-        onActivateStage={(id) => {
-          setActiveDayId('day-02');
-          setActiveStageId(id);
-        }}
-      />
-
-      {/* Honest Disclaimer Closing Strip */}
-      <div className="w-full bg-[#0C1529] text-ivory border-t border-ivory/15 py-6">
-        <Container>
-          <div className="flex items-start gap-2.5">
-            <OrangeAsterisk size={11} strokeWidth={2.6} className="mt-1 shrink-0" />
-            <p className="type-label text-ivory/78 leading-relaxed m-0">
-              {PROGRAMME_INTRO.disclaimer}
-            </p>
-          </div>
-        </Container>
-      </div>
+      <PrintedProgramme />
     </section>
   );
 }

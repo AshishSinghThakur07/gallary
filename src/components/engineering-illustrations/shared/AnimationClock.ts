@@ -18,6 +18,7 @@ export function createAnimationClock(
     return mod < 0 ? mod + safeDuration : mod;
   };
 
+  let rate = 1;
   let current = normalize(initialTimeSec);
 
   return {
@@ -26,12 +27,13 @@ export function createAnimationClock(
     setTime: (timeSec: number) => {
       current = normalize(timeSec);
     },
+    setRate: (next) => { rate = next; },
     advance: (deltaSec: number) => {
       const clampedDelta = Math.max(
         0,
         Math.min(deltaSec, ILLUSTRATION_TIMING.maxFrameDeltaSec),
       );
-      current = normalize(current + clampedDelta);
+      current = normalize(current + clampedDelta * rate);
       return current;
     },
     reset: (timeSec = 0) => {

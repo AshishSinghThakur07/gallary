@@ -86,10 +86,10 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     to: '/projects/solar-prototype-study',
     media: {
       src: '/images/manifesto-curiosity-placeholder.jpg',
-      alt: 'Students testing a tabletop solar prototype circuit',
+      alt: 'Two students arranging small pieces on a wooden tabletop model',
       width: 1344,
       height: 756,
-      caption: 'Live tabletop solar tracking rig & irradiance testing station.',
+      caption: 'A tabletop model takes shape, piece by piece.',
       credit: 'Science',
     },
     chapters: [
@@ -127,10 +127,10 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     to: '/projects/autonomous-rover-platform',
     media: {
       src: '/images/category-technology-placeholder.jpg',
-      alt: 'Close-up of an autonomous rover prototype and electronics bench',
+      alt: 'Hands adjusting a circuit board beside a black four-wheel rover',
       width: 1344,
       height: 756,
-      caption: 'Autonomous chassis assembly and live obstacle-avoidance test track.',
+      caption: 'A circuit board sits beside a four-wheel rover.',
       credit: 'Technology',
     },
     chapters: [
@@ -168,10 +168,10 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     to: '/projects/spatial-proportion-pavilion',
     media: {
       src: '/images/hero-exhibition-placeholder.jpg',
-      alt: 'Students examining a geometric basswood architectural model',
+      alt: 'Two students studying a timber model beside a tall window',
       width: 864,
       height: 1152,
-      caption: 'Scale timber pavilion exploring modular rhythm and natural shadow play.',
+      caption: 'Two students examine a scale model by the window.',
       credit: 'Mathematics',
     },
     chapters: [
@@ -204,15 +204,15 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     to: '/projects/geometric-print-series',
     media: {
       src: '/images/manifesto-creativity-placeholder.jpg',
-      alt: 'Geometric charcoal artwork pinned to a sunlit studio wall',
+      alt: 'Hands pinning a geometric drawing to a pale wall',
       width: 864,
       height: 1152,
-      caption: 'Original charcoal compositions presented as an open pin-up gallery.',
+      caption: 'A geometric study goes up on the studio wall.',
       credit: 'Creative Arts',
     },
     secondaryMedia: {
       src: '/images/category-culture-placeholder.jpg',
-      alt: 'Handmade ceramics and wooden pavilion study',
+      alt: 'Ceramic vessels and wooden architectural models on display tables',
       width: 1344,
       height: 756,
     },
@@ -246,10 +246,10 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     to: '/projects/hydroponic-water-loop',
     media: {
       src: '/images/category-environment-placeholder.jpg',
-      alt: 'Tabletop hydroponic planter and water filtration study in natural sunlight',
+      alt: 'Visitors in a sunlit gallery with a planted model in a glass tank in the foreground',
       width: 1344,
       height: 756,
-      caption: 'Transparent closed-loop hydroponic station using continuous filtration.',
+      caption: 'Visitors gather around the exhibition tables in a sunlit hall.',
       credit: 'Environment',
     },
     chapters: [

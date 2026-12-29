@@ -78,6 +78,7 @@ export interface IllustrationClock {
   readonly durationSec: number;
   getTime: () => number;
   setTime: (timeSec: number) => void;
+  setRate: (rate: number) => void;
   advance: (deltaSec: number) => number;
   reset: (timeSec?: number) => void;
 }

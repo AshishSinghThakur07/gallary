@@ -138,6 +138,7 @@ export function createIllustrationController(
     },
     getSnapshot: () => snapshot,
     subscribe: (listener) => {
+      disposed = false;
       listeners.add(listener);
       return () => {
         listeners.delete(listener);

@@ -25,6 +25,8 @@ export interface ProgrammeStage {
   category: string;
   title: string;
   modeOrVenue: string;
+  /** Confirmed local starting time, for example 10:30. */
+  timeIST?: string;
   summary: string;
   details: string;
   illustration: ProgrammeIllustrationId;
@@ -96,7 +98,7 @@ export const PROGRAMME_INTRO = {
     line2Emphasis: 'Reality.',
   },
   description:
-    'Two days. One journey of innovation. From digital concepts to real-world creations.',
+    'Prepare your idea online on Day 1. See the prototypes and meet their makers on campus on Day 2.',
   tagline: 'Imagine. Present. Build. Exhibit.',
   dateStatus: 'Two-day programme · ' + EVENT.date,
   timezoneNote: 'Day 01 Online · Day 02 On Campus (IST)',
@@ -176,7 +178,7 @@ export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
         summary:
           'Organize your concept into a concise digital presentation communicating the problem, solution, and working principle.',
         details:
-          'Illustrative flow covers Problem Statement, Proposed Idea, Working Principle, and Expected Application until official slide rules are issued.',
+          'A suggested outline covers the problem, proposed idea, working principle and a practical application. Official slide rules are pending.',
         illustration: 'ppt',
         isConfirmed: true,
         note: 'Illustrative slide categories',
@@ -188,7 +190,7 @@ export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
         shortLabel: 'Submission',
         category: 'Portal',
         title: 'Online Submission',
-        modeOrVenue: 'Online Portal (TBD)',
+        modeOrVenue: 'Online',
         summary:
           'Package your finalized presentation deck into a single digital file for online idea and PPT submission.',
         details:
@@ -291,7 +293,7 @@ export const PROGRAMME_TWO_DAY_CONFIG: ProgrammeDayConfig[] = [
         summary:
           'Concluding reflections celebrating student creativity and teamwork across RRGI EXHIBITION 2026.',
         details:
-          'Specific closing timings, recognitions, or award announcements remain configurable and are not implied until formally confirmed.',
+          'Join the teams for a final look at what they learned while building and presenting their exhibits.',
         illustration: 'finale',
         isConfirmed: true,
         note: 'Awards & prize details not implied unless confirmed',
@@ -361,7 +363,7 @@ export const PROGRAMME_SESSIONS: ProgrammeSession[] = [
     time: '02',
     duration: 'Day 01 · Online',
     title: 'PPT Preparation & Online Submission',
-    venue: 'Online Portal (TBD)',
+    venue: 'Online',
     category: 'Submission',
     summary:
       'Assemble a digital presentation covering your concept and submit your idea online once portal links open.',

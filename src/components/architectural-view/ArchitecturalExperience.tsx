@@ -238,6 +238,7 @@ export function ArchitecturalExperience() {
       )}
 
       <ArchitecturalControls
+        canPlay={canUseWebGL}
         isPlaying={shouldPlay}
         hasCompleted={
           hasCompleted || (prefersReducedMotion && !userRequestedPlayback && canUseWebGL)

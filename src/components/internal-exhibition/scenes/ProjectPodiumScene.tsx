@@ -1,4 +1,4 @@
-import { EVENT } from '@/config/event';
+import { useTexture } from '@react-three/drei';
 import type { ExhibitionProject } from '@/config/projects';
 import { BrandedSignage } from '../BrandedSignage';
 import { INTERNAL_SCENE_TOKENS } from '../exhibitionVisualTokens';
@@ -7,9 +7,12 @@ import { paintFasciaBanner } from '../signageCanvas';
 import { StudioRig } from '../StudioRig';
 
 function PodiumExhibitWorld({ project }: { project: ExhibitionProject }) {
+  const photo = useTexture(project.media.src);
+  const ratio = project.media.width / project.media.height;
+  const width = Math.min(2.38, 1.44 * ratio);
   const { materials, palette } = INTERNAL_SCENE_TOKENS;
   return (
-    <group name="ProjectPodiumWorld">
+    <group name="ProjectPodiumWorld" position={[0, -1.24, 0]}>
       <StudioRig background={palette.deepNavy} contactShadowScale={12} />
       <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.8, 0.9, 1.4]} />
@@ -29,29 +32,14 @@ function PodiumExhibitWorld({ project }: { project: ExhibitionProject }) {
         }
         position={[0, 0.48, 0.71]}
       />
-      {/* Backlit display frame showcasing verified exhibition reference */}
       <mesh position={[0, 1.85, -0.25]} castShadow>
-        <boxGeometry args={[2.55, 1.6, 0.08]} />
+        <boxGeometry args={[width + .12, width / ratio + .12, .08]} />
         <meshStandardMaterial {...materials.charcoal} />
       </mesh>
       <mesh position={[0, 1.85, -0.2]}>
-        <planeGeometry args={[2.38, 1.44]} />
-        <meshStandardMaterial color={palette.warmIvory} roughness={0.8} metalness={0.02} />
+        <planeGeometry args={[width, width / ratio]} />
+        <meshBasicMaterial map={photo} toneMapped={false} />
       </mesh>
-      <BrandedSignage
-        cacheKey={`podium-spec-${project.id}`}
-        width={2.36}
-        height={1.42}
-        resolution={[1024, 620]}
-        draw={(ctx, w, h) => {
-          paintFasciaBanner(ctx, w, h, project.title, `RRGI EXHIBITION 2026 · ${project.category}`, 'ivory');
-          ctx.font = `500 26px ${INTERNAL_SCENE_TOKENS.fonts.body}`;
-          ctx.fillStyle = palette.industrialNavy;
-          ctx.textAlign = 'center';
-          ctx.fillText(project.stall ?? EVENT.venue, w / 2, h - 64);
-        }}
-        position={[0, 1.85, -0.18]}
-      />
     </group>
   );
 }
@@ -59,10 +47,12 @@ function PodiumExhibitWorld({ project }: { project: ExhibitionProject }) {
 export default function ProjectPodiumScene({ project }: { project: ExhibitionProject }) {
   return (
     <ScrollSceneController
-      cameraPosition={[1.6, 2.05, 4.9]}
+      cameraPosition={[1.45, 1.05, 5.1]}
+      frameloop="demand"
       cameraFov={38}
       fallbackTitle={project.title}
-      fallbackVariant="stall"
+      ariaLabel={project.media.alt}
+      fallbackContent={<img className="size-full object-contain" src={project.media.src} alt={project.media.alt} />}
     >
       <PodiumExhibitWorld project={project} />
     </ScrollSceneController>

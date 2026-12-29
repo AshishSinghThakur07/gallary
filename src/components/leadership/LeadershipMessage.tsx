@@ -1,251 +1,72 @@
-import { EVENT } from '@/config/event';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
-import {
-  Container,
-  ExhibitionStamp,
-  OrangeAsterisk,
-  PaperEdge,
-  PaperFrame,
-  PaperTexture,
-} from '@/components';
-import {
-  LEADERSHIP_INTRO,
-  PRIMARY_LEADERSHIP_MESSAGE,
-  type LeadershipMessageRecord,
-} from '@/config/leadership';
+import { ArrowUpRight } from 'lucide-react';
+import { Container } from '@/components/layout';
+import { CHAPTER } from '@/config/event';
+import { PRIMARY_LEADERSHIP_MESSAGE, type LeadershipMessageRecord } from '@/config/leadership';
 import { ALL_PROJECTS } from '@/config/projects';
-import { STATISTICS_CONTENT } from '@/config/statistics';
 
 export interface LeadershipMessageProps {
   record?: LeadershipMessageRecord;
 }
 
-/**
- * Section 05 (`#innovators`) — Minds Behind the Ideas.
- * Unifies:
- *   1. Deep Navy editorial showcase of the verified student maker collectives
- *      from `ALL_PROJECTS` + verified scale figures (zero fabricated names/portraits).
- *   2. Warm Ivory institutional leadership letter presented as a folded paper spread.
- */
-export function LeadershipMessage({
-  record = PRIMARY_LEADERSHIP_MESSAGE,
-}: LeadershipMessageProps) {
-  const [portraitError, setPortraitError] = useState(false);
-  const [expanded, setExpanded] = useState(false);
-  const disclosureId = useId();
-
-  const hasPortrait = Boolean(record.portrait?.src && !portraitError);
-  const hasExtended = Boolean(record.extendedParagraphs && record.extendedParagraphs.length > 0);
-  const collectives = ALL_PROJECTS.filter((p) => Boolean(p.team));
+function Letter({ record }: { record: LeadershipMessageRecord }) {
+  const [failed, setFailed] = useState(false);
+  if (!record.isApproved || !record.name?.trim() || !record.designation?.trim() ||
+      !record.paragraphs.some(p => p.trim())) return null;
 
   return (
-    <section
-      id="innovators"
-      data-surface="navy"
-      aria-labelledby="innovators-heading"
-      className="relative w-full bg-navy text-ivory overflow-x-clip scroll-mt-[var(--header-height-mobile-scrolled)] lg:scroll-mt-[var(--header-height-desktop-scrolled)]"
-    >
-      {/* S04 -> S05 Irregular Photographic Paper Edge */}
-      <PaperEdge
-        variant="torn"
-        fill="var(--palette-navy)"
-        backFill="var(--palette-ivory)"
-        position="top"
-        flipX
-      />
-      <PaperTexture tone="dark" />
+    <article className="relative overflow-hidden mt-10 px-6 py-8 sm:p-12 bg-ivory text-navy">
+      <span aria-hidden className="absolute top-0 right-0 border-[18px] border-t-navy border-r-navy border-b-[#dfd9ce] border-l-[#dfd9ce]" />
+      <h3 className="type-label mb-5">A message from leadership</h3>
+      <div className="flex flex-wrap items-center gap-4">
+        {record.portrait && !failed && <img src={record.portrait.src} alt={record.portrait.alt}
+          width={record.portrait.width} height={record.portrait.height} onError={() => setFailed(true)}
+          className="size-24 object-cover" loading="lazy" />}
+        <div>
+          <p className="font-display text-2xl font-bold">{record.name}</p>
+          <p>{record.designation} · {record.institution}</p>
+        </div>
+      </div>
+      <blockquote className="my-5 max-w-3xl text-2xl md:text-3xl leading-snug font-display">
+        {record.excerptPrefix}<em className="type-editorial-italic text-red">{record.excerptEmphasis}</em>{record.excerptSuffix}
+      </blockquote>
+      <details className="group max-w-3xl">
+        <summary className="font-semibold underline underline-offset-4 cursor-pointer py-3">
+          <span className="group-open:hidden">Read full message</span>
+          <span className="hidden group-open:inline">Close message</span>
+        </summary>
+        {[...record.paragraphs, ...(record.extendedParagraphs ?? [])].map((paragraph, i) => (
+          <p key={i} className="my-4 leading-relaxed">{paragraph}</p>
+        ))}
+        {record.signatureSrc && <img src={record.signatureSrc} alt="" className="max-w-40" loading="lazy" />}
+      </details>
+    </article>
+  );
+}
 
-      {/* PART A — VERIFIED STUDENT COLLECTIVES (Deep Navy) */}
-      <div className="relative z-[1]" style={{ paddingBlock: 'var(--section-space)' }}>
-        <Container>
-          <div className="flex flex-col gap-3 pb-6 sm:pb-7 border-b border-ivory/15">
-            <span className="font-sans font-semibold uppercase text-[0.6875rem] sm:text-[0.75rem] tracking-[0.12em] text-orange">
-              STUDENT INNOVATORS
-            </span>
-            <h2
-              id="innovators-heading"
-              className="m-0 type-section-arch normal-case not-italic text-ivory"
-            >
-              Student Innovators
-            </h2>
-            <p className="m-0 font-sans text-[0.9375rem] sm:text-[1rem] leading-[1.6] text-ivory/78 max-w-[62ch]">
-              Meet the student teams transforming engineering concepts into practical solutions.
-            </p>
-          </div>
-
-          {/* Verified participation figures */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-ivory/15 border-b border-ivory/15 py-8">
-            {[
-              STATISTICS_CONTENT.secondary,
-              STATISTICS_CONTENT.supporting[1],
-              STATISTICS_CONTENT.featured,
-            ].map((stat) => (
-              <div key={stat.id} className="py-4 sm:py-0 sm:px-6 first:sm:pl-0 flex flex-col gap-1">
-                <span className="font-display font-bold type-tabular text-orange text-[clamp(2.25rem,1.6rem+2.2vw,3.5rem)] leading-none">
-                  {stat.value}
+export function LeadershipMessage({ record = PRIMARY_LEADERSHIP_MESSAGE }: LeadershipMessageProps) {
+  return (
+    <section id="innovators" data-surface="navy" aria-labelledby="innovators-heading" className="scroll-mt-20 bg-navy text-ivory py-10 md:py-16">
+      <Container>
+        <span className="type-label text-orange">{CHAPTER.innovators} / Innovators</span>
+        <h2 id="innovators-heading" className="type-directory my-6">Meet the <em className="type-editorial-italic font-normal">makers.</em></h2>
+        <ul className="grid lg:grid-cols-2 gap-x-12 list-none m-0 p-0">
+          {ALL_PROJECTS.filter(p => p.team).map(project => (
+            <li key={project.id} className="border-t border-ivory/25">
+              <Link to={project.to} className="group flex items-center gap-3 md:gap-5 py-4 text-ivory no-underline">
+                <img src={project.media.src} className="size-14 md:size-24 object-cover shrink-0" alt="" loading="lazy" />
+                <span className="flex-1 min-w-0">
+                  <strong className="block font-display text-base sm:text-xl leading-tight group-hover:text-orange">{project.team}</strong>
+                  <span className="block text-sm mt-1 text-ivory/80">{project.title}</span>
                 </span>
-                <span className="type-label text-ivory">{stat.label}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Dimensional CSS-3D exhibition wall of student studio collectives */}
-          <div
-            className="pt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            style={{ perspective: '1200px' }}
-          >
-            {collectives.map((project, idx) => (
-              <Link
-                key={project.id}
-                to={project.to}
-                className="group flex flex-col justify-between gap-4 p-5 border border-ivory/22 bg-navy-elevated hover:border-orange transition-[transform,border-color,box-shadow] duration-300 ease-[var(--ease-editorial)] hover:-translate-y-1 hover:[transform:translateY(-4px)_rotateX(1.5deg)_rotateY(-1deg)] shadow-[0_14px_30px_rgba(0,0,0,0.22)] no-underline text-ivory rounded-none"
-                style={{ transformOrigin: 'center bottom' }}
-              >
-                <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="type-label type-tabular text-orange">
-                      {String(idx + 1).padStart(2, '0')} · {project.category}
-                    </span>
-                    <ArrowUpRight
-                      size={16}
-                      aria-hidden="true"
-                      className="text-ivory/45 group-hover:text-orange transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    />
-                  </div>
-                  <h3 className="m-0 font-display font-semibold text-[1.25rem] leading-snug text-ivory">
-                    {project.team}
-                  </h3>
-                  <p className="text-[0.875rem] text-ivory/72 leading-relaxed m-0">
-                    Lead showcase: {project.title} — {project.stall ?? EVENT.venue}.
-                  </p>
-                </div>
-                <span className="type-label text-ivory/60 pt-3 border-t border-ivory/12">
-                  View Exhibit Sheet
-                </span>
+                <ArrowUpRight size={20} aria-hidden className="text-orange shrink-0" />
               </Link>
-            ))}
-          </div>
-        </Container>
-      </div>
-
-      {/* PART B — LEADERSHIP MESSAGE EDITORIAL LETTER (Warm Ivory Subtle paper spread) */}
-      <div data-surface="ivory" className="relative bg-ivory-subtle text-navy">
-        <PaperEdge
-          variant="deckled"
-          fill="var(--palette-ivory-subtle)"
-          backFill="var(--palette-navy)"
-          position="top"
-        />
-        <PaperTexture tone="light" />
-
-        <Container className="relative z-[1] py-14 md:py-20 lg:py-24">
-          <PaperFrame tone="ivory" layered foldedCorner className="max-w-5xl mx-auto">
-            <div className="p-4 sm:p-8 md:p-10 lg:p-12 flex flex-col gap-8">
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-navy/20">
-                <ExhibitionStamp
-                  label="Institutional Letter"
-                  sublabel={LEADERSHIP_INTRO.eventLabel}
-                  tone="dark"
-                />
-                <span className="type-label text-slate-ink">
-                  {LEADERSHIP_INTRO.chapterLabel}
-                </span>
-              </div>
-
-              <div className="editorial-grid items-start gap-y-8">
-                {hasPortrait && record.portrait && (
-                  <div className="col-span-4 md:col-span-3 lg:col-span-4">
-                    <div className="aspect-[4/5] overflow-hidden border border-navy/18 bg-white">
-                      <img
-                        src={record.portrait.src}
-                        alt={record.portrait.alt}
-                        width={record.portrait.width}
-                        height={record.portrait.height}
-                        loading="lazy"
-                        decoding="async"
-                        onError={() => setPortraitError(true)}
-                        className="h-full w-full object-cover object-top"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div
-                  className={
-                    hasPortrait
-                      ? 'col-span-4 md:col-span-5 lg:col-span-8 flex flex-col gap-6'
-                      : 'col-span-4 md:col-span-8 lg:col-span-12 flex flex-col gap-6'
-                  }
-                >
-                  <h3 className="m-0 font-display font-semibold text-navy text-[clamp(1.75rem,1.2rem+2vw,3rem)] leading-[1.06] tracking-[-0.025em]">
-                    {LEADERSHIP_INTRO.heading.line1}{' '}
-                    <span className="type-editorial-italic font-normal text-red">
-                      {LEADERSHIP_INTRO.heading.line2Emphasis}
-                    </span>
-                  </h3>
-
-                  <blockquote className="m-0 type-editorial-italic font-normal text-navy leading-[1.24] tracking-[-0.015em] text-[clamp(1.5rem,1.1rem+1.6vw,2.625rem)] border-l-2 border-orange pl-5">
-                    {record.excerptPrefix}
-                    <span className="text-red">{record.excerptEmphasis}</span>
-                    {record.excerptSuffix}
-                  </blockquote>
-
-                  <div className="flex flex-col gap-4 max-w-2xl">
-                    {record.paragraphs.map((paragraph, idx) => (
-                      <p key={idx} className="type-body text-slate-ink leading-[1.7] m-0">
-                        {paragraph}
-                      </p>
-                    ))}
-                    {hasExtended && expanded && (
-                      <div id={disclosureId} className="flex flex-col gap-4">
-                        {record.extendedParagraphs?.map((paragraph, idx) => (
-                          <p key={idx} className="type-body text-slate-ink leading-[1.7] m-0">
-                            {paragraph}
-                          </p>
-                        ))}
-                      </div>
-                    )}
-                    {hasExtended && (
-                      <button
-                        type="button"
-                        aria-expanded={expanded}
-                        aria-controls={disclosureId}
-                        onClick={() => setExpanded((prev) => !prev)}
-                        className="inline-flex items-center gap-2 w-fit py-1.5 font-sans font-semibold text-[0.9375rem] text-navy border-b-2 border-orange hover:text-red transition-colors cursor-pointer bg-transparent"
-                      >
-                        <span>{expanded ? 'Show Less' : 'Read Full Message'}</span>
-                        {expanded ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="pt-6 border-t border-navy/20 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div className="flex flex-col gap-1">
-                      <span className="font-display font-semibold text-navy text-[1.25rem]">
-                        {record.name ?? 'Institutional Leadership'}
-                      </span>
-                      <span className="text-[0.875rem] text-slate-ink">
-                        {record.designation ?? 'Designation Pending Confirmation'}
-                      </span>
-                      <span className="type-label text-navy pt-0.5">{record.institution}</span>
-                    </div>
-                    {!record.isApproved && (
-                      <div className="flex items-start gap-2 max-w-xs">
-                        <OrangeAsterisk size={10} strokeWidth={2.6} className="mt-1 shrink-0" />
-                        <span className="type-label text-slate-ink leading-snug">
-                          {LEADERSHIP_INTRO.disclaimer}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </PaperFrame>
-        </Container>
-      </div>
+            </li>
+          ))}
+        </ul>
+        <Letter record={record} />
+      </Container>
     </section>
   );
 }

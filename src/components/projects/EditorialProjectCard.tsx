@@ -1,3 +1,4 @@
+import { useDesktopLayout } from '@/hooks/useDesktopLayout';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
@@ -16,29 +17,16 @@ export interface EditorialProjectCardProps {
  * and `typography-led`) without nested interactive links.
  */
 export function EditorialProjectCard({ project, className }: EditorialProjectCardProps) {
+  const desktop = useDesktopLayout();
   const [imgError, setImgError] = useState(false);
   const [secondaryError, setSecondaryError] = useState(false);
-
-  const metaRow = (
-    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-navy/20">
-      <div className="inline-flex items-center gap-3">
-        <span className="type-label type-tabular text-red">{project.index}</span>
-        <span aria-hidden="true" className="text-navy/30">/</span>
-        <span className="type-label text-navy">{project.category}</span>
-      </div>
-      <div className="inline-flex items-center gap-3 type-label text-slate-ink">
-        {project.stall && <span className="type-tabular">{project.stall}</span>}
-        {project.team && <span className="hidden sm:inline">{project.team}</span>}
-      </div>
-    </div>
-  );
 
   const ctaLink = (
     <Link
       to={project.to}
-      className="group/link inline-flex items-center gap-2.5 w-fit py-1.5 no-underline border-b-2 border-orange text-navy hover:text-red hover:border-red font-sans font-semibold text-[0.9375rem] transition-colors duration-200"
+      className="group/link inline-flex items-center gap-2.5 w-fit min-h-11 py-1.5 no-underline border-b-2 border-orange text-navy hover:text-red hover:border-red font-sans font-semibold text-[0.9375rem] transition-colors duration-200"
     >
-      <span>Explore Project</span>
+      <span>Explore project</span>
       <ArrowUpRight
         size={17}
         strokeWidth={2}
@@ -75,20 +63,29 @@ export function EditorialProjectCard({ project, className }: EditorialProjectCar
           />
         )}
       </div>
-      <ImageCaption credit={project.media.credit}>{project.media.caption}</ImageCaption>
+      <ImageCaption>{project.media.caption}</ImageCaption>
     </figure>
   );
+
+  if (!desktop) {
+    return (
+      <article data-project-card className={cn('flex flex-col gap-4 min-w-0', className)}>
+        <h3 className="text-[clamp(1.45rem,6.2vw,2rem)] leading-tight font-display font-bold">{project.title}</h3>
+        {renderPrimaryImage('aspect-[16/10]')}
+        <p className="text-[.9375rem] leading-relaxed text-slate-ink">{project.description}</p>
+        {ctaLink}
+      </article>
+    );
+  }
 
   return (
     <article
       data-project-card
       className={cn(
-        'group flex flex-col gap-6 h-full min-w-0 bg-transparent',
+        'group flex flex-col gap-4 md:gap-6 min-w-0 bg-transparent',
         className,
       )}
     >
-      {metaRow}
-
       {/* VARIANT A: CINEMATIC PHOTO */}
       {project.variant === 'cinematic-photo' && (
         <div className="flex flex-col gap-6 flex-1 justify-between">
@@ -145,12 +142,6 @@ export function EditorialProjectCard({ project, className }: EditorialProjectCar
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end flex-1">
           <div className="lg:col-span-7 flex flex-col justify-between gap-8 min-w-0">
             <div className="flex flex-col gap-4">
-              <span
-                aria-hidden="true"
-                className="font-display font-bold type-tabular text-red leading-none tracking-[-0.04em] text-[clamp(3.5rem,2.2rem+4vw,6.5rem)]"
-              >
-                {project.index}
-              </span>
               <h3 className="m-0 font-display font-bold text-navy tracking-[-0.035em] leading-[0.98] text-[clamp(1.875rem,1.3rem+2.2vw,4rem)]">
                 {project.title}
               </h3>
