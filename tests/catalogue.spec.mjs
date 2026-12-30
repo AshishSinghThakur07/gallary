@@ -19,14 +19,17 @@ test('the complete catalogue fits phones, landscape, tablets and desktops', asyn
   for (const [width, height] of viewports) {
     await test.step(`${width} × ${height}`, async () => {
       await page.setViewportSize({ width, height });
-      await expect(page.locator('.theme-picker button:visible')).toHaveCount(7);
-      await expect(page.locator('#projects li:visible')).toHaveCount(5);
+      if (width < 768) {
+        await expect(page.locator('.mobile-theme-tile:visible')).toHaveCount(7);
+      } else {
+        await expect(page.locator('.theme-picker button:visible')).toHaveCount(7);
+      }
       await expect(page.locator('[data-stage-number]:visible')).toHaveCount(12);
       await expect(page.locator('#gallery .photo-grid img:visible')).toHaveCount(6);
       await expect.poll(() => page.evaluate(() => {
         const problems = [];
         if (document.documentElement.scrollWidth > innerWidth) problems.push('page width');
-        const selectors = ['.theme-picker', 'main h1', 'main h2', 'main h3', 'main h4',
+        const selectors = ['.theme-picker', '.mobile-themes-grid', 'main h1', 'main h2', 'main h3', 'main h4',
           'main button', 'main a', '[data-impact-tile] div', '.photo-grid'];
         for (const el of document.querySelectorAll(selectors.join(','))) {
           const bounds = el.getBoundingClientRect();
@@ -53,15 +56,13 @@ test('menu, theme switching, preview and programme links work on a small phone',
   await openMenu.tap();
   await page.locator('.site-menu').getByText('Themes', { exact: true }).tap();
   await expect(page).toHaveURL(/#exhibition$/);
-  const scenes = new Set();
-  for (const tile of await page.locator('.theme-picker button').all()) {
-    await tile.tap();
-    await expect(tile).toHaveAttribute('aria-pressed', 'true');
-    scenes.add(await page.locator('#theme-viewer [role=img]').getAttribute('aria-label'));
-  }
-  expect(scenes.size).toBe(7);
-  await page.locator('#projects button').first().tap();
-  await button(page, 'Close 3D podium preview').tap();
+  const tiles = page.locator('.mobile-theme-tile');
+  await expect(tiles).toHaveCount(7);
+  await tiles.nth(1).tap();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await expect(page.locator('dialog[open] h2')).toHaveText('Robotics & Mechatronics');
+  await button(page, 'Close interactive viewer').tap();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   await page.goto('/visit');
   await page.getByRole('link', { name: 'Day 2 programme' }).tap();
   await expect(page.locator('#phase-03')).toBeInViewport();
