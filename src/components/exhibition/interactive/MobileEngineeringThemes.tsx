@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, ty
 import { ArrowUpRight } from 'lucide-react';
 import { getIllustrationDefinition, IllustrationFallback } from '@/components/engineering-illustrations';
 import { AccessibleDialog } from '@/components/utility/AccessibleDialog';
+import { SceneSpinner } from '@/components/utility/SceneSpinner';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { EXHIBITION_THEMES } from './config/exhibitionThemes';
 import type { ExhibitionTheme, ExhibitionThemeId } from './types/exhibition.types';
@@ -73,7 +74,8 @@ export function MobileEngineeringThemes() {
 
   const handleFirstFrame = useCallback(() => setWebglReady(true), []);
   const handleFailed = useCallback(() => setWebglFailed(true), []);
-  const canRenderWebGL = !reducedMotion && !webglFailed && entered;
+  const showFallbackSvg = reducedMotion || webglFailed;
+  const canRenderWebGL = !showFallbackSvg && entered;
   const shouldAnimate = canRenderWebGL && inView && !tabHidden && expanded === null;
 
   const expandedDef = expanded ? getIllustrationDefinition(expanded.id) : null;
@@ -86,51 +88,55 @@ export function MobileEngineeringThemes() {
       data-webgl-ready={webglReady ? 'true' : 'false'}
       className="mobile-themes-grid relative"
     >
-      {/* Seven independently visible & scrollable discipline tiles */}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-5">
+      {/* Seven full-width independently visible & scrollable discipline tiles */}
+      <div className="grid grid-cols-1 gap-y-5">
         {EXHIBITION_THEMES.map((theme, idx) => {
           const def = getIllustrationDefinition(theme.id)!;
-          const isFeatured = idx === 0;
           return (
             <button
               key={theme.id}
               type="button"
               onClick={() => setExpanded(theme)}
               style={{ ['--tile-idx' as string]: idx }}
-              className={`mobile-theme-tile group flex flex-col items-stretch text-left p-0 m-0 bg-transparent border-0 rounded-none cursor-pointer focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2 active:scale-[0.985] transition-transform duration-150 ${
-                isFeatured ? 'col-span-2' : 'col-span-1'
-              }`}
+              className="mobile-theme-tile group flex flex-col items-stretch text-left p-0 m-0 bg-transparent border-0 rounded-none cursor-pointer focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2 active:scale-[0.985] transition-transform duration-150"
               aria-label={`Open interactive ${theme.title} viewer`}
             >
-              {/* Deep navy studio visual frame */}
+              {/* Full-width deep navy studio visual frame sized to show full mechanics cleanly */}
               <div
                 ref={(el) => {
                   stageRefs.current[theme.id] = el;
                 }}
                 data-theme-stage={theme.id}
-                className={`relative w-full overflow-hidden rounded-none transition-[filter] duration-150 group-active:brightness-110 ${
-                  isFeatured ? 'aspect-[2.2/1]' : 'aspect-[1.25/1]'
-                }`}
+                className="relative w-full aspect-[16/10] rounded-[var(--radius-lg)] overflow-hidden transition-[filter] duration-150 group-active:brightness-110"
                 style={{
                   background:
                     'radial-gradient(ellipse at 34% 26%, #203451 0%, #14223B 54%, #101B35 100%)',
                 }}
               >
-                {/* Matching vector poster shown immediately; fades smoothly once shared WebGL paints */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 transition-opacity duration-200"
-                  style={{ opacity: webglReady && canRenderWebGL ? 0 : 1 }}
-                >
-                  <IllustrationFallback definition={def} mode="static" />
-                </div>
+                {!showFallbackSvg ? (
+                  <div
+                    className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+                    style={{ opacity: webglReady && canRenderWebGL ? 0 : 1 }}
+                  >
+                    <SceneSpinner
+                      discipline={theme.id}
+                      size="md"
+                      surface="transparent"
+                      label={`Loading ${theme.shortTitle} animation`}
+                    />
+                  </div>
+                ) : (
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                    <IllustrationFallback definition={def} mode="static" />
+                  </div>
+                )}
               </div>
 
               {/* Minimal discipline label directly BELOW the visual (zero overlays/annotations) */}
-              <span className="mt-0.5 min-h-[44px] px-0.5 flex items-center justify-between gap-2 font-display font-bold text-[0.9375rem] leading-tight tracking-[-0.02em] text-navy">
-                <span className="truncate">{theme.shortTitle}</span>
+              <span className="mt-1 min-h-[44px] px-1 flex items-center justify-between gap-2 font-display font-bold text-[1rem] leading-tight tracking-[-0.02em] text-navy">
+                <span>{theme.title}</span>
                 <ArrowUpRight
-                  size={16}
+                  size={17}
                   strokeWidth={2}
                   aria-hidden="true"
                   className="shrink-0 text-orange transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-active:translate-x-0.5 group-active:-translate-y-0.5"
@@ -141,9 +147,15 @@ export function MobileEngineeringThemes() {
         })}
       </div>
 
-      {/* Single shared scissor-rendered WebGL canvas overlay (zero duplicate contexts) */}
+      {/* Single shared viewport-locked scissor WebGL canvas (avoids sticky bottom-edge & tall-backbuffer clipping) */}
       {canRenderWebGL && (
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-[2]"
+          style={{
+            visibility: inView && expanded === null ? 'visible' : 'hidden',
+          }}
+        >
           <CanvasErrorBoundary onError={handleFailed}>
             <Suspense fallback={null}>
               <MobileThemesCanvas
@@ -170,7 +182,16 @@ export function MobileEngineeringThemes() {
             data-surface="ivory"
             className="w-full h-full flex flex-col p-3 sm:p-5 overflow-y-auto text-navy"
           >
-            <Suspense fallback={<IllustrationFallback definition={expandedDef} mode="static" />}>
+            <Suspense
+              fallback={
+                <div className="w-full aspect-[4/3] my-auto rounded-[var(--radius-lg)] overflow-hidden">
+                  <SceneSpinner
+                    discipline={expanded.id}
+                    label={`Loading ${expanded.title} viewer`}
+                  />
+                </div>
+              }
+            >
               <Viewer definition={expandedDef} className="w-full my-auto text-navy" />
             </Suspense>
           </div>
