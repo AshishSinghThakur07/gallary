@@ -4,6 +4,8 @@ import * as THREE from 'three';
 export interface SceneEnvironmentProps {
   /** Subtle depth fog softening distant transitions into the studio cyclorama. */
   enableSubtleFog?: boolean;
+  /** Omit opaque background color, fog, and cyclorama dome for transparent compositing. */
+  transparent?: boolean;
   fogNear?: number;
   fogFar?: number;
 }
@@ -53,6 +55,7 @@ const CYCLO_FRAG = /* glsl */ `
  */
 export function SceneEnvironment({
   enableSubtleFog = true,
+  transparent = false,
   fogNear = 28,
   fogFar = 64,
 }: SceneEnvironmentProps) {
@@ -78,6 +81,8 @@ export function SceneEnvironment({
       skyMat.dispose();
     };
   }, [skyMat]);
+
+  if (transparent) return null;
 
   return (
     <group name="EnvironmentGroup">
