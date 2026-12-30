@@ -34,7 +34,7 @@ export function VisitPage() {
   return (
     <Container className="py-8 md:py-12">
       <h1 className="catalogue-title mt-3 mb-6">
-        Plan your <span className="heading-accent">visit</span>
+        Plan Your <span className="heading-accent">Visit</span>
       </h1>
       <section aria-label="Visit essentials" className="p-5 md:p-8 bg-navy text-ivory border-l-4 border-orange">
         <dl className="grid md:grid-cols-3 gap-4 md:gap-7">
@@ -60,7 +60,7 @@ export function VisitPage() {
       {(travel.length > 0 || ACCESS.mapUrl || ACCESS.accessibilityEmail || ACCESS.contactEmail) && (
         <section className="border-b border-navy/25 py-7">
           <h2 className="type-subsection text-center mb-3">
-            Getting <span className="heading-accent">there</span>
+            Getting <span className="heading-accent">There</span>
           </h2>
           <dl className="grid sm:grid-cols-2 gap-3">
             {travel.map(([label, value]) => (

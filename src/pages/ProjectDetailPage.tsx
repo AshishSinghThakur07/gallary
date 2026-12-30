@@ -23,7 +23,7 @@ export function ProjectDetailPage() {
   if (!project) return (
     <Container className="py-16">
       <p className="type-label text-red">Exhibition directory</p>
-      <h1 className="catalogue-title my-5">Project unavailable</h1>
+      <h1 className="catalogue-title my-5">Project Unavailable</h1>
       <p>This project may have moved or its link may be incomplete.</p>
       <Link className="inline-flex items-center gap-2 min-h-12 mt-4" to={'/projects' + (query || previousQuery())}>
         <ArrowLeft size={16}/> Back to results
