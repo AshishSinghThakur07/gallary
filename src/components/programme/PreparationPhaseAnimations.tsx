@@ -416,7 +416,7 @@ export function ProjectPreparationAnimation() {
  */
 export function PreparationWindowTransition() {
   return (
-    <div className="c03-wrapper mt-7 rounded-[12px] border border-[#DED9CF] bg-[#FDFBF7] overflow-hidden shadow-[0_1px_2px_rgba(54,48,40,0.04),0_6px_20px_rgba(54,48,40,0.05)]">
+    <div className="c03-wrapper mt-5 rounded-[12px] border border-[#DED9CF] bg-[#FDFBF7] overflow-hidden shadow-[0_1px_2px_rgba(54,48,40,0.04),0_6px_20px_rgba(54,48,40,0.05)]">
       {/* 3-zone warm-neutral header bar (hidden on <640px where vertical stack carries the same labels) */}
       <div className="hidden sm:grid grid-cols-3 border-b border-[#DED9CF] text-center">
         {[
@@ -426,7 +426,7 @@ export function PreparationWindowTransition() {
         ].map((item) => (
           <div
             key={item.id}
-            className={`px-2 py-2.5 sm:px-4 font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.11em] ${item.cls}`}
+            className={`px-2 py-2 sm:px-4 font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.11em] ${item.cls}`}
           >
             {item.label}
           </div>
@@ -434,7 +434,7 @@ export function PreparationWindowTransition() {
       </div>
 
       {/* Desktop / Tablet horizontal panoramic canvas with edge-to-edge 3-zone warmth */}
-      <div className="relative hidden sm:block h-[192px] lg:h-[216px] w-full">
+      <div className="relative hidden sm:block h-[144px] lg:h-[156px] w-full">
         <div aria-hidden="true" className="absolute inset-0 grid grid-cols-3 pointer-events-none">
           <div className="bg-[#F8F6F0]" />
           <div className="bg-[#EFEBE3] border-x border-dashed border-[#D2CCC1]" />

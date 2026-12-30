@@ -29,7 +29,13 @@ export interface ProgrammeTimelineProps {
  * Unified museum-grade Warm-Ivory stage frame across ALL 12 stages (`01`–`12`).
  * Crisp 12px radius, subtle warm border `#DED9CF`, ~85% clean canvas `#FDFBF7`.
  */
-function StageFrame({ stage }: { stage: ProgrammeStageConfig }) {
+function StageFrame({
+  stage,
+  sleekWide = false,
+}: {
+  stage: ProgrammeStageConfig;
+  sleekWide?: boolean;
+}) {
   return (
     <article
       id={`stage-${stage.id}`}
@@ -61,7 +67,9 @@ function StageFrame({ stage }: { stage: ProgrammeStageConfig }) {
         className={`prog-canvas relative w-full overflow-hidden flex items-center justify-center bg-[#FDFBF7] ${
           stage.panoramic
             ? 'aspect-[16/10] sm:aspect-[21/9] p-0'
-            : 'aspect-[16/10] p-1 sm:p-1.5'
+            : sleekWide
+              ? 'aspect-[16/10] md:aspect-[16/9] lg:aspect-auto lg:h-[256px] p-1 sm:p-1.5'
+              : 'aspect-[16/10] p-1 sm:p-1.5'
         }`}
       >
         <ProgrammeStageSlot id={stage.visual} ariaLabel={stage.ariaDescription} tone="light" />
@@ -130,9 +138,9 @@ function PhaseBridgeConnector() {
   return (
     <div
       aria-hidden="true"
-      className="flex flex-col items-center justify-center py-5 sm:py-6"
+      className="flex flex-col items-center justify-center pt-5 pb-1 sm:pt-6"
     >
-      <span className="block w-px h-7 sm:h-9 bg-[#CFC8BC]" />
+      <span className="block w-px h-6 sm:h-7 bg-[#CFC8BC]" />
       <span className="w-0 h-0 border-l-[4.5px] border-r-[4.5px] border-t-[6px] border-l-transparent border-r-transparent border-t-[#E88A24]" />
     </div>
   );
@@ -347,7 +355,7 @@ export function ProgrammeTimeline({ compact = false }: ProgrammeTimelineProps) {
         <div
           id={phase2.id}
           data-surface="ivory"
-          className="prog-phase-blueprint w-full py-10 sm:py-14 lg:py-16 border-y border-[#DED9CF]"
+          className="prog-phase-blueprint w-full py-9 sm:py-11 lg:py-12 border-y border-[#DED9CF]"
         >
           <Container>
             <PhaseHeader phase={phase2} />
@@ -355,7 +363,7 @@ export function ProgrammeTimeline({ compact = false }: ProgrammeTimelineProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-0 md:gap-x-7 lg:gap-x-8">
               {phase2.stages.map((stage, idx) => (
                 <div key={stage.id} className="relative flex flex-col min-w-0">
-                  <StageFrame stage={stage} />
+                  <StageFrame stage={stage} sleekWide />
                   {idx === 0 && (
                     <>
                       <StepConnector
