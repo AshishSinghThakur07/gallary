@@ -16,6 +16,7 @@ export type SponsorStatus = 'upcoming' | 'confirmed' | 'hidden';
 export type SponsorCategoryId =
   | 'host-institution'
   | 'organizing-society'
+  | 'training-placement'
   | 'title-sponsor'
   | 'powered-by'
   | 'platinum'
@@ -95,18 +96,26 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
   },
   {
     id: 'organizing-society',
-    label: 'Organizing Technical Society',
+    label: 'Technical Club',
     group: 'institutional',
     prominence: 'institutional',
     displayOrder: 2,
     shortNote: 'Student-led technical curation and event organization.',
   },
   {
+    id: 'training-placement',
+    label: 'Training & Placement',
+    group: 'institutional',
+    prominence: 'institutional',
+    displayOrder: 3,
+    shortNote: 'Training & Placement Department supporting industry readiness and student showcases.',
+  },
+  {
     id: 'title-sponsor',
     label: 'Title Sponsor',
     group: 'headline',
     prominence: 'hero',
-    displayOrder: 3,
+    displayOrder: 4,
     shortNote: 'Presenting partner leading RRGI TECHEXPO.',
   },
   {
@@ -114,7 +123,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Powered By Partner',
     group: 'headline',
     prominence: 'hero',
-    displayOrder: 4,
+    displayOrder: 5,
     shortNote: 'Core enabling partner supporting the showcase.',
   },
   {
@@ -122,7 +131,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Platinum Sponsors',
     group: 'major',
     prominence: 'featured',
-    displayOrder: 5,
+    displayOrder: 6,
     shortNote: 'Premier engineering and industry backers.',
   },
   {
@@ -130,7 +139,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Gold Sponsors',
     group: 'major',
     prominence: 'featured',
-    displayOrder: 6,
+    displayOrder: 7,
     shortNote: 'Key discipline and showcase supporters.',
   },
   {
@@ -138,7 +147,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Silver Sponsors',
     group: 'major',
     prominence: 'standard',
-    displayOrder: 7,
+    displayOrder: 8,
     shortNote: 'Supporting technical and campus partners.',
   },
   {
@@ -146,7 +155,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Technology Partners',
     group: 'partner',
     prominence: 'compact',
-    displayOrder: 8,
+    displayOrder: 9,
     shortNote: 'Tools, hardware, and software infrastructure.',
   },
   {
@@ -154,7 +163,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Innovation Partners',
     group: 'partner',
     prominence: 'compact',
-    displayOrder: 9,
+    displayOrder: 10,
     shortNote: 'Prototyping, R&D, and incubation ecosystems.',
   },
   {
@@ -162,7 +171,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Knowledge & Workshop Partners',
     group: 'partner',
     prominence: 'compact',
-    displayOrder: 10,
+    displayOrder: 11,
     shortNote: 'Workshops, mentorship, and technical learning.',
   },
   {
@@ -170,7 +179,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Community Partners',
     group: 'partner',
     prominence: 'compact',
-    displayOrder: 11,
+    displayOrder: 12,
     shortNote: 'Developer, maker, and campus communities.',
   },
   {
@@ -178,7 +187,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Media & Outreach Partners',
     group: 'partner',
     prominence: 'compact',
-    displayOrder: 12,
+    displayOrder: 13,
     shortNote: 'Coverage, storytelling, and campus reach.',
   },
   {
@@ -186,7 +195,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Refreshment Partners',
     group: 'partner',
     prominence: 'compact',
-    displayOrder: 13,
+    displayOrder: 14,
     shortNote: 'Hospitality for visitors, teams, and guests.',
   },
   {
@@ -194,7 +203,7 @@ export const SPONSOR_CATEGORIES: SponsorCategoryMeta[] = [
     label: 'Merchandise & Goodies Partners',
     group: 'partner',
     prominence: 'compact',
-    displayOrder: 14,
+    displayOrder: 15,
     shortNote: 'Participant kits, badges, and memorabilia.',
   },
 ];
@@ -208,7 +217,12 @@ export const SPONSORS: SponsorRecord[] = [
     id: 'inst-rrgi',
     name: 'RRGI',
     category: 'host-institution',
-    logo: null,
+    logo: {
+      src: '/images/logos/rrgi.png',
+      alt: 'R.R. Group of Institutions logo',
+      width: 483,
+      height: 478,
+    },
     website: null,
     description: `Host institution anchoring ${EVENT.name} at the ${EVENT.venue}.`,
     status: 'confirmed',
@@ -222,15 +236,39 @@ export const SPONSORS: SponsorRecord[] = [
     id: 'inst-hacklance',
     name: 'HACKLANCE',
     category: 'organizing-society',
-    logo: null,
+    logo: {
+      src: '/images/logos/hacklance.jpg',
+      alt: 'HACKLANCE Technical Club logo',
+      width: 1024,
+      height: 1024,
+    },
     website: null,
-    description: 'Organizing technical society curating student engineering showcases and live demonstrations.',
+    description: 'Organizing technical club curating student engineering showcases and live demonstrations.',
     status: 'confirmed',
     visible: true,
     priority: 2,
     announcementDate: null,
     edition: ACTIVE_EDITION,
     monogramLabel: 'HACKLANCE',
+  },
+  {
+    id: 'inst-tnp',
+    name: 'T&P Department',
+    category: 'training-placement',
+    logo: {
+      src: '/images/logos/tnp.png',
+      alt: 'Training & Placement Department logo',
+      width: 601,
+      height: 408,
+    },
+    website: null,
+    description: 'Training & Placement Department supporting industry readiness and student showcases.',
+    status: 'confirmed',
+    visible: true,
+    priority: 3,
+    announcementDate: null,
+    edition: ACTIVE_EDITION,
+    monogramLabel: 'T&P',
   },
   {
     id: 'slot-title-sponsor',
