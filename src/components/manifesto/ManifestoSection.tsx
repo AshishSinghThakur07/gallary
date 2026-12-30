@@ -129,7 +129,7 @@ export function ManifestoSection({
     };
   }, [prefersReducedMotion, curiosityImgError]);
 
-  const { statement, about } = MANIFESTO_CONTENT;
+  const { about } = MANIFESTO_CONTENT;
   const { curiosity, creativity, editorialInterlude, innovation } = about.blocks;
   const { intro: statsIntro } = STATISTICS_CONTENT;
 
@@ -154,48 +154,38 @@ export function ManifestoSection({
 
           <div
             data-manifesto-band
-            className="relative z-[1]"
-            style={{ paddingBlock: 'var(--section-space)' }}
+            className="relative z-[1] py-10 sm:py-12 md:py-14"
           >
             <Container>
-              <div className="flex flex-col gap-6">
-                <div className="flex items-start justify-between gap-6 pb-6 border-b border-ivory/15">
-                  <div className="flex flex-col gap-3 min-w-0 flex-1">
-                    <span className="font-sans font-semibold uppercase text-[0.6875rem] sm:text-[0.75rem] tracking-[0.12em] text-orange">
-                      {CHAPTER.about} / EXHIBITION OVERVIEW
-                    </span>
-                    <div className="overflow-hidden">
-                      <h2
-                        id="about-section-heading"
-                        data-mf-line
-                        className="m-0 type-section-arch normal-case not-italic text-ivory"
-                      >
-                        About the Exhibition
-                      </h2>
-                    </div>
-                    <p className="m-0 font-sans text-[0.9375rem] sm:text-[1rem] leading-[1.6] text-ivory/78 max-w-[62ch]">
-                      Explore student-built engineering projects, emerging technologies and practical innovations across seven technical disciplines.
-                    </p>
-                  </div>
-
-                  <div className="hidden sm:inline-flex relative items-center justify-center w-14 h-14 shrink-0" aria-hidden="true">
-                    <svg width="56" height="56" viewBox="0 0 80 80" fill="none">
-                      <circle
-                        data-mf-ring
-                        cx="40"
-                        cy="40"
-                        r="36"
-                        stroke="rgba(247, 244, 236, 0.32)"
-                        strokeWidth="1.5"
-                      />
-                    </svg>
-                    <OrangeAsterisk size={16} strokeWidth={2.4} className="absolute" />
+              <div className="flex items-center justify-between gap-6">
+                <div className="flex flex-col gap-2 min-w-0 flex-1">
+                  <span className="font-sans font-semibold uppercase text-[0.6875rem] sm:text-[0.75rem] tracking-[0.12em] text-orange">
+                    {CHAPTER.about} / EXHIBITION OVERVIEW
+                  </span>
+                  <div className="overflow-hidden">
+                    <h2
+                      id="about-section-heading"
+                      data-mf-line
+                      className="m-0 type-section-arch normal-case not-italic text-ivory"
+                    >
+                      About the Exhibition
+                    </h2>
                   </div>
                 </div>
 
-                <p className="type-label text-ivory/70 pt-4 border-t border-ivory/15 max-w-xl m-0">
-                  {statement.subnote}
-                </p>
+                <div className="hidden sm:inline-flex relative items-center justify-center w-12 h-12 shrink-0" aria-hidden="true">
+                  <svg width="48" height="48" viewBox="0 0 80 80" fill="none">
+                    <circle
+                      data-mf-ring
+                      cx="40"
+                      cy="40"
+                      r="36"
+                      stroke="rgba(247, 244, 236, 0.32)"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                  <OrangeAsterisk size={14} strokeWidth={2.4} className="absolute" />
+                </div>
               </div>
             </Container>
           </div>
