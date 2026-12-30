@@ -530,34 +530,6 @@ dialog.editorial-dialog::backdrop {
     transform var(--duration-micro) var(--ease-editorial);
 }
 
-/* Kinetic editorial typography marquee */
-@keyframes marqueeScroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 34s linear infinite;
-}
-
-.marquee-track[data-paused='true'] {
-  animation-play-state: paused;
-}
-
-.marquee-wrapper:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-/* --------------------------------------------------------------------------
-   PREFERS-REDUCED-MOTION: Mandatory accessibility foundation
-   All essential content remains immediately legible and interactive.
-   -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -604,8 +576,5 @@ dialog.editorial-dialog::backdrop {
   .motion-spin-slow,
   .motion-progress-bar,
   .motion-skeleton,
-  .motion-skeleton-dark,
-  .marquee-track {
-    animation: none !important;
-  }
+  .motion-skeleton-dark { animation: none !important; }
 }

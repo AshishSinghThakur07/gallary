@@ -1,83 +1,51 @@
-import { useMemo } from 'react';
-import { RESONANCE_CONFIG, RESONANCE_IDENTITY } from './resonanceConfig';
+import { useLayoutEffect, useRef } from 'react';
+import { createResonanceSimulation } from './resonanceSimulation';
+import { RESONANCE_IDENTITY } from './resonanceConfig';
 
-/**
- * Instant zero-WebGL isometric dot-wave SVG matching Resonance Field.
- * Supports both dark `framed` and soft warm-ivory `background` variants.
- */
-export function ResonanceFieldFallback({
-  className,
-  variant = 'framed',
-}: {
-  className?: string;
-  variant?: 'framed' | 'background';
-}) {
-  const isBg = variant === 'background';
-  const dots = useMemo(() => {
-    const n = isBg ? 18 : 14;
-    const half = (n - 1) * 0.5;
-    const items: Array<{ cx: number; cy: number; r: number; fill: string; opacity: number }> = [];
-    for (let z = 0; z < n; z += 1) {
-      for (let x = 0; x < n; x += 1) {
-        const dx = x - half;
-        const dz = z - half;
-        const w =
-          0.5 +
-          0.26 * Math.sin(dx * 0.45 + dz * 0.34 - 0.9) +
-          0.18 * Math.cos(Math.hypot(dx, dz) * 0.52 - 1.2);
-        const h = Math.max(0, Math.min(1, w));
-        const sx = (isBg ? 860 : 300) + (dx - dz) * (isBg ? 36 : 20);
-        const sy = (isBg ? 340 : 278) + (dx + dz) * (isBg ? 16 : 9.8) - h * (isBg ? 84 : 58);
-        const fill = isBg
-          ? h > 0.72
-            ? '#FF8500'
-            : h > 0.48
-              ? '#C9C0B0'
-              : '#DFD8CA'
-          : h > 0.72
-            ? '#FF8500'
-            : h > 0.48
-              ? '#F2EEE3'
-              : '#4E6280';
-        items.push({
-          cx: sx,
-          cy: sy,
-          r: (isBg ? 7.2 : 4.4) + h * (isBg ? 2.4 : 1.4),
-          fill,
-          opacity: isBg ? 0.38 + h * 0.36 : 0.5 + h * 0.5,
-        });
+// Paint the opening pose once. Reduced motion and WebGL-free browsers keep this poster.
+export function ResonanceFieldFallback() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const ctx = ref.current?.getContext('2d');
+    if (!ctx) return;
+    const n = 24;
+    const field = createResonanceSimulation(n);
+    field.step(1.65, 0, 'wave');
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    const shaft = ctx.createLinearGradient(-12, 0, 12, 0);
+    shaft.addColorStop(0, '#c3bcac');
+    shaft.addColorStop(.28, '#fffdf6');
+    shaft.addColorStop(.76, '#d4cebf');
+    shaft.addColorStop(1, '#a09889');
+
+    // Paint back to front along the two diagonals of the isometric grid.
+    for (let z = 0; z < n; z++) {
+      for (let x = n - 1; x >= 0; x--) {
+        const i = z * n + x;
+        const height = 20 + field.heights[i] * 155;
+        const energy = field.energy[i];
+        ctx.save();
+        ctx.translate(600 + (x + z - n + 1) * 24, 480 + (z - x) * 12);
+        ctx.fillStyle = shaft;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 12, 6, 0, 0, Math.PI);
+        ctx.lineTo(-12, -height);
+        ctx.lineTo(12, -height);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(0, -height, 12, 6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = energy > .75 ? '#ff8500' : energy > .46 ? '#384563' : '#ece8df';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff80';
+        ctx.stroke();
+        ctx.restore();
       }
     }
-    return items;
-  }, [isBg]);
+  }, []);
 
   return (
-    <div
-      role="img"
-      aria-label={RESONANCE_IDENTITY.accessibilityDescription}
-      className={className ?? 'relative w-full h-full overflow-hidden select-none'}
-      style={{
-        background: isBg ? 'transparent' : RESONANCE_CONFIG.palette.studioBg,
-      }}
-    >
-      <svg
-        viewBox={isBg ? '0 0 1440 760' : '0 0 600 480'}
-        preserveAspectRatio={isBg ? 'xMidYMid slice' : 'xMidYMid meet'}
-        className="w-full h-full block"
-        aria-hidden="true"
-      >
-        {dots.map((d, i) => (
-          <ellipse
-            key={i}
-            cx={d.cx}
-            cy={d.cy}
-            rx={d.r}
-            ry={d.r * 0.54}
-            fill={d.fill}
-            fillOpacity={d.opacity}
-          />
-        ))}
-      </svg>
-    </div>
+    <canvas ref={ref} width={1200} height={800} className="size-full object-contain"
+      role="img" aria-label={RESONANCE_IDENTITY.accessibilityDescription} />
   );
 }
