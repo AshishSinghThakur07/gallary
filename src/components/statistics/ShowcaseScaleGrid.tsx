@@ -8,6 +8,7 @@ import { METRICS, type ExhibitionMetric } from '@/config/statistics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/cn';
 import { EngineeringRadialNetwork } from './st01/EngineeringRadialNetwork';
+import { ExhibitionDaysChrono } from './st01/ExhibitionDaysChrono';
 import { InstitutionsSplitFlap } from './st01/InstitutionsSplitFlap';
 import { ParticipationAreaChart } from './st01/ParticipationAreaChart';
 import { PrecisionGauge } from './st01/PrecisionGauge';
@@ -135,19 +136,23 @@ export function ShowcaseScaleGrid() {
             reducedMotion={prefersReducedMotion}
           />
         );
+      case 'chronometer':
+        return (
+          <ExhibitionDaysChrono
+            ref={setRef}
+            value={metric.value}
+            reducedMotion={prefersReducedMotion}
+          />
+        );
     }
   };
 
-  const getSpanClass = (idx: number) => {
-    if (idx < 3) return 'col-span-1 sm:col-span-1 lg:col-span-2';
-    if (idx === 4) return 'col-span-1 sm:col-span-2 lg:col-span-3';
-    return 'col-span-1 sm:col-span-1 lg:col-span-3';
-  };
+  const getSpanClass = () => 'col-span-1 sm:col-span-1 lg:col-span-2';
 
   return (
     <div
       ref={gridRef}
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 border-t border-l border-navy/20"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 rounded-[var(--radius-md)] sm:rounded-[12px] overflow-hidden border border-white/75 shadow-[var(--neo-ivory-raised)] bg-navy/10 gap-px"
     >
       {METRICS.map((metric, idx) => (
         <article
@@ -158,11 +163,10 @@ export function ShowcaseScaleGrid() {
           onBlur={() => handleLeave(idx)}
           onMouseLeave={() => handleLeave(idx)}
           className={cn(
-            'group relative flex flex-col justify-between gap-1 min-w-0 lg:min-h-[230px] p-3 sm:p-5 lg:p-6 scroll-mt-24',
-            'border-r border-b border-navy/20 rounded-none',
+            'group relative flex flex-col justify-between gap-1 min-w-0 lg:min-h-[205px] p-3 sm:p-4 lg:p-5 scroll-mt-24',
             idx % 2 === 0 ? 'bg-ivory' : 'bg-white',
             'hover:bg-[#F3EFE5] focus-within:bg-[#F3EFE5] transition-colors duration-200',
-            getSpanClass(idx),
+            getSpanClass(),
           )}
         >
           <div aria-hidden="true" className="flex-1 flex items-center py-2 min-w-0">
