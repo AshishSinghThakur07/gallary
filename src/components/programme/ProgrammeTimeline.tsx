@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Pause, Play } from 'lucide-react';
-import { Container, OrangeAsterisk, PaperEdge, PaperTexture } from '@/components';
+import { Container } from '@/components';
 import { EVENT } from '@/config/event';
 import {
   PROGRAMME_INTRO,
@@ -15,7 +15,7 @@ import {
   SelectionToConfirmationTransition,
 } from './PhaseTransitions';
 import { PreparationWindowTransition } from './PreparationPhaseAnimations';
-import { AnimatedPrinterIcon } from './ProgrammeIllustrations';
+import { AnimatedPrinterIcon } from './AnimatedPrinterIcon';
 import { ProgrammeStageSlot } from './ProgrammeStageSlot';
 import { detectProgrammeQuality } from './useStagePlayback';
 import './programme.css';
@@ -42,24 +42,17 @@ function StageFrame({
       data-stage-number={stage.number}
       data-batch-slot={stage.batchSlot}
       aria-label={stage.ariaDescription}
-      className="prog-card flex flex-col min-w-0 overflow-hidden bg-[#FDFBF7] border border-[#DED9CF] rounded-[12px] text-[#252525]"
+      className="prog-card flex flex-col min-w-0 overflow-hidden bg-[#FDFBF7] border border-[#DED9CF] rounded-none text-[#252525]"
     >
-      {/* Compact top bar: stage number + short title + optional single-line meta */}
       <header className="flex items-baseline justify-between gap-3 px-4 py-2.5 sm:px-5 sm:py-3 border-b border-[#DED9CF] bg-[#F8F6F0]">
         <div className="flex items-baseline gap-2.5 min-w-0">
           <span className="font-mono text-[0.8125rem] font-bold type-tabular tracking-[0.06em] shrink-0 text-[#B3262D]">
             {stage.number}
           </span>
-          <h4 className="m-0 font-display font-semibold text-[0.95rem] sm:text-[1.025rem] leading-tight tracking-[-0.015em] truncate text-[#252525]">
+          <h4 className="m-0 font-display font-semibold text-[0.95rem] sm:text-[1.025rem] leading-tight tracking-[-0.015em] text-[#252525]">
             {stage.title}
           </h4>
         </div>
-
-        {stage.meta && (
-          <span className="hidden xl:inline font-mono text-[9.5px] uppercase tracking-[0.08em] whitespace-nowrap shrink-0 text-[#69645D]">
-            {stage.meta}
-          </span>
-        )}
       </header>
 
       {/* Dedicated reserved-ratio animation canvas */}
@@ -72,15 +65,9 @@ function StageFrame({
               : 'aspect-[16/10] p-1 sm:p-1.5'
         }`}
       >
-        <ProgrammeStageSlot id={stage.visual} ariaLabel={stage.ariaDescription} tone="light" />
+        <ProgrammeStageSlot id={stage.visual} />
       </div>
 
-      {/* Compact single-line metadata strip on <xl */}
-      {stage.meta && (
-        <div className="xl:hidden px-4 py-2 border-t border-[#DED9CF] bg-[#F8F6F0] font-mono text-[9.5px] uppercase tracking-[0.08em] truncate text-[#69645D]">
-          {stage.meta}
-        </div>
-      )}
     </article>
   );
 }
@@ -110,26 +97,11 @@ function StepConnector({
   );
 }
 
-/** Unified warm-ivory phase header shared across all three phases. */
 function PhaseHeader({ phase }: { phase: ProgrammePhaseConfig }) {
   return (
-    <div className="flex flex-col gap-2.5 pb-6 mb-7 border-b border-[#DED9CF]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#B3262D]">
-          {phase.eyebrow}
-        </span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#69645D]">
-          {phase.label}
-        </span>
-      </div>
-
-      <h3 className="m-0 font-display font-bold tracking-[-0.03em] leading-[1.06] text-[clamp(1.6rem,1.2rem+1.35vw,2.35rem)] text-[#252525]">
-        {phase.headingLine1}{' '}
-        <span className="type-editorial-italic font-normal text-[#B3262D]">
-          {phase.headingEmphasis}
-        </span>
-      </h3>
-    </div>
+    <h3 className="type-subsection text-navy max-sm:text-center pb-4 mb-6 border-b border-ivory-rule">
+      {phase.label}
+    </h3>
   );
 }
 
@@ -152,13 +124,11 @@ function PrintedProgramme() {
     <div className="printed-programme">
       <header className="printed-head">
         <p>{EVENT.name} · {PROGRAMME_INTRO.datesLabel}</p>
-        <h2>From Ideas to Reality.</h2>
-        <p>{PROGRAMME_INTRO.description}</p>
+        <h2>Event programme</h2>
       </header>
       {PROGRAMME_PHASES.map((phase) => (
         <article key={phase.id}>
-          <p className="printed-eyebrow">{phase.eyebrow} — {phase.label}</p>
-          <h3>{phase.headingLine1} {phase.headingEmphasis}</h3>
+          <h3>{phase.label}</h3>
           {phase.stages.map((stage) => (
             <section key={stage.id}>
               <strong>{stage.number} · {stage.title}</strong>
@@ -220,70 +190,22 @@ export function ProgrammeTimeline({ compact = false }: ProgrammeTimelineProps) {
       aria-labelledby="programme-heading"
       className="prog-v2 relative w-full bg-[#F8F6F0] text-[#252525] overflow-x-clip scroll-mt-[var(--header-height-mobile-scrolled)] lg:scroll-mt-[var(--header-height-desktop-scrolled)] print:hidden"
     >
-      <PaperEdge
-        variant="folded"
-        fill="#F8F6F0"
-        backFill="#F3EFE6"
-        layerFill="#DDD6C8"
-        position="top"
-      />
-      <PaperTexture tone="light" />
-
-      <div
-        className="relative z-[1]"
-        style={{
-          paddingTop: compact ? 'var(--section-space-compact)' : 'var(--section-space)',
-        }}
-      >
-        {/* SECTION HEADER */}
+      <div style={{ paddingTop: compact ? 'var(--section-space-compact)' : 'var(--section-space)' }}>
         <Container>
-          <header className="flex flex-col gap-4 pb-8 border-b-2 border-[#252525]">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="type-label text-[#B3262D]">
-                {PROGRAMME_INTRO.chapterIndex} / Event Programme
-              </span>
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#69645D]">
-                {EVENT.name} · {PROGRAMME_INTRO.datesLabel}
-              </span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-5">
-              <div className="flex flex-col gap-2.5 min-w-0">
-                <h2
-                  id="programme-heading"
-                  className="m-0 type-section-arch normal-case not-italic text-[#252525]"
-                >
-                  {PROGRAMME_INTRO.heading.line1}{' '}
-                  <span className="type-editorial-italic font-normal text-[#B3262D] tracking-[-0.02em]">
-                    {PROGRAMME_INTRO.heading.line2Emphasis}
-                  </span>
-                </h2>
-                <p className="m-0 font-display text-[1rem] sm:text-[1.125rem] tracking-[-0.01em] text-[#69645D]">
-                  {PROGRAMME_INTRO.description}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start sm:self-end">
-                {quality !== 'static' && (
-                  <button
-                    type="button"
-                    aria-pressed={isPaused}
-                    onClick={() => setIsPaused((p) => !p)}
-                    className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 border border-[#CFC8BC] bg-[#FDFBF7] text-[#252525] hover:border-[#252525] hover:bg-[#EFEBE3] transition-colors rounded-[8px] type-label cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-2"
-                  >
-                    {isPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
-                    <span>{isPaused ? 'Play Motion' : 'Pause Motion'}</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="prog-print-btn inline-flex items-center gap-2 min-h-[40px] px-4 py-2 border border-[#252525] bg-[#FDFBF7] text-[#252525] hover:bg-[#E88A24] hover:border-[#E88A24] transition-colors rounded-[8px] type-label cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-2"
-                >
-                  <AnimatedPrinterIcon />
-                  <span>Print Programme</span>
+          <header className="section-masthead">
+            <h2 id="programme-heading" className="type-section-arch text-navy">Programme</h2>
+            <div className="flex gap-5">
+              {quality !== 'static' && (
+                <button type="button" aria-pressed={isPaused} onClick={() => setIsPaused(p => !p)}
+                  className="section-link cursor-pointer">
+                  {isPaused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+                  {isPaused ? 'Play motion' : 'Pause motion'}
                 </button>
-              </div>
+              )}
+              <button type="button" onClick={() => window.print()} className="prog-print-btn section-link cursor-pointer">
+                <AnimatedPrinterIcon />
+                Print
+              </button>
             </div>
           </header>
         </Container>
@@ -292,7 +214,7 @@ export function ProgrammeTimeline({ compact = false }: ProgrammeTimelineProps) {
         <div
           id={phase1.id}
           data-surface="ivory"
-          className="prog-phase-ivory w-full py-10 sm:py-14 lg:py-16"
+          className="prog-phase-ivory w-full pt-4 pb-9"
         >
           <Container>
             <PhaseHeader phase={phase1} />
@@ -446,13 +368,7 @@ export function ProgrammeTimeline({ compact = false }: ProgrammeTimelineProps) {
             {/* Final Row: Full-Width Panoramic Stage 12 (21:9 on sm+, 16:10 on phones) */}
             <StageFrame stage={phase3Finale} />
 
-            {/* Restrained Honest Disclaimer */}
-            <div className="mt-8 pt-5 border-t border-[#DED9CF] flex items-start gap-2.5">
-              <OrangeAsterisk size={11} strokeWidth={2.6} className="mt-1 shrink-0" />
-              <p className="font-mono text-[10px] uppercase tracking-[0.07em] text-[#69645D] leading-relaxed m-0">
-                {PROGRAMME_INTRO.printDisclaimer}
-              </p>
-            </div>
+            <p className="mt-6 text-sm text-slate-ink max-sm:text-center">{PROGRAMME_INTRO.printDisclaimer}</p>
           </Container>
         </div>
       </div>

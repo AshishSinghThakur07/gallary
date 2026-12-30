@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { cn } from '@/lib/cn';
 import {
   createSvgEntranceTimeline,
@@ -45,13 +45,13 @@ export function SVGExhibitionScene({
   const completeCbRef = useRef(onComplete);
   const readyCbRef = useRef(onControllerReady);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     stageCbRef.current = onStageChange;
     completeCbRef.current = onComplete;
     readyCbRef.current = onControllerReady;
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const svgRoot = svgRef.current;
     if (!svgRoot) return;
 

@@ -15,7 +15,6 @@ const COLS = 8;
 
 interface SplitFlapProps {
   value: number;
-  microLabel?: string;
   reducedMotion: boolean;
 }
 
@@ -26,7 +25,7 @@ interface SplitFlapProps {
  * or implied rankings). Supports synchronized hover rewind & replay.
  */
 export const InstitutionsSplitFlap = forwardRef<StatVisualHandle, SplitFlapProps>(
-  function InstitutionsSplitFlap({ value, microLabel, reducedMotion }, ref) {
+  function InstitutionsSplitFlap({ value, reducedMotion }, ref) {
     const tensTopRef = useRef<HTMLSpanElement>(null);
     const tensBotRef = useRef<HTMLSpanElement>(null);
     const onesTopRef = useRef<HTMLSpanElement>(null);
@@ -226,7 +225,7 @@ export const InstitutionsSplitFlap = forwardRef<StatVisualHandle, SplitFlapProps
     return (
       <div
         aria-hidden="true"
-        className="w-full flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 select-none py-1"
+        className="w-full flex items-center justify-between gap-3 sm:gap-6 select-none py-1"
       >
         {/* Left: Machined Split-Flap Mechanical Counter */}
         <div className="flex flex-col items-center sm:items-start gap-2 shrink-0">
@@ -238,13 +237,10 @@ export const InstitutionsSplitFlap = forwardRef<StatVisualHandle, SplitFlapProps
               className="absolute -right-[2px] top-2.5 bottom-2.5 w-[2.5px] rounded-full bg-orange"
             />
           </div>
-          <span className="type-label text-[0.5625rem] tracking-[0.12em] text-slate-ink leading-tight">
-            {microLabel ?? 'PARTICIPATING INSTITUTIONS'}
-          </span>
         </div>
 
         {/* Right: Minimalist Architectural Pavilion Facade (8 x 3 = 24 equal bays) */}
-        <div className="flex-1 w-full max-w-[260px] flex flex-col gap-1.5">
+        <div className="min-w-0 flex-1 max-w-[260px]">
           <svg viewBox="0 0 192 98" className="w-full h-auto block">
             {/* Drafting backdrop & hairline cornice */}
             <rect x="6" y="16" width="180" height="74" rx="2" fill="#F4F0E7" stroke="rgba(16,27,53,0.16)" strokeWidth="0.9" />
@@ -287,15 +283,6 @@ export const InstitutionsSplitFlap = forwardRef<StatVisualHandle, SplitFlapProps
             <rect x="2" y="88" width="188" height="5" rx="1" fill="#D5CEC0" />
             <line x1="2" y1="93" x2="190" y2="93" stroke={NAVY} strokeWidth="1" opacity="0.35" />
           </svg>
-
-          <div className="flex items-center justify-between px-0.5 font-mono text-[9px] uppercase tracking-[0.09em] text-slate-ink/85">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-[1px] bg-navy" />
-              <span className="w-1.5 h-1.5 rounded-[1px] bg-red" />
-              <span>Equal-weight registry</span>
-            </span>
-            <span className="type-tabular">8×3 · {value}</span>
-          </div>
         </div>
       </div>
     );

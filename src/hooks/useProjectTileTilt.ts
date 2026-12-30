@@ -129,6 +129,7 @@ export function useProjectTileTilt(
   }, []);
 
   const reset = useCallback(() => {
+    if (!activeRef.current) return;
     activeRef.current = false;
     const s = springsRef.current;
     s.rx.target = 0;
@@ -139,7 +140,6 @@ export function useProjectTileTilt(
     s.sx.target = 0;
     s.sy.target = 6;
     if (surfaceRef.current) {
-      surfaceRef.current.removeAttribute('data-tilting');
       ensureRunning();
     }
   }, [ensureRunning, surfaceRef]);
@@ -149,7 +149,7 @@ export function useProjectTileTilt(
       if (e.pointerType === 'touch' || !isFineHoverDevice()) return;
       const el = surfaceRef.current;
       if (!el) return;
-      const r = el.getBoundingClientRect();
+      const r = (el.parentElement ?? el).getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;
 
       const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
@@ -189,89 +189,4 @@ export function useProjectTileTilt(
     onPointerCancel: reset,
     onBlur: reset,
   };
-}
-
-/**
- * Shared scroll-reveal coordinator for project tiles (`opacity 0->1`,
- * `translateY(24px)->0`, `scale(0.985)->1`, `680ms`, `80ms` stagger).
- * Above-the-fold and scrolled-past tiles show immediately; each animates once.
- */
-export function useProjectTileReveals(
-  containerRef: RefObject<HTMLElement | null>,
-  depKey: string | number = '',
-): void {
-  useEffect(() => {
-    const root = containerRef.current;
-    if (!root || typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
-      return;
-    }
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-
-    const tiles = Array.from(root.querySelectorAll<HTMLElement>('[data-tile-reveal]'));
-    if (tiles.length === 0) return;
-
-    const vh = window.innerHeight || 900;
-    const pending = new Set<HTMLElement>();
-    const revealTile = (el: HTMLElement, delayMs: number, obs?: IntersectionObserver) => {
-      el.style.setProperty('--tile-delay', `${delayMs}ms`);
-      el.setAttribute('data-tile-reveal', 'visible');
-      pending.delete(el);
-      obs?.unobserve(el);
-    };
-
-    tiles.forEach((tile, idx) => {
-      const r = tile.getBoundingClientRect();
-      if (r.top < vh * 0.96) {
-        revealTile(tile, 0);
-      } else {
-        tile.setAttribute('data-tile-reveal', 'pending');
-        tile.style.setProperty('--tile-delay', `${Math.min(idx, 5) * TILE_MOTION.staggerMs}ms`);
-        pending.add(tile);
-      }
-    });
-
-    if (pending.size === 0) return;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        let wave = 0;
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          revealTile(entry.target as HTMLElement, Math.min(wave, 5) * TILE_MOTION.staggerMs, io);
-          wave += 1;
-        }
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -4% 0px' },
-    );
-
-    for (const el of pending) io.observe(el);
-
-    let rafId = 0;
-    const sweepAbove = () => {
-      rafId = 0;
-      const curVh = window.innerHeight || 900;
-      let wave = 0;
-      for (const el of Array.from(pending)) {
-        if (el.getBoundingClientRect().top < curVh * 0.96) {
-          revealTile(el, Math.min(wave, 5) * TILE_MOTION.staggerMs, io);
-          wave += 1;
-        }
-      }
-      if (pending.size === 0) {
-        window.removeEventListener('scroll', onScroll);
-      }
-    };
-    const onScroll = () => {
-      if (!rafId && pending.size > 0) {
-        rafId = window.requestAnimationFrame(sweepAbove);
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScroll);
-      io.disconnect();
-    };
-  }, [containerRef, depKey]);
 }

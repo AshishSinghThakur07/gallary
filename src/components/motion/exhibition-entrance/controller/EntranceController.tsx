@@ -95,6 +95,7 @@ export function EntranceController({
     initialTerminal ? 'BYPASSED' : 'INITIALISING',
   );
   const [activeMode, setActiveMode] = useState<EntranceRendererMode>(initialMode);
+  const [frameReady, setFrameReady] = useState(false);
   const [generation, setGeneration] = useState(1);
 
   const stateRef = useRef<ControllerLifecycleState>(state);
@@ -238,7 +239,7 @@ export function EntranceController({
 
   // Safe scroll lock management (never fights external menu/dialog locks)
   useEffect(() => {
-    if (!lockScroll || isControllerTerminal(state)) {
+    if (!lockScroll || !isBlockingActive) {
       restoreScroll();
       return;
     }
@@ -257,7 +258,7 @@ export function EntranceController({
     return () => {
       restoreScroll();
     };
-  }, [lockScroll, state, restoreScroll]);
+  }, [lockScroll, isBlockingActive, restoreScroll]);
 
   // Mid-playback reduced-motion flip bypasses immediately
   useEffect(() => {
@@ -334,6 +335,7 @@ export function EntranceController({
   const markReady = useCallback(() => {
     if (terminatedRef.current) return;
     timeouts.clearInitTimer();
+    setFrameReady(true);
     transitionTo('READY');
   }, [timeouts, transitionTo]);
 
@@ -418,31 +420,15 @@ export function EntranceController({
           {(activeMode === 'FULL_3D' || activeMode === 'OPTIMIZED_3D') && render3D}
           {activeMode === 'SVG' && renderSVG}
           {activeMode === 'STATIC' && renderStatic}
-          {state === 'INITIALISING' && activeMode !== 'STATIC' && (
-            <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-navy">
+          {/* Keep the hall visible over the canvas until its first rendered frame. */}
+          {(activeMode === 'FULL_3D' || activeMode === 'OPTIMIZED_3D') && (
+            <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-navy transition-opacity duration-300"
+              style={{ zIndex: TRANSITION_CONFIG.layers.mask, opacity: frameReady ? 0 : 1 }}>
               <SVGExhibitionScene startCompleted />
             </div>
           )}
         </div>
       </EntranceSlotContext.Provider>
-
-      {/* Subtle bottom-left editorial identifier (fades out cleanly before doors part) */}
-      <div
-        aria-hidden="true"
-        className="fixed pointer-events-none select-none flex flex-col justify-center min-h-11 px-2 sm:px-3 py-2 gap-1.5 bg-[#101827]/90 border-l-2 border-orange max-w-[calc(100vw-12.5rem)] sm:max-w-none left-[max(env(safe-area-inset-left),clamp(1rem,3vw,2.25rem))] bottom-[max(env(safe-area-inset-bottom),clamp(1.25rem,3.2vh,2.25rem))]"
-        style={{
-          zIndex: TRANSITION_CONFIG.layers.controls,
-          opacity: state === 'TRANSITIONING' ? 0 : 1,
-          transition: 'opacity var(--duration-micro) var(--ease-exit)',
-        }}
-      >
-        <span className="font-display font-bold uppercase text-[0.625rem] sm:text-xs tracking-[0.10em] text-ivory leading-none">
-          RRGI TECHEXPO
-        </span>
-        <span className="hidden sm:block font-sans font-medium uppercase text-[0.625rem] tracking-[0.2em] text-ivory/80 leading-none">
-          Engineering • Innovation • Technology
-        </span>
-      </div>
 
       {/* Immediately accessible skip button (fades quietly during final door reveal) */}
       <div

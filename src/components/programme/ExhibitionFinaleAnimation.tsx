@@ -305,7 +305,7 @@ function buildCeremonyIds(uid: string, prefix: 'd' | 'm'): CeremonyIds {
 
 export function PrizeClosingFinaleAnimation() {
   const uid = useId().replace(/:/g, '');
-  const { ref, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
+  const { ref, reduced, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
 
   // Separate ID namespaces so display:none desktop <defs> never shadow mobile <defs>
   const ids = buildCeremonyIds(uid, 'd');
@@ -314,15 +314,15 @@ export function PrizeClosingFinaleAnimation() {
   return (
     <div
       ref={ref}
-      role="button"
-      tabIndex={0}
-      aria-label="Grand ivory auditorium award ceremony featuring a sculptural championship gold trophy, silver and bronze supporting awards, medals, certificate holder, pleated burgundy curtains, RRGI TECHEXPO wordmark, and Celebrating Innovation. Hover, tap, or press Enter to replay."
+      role={reduced ? 'img' : 'button'}
+      tabIndex={reduced ? undefined : 0}
+      aria-label={reduced ? 'RRGI TECHEXPO awards and closing ceremony' : 'Replay RRGI TECHEXPO Awards & Closing Ceremony'}
       data-entered={hasEntered ? 'true' : 'false'}
       data-inview={inView ? 'true' : 'false'}
-      onMouseEnter={replay}
-      onClick={replay}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') replay(); }}
+      onClick={reduced ? undefined : replay}
       onKeyDown={onKeyDown}
-      className="fc-stage relative w-full h-full flex items-center justify-center cursor-pointer bg-[#F8F6F0] outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]"
+      className="fc-stage relative w-full h-full flex items-center justify-center [&[role=button]]:cursor-pointer bg-[#F8F6F0] outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]"
     >
       {/* DESKTOP & TABLET PANORAMIC 21:9 AUDITORIUM (`960 x 410`) */}
       <svg
@@ -477,20 +477,6 @@ export function PrizeClosingFinaleAnimation() {
             <circle key={`${cx}-${cy}`} cx={cx as number} cy={cy as number} r={r as number} fill="#C5A05A" className={`fc-mote ${cls as string}`} />
           ))}
 
-          {/* Grand closing editorial message on the clean travertine step apron */}
-          <text
-            x="480"
-            y="378"
-            textAnchor="middle"
-            fontSize="20"
-            fontFamily="serif"
-            fontStyle="italic"
-            fill="#252525"
-            letterSpacing="0.8"
-            className="fc-closing-msg"
-          >
-            Celebrating Innovation.
-          </text>
         </g>
 
         {/* Rich Burgundy Ceremonial Curtains parting smoothly to outer edges */}
@@ -549,9 +535,6 @@ export function PrizeClosingFinaleAnimation() {
           <circle cx="0" cy="-13" r="3.4" fill={`url(#${mIds.gold})`} />
         </g>
 
-        <text x="180" y="204" textAnchor="middle" fontSize="12.5" fontFamily="serif" fontStyle="italic" fill="#252525" letterSpacing="0.5">
-          Celebrating Innovation.
-        </text>
       </svg>
     </div>
   );

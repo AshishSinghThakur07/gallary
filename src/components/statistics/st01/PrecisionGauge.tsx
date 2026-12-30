@@ -23,8 +23,8 @@ const SEMI_PATH_D = `M ${CX - R_OUT} ${CY} A ${R_OUT} ${R_OUT} 0 0 1 ${CX + R_OU
  */
 export const PrecisionGauge = forwardRef<
   StatVisualHandle,
-  { value: number; microLabel?: string; reducedMotion: boolean }
->(function PrecisionGauge({ value, microLabel, reducedMotion }, ref) {
+  { value: number; reducedMotion: boolean }
+>(function PrecisionGauge({ value, reducedMotion }, ref) {
   const numRef = useRef<HTMLSpanElement>(null);
   const arcRef = useRef<SVGPathElement>(null);
   const needleRef = useRef<SVGGElement>(null);
@@ -152,7 +152,7 @@ export const PrecisionGauge = forwardRef<
   return (
     <div aria-hidden="true" className="flex flex-col gap-2 w-full select-none">
       <div className="flex items-end justify-between gap-3">
-        <svg viewBox="0 0 184 106" className="w-[172px] sm:w-[196px] h-auto shrink-0 overflow-visible">
+        <svg viewBox="0 0 184 106" className="w-[58%] max-w-[196px] h-auto shrink-0 overflow-visible">
           <defs>
             <linearGradient id="st01-gauge-pivot" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#263B66" />
@@ -254,9 +254,6 @@ export const PrecisionGauge = forwardRef<
             className="font-display font-bold type-tabular text-navy leading-none tracking-[-0.04em] text-[clamp(2.35rem,2rem+1.2vw,3.25rem)]"
           >
             {Math.round(value)}
-          </span>
-          <span className="type-label text-[0.5625rem] tracking-[0.12em] text-slate-ink text-right leading-tight">
-            {microLabel}
           </span>
         </div>
       </div>

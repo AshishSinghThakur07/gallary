@@ -202,11 +202,6 @@
   opacity: 0;
   animation: d-fade-in 1.2s ease 9.0s forwards;
 }
-.fc-closing-msg {
-  opacity: 0;
-  transform: translateY(6px);
-  animation: d-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 10.5s forwards;
-}
 
 /* Keyframes */
 @keyframes d-fade-in { to { opacity: 1; } }
@@ -337,8 +332,7 @@
   .fc-trophy,
   .fc-awards-l,
   .fc-awards-r,
-  .fc-legacy,
-  .fc-closing-msg {
+  .fc-legacy {
     opacity: 1 !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;

@@ -22,6 +22,7 @@ export interface InauguralStatRecord {
 }
 
 export interface InauguralArchivalPhoto extends GalleryPlate {
+  caption?: string;
   edition: string;
   date?: string;
   verified: boolean;
@@ -58,85 +59,6 @@ export interface InauguralLeadershipNote {
   quote: string;
   verified: boolean;
 }
-
-export const INAUGURAL_IMPACT_COPY = {
-  preview: {
-    eyebrow: 'Our Legacy',
-    heading: {
-      line1: 'Where It All',
-      line2Emphasis: 'Began.',
-    },
-    description:
-      'Every edition builds on a founding chapter of student curiosity, institutional backing, and hands-on engineering. Explore the archival record documenting how RRGI TECHEXPO took shape.',
-    ctaLabel: 'Explore Inaugural Impact',
-    ctaTo: '/inaugural-impact',
-  },
-  hero: {
-    eyebrow: 'Inaugural Archive · RRGI · HACKLANCE',
-    titleLine1: 'Inaugural Season —',
-    titleEmphasis: 'The Beginning of a Legacy.',
-    subtitle: 'Every great journey begins with a vision.',
-    scrollHint: 'Scroll to explore the archive',
-  },
-  beginning: {
-    eyebrow: '01 / The Beginning',
-    heading: 'How the Vision Took Shape',
-    paragraphs: [
-      'RRGI TECHEXPO began with a straightforward institutional goal: give students a campus stage to take engineering ideas beyond coursework and present working prototypes to peers, faculty, and guests.',
-      'Guided by RRGI and curated with HACKLANCE, the inaugural framework brought together multiple disciplines—from computing and robotics to civil infrastructure, biotechnology, and sustainable energy—under one collaborative banner.',
-      'This permanent archive preserves verified milestones, institutional contributions, and authentic documentation as each chapter of the inaugural edition is formally recorded.',
-    ],
-    pillars: [
-      { label: 'Institutional Vision', detail: 'Bridging classroom theory with tangible student builds.' },
-      { label: 'Student Innovation', detail: 'Hands-on prototyping, testing, and live demonstration.' },
-      { label: 'Interdisciplinary Collaboration', detail: 'Seven engineering disciplines sharing one floor.' },
-      { label: 'Open Knowledge Sharing', detail: 'Direct dialogue between makers, educators, and visitors.' },
-    ],
-  },
-  stats: {
-    eyebrow: '02 / Verified Figures',
-    heading: 'Inaugural Impact Dashboard',
-    pendingNotice:
-      'Official inaugural metrics are awaiting final institutional verification. Individual counters stay hidden until verified figures are released—no placeholder or estimated numbers are displayed.',
-  },
-  highlights: {
-    eyebrow: '03 / Archival Timeline',
-    heading: 'Inaugural Highlights',
-    subtitle: 'Key milestones documenting the inaugural edition from opening ceremony to close.',
-    pendingPhotoNote: 'Official archival photograph pending verification.',
-  },
-  contributions: {
-    eyebrow: '04 / Acknowledgments',
-    heading: 'Institutional Contributions',
-    subtitle:
-      'Recognizing the institutions, educators, organizers, and contributors whose work establishes the exhibition.',
-  },
-  gallery: {
-    eyebrow: '05 / Archival Gallery',
-    heading: 'Moments That Defined the Season',
-    subtitle: 'Authentic photographs from the inaugural edition, filterable by chapter.',
-    emptyNotice:
-      'Authentic inaugural photographs will be published here once officially archived. Stock or placeholder images are intentionally excluded.',
-    filters: [
-      { id: 'all', label: 'All moments' },
-      { id: 'projects', label: 'Projects' },
-      { id: 'studio', label: 'Studio & prep' },
-      { id: 'spaces', label: 'Ceremony & hall' },
-    ] as const,
-  },
-  lookingAhead: {
-    eyebrow: '06 / Looking Ahead',
-    headingLine1: 'From the First Step to the',
-    headingEmphasis: 'Future.',
-    description:
-      'Building on the inaugural foundation, RRGI TECHEXPO continues inviting students, mentors, and partners to push engineering curiosity further.',
-    ctas: [
-      { id: 'explore', label: 'Explore Current Edition', to: '/#exhibition', variant: 'primary' as const },
-      { id: 'team', label: 'Meet the Organizing Team', to: '/#team', variant: 'secondary' as const },
-      { id: 'partner', label: 'Become a Partner', to: '/#sponsors', variant: 'secondary' as const },
-    ],
-  },
-} as const;
 
 /**
  * Verified hero photograph — set only to an authentic archival image.
@@ -244,43 +166,37 @@ export const INAUGURAL_CONTRIBUTIONS: InauguralContributionRecord[] = [
     id: 'contrib-rrgi',
     title: 'RRGI',
     role: 'Host Institution',
-    description: 'Academic patronage, campus venue, and institutional stewardship.',
+    description: 'Hosted the exhibition on campus.',
   },
   {
     id: 'contrib-hacklance',
     title: 'HACKLANCE',
     role: 'Organizing Technical Society',
-    description: 'Technical curation, student mobilization, and showcase execution.',
+    description: 'Coordinated student teams and demonstrations.',
   },
   {
     id: 'contrib-leadership',
     title: 'Institutional Leadership',
     role: 'Strategic Guidance',
-    description: 'Vision, approvals, and sustained encouragement for experiential engineering.',
+    description: 'Approved the exhibition and guided planning.',
   },
   {
     id: 'contrib-faculty',
     title: 'Faculty Members',
     role: 'Mentorship & Coordination',
-    description: 'Technical guidance, academic oversight, and student preparation.',
+    description: 'Mentored teams as they built and tested prototypes.',
   },
   {
     id: 'contrib-committee',
     title: 'Student Organizing Committee',
     role: 'Operations & Curation',
-    description: 'Planning, design, outreach, technical support, and on-ground execution.',
+    description: 'Managed design, outreach and event operations.',
   },
   {
     id: 'contrib-departments',
     title: 'Supporting Departments',
     role: 'Campus Infrastructure',
-    description: 'Cross-departmental coordination enabling labs, stalls, and visitor flow.',
-  },
-  {
-    id: 'contrib-partners',
-    title: 'Confirmed Partners & Contributors',
-    role: 'Ecosystem Support',
-    description: 'Recognized individually as official partnerships are verified and announced.',
+    description: 'Provided labs and set up the exhibition stalls.',
   },
 ];
 

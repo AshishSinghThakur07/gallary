@@ -91,8 +91,9 @@ function KineticMatrix({
 }: KineticMatrixProps) {
   const isBg = variant === 'background';
   const invalidate = useThree((s) => s.invalidate);
-  const viewportW = useThree((s) => s.size.width);
-  const isMobileBg = isBg && viewportW < 768;
+  const scale = useThree(({ viewport }) =>
+    isBg ? Math.min(viewport.width / 12.8, viewport.height / 8.5) : 1,
+  );
   const {
     gridCount,
     spacing: baseSpacing,
@@ -134,9 +135,6 @@ function KineticMatrix({
   const camTiltRef = useRef({ rx: 0, ry: 0 });
   const finePointerRef = useRef(false);
   const lastHoverCellRef = useRef({ x: -1, z: -1 });
-  const lastGlobalPtrRef = useRef({ nx: 0, ny: 0 });
-  const lastClickSeqRef = useRef(0);
-
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -262,38 +260,6 @@ function KineticMatrix({
   useFrame((_, rawDelta) => {
     const dt = Math.min(0.05, Math.max(0, rawDelta));
 
-    // Forward hero click ripples directly into the simulation even over scrims
-    const clickSeq = pointerRef.current.clickSeq ?? 0;
-    if (isBg && clickSeq !== lastClickSeqRef.current) {
-      lastClickSeqRef.current = clickSeq;
-      const cnx = pointerRef.current.clickNx ?? 0;
-      const cny = pointerRef.current.clickNy ?? 0;
-      const gx = (cnx * 0.42 + 0.5) * (N - 1);
-      const gz = (cny * 0.42 + 0.5) * (N - 1);
-      sim.disturbGrid(gx, gz, physics.clickImpulse * 1.15, 3.4);
-      sim.step(timeRef.current, 0.016, mode);
-      writeInstances();
-      invalidate();
-    }
-
-    // In background mode, moving pointer anywhere over the Hero emits responsive ripples
-    if (isBg && finePointerRef.current && pointerRef.current.inside && !reducedMotion) {
-      const { nx, ny } = pointerRef.current;
-      const moved =
-        Math.hypot(nx - lastGlobalPtrRef.current.nx, ny - lastGlobalPtrRef.current.ny);
-      if (moved > 0.025) {
-        lastGlobalPtrRef.current = { nx, ny };
-        const gx = (nx * 0.42 + 0.5) * (N - 1);
-        const gz = (ny * 0.42 + 0.5) * (N - 1);
-        sim.disturbGrid(gx, gz, physics.hoverImpulse * 1.65, 2.5);
-        if (paused) {
-          sim.step(timeRef.current, 0.016, mode);
-          writeInstances();
-          invalidate();
-        }
-      }
-    }
-
     if (!paused && !reducedMotion) {
       timeRef.current += dt;
       sim.step(timeRef.current, dt, mode);
@@ -316,7 +282,7 @@ function KineticMatrix({
       camTiltRef.current.rx += (targetRx + driftX - camTiltRef.current.rx) * alpha;
       camTiltRef.current.ry += (targetRy + driftY - camTiltRef.current.ry) * alpha;
       rig.rotation.x = camTiltRef.current.rx;
-      rig.rotation.y = Math.PI * (isBg ? 0.22 : 0.25) + camTiltRef.current.ry;
+      rig.rotation.y = Math.PI * 0.25 + camTiltRef.current.ry;
     }
 
     if (!firstRef.current) {
@@ -330,23 +296,20 @@ function KineticMatrix({
   });
 
   const handlePlaneMove = (e: ThreeEvent<PointerEvent>) => {
-    if (reducedMotion || !rigRef.current) return;
+    if (paused || reducedMotion || !rigRef.current || e.pointerType === 'touch') return;
+    pointerRef.current = { nx: e.pointer.x, ny: e.pointer.y, inside: true };
     const local = rigRef.current.worldToLocal(e.point.clone());
     const gx = Math.round(local.x / spacing + half);
     const gz = Math.round(local.z / spacing + half);
     if (gx !== lastHoverCellRef.current.x || gz !== lastHoverCellRef.current.z) {
       lastHoverCellRef.current = { x: gx, z: gz };
       sim.disturbWorld(local.x, local.z, physics.hoverImpulse, 2.2);
-      if (paused) {
-        sim.step(timeRef.current, 0.016, mode);
-        writeInstances();
-        invalidate();
-      }
+
     }
   };
 
   const handlePlaneDown = (e: ThreeEvent<PointerEvent>) => {
-    if (!rigRef.current) return;
+    if (paused || reducedMotion || !rigRef.current) return;
     const local = rigRef.current.worldToLocal(e.point.clone());
     sim.disturbWorld(local.x, local.z, physics.clickImpulse, 3.2);
     sim.step(timeRef.current, 0.016, mode);
@@ -357,9 +320,9 @@ function KineticMatrix({
   return (
     <group
       ref={rigRef}
-      rotation={[0, Math.PI * (isBg ? 0.22 : 0.25), 0]}
-      position={isBg ? (isMobileBg ? [0.35, -0.62, -0.35] : [1.65, -0.78, -0.45]) : [0, -0.52, 0]}
-      scale={isMobileBg ? 0.92 : 1}
+      rotation={[0, Math.PI * 0.25, 0]}
+      position={[0, isBg ? -scale : -0.52, 0]}
+      scale={scale}
     >
       {/* Hide plinth tray in full-bleed background mode so rods rise straight from warm ivory */}
       {!isBg && (
@@ -392,6 +355,7 @@ function KineticMatrix({
         onPointerMove={handlePlaneMove}
         onPointerDown={handlePlaneDown}
         onPointerLeave={() => {
+          pointerRef.current.inside = false;
           lastHoverCellRef.current = { x: -1, z: -1 };
         }}
       >
@@ -444,9 +408,11 @@ export function ResonanceFieldScene({
     <Canvas
       frameloop={paused || reducedMotion ? 'demand' : 'always'}
       dpr={[1, isMobileInit ? 1.2 : isBg ? 1.35 : 1.5]}
-      shadows="percentage"
+      orthographic={isBg}
+      shadows={isMobileInit ? false : 'percentage'}
       camera={{
-        position: isBg ? [0.2, 5.1, 8.2] : [0, 6.4, 9.6],
+        zoom: isBg ? 60 : 1,
+        position: isBg ? [0, 10, 17] : [0, 6.4, 9.6],
         fov: isBg ? 32 : 28,
         near: 0.1,
         far: 44,
@@ -462,7 +428,7 @@ export function ResonanceFieldScene({
         gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = isBg ? 1.05 : 1.1;
-        camera.lookAt(isBg ? 0.45 : 0, isBg ? 0.12 : 0.14, 0);
+        camera.lookAt(0, isBg ? 0 : 0.14, 0);
       }}
       style={{ width: '100%', height: '100%', display: 'block', touchAction: 'pan-y' }}
       aria-label="Resonance Field kinetic background sculpture"

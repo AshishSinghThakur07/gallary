@@ -47,7 +47,7 @@ function PreparationStudioStage({
   children: (ids: PrepStudioIds) => ReactNode;
 }) {
   const uid = useId().replace(/:/g, '');
-  const { ref, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
+  const { ref, reduced, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
 
   const ids: PrepStudioIds = {
     grain: `c-grain-${uid}`,
@@ -67,15 +67,15 @@ function PreparationStudioStage({
   return (
     <div
       ref={ref}
-      role="button"
-      tabIndex={0}
-      aria-label={`${ariaLabel}. Hover, tap, or press Enter to replay.`}
+      role={reduced ? 'img' : 'button'}
+      tabIndex={reduced ? undefined : 0}
+      aria-label={reduced ? ariaLabel : `Replay ${ariaLabel}`}
       data-entered={hasEntered ? 'true' : 'false'}
       data-inview={inView ? 'true' : 'false'}
-      onMouseEnter={replay}
-      onClick={replay}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') replay(); }}
+      onClick={reduced ? undefined : replay}
       onKeyDown={onKeyDown}
-      className={`c-stage ${stageClass} relative w-full h-full flex items-center justify-center cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]`}
+      className={`c-stage ${stageClass} relative w-full h-full flex items-center justify-center [&[role=button]]:cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]`}
     >
       <svg
         key={playSeed}
@@ -201,7 +201,7 @@ export function SelectionConfirmationAnimation() {
   return (
     <PreparationStudioStage
       stageClass="c01-conf"
-      ariaLabel="Illustrative acceptance letter sliding from an institutional envelope with embossed verification seal"
+      ariaLabel="RRGI TECHEXPO acceptance letter"
     >
       {(ids) => (
         <>
@@ -316,7 +316,7 @@ export function ProjectPreparationAnimation() {
   return (
     <PreparationStudioStage
       stageClass="c02-proto"
-      ariaLabel="Illustrative engineering blueprint rising into wireframe and assembling into an active mechanical and electronic prototype"
+      ariaLabel="Prototype assembly"
     >
       {(ids) => (
         <>
@@ -409,32 +409,10 @@ export function ProjectPreparationAnimation() {
   );
 }
 
-/**
- * E03 — Preparation Window & Calendar Progression (Panoramic Transition)
- * Bridges Phase 02 into Phase 03 with three harmonious warm-neutral architectural zones.
- * Zero blue tints, zero fabricated dates or countdown values.
- */
 export function PreparationWindowTransition() {
   return (
-    <div className="c03-wrapper mt-5 rounded-[12px] border border-[#DED9CF] bg-[#FDFBF7] overflow-hidden shadow-[0_1px_2px_rgba(54,48,40,0.04),0_6px_20px_rgba(54,48,40,0.05)]">
-      {/* 3-zone warm-neutral header bar (hidden on <640px where vertical stack carries the same labels) */}
-      <div className="hidden sm:grid grid-cols-3 border-b border-[#DED9CF] text-center">
-        {[
-          { id: 'window', label: 'Preparation Window', cls: 'bg-[#F8F6F0] text-[#252525]' },
-          { id: 'concept', label: 'From Concept to Creation', cls: 'bg-[#EFEBE3] text-[#69645D] border-x border-[#DED9CF]' },
-          { id: 'exhibition', label: 'Exhibition Day', cls: 'bg-[#E5E1D8] text-[#252525]' },
-        ].map((item) => (
-          <div
-            key={item.id}
-            className={`px-2 py-2 sm:px-4 font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.11em] ${item.cls}`}
-          >
-            {item.label}
-          </div>
-        ))}
-      </div>
-
-      {/* Desktop / Tablet horizontal panoramic canvas with edge-to-edge 3-zone warmth */}
-      <div className="relative hidden sm:block h-[144px] lg:h-[156px] w-full">
+    <div className="c03-wrapper mt-5 border border-[#DED9CF] bg-[#FDFBF7] overflow-hidden">
+      <div className="relative h-[72px] sm:h-[144px] lg:h-[156px] w-full">
         <div aria-hidden="true" className="absolute inset-0 grid grid-cols-3 pointer-events-none">
           <div className="bg-[#F8F6F0]" />
           <div className="bg-[#EFEBE3] border-x border-dashed border-[#D2CCC1]" />
@@ -445,7 +423,7 @@ export function PreparationWindowTransition() {
             stageClass="c03-window"
             viewBox="0 0 960 190"
             transparentBg
-            ariaLabel="Panoramic transition showing Selection Confirmed leading through an abstract Preparation Window calendar and developing prototype to Exhibition Day"
+            ariaLabel="Project preparation timeline"
           >
             {(ids) => (
               <>
@@ -523,29 +501,10 @@ export function PreparationWindowTransition() {
                   <rect x="802" y="138" width="32" height="14" rx="2" fill="rgba(232,138,36,0.28)" className="c03-hall-glow" />
                 </g>
 
-                {/* Central editorial title */}
-                <text x="480" y="176" textAnchor="middle" fontSize="11.5" fontFamily="serif" fontStyle="italic" fill="#252525" letterSpacing="0.35">
-                  From Concept to Creation.
-                </text>
               </>
             )}
           </PreparationStudioStage>
         </div>
-      </div>
-
-      {/* Mobile vertical compact progression (<640px, pure warm ivory/stone) */}
-      <div className="sm:hidden flex flex-col items-center gap-3 py-5 px-4 bg-[#EFEBE3] text-center">
-        <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#252525]">
-          Preparation Window
-        </span>
-        <span aria-hidden="true" className="w-px h-4 bg-[#C5BEB0]" />
-        <span className="font-display italic text-[0.95rem] text-[#69645D]">
-          From Concept to Creation
-        </span>
-        <span aria-hidden="true" className="w-px h-4 bg-[#E88A24]" />
-        <span className="font-mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#B3262D]">
-          Exhibition Day
-        </span>
       </div>
     </div>
   );

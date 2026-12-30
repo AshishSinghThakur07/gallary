@@ -40,7 +40,7 @@ function OnlineStudioStage({
   children: (ids: OnlineStudioIds) => ReactNode;
 }) {
   const uid = useId().replace(/:/g, '');
-  const { ref, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
+  const { ref, reduced, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
 
   const ids: OnlineStudioIds = {
     grain: `b-grain-${uid}`,
@@ -60,15 +60,15 @@ function OnlineStudioStage({
   return (
     <div
       ref={ref}
-      role="button"
-      tabIndex={0}
-      aria-label={`${ariaLabel}. Hover, tap, or press Enter to replay.`}
+      role={reduced ? 'img' : 'button'}
+      tabIndex={reduced ? undefined : 0}
+      aria-label={reduced ? ariaLabel : `Replay ${ariaLabel}`}
       data-entered={hasEntered ? 'true' : 'false'}
       data-inview={inView ? 'true' : 'false'}
-      onMouseEnter={replay}
-      onClick={replay}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') replay(); }}
+      onClick={reduced ? undefined : replay}
       onKeyDown={onKeyDown}
-      className={`b-stage ${stageClass} relative w-full h-full flex items-center justify-center cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]`}
+      className={`b-stage ${stageClass} relative w-full h-full flex items-center justify-center [&[role=button]]:cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]`}
     >
       <svg
         key={playSeed}
@@ -188,7 +188,7 @@ export function RegistrationAnimation() {
   return (
     <OnlineStudioStage
       stageClass="b01-reg"
-      ariaLabel="Illustrative registration sequence transforming a digital form into a verified exhibition pass"
+      ariaLabel="Exhibition pass registration"
     >
       {(ids) => (
         <>
@@ -364,7 +364,7 @@ export function PptSubmissionAnimation() {
   return (
     <OnlineStudioStage
       stageClass="b02-ppt"
-      ariaLabel="Illustrative presentation deck assembling from slides and transferring into an online submission portal"
+      ariaLabel="Presentation submission"
     >
       {(ids) => (
         <>
@@ -552,7 +552,7 @@ export function OnlineSelectionAnimation() {
   return (
     <OnlineStudioStage
       stageClass="b03-sel"
-      ariaLabel="Illustrative online screening workspace showing submitted documents scanned and shortlisted with verification seal"
+      ariaLabel="Online project selection"
     >
       {(ids) => (
         <>

@@ -65,7 +65,7 @@ export function DigitalFlowConnector({
  */
 export function SelectionToConfirmationTransition() {
   const uid = useId().replace(/:/g, '');
-  const { ref, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
+  const { ref, reduced, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
 
   const paperId = `e02-paper-${uid}`;
   const goldId = `e02-gold-${uid}`;
@@ -73,15 +73,15 @@ export function SelectionToConfirmationTransition() {
   return (
     <div
       ref={ref}
-      role="button"
-      tabIndex={0}
-      aria-label="From Selection to Confirmation: shortlisted document transitions through verification into a sealed confirmation envelope. Hover, tap, or press Enter to replay."
+      role={reduced ? 'img' : 'button'}
+      tabIndex={reduced ? undefined : 0}
+      aria-label={reduced ? 'Selection confirmation' : 'Replay selection confirmation'}
       data-entered={hasEntered ? 'true' : 'false'}
       data-inview={inView ? 'true' : 'false'}
-      onMouseEnter={replay}
-      onClick={replay}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') replay(); }}
+      onClick={reduced ? undefined : replay}
       onKeyDown={onKeyDown}
-      className="e02-band relative w-full py-3.5 sm:py-4 px-4 flex flex-col items-center justify-center gap-1 cursor-pointer overflow-hidden border-t border-[#DED9CF] outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]"
+      className="e02-band relative w-full py-3.5 sm:py-4 px-4 flex flex-col items-center justify-center gap-1 [&[role=button]]:cursor-pointer overflow-hidden border-t border-[#DED9CF] outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]"
     >
       <svg
         key={playSeed}
@@ -134,16 +134,6 @@ export function SelectionToConfirmationTransition() {
           <path d="M718 46 l2.2 2.2 4.4-4.5" fill="none" stroke="#FDFBF7" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="e02-seal" />
         </g>
       </svg>
-
-      {/* Crisp HTML caption + downward arrow (never collides or shrinks illegibly on mobile) */}
-      <div className="e02-down flex items-center gap-2 text-[#252525]">
-        <span className="font-display italic text-[0.8125rem] sm:text-[0.875rem] leading-tight">
-          From Selection to Confirmation.
-        </span>
-        <span aria-hidden="true" className="text-[#E88A24] text-[0.85rem] leading-none font-bold">
-          ↓
-        </span>
-      </div>
     </div>
   );
 }

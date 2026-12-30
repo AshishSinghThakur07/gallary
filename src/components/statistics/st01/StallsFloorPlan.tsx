@@ -49,8 +49,8 @@ interface StallSpec {
  */
 export const StallsFloorPlan = forwardRef<
   StatVisualHandle,
-  { value: number; microLabel?: string; reducedMotion: boolean }
->(function StallsFloorPlan({ value, microLabel, reducedMotion }, ref) {
+  { value: number; reducedMotion: boolean }
+>(function StallsFloorPlan({ value, reducedMotion }, ref) {
   const numRef = useRef<HTMLSpanElement>(null);
   const boothRefs = useRef<(SVGGElement | null)[]>([]);
   const { progressRef, setState, kill, runCycle } = useCardTimeline();
@@ -187,7 +187,7 @@ export const StallsFloorPlan = forwardRef<
   return (
     <div
       aria-hidden="true"
-      className="w-full flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-5 select-none py-1"
+      className="w-full flex items-center justify-between gap-3 sm:gap-5 select-none py-1"
     >
       {/* Left: Editorial Display Numeral matching Cards 01–03 */}
       <div className="flex flex-col items-center sm:items-start gap-1.5 shrink-0">
@@ -197,20 +197,10 @@ export const StallsFloorPlan = forwardRef<
         >
           {value}
         </span>
-        <span className="type-label text-[0.5625rem] tracking-[0.12em] text-slate-ink leading-tight">
-          {microLabel ?? 'INTERACTIVE STALLS'}
-        </span>
-        <span className="mt-1 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.09em] text-slate-ink/85">
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-1 bg-orange" />
-            <span className="w-2 h-1 bg-red" />
-          </span>
-          <span>7×6 Floor Plan</span>
-        </span>
       </div>
 
       {/* Right: True 2:1 Isometric Exhibition Hall Floor Plan (42 Booths) */}
-      <div className="flex-1 w-full max-w-[272px]">
+      <div className="min-w-0 flex-1 max-w-[272px]">
         <svg viewBox="0 0 236 128" className="w-full h-auto block overflow-visible">
           {/* Warm neutral contact shadow beneath slab */}
           <polygon

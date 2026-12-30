@@ -54,7 +54,7 @@ export function ArchitecturalControls({
       <div className="flex items-center justify-between gap-2 px-2.5 py-2 sm:px-3 bg-gradient-to-t from-[#0B1328]/88 via-[#0B1328]/60 to-transparent">
         <span
           aria-live="polite"
-          className="pointer-events-none select-none font-mono text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.12em] text-ivory/82 truncate"
+          className="max-sm:sr-only pointer-events-none select-none font-mono text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.12em] text-ivory/82 truncate"
         >
           {stageLabel}
         </span>
@@ -80,7 +80,7 @@ export function ArchitecturalControls({
             </button>
           )}
 
-          {canPlay && (
+          {canPlay && hasCompleted && (
             <button
               type="button"
               onClick={onReplay}

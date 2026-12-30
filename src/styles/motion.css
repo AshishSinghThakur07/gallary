@@ -224,53 +224,7 @@
   animation: fadeSlideUp var(--duration-page) var(--ease-entrance) both;
 }
 
-/* Uniform main section heading reveal (JS-safe: visible by default unless
-   below-the-fold heading is explicitly marked `pending` after mount). */
-[data-heading-reveal='pending'] {
-  opacity: 0;
-  transform: translate3d(0, 20px, 0);
-}
-
-[data-heading-reveal='visible'] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition:
-    opacity var(--duration-section) var(--ease-entrance),
-    transform var(--duration-section) var(--ease-entrance);
-}
-
-/* Subtle uniform reveal & tactile interaction for project tiles (Prompt 06) */
-[data-tile-reveal='pending'] {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0) scale(0.985);
-}
-
-[data-tile-reveal='visible'] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition:
-    opacity 680ms var(--ease-entrance) var(--tile-delay, 0ms),
-    transform 680ms var(--ease-entrance) var(--tile-delay, 0ms);
-}
-
-/* Prompt 18, M03, M08 & M10: tighter vertical travel & snappier reveal on mobile */
 @media (max-width: 767px) {
-  [data-heading-reveal='pending'] {
-    transform: translate3d(0, 14px, 0);
-  }
-
-  [data-heading-reveal='visible'] {
-    transition-duration: 550ms;
-  }
-
-  [data-tile-reveal='pending'] {
-    transform: translate3d(0, 16px, 0) scale(0.99);
-  }
-
-  [data-tile-reveal='visible'] {
-    transition-duration: 560ms;
-  }
-
   .project-tile-surface:active,
   .project-dir-tile:active {
     transition-duration: 100ms;
@@ -336,9 +290,8 @@
 @media (hover: hover) and (pointer: fine) {
   .project-tile-surface:hover,
   .project-tile-surface:focus-within {
-    --tile-lift-y: -6px;
-    --tile-z: 6px;
-    --tile-scale: 1.015;
+    --tile-lift-y: -3px;
+    --tile-scale: 1.005;
   }
 
   .project-tile-surface:hover::after,
@@ -356,23 +309,13 @@
     transform: translate3d(0, -1px, 0) scale(1.03);
   }
 
-  .project-tile-surface:hover .project-tile-arrow,
-  .project-tile-surface:focus-within .project-tile-arrow {
-    transform: translate3d(3px, -3px, 0);
-  }
-
-  .project-tile-surface:hover .project-tile-cta,
-  .project-tile-surface:focus-within .project-tile-cta {
-    border-color: var(--palette-red);
-    color: var(--palette-red);
-  }
 }
 
 .project-tile-media {
   transform: translate3d(0, 0, 0) scale(1);
   transform-origin: center center;
   backface-visibility: hidden;
-  transition: transform 520ms var(--ease-entrance) 40ms;
+  transition: transform 400ms var(--ease-entrance);
 }
 
 .project-tile-icon {
@@ -385,12 +328,6 @@
 
 .project-tile-arrow {
   transition: transform var(--duration-icon) var(--ease-entrance) 120ms;
-}
-
-.project-tile-cta {
-  transition:
-    color var(--duration-button) var(--ease-standard) 160ms,
-    border-color var(--duration-button) var(--ease-standard) 160ms;
 }
 
 .project-tile-surface:active {
@@ -530,34 +467,6 @@ dialog.editorial-dialog::backdrop {
     transform var(--duration-micro) var(--ease-editorial);
 }
 
-/* Kinetic editorial typography marquee */
-@keyframes marqueeScroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 34s linear infinite;
-}
-
-.marquee-track[data-paused='true'] {
-  animation-play-state: paused;
-}
-
-.marquee-wrapper:hover .marquee-track {
-  animation-play-state: paused;
-}
-
-/* --------------------------------------------------------------------------
-   PREFERS-REDUCED-MOTION: Mandatory accessibility foundation
-   All essential content remains immediately legible and interactive.
-   -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -573,9 +482,7 @@ dialog.editorial-dialog::backdrop {
   }
 
   .motion-text-mask[data-state='hidden'] > .motion-text-inner,
-  .motion-stagger-item[data-state='hidden'],
-  [data-heading-reveal='pending'],
-  [data-tile-reveal='pending'] {
+  .motion-stagger-item[data-state='hidden'] {
     opacity: 1 !important;
     transform: none !important;
   }
@@ -604,8 +511,5 @@ dialog.editorial-dialog::backdrop {
   .motion-spin-slow,
   .motion-progress-bar,
   .motion-skeleton,
-  .motion-skeleton-dark,
-  .marquee-track {
-    animation: none !important;
-  }
+  .motion-skeleton-dark { animation: none !important; }
 }

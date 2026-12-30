@@ -1,1 +1,0 @@
-export { EventHighlights } from './EventHighlights';

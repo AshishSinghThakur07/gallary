@@ -10,7 +10,5 @@ export { StaggerGroup } from './StaggerGroup';
 export type { StaggerGroupProps } from './StaggerGroup';
 export { GeometricMotion } from './GeometricMotion';
 export type { GeometricMotionProps } from './GeometricMotion';
-export { PageTransition } from './PageTransition';
-export type { PageTransitionProps } from './PageTransition';
 export { RouteTransitionProvider } from './RouteTransitionProvider';
 export type { RouteTransitionProviderProps } from './RouteTransitionProvider';

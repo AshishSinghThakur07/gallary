@@ -77,7 +77,7 @@ export default function CinematicEntrance3D() {
     const api = slotRef.current;
     if (!api || !api.isGenerationCurrent(generationRef.current)) return;
     api.markPlaying();
-    controller.play(1);
+    controller.play(1.25);
 
     // Zero-React-rerender playback progress bar synced directly to master timeline
     const tick = () => {
@@ -165,7 +165,7 @@ export default function CinematicEntrance3D() {
         )}
         style={{ zIndex: TRANSITION_CONFIG.layers.branding }}
       >
-        <EntranceBranding showTagline onControllerReady={handleBrandingReady} />
+        <EntranceBranding onControllerReady={handleBrandingReady} />
       </div>
 
       {/* Thin real cinematic playback progress line (fades smoothly before doors part) */}

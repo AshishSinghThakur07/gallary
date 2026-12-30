@@ -38,40 +38,25 @@ export function useActiveSection(): HomepageSectionId | null {
     );
     if (elements.length === 0) return;
 
-    const visibleRatios = new Map<HomepageSectionId, number>();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const id = entry.target.id as HomepageSectionId;
-          if (entry.isIntersecting) {
-            visibleRatios.set(id, entry.intersectionRatio);
-          } else {
-            visibleRatios.delete(id);
-          }
-        });
-
-        let bestId: HomepageSectionId | null = null;
-        let bestRatio = -1;
-        for (const id of SECTION_IDS) {
-          const ratio = visibleRatios.get(id);
-          if (ratio !== undefined && ratio > bestRatio) {
-            bestRatio = ratio;
-            bestId = id;
-          }
-        }
-        if (bestId) {
-          setActive(bestId);
-        }
-      },
-      {
-        rootMargin: '-22% 0px -52% 0px',
-        threshold: [0, 0.15, 0.35, 0.6],
-      },
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    if (!window.IntersectionObserver) return;
+    let observer: IntersectionObserver;
+    function observeSections() {
+      observer?.disconnect();
+      // Root margin percentages use the viewport width even on the vertical axis.
+      const top = Math.round(window.innerHeight * 0.28);
+      const bottom = Math.max(0, window.innerHeight - top - 2);
+      observer = new IntersectionObserver(entries => {
+        const current = entries.find(entry => entry.isIntersecting);
+        if (current) setActive(current.target.id as HomepageSectionId);
+      }, { rootMargin: `-${top}px 0px -${bottom}px 0px` });
+      elements.forEach(el => observer.observe(el));
+    }
+    observeSections();
+    window.addEventListener('resize', observeSections);
+    return () => {
+      window.removeEventListener('resize', observeSections);
+      observer.disconnect();
+    };
   }, [pathname]);
 
   if (pathname === '/projects' || pathname.startsWith('/projects/')) return 'projects';

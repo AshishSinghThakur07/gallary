@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Pause, Play } from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 type StationId =
@@ -103,15 +103,7 @@ export interface FooterEngineeringIllustrationProps {
   inView: boolean;
 }
 
-/**
- * The Innovation Circuit — Living 7-discipline miniature engineering ecosystem.
- * - Single shared requestAnimationFrame loop driving all 7 stations directly via SVG refs
- *   (zero React state updates per frame, paused offscreen / tab-hidden / reduced-motion).
- * - Desktop (>=768px): all 7 stations across full width.
- * - Mobile (<768px): native horizontal swipeable strip (`~2–3` stations crisp & readable)
- *   with continuous circuit connectivity and zero page-level overflow.
- */
-export function FooterEngineeringIllustration({
+export default function FooterEngineeringIllustration({
   inView,
 }: FooterEngineeringIllustrationProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -119,7 +111,6 @@ export function FooterEngineeringIllustration({
   const [tabVisible, setTabVisible] = useState(() =>
     typeof document === 'undefined' ? true : !document.hidden,
   );
-  const [hasScrolledStrip, setHasScrolledStrip] = useState(false);
 
   const hoverRef = useRef<StationId | null>(null);
   const pointerWorldRef = useRef<{ x: number; y: number } | null>(null);
@@ -524,23 +515,14 @@ export function FooterEngineeringIllustration({
       data-circuit-paused={paused ? 'true' : 'false'}
       className="relative w-full bg-[#0A1220]/70 select-none"
     >
-      {/* Subtle mobile swipe affordance + discreet pause/resume toggle */}
-      <div className="flex items-center justify-between gap-2 px-4 md:px-6 pt-2.5 pb-1">
-        <span className="md:hidden inline-flex items-center gap-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#8D9BB2]">
-          <span>{hasScrolledStrip ? 'Innovation circuit' : 'Swipe circuit'}</span>
-          {!hasScrolledStrip && <ChevronRight size={12} aria-hidden="true" className="text-[#FF8500]" />}
-        </span>
-        <span className="hidden md:inline font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#8D9BB2]/80">
-          Innovation Circuit · 7 Disciplines
-        </span>
-
+      <div className="flex items-center justify-end px-6 h-11">
         {!prefersReducedMotion && (
           <button
             type="button"
             onClick={() => setUserPaused((p) => !p)}
-            aria-label={paused ? 'Resume engineering circuit animation' : 'Pause engineering circuit animation'}
+            aria-label={paused ? 'Play engineering circuit animation' : 'Pause engineering circuit animation'}
             aria-pressed={paused}
-            className="inline-flex items-center gap-1.5 min-h-[36px] md:min-h-[28px] px-2.5 rounded-[2px] border border-white/14 bg-[#0D1729]/85 text-[#A9B4C5] hover:border-[#FF8500]/70 hover:text-[#F7F4EC] font-mono text-[9.5px] uppercase tracking-[0.12em] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#FF8500] focus-visible:outline-offset-2"
+            className="inline-flex items-center gap-1.5 min-h-11 px-2.5 rounded-[2px] border border-white/14 bg-[#0D1729]/85 text-[#A9B4C5] hover:border-[#FF8500]/70 hover:text-[#F7F4EC] font-mono text-[9.5px] uppercase tracking-[0.12em] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#FF8500] focus-visible:outline-offset-2"
           >
             {paused ? <Play size={10} aria-hidden="true" /> : <Pause size={10} aria-hidden="true" />}
             <span>{paused ? 'Play' : 'Pause'}</span>
@@ -548,17 +530,10 @@ export function FooterEngineeringIllustration({
         )}
       </div>
 
-      {/* Native horizontal swipe on mobile (shows ~2–3 large readable stations); full panorama on >=768px */}
-      <div
-        onScroll={(e) => {
-          if (e.currentTarget.scrollLeft > 12 && !hasScrolledStrip) setHasScrolledStrip(true);
-        }}
-        className="ftr-circuit-scroll relative w-full overflow-x-auto md:overflow-hidden touch-pan-x"
-        style={{ WebkitOverflowScrolling: 'touch' }}
-      >
+      <div>
         <svg
           viewBox="0 0 1440 132"
-          className="w-[1160px] md:w-full max-w-none mx-auto h-auto block"
+          className="w-full h-auto block"
           preserveAspectRatio="xMidYMid meet"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"

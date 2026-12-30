@@ -37,7 +37,7 @@ function ImageTools({ link, zoom, toggle }: { link: string; zoom: boolean; toggl
     }
   }
   return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
+    <div className="flex w-full flex-wrap justify-center items-center gap-x-5 text-sm">
       <button className="inline-flex items-center gap-2 min-h-11 px-1 cursor-pointer active:scale-[0.96] active:duration-[90ms] transition-transform" type="button" onClick={toggle} aria-pressed={zoom}>
         {zoom ? <ZoomOut size={18}/> : <ZoomIn size={18}/>} {zoom ? 'Fit image' : 'Zoom in'}
       </button>
@@ -78,11 +78,10 @@ export function GalleryLightbox({ plates, activeIndex, onClose, onNavigate }: Ga
         step(event.key === 'ArrowLeft' ? -1 : 1);
       }}
       footer={<>
-        <p className="text-sm text-ivory/90">{plate.caption} · {plate.credit}</p>
         <ImageTools key={plate.id} link={link.href} zoom={zoom} toggle={() => setMagnified(zoom ? null : plate.id)} />
       </>}>
       <div className="relative flex-1 min-w-0">
-        <div key={plate.id} className={'absolute inset-0 overflow-auto ' + (zoom ? '' : 'touch-pan-y')}
+        <div key={plate.id} className={'absolute inset-0 overflow-auto ' + (zoom ? '' : 'touch-pan-y touch-pinch-zoom')}
           onTouchStart={e => {
             const touch = e.touches[0];
             start.current = e.touches.length === 1 && !zoom ? { x: touch.clientX, y: touch.clientY } : null;

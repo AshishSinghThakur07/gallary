@@ -39,6 +39,8 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
     ACCESS.contactEmail ??
     (EVENT.contact && /^[^\s@]+@[^\s@]+$/.test(EVENT.contact) ? EVENT.contact : null);
 
+  const copyOnly = !SPONSORSHIP_ENQUIRY.endpointUrl && !officialEmail;
+
   const brief = [
     `Partnership Enquiry — ${EVENT.name}`,
     `Organization: ${org.trim() || '(not specified)'}`,
@@ -60,6 +62,7 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
       }, 1400);
     } catch {
       setCopyFallback(true);
+      setStatusMessage('Select the text below and copy your enquiry.');
     }
   };
 
@@ -115,55 +118,53 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
     }
 
     await handleCopy();
-    setStatusMessage(
-      'No live partnership email or backend endpoint is connected yet. Your enquiry brief has been prepared for copying.',
-    );
   };
 
   return (
     <AccessibleDialog
       open={open}
       title="Become a Partner"
-      eyebrow={`Partnership Enquiry · ${EVENT.name}`}
       closeLabel="Close partnership enquiry dialog"
       onClose={onClose}
       footer={
         <div className="flex flex-wrap items-center justify-between gap-3 w-full">
-          <button
+          {!copyOnly && <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center justify-center gap-2 min-h-[48px] sm:min-h-[42px] w-full sm:w-auto px-4 border border-navy/25 bg-white text-navy hover:border-navy active:scale-[0.985] active:duration-[90ms] font-semibold text-[0.875rem] cursor-pointer transition-[border-color,transform] duration-[var(--duration-button)]"
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] sm:min-h-11 w-full sm:w-auto px-4 border border-navy/25 bg-white text-navy hover:border-navy active:scale-[0.985] active:duration-[90ms] font-semibold text-[0.875rem] cursor-pointer transition-[border-color,transform] duration-[var(--duration-button)]"
           >
             {copied ? <Check size={15} className="text-navy" aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
             <span aria-live="polite">{copied ? 'Brief Copied' : 'Copy Enquiry Brief'}</span>
-          </button>
+          </button>}
 
           <button
             type="submit"
             form="partner-enquiry-form"
             disabled={submitting}
-            className="inline-flex items-center justify-center gap-2 min-h-[48px] sm:min-h-[42px] w-full sm:w-auto px-5 bg-orange text-navy hover:bg-[#E67700] active:scale-[0.985] active:duration-[90ms] border border-orange font-semibold text-[0.875rem] cursor-pointer disabled:opacity-60 transition-[background-color,transform] duration-[var(--duration-button)]"
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] sm:min-h-11 w-full sm:w-auto px-5 bg-orange text-navy hover:bg-[#E67700] active:scale-[0.985] active:duration-[90ms] border border-orange font-semibold text-[0.875rem] cursor-pointer disabled:opacity-60 transition-[background-color,transform] duration-[var(--duration-button)]"
           >
-            {SPONSORSHIP_ENQUIRY.endpointUrl ? (
+            {copyOnly ? (
+              copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />
+            ) : SPONSORSHIP_ENQUIRY.endpointUrl ? (
               <Send size={15} aria-hidden="true" />
             ) : (
               <Mail size={15} aria-hidden="true" />
             )}
-            <span>
+            <span aria-live="polite">
               {SPONSORSHIP_ENQUIRY.endpointUrl
                 ? submitting
                   ? 'Sending…'
                   : 'Submit Enquiry'
                 : officialEmail
                   ? 'Open Email Draft'
-                  : 'Prepare Enquiry Brief'}
+                  : copied ? 'Enquiry copied' : 'Copy enquiry'}
             </span>
           </button>
         </div>
       }
     >
       <form id="partner-enquiry-form" onSubmit={handleSubmit} className="flex flex-col gap-4 p-1">
-        {!SPONSORSHIP_ENQUIRY.endpointUrl && !officialEmail && (
+        {copyOnly && (
           <div
             role="status"
             className="flex items-start gap-2.5 p-3.5 border border-navy/16 bg-ivory-subtle text-slate-ink text-[0.8125rem] leading-snug"
@@ -186,7 +187,7 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
               onChange={(e) => setOrg(e.target.value)}
               placeholder="Organization name"
               required
-              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base sm:text-[0.9375rem] transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
+              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base min-w-0 w-full transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
             />
           </label>
 
@@ -202,7 +203,7 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
               onChange={(e) => setName(e.target.value)}
               placeholder="Your full name"
               required
-              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base sm:text-[0.9375rem] transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
+              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base min-w-0 w-full transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
             />
           </label>
         </div>
@@ -221,7 +222,7 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@organization.org"
               required
-              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base sm:text-[0.9375rem] transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
+              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base min-w-0 w-full transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
             />
           </label>
 
@@ -231,7 +232,7 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
               name="tier"
               value={tier}
               onChange={(e) => setTier(e.target.value)}
-              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base sm:text-[0.9375rem] transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
+              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base min-w-0 w-full transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
             >
               {SPONSORSHIP_ENQUIRY.tiers.map((option) => (
                 <option key={option} value={option}>
@@ -249,8 +250,8 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
             rows={4}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Share how your organization would like to collaborate with RRGI TECHEXPO."
-            className="min-h-[120px] p-3.5 sm:p-3 border border-navy/22 bg-white text-navy font-normal text-base sm:text-[0.9375rem] resize-y transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
+            placeholder="How would you like to collaborate?"
+            className="min-h-[120px] p-3.5 sm:p-3 border border-navy/22 bg-white text-navy font-normal text-base min-w-0 w-full resize-y transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
           />
         </label>
 
@@ -267,7 +268,7 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
             value={brief}
             aria-label="Formatted partnership enquiry brief"
             onFocus={(e) => e.target.select()}
-            className="p-3 border border-navy/25 bg-ivory-subtle font-mono text-[0.75rem] text-navy"
+            className="p-3 border border-navy/25 bg-ivory-subtle text-base text-navy"
           />
         )}
       </form>

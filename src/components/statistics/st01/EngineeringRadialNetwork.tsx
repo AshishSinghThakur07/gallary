@@ -15,12 +15,12 @@ const MAX_R = 40;
  * ST-01 Card 03 — Radial Engineering Network (07 Engineering Disciplines).
  * Seven strictly equal-length axes (zero implied performance ranking!),
  * concentric rings, perimeter mesh, central hub, real discipline names from
- * `EXHIBITION_THEMES`, keyboard-focusable node tooltip, and hover rewind.
+ * `EXHIBITION_THEMES`, and hover rewind.
  */
 export const EngineeringRadialNetwork = forwardRef<
   StatVisualHandle,
-  { value: number; microLabel?: string; reducedMotion: boolean }
->(function EngineeringRadialNetwork({ value, microLabel, reducedMotion }, ref) {
+  { value: number; reducedMotion: boolean }
+>(function EngineeringRadialNetwork({ value, reducedMotion }, ref) {
   const numRef = useRef<HTMLSpanElement>(null);
   const polyRef = useRef<SVGPolygonElement>(null);
   const axisRefs = useRef<(SVGLineElement | null)[]>([]);
@@ -39,7 +39,6 @@ export const EngineeringRadialNetwork = forwardRef<
           idx: i,
           code: theme.code,
           shortTitle: theme.shortTitle,
-          title: theme.title,
           ang,
           ax: CX + Math.cos(ang) * MAX_R,
           ay: CY + Math.sin(ang) * MAX_R,
@@ -208,7 +207,7 @@ export const EngineeringRadialNetwork = forwardRef<
                   strokeWidth="1.1"
                   onMouseEnter={() => setSelectedIdx(i)}
                   onMouseLeave={() => setSelectedIdx(null)}
-                  className="pointer-events-auto cursor-pointer"
+                  className="pointer-events-auto"
                 />
                 <text
                   x={n.lx}
@@ -237,36 +236,11 @@ export const EngineeringRadialNetwork = forwardRef<
           >
             {String(value).padStart(2, '0')}
           </span>
-          <span className="type-label text-[0.5625rem] tracking-[0.12em] text-slate-ink text-right leading-tight">
-            {microLabel}
-          </span>
           {/* Live hovered/focused real discipline name */}
           <span className="font-mono text-[0.5625rem] font-semibold uppercase tracking-[0.06em] text-red text-right truncate max-w-[130px] h-[14px]">
-            {focusedNode ? `${focusedNode.code} · ${focusedNode.shortTitle}` : 'ALL 7 LINKED'}
+            {focusedNode ? `${focusedNode.code} · ${focusedNode.shortTitle}` : ''}
           </span>
         </div>
-      </div>
-
-      {/* Compact accessible discipline indicator pills (zero invented labels) */}
-      <div className="flex flex-wrap gap-1 pt-0.5" role="group" aria-label="Engineering disciplines">
-        {nodes.map((n, i) => (
-          <button
-            key={n.code}
-            type="button"
-            onMouseEnter={() => setSelectedIdx(i)}
-            onMouseLeave={() => setSelectedIdx(null)}
-            onFocus={() => setSelectedIdx(i)}
-            onBlur={() => setSelectedIdx(null)}
-            title={n.title}
-            className={`px-1 py-0.5 font-mono text-[9px] font-semibold border rounded-none cursor-pointer focus-visible:outline-2 focus-visible:outline-orange ${
-              selectedIdx === i
-                ? 'bg-orange border-orange text-navy'
-                : 'bg-transparent border-navy/15 text-slate-ink hover:border-navy/40'
-            }`}
-          >
-            {n.code}
-          </button>
-        ))}
       </div>
     </div>
   );

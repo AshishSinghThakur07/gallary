@@ -12,7 +12,7 @@ export interface MenuTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonEl
  * morphing smoothly via CSS transforms into an X close icon.
  */
 export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(function MenuTrigger(
-  { isOpen, tone = 'dark', showLabel = true, className, type = 'button', ...rest },
+  { isOpen, tone = 'dark', showLabel = false, className, type = 'button', ...rest },
   ref,
 ) {
   const isLight = tone === 'light';
@@ -25,7 +25,7 @@ export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(funct
       aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
       className={cn(
         'group inline-flex items-center justify-center gap-2.5 min-h-[44px] min-w-[44px] px-2.5 sm:px-3',
-        'rounded-none bg-transparent border cursor-pointer shrink-0',
+        'rounded-none bg-transparent cursor-pointer shrink-0',
         'transition-[background-color,border-color,color] duration-200 ease-[var(--ease-standard)]',
         isLight
           ? 'text-ivory border-ivory/30 hover:border-orange hover:text-orange'

@@ -18,6 +18,12 @@ export function PhotoPreview({ src, alt, sizes, ...props }: Props) {
   const medium = base + '-medium.jpg';
   return (
     <img {...props} decoding="async" src={small} alt={alt} sizes={sizes}
-      srcSet={small + ' ' + plate.width / 3 + 'w, ' + medium + ' ' + plate.width * 2 / 3 + 'w'} />
+      srcSet={small + ' ' + plate.width / 3 + 'w, ' + medium + ' ' + plate.width * 2 / 3 + 'w, ' + src + ' ' + plate.width + 'w'}
+      onError={event => {
+        const image = event.currentTarget;
+        if (!image.srcset) return props.onError?.(event);
+        image.removeAttribute('srcset');
+        image.src = src;
+      }} />
   );
 }

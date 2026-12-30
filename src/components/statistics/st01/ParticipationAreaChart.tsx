@@ -28,8 +28,8 @@ const AREA_D = `${LINE_D} L 214 70 L 6 70 Z`;
 
 export const ParticipationAreaChart = forwardRef<
   StatVisualHandle,
-  { value: number; microLabel?: string; reducedMotion: boolean }
->(function ParticipationAreaChart({ value, microLabel, reducedMotion }, ref) {
+  { value: number; reducedMotion: boolean }
+>(function ParticipationAreaChart({ value, reducedMotion }, ref) {
   const numRef = useRef<HTMLSpanElement>(null);
   const clipRectRef = useRef<SVGRectElement>(null);
   const scanLineRef = useRef<SVGLineElement>(null);
@@ -161,9 +161,6 @@ export const ParticipationAreaChart = forwardRef<
           className="font-display font-bold type-tabular text-navy leading-none tracking-[-0.04em] text-[clamp(2.35rem,2rem+1.2vw,3.25rem)]"
         >
           {Math.round(value)}
-        </span>
-        <span className="type-label text-[0.5625rem] tracking-[0.12em] text-slate-ink text-right">
-          {microLabel}
         </span>
       </div>
 

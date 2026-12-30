@@ -44,16 +44,16 @@ export const ENTRANCE_POLICY = {
    * Bounded initialization budget (ms) — NOT an artificial minimum wait.
    * Covers lazy 3D chunk load, shader compile, and procedural PMREM bake.
    */
-  initTimeoutMs: 6500,
+  initTimeoutMs: 2500,
 
   /**
    * Bounded total fail-open deadline (ms) covering initialization +
-   * 12.00s cinematic sequence + transition safety margin.
+   * 9.6s cinematic sequence + transition safety margin.
    */
-  totalDeadlineMs: 22000,
+  totalDeadlineMs: 14000,
 
   /** Bounded fail-open ceiling (ms) for lightweight SVG fallback playback. */
-  svgDeadlineMs: 4800,
+  svgDeadlineMs: 3800,
 
   /** Default reduced-motion behavior: bypass directly to homepage. */
   bypassOnReducedMotion: true,

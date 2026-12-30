@@ -12,7 +12,7 @@ export const RESONANCE_IDENTITY = {
   frameCaption:
     'Move across or tap the field to send ripples through 400 kinetic anodized rods.',
   accessibilityDescription:
-    'Interactive three-dimensional kinetic piston sculpture composed of 400 machined anodized rods rising and falling in a continuous waveform across deep slate, warm ivory, and signature orange crests.',
+    'Interactive three-dimensional kinetic piston sculpture composed of machined anodized rods rising and falling in a continuous waveform across deep slate, warm ivory, and signature orange crests.',
 } as const;
 
 export const RESONANCE_CONFIG = {
@@ -41,8 +41,8 @@ export const RESONANCE_CONFIG = {
   lightPalette: {
     shaftColor: '#E3DDD0',
     capTrough: '#EDE7DA',
-    capMid: '#CBC2B1',
-    capIvory: '#B7AEA0',
+    capMid: '#46516b',
+    capIvory: '#263650',
     capCrest: '#FF8500',
     capImpulse: '#C93632',
   },

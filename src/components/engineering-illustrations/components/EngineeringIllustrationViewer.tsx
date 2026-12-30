@@ -27,7 +27,6 @@ import {
 import { createIllustrationController } from '../controller/illustrationController';
 import {
   ILLUSTRATION_SCENE_LOADERS,
-  preloadAllIllustrationScenes,
   preloadIllustrationScene,
 } from '../controller/illustrationPreloader';
 import { EngineeringEcosystem } from '../overview/EngineeringEcosystem';
@@ -202,12 +201,6 @@ export function EngineeringIllustrationViewer({
     };
   }, [controller]);
 
-  // Preload active chunk immediately and warm remaining discipline chunks when visible
-  useEffect(() => {
-    if (!hasEnteredViewport) return;
-    preloadAllIllustrationScenes();
-  }, [hasEnteredViewport]);
-
   // Show matching poster immediately on switch until new WebGL scene presents its first frame
   useEffect(() => {
     const defChanged = prevDefIdRef.current !== definition.id;
@@ -222,7 +215,7 @@ export function EngineeringIllustrationViewer({
     }
 
     if (!isOverview) {
-      preloadIllustrationScene(definition.id);
+      if (canUseWebGL) preloadIllustrationScene(definition.id);
       prevTickRef.current = 0;
       holdingRef.current = false;
       if (timelineRef.current) timelineRef.current.valueAsNumber = prefersReducedMotion ? definition.staticCompletionSec : 0;
@@ -233,7 +226,7 @@ export function EngineeringIllustrationViewer({
       controller.setActiveDefinition(definition);
       scene.current?.setView(0, 1);
     }
-  }, [controller, definition, isOverview, prefersReducedMotion, viewMode]);
+  }, [canUseWebGL, controller, definition, isOverview, prefersReducedMotion, viewMode]);
 
   useEffect(() => {
     controller.setReducedMotion(prefersReducedMotion);
@@ -448,11 +441,12 @@ export function EngineeringIllustrationViewer({
   return (
     <figure
       className={cn(
-        'm-0 flex flex-col bg-white border rounded-[2px] p-3 sm:p-4 lg:p-[18px]',
+        'm-0 flex flex-col',
+        !minimal && 'bg-white border rounded-[2px] p-3 sm:p-4 lg:p-[18px]',
         'border-t-white border-l-[#ECE9E2] border-r-[#D2CFC7] border-b-[#C5C0B5]',
         className,
       )}
-      style={{ boxShadow: 'var(--shadow-paper-board)' }}
+      style={minimal ? undefined : { boxShadow: 'var(--shadow-paper-board)' }}
       onKeyDown={handleKeyDown}
     >
       <span className="sr-only" aria-live="polite" aria-atomic="true">
@@ -461,7 +455,7 @@ export function EngineeringIllustrationViewer({
           : snapshot.statusAnnouncement}
       </span>
 
-      {!onExpand && (
+      {!minimal && !onExpand && (
         <div className="flex items-center justify-between gap-3 pb-2.5 mb-3 border-b border-[#E4E0D8] shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <span aria-hidden="true" className="block w-1.5 h-4 bg-orange shrink-0" />
@@ -491,6 +485,10 @@ export function EngineeringIllustrationViewer({
       {/* Isolated Studio Visualization Panel (hold to pause, double-tap/click to fullscreen in minimal mode) */}
       <div
         ref={viewportRef}
+        tabIndex={minimal && canUseWebGL ? 0 : undefined}
+        role="group"
+        aria-label={definition.title}
+        aria-keyshortcuts="Space R F"
         onPointerDown={handleHoldStart}
         onPointerUp={handleHoldEnd}
         onPointerLeave={handleHoldEnd}
@@ -499,11 +497,13 @@ export function EngineeringIllustrationViewer({
           if (minimal) void handleToggleFullscreen();
         }}
         className={cn(
-          'relative w-full aspect-square sm:aspect-[16/10] sm:min-h-[300px] max-h-[600px] overflow-hidden rounded-[2px] border border-[#B8BDC5] touch-pan-y',
-          !isOverview && 'aspect-[4/3] min-h-[250px]',
-          minimal && 'flex-1 cursor-pointer select-none',
+          'overflow-hidden touch-pan-y touch-pinch-zoom',
+          !isAnyFullscreen && 'relative w-full',
+          !minimal && 'aspect-square sm:aspect-[16/10] sm:min-h-[300px] max-h-[600px] rounded-[2px] border border-[#B8BDC5]',
+          !minimal && !isOverview && 'aspect-[4/3] min-h-[250px]',
+          minimal && 'flex-1 min-h-0 cursor-pointer select-none',
           isAnyFullscreen &&
-            'fixed inset-0 z-50 h-[100dvh] w-screen max-h-none aspect-auto rounded-none border-0 p-[env(safe-area-inset-top)_env(safe-area-inset-right)_env(safe-area-inset-bottom)_env(safe-area-inset-left)]',
+            'fixed inset-0 z-[var(--z-menu)] h-[100dvh] w-screen max-h-none aspect-auto rounded-none border-0 p-[env(safe-area-inset-top)_env(safe-area-inset-right)_env(safe-area-inset-bottom)_env(safe-area-inset-left)]',
         )}
         style={{ backgroundColor: ILLUSTRATION_PALETTE.bgOuter }}
       >

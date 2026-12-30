@@ -67,41 +67,6 @@ export interface TeamSubcategoryMeta<T extends TeamSubcategory = TeamSubcategory
   shortNote: string;
 }
 
-export const TEAM_INTRO = {
-  eyebrow: 'Team & Leadership',
-  heading: {
-    line1: 'The People Behind the',
-    line2Emphasis: 'Possibilities.',
-  },
-  subtitle: 'Meet the leadership and dedicated minds bringing this vision to life.',
-  dignitaries: {
-    eyebrow: 'Institutional Leadership',
-    heading: "Hon'ble Dignitaries",
-    description:
-      'Academic patrons and institutional stewards guiding RRGI TECHEXPO.',
-    pendingNotice:
-      'Verified names, designations, official portraits, and leadership notes will be published here once approved by the institution.',
-  },
-  committee: {
-    eyebrow: 'Execution & Curation',
-    heading: 'Organizing Committee',
-    description:
-      'Faculty coordinators and student teams driving curation, engineering, operations, and outreach.',
-    pendingNotice:
-      'Committee profiles, photographs, and verified links will appear here once finalized and approved for publication.',
-  },
-} as const;
-
-export const DIGNITARY_ROLES: TeamSubcategoryMeta<DignitarySubcategory>[] = [
-  { id: 'chairman', label: 'Chairman', shortNote: 'Institutional Patronage' },
-  { id: 'vice-chairman', label: 'Vice Chairman', shortNote: 'Institutional Patronage' },
-  { id: 'executive-director', label: 'Executive Director', shortNote: 'Executive Guidance' },
-  { id: 'director', label: 'Director', shortNote: 'Academic Leadership' },
-  { id: 'dean', label: 'Dean', shortNote: 'Academic Affairs' },
-  { id: 'hods', label: 'Heads of Departments', shortNote: 'Departmental Leadership' },
-  { id: 'faculty-conveners', label: 'Faculty Conveners', shortNote: 'Exhibition Oversight' },
-];
-
 export const COMMITTEE_ROLES: TeamSubcategoryMeta<CommitteeSubcategory>[] = [
   { id: 'faculty-coordinators', label: 'Faculty Coordinators', shortNote: 'Mentorship & coordination' },
   { id: 'lead-student-organizers', label: 'Lead Student Organizers', shortNote: 'Overall execution' },
@@ -116,8 +81,7 @@ export const COMMITTEE_ROLES: TeamSubcategoryMeta<CommitteeSubcategory>[] = [
 
 /**
  * Verified team directory.
- * Add approved entries only — the UI automatically switches from structured
- * pending role directories to full portrait cards once entries are present.
+ * Add approved entries only — the page shows approved members automatically.
  */
 export const TEAM_MEMBERS: TeamMemberRecord[] = [];
 
