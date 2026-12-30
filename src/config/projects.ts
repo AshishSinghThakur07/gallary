@@ -1,15 +1,3 @@
-import { CHAPTER } from './event.ts';
-
-/**
- * Centralized featured exhibits & project directory configuration for RRGI Exhibition 2026.
- */
-
-export type FeaturedProjectVariant =
-  | 'cinematic-photo'
-  | 'asymmetric-split'
-  | 'magazine-feature'
-  | 'typography-led';
-
 export interface ProjectChapter {
   index: string;
   title: string;
@@ -22,16 +10,13 @@ export interface ExhibitionProject {
   title: string;
   category: string;
   categoryId: string;
-  previewNote?: string;
   description: string;
   team?: string;
   /** Display a location only when it has been matched to the current hall. */
   stall?: string;
   /** Historical subject-based labels retained for reconciliation only. */
   legacyStall?: string;
-  featured: boolean;
   status: 'placeholder' | 'confirmed';
-  variant: FeaturedProjectVariant;
   to: string;
   media: {
     src: string;
@@ -50,24 +35,6 @@ export interface ExhibitionProject {
   chapters?: ProjectChapter[];
 }
 
-export const FEATURED_PROJECTS_INTRO = {
-  chapterIndex: CHAPTER.projects,
-  chapterLabel: 'Featured Exhibits',
-  heading: {
-    line1: 'Built to',
-    line2Prefix: 'Spark ',
-    line2Emphasis: 'Wonder.',
-  },
-  description:
-    'Get a sneak peek at standout live prototypes, architectural models, and studio installations headlining RRGI TECHEXPO.',
-  closing: {
-    statement: 'Explore the online collection.',
-    ctaLabel: 'Browse selected projects',
-    ctaTo: '/projects',
-  },
-  disclaimer: '',
-} as const;
-
 export const FEATURED_PROJECTS: ExhibitionProject[] = [
   {
     id: 'solar-prototype-study',
@@ -75,14 +42,11 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     title: 'Solar Kinetic Bench Study',
     category: 'Science',
     categoryId: 'science',
-    previewNote: 'Harnessing low-angle sunlight',
     description:
       'An applied-physics demonstration pairing tabletop photovoltaic panels with a precision mechanical tracking linkage that follows shifting light.',
     team: 'Science Studio Collective',
     legacyStall: 'Main Atrium — Zone 01',
-    featured: true,
     status: 'confirmed',
-    variant: 'cinematic-photo',
     to: '/projects/solar-prototype-study',
     media: {
       src: '/images/manifesto-curiosity-placeholder.jpg',
@@ -116,14 +80,11 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     title: 'Modular Field Rover',
     category: 'Technology',
     categoryId: 'technology',
-    previewNote: 'Real-time sensor navigation',
     description:
       'A sleek robotics prototype uniting lightweight aluminum framing, clean cable routing, and sensor-driven obstacle avoidance across live terrain.',
     team: 'Robotics & Electronics Crew',
     legacyStall: 'Main Atrium — Zone 02',
-    featured: true,
     status: 'confirmed',
-    variant: 'asymmetric-split',
     to: '/projects/autonomous-rover-platform',
     media: {
       src: '/images/category-technology-placeholder.jpg',
@@ -157,14 +118,11 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     title: 'Pavilion Proportion Grid',
     category: 'Mathematics',
     categoryId: 'mathematics',
-    previewNote: 'Where ratio meets architecture',
     description:
       'Scale basswood massing models revealing how golden ratios, modular grids, and daylight angles shape welcoming community spaces.',
     team: 'Spatial Design Studio Team',
     legacyStall: 'Main Atrium — Zone 03',
-    featured: true,
     status: 'confirmed',
-    variant: 'typography-led',
     to: '/projects/spatial-proportion-pavilion',
     media: {
       src: '/images/hero-exhibition-placeholder.jpg',
@@ -193,14 +151,11 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     title: 'Charcoal & Form Series',
     category: 'Creative Arts',
     categoryId: 'creative-arts',
-    previewNote: 'Tactile rhythm & bold restraint',
     description:
       'A gallery-style print and drawing series exploring raw paper textures, architectural line weight, and high-contrast geometric balance.',
     team: 'Printmaking & Fine Arts Guild',
     legacyStall: 'Main Atrium — Zone 04',
-    featured: true,
     status: 'confirmed',
-    variant: 'magazine-feature',
     to: '/projects/geometric-print-series',
     media: {
       src: '/images/manifesto-creativity-placeholder.jpg',
@@ -235,14 +190,11 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     title: 'Closed-Loop Planter System',
     category: 'Environment',
     categoryId: 'environment',
-    previewNote: 'Growing green with minimal water',
     description:
       'A luminous sustainability installation combining clear glass observation vessels, pale timber joinery, and solar-assisted water circulation.',
     team: 'Eco Systems Lab Team',
     legacyStall: 'Main Atrium — Zone 05',
-    featured: true,
     status: 'confirmed',
-    variant: 'cinematic-photo',
     to: '/projects/hydroponic-water-loop',
     media: {
       src: '/images/category-environment-placeholder.jpg',
@@ -275,14 +227,11 @@ export const ALL_PROJECTS: ExhibitionProject[] = [
     title: 'Living Craft & Courtyard Archive',
     category: 'Culture & Heritage',
     categoryId: 'culture-heritage',
-    previewNote: 'Material memory & living craft',
     description:
       'A curated heritage display uniting handcrafted ceramics, woven textile swatches, and a miniature timber courtyard celebrating regional craft.',
     team: 'Heritage & History Curators',
     legacyStall: 'Main Atrium — Zone 06',
-    featured: false,
     status: 'confirmed',
-    variant: 'cinematic-photo',
     to: '/projects/heritage-craft-archive',
     media: {
       src: '/images/category-culture-placeholder.jpg',

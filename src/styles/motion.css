@@ -336,9 +336,8 @@
 @media (hover: hover) and (pointer: fine) {
   .project-tile-surface:hover,
   .project-tile-surface:focus-within {
-    --tile-lift-y: -6px;
-    --tile-z: 6px;
-    --tile-scale: 1.015;
+    --tile-lift-y: -3px;
+    --tile-scale: 1.005;
   }
 
   .project-tile-surface:hover::after,
@@ -356,23 +355,13 @@
     transform: translate3d(0, -1px, 0) scale(1.03);
   }
 
-  .project-tile-surface:hover .project-tile-arrow,
-  .project-tile-surface:focus-within .project-tile-arrow {
-    transform: translate3d(3px, -3px, 0);
-  }
-
-  .project-tile-surface:hover .project-tile-cta,
-  .project-tile-surface:focus-within .project-tile-cta {
-    border-color: var(--palette-red);
-    color: var(--palette-red);
-  }
 }
 
 .project-tile-media {
   transform: translate3d(0, 0, 0) scale(1);
   transform-origin: center center;
   backface-visibility: hidden;
-  transition: transform 520ms var(--ease-entrance) 40ms;
+  transition: transform 400ms var(--ease-entrance);
 }
 
 .project-tile-icon {
@@ -385,12 +374,6 @@
 
 .project-tile-arrow {
   transition: transform var(--duration-icon) var(--ease-entrance) 120ms;
-}
-
-.project-tile-cta {
-  transition:
-    color var(--duration-button) var(--ease-standard) 160ms,
-    border-color var(--duration-button) var(--ease-standard) 160ms;
 }
 
 .project-tile-surface:active {

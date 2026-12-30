@@ -4,8 +4,7 @@ import { ArrowUpRight, LayoutGrid, List, Search, X } from 'lucide-react';
 import { Container } from '@/components/layout';
 import { PhotoPreview } from '@/components/gallery/PhotoPreview';
 import { EXHIBITION_CATEGORIES } from '@/config/categories';
-import { ALL_PROJECTS } from '@/config/projects';
-import { CHAPTER, EVENT } from '@/config/event';
+import { EVENT } from '@/config/event';
 import { useProjectTileReveals } from '@/hooks/useProjectTileTilt';
 import { directoryQuery, filterProjects, lastSearchKey } from '@/lib/directory';
 import './catalogue.css';
@@ -47,9 +46,8 @@ export function ProjectsPage() {
 
   return (
     <Container className="catalogue py-7 md:py-12">
-      <span className="type-label text-red">{CHAPTER.projects} / Online collection</span>
-      <div className="flex gap-3 items-center justify-between my-4">
-        <h1 className="catalogue-title">Projects <span className="text-red">{ALL_PROJECTS.length}</span></h1>
+      <div className="flex gap-3 items-center justify-between mb-5 max-sm:flex-col">
+        <h1 className="catalogue-title">Projects</h1>
         <div role="group" aria-label="Result layout" className="flex">
           <button aria-label="List view" aria-pressed={!grid} onClick={() => update('view', '')}><List size={18} /></button>
           <button aria-label="Grid view" aria-pressed={grid} onClick={() => update('view', 'grid')}><LayoutGrid size={18} /></button>
@@ -81,7 +79,7 @@ export function ProjectsPage() {
           <button key={item.key} onClick={() => update(item.key, '')} aria-label={'Remove ' + item.title}
             className="max-w-full"><span className="truncate max-w-44">{item.title}</span><X size={14} /></button>
         ))}
-        {active.length > 0 && <button type="button" onClick={reset}>Reset filters</button>}
+        {active.length > 1 && <button type="button" onClick={reset}>Reset filters</button>}
       </div>
       {!results.length ? (
         <div className="py-12">

@@ -129,6 +129,7 @@ export function useProjectTileTilt(
   }, []);
 
   const reset = useCallback(() => {
+    if (!activeRef.current) return;
     activeRef.current = false;
     const s = springsRef.current;
     s.rx.target = 0;
@@ -139,7 +140,6 @@ export function useProjectTileTilt(
     s.sx.target = 0;
     s.sy.target = 6;
     if (surfaceRef.current) {
-      surfaceRef.current.removeAttribute('data-tilting');
       ensureRunning();
     }
   }, [ensureRunning, surfaceRef]);
@@ -149,7 +149,7 @@ export function useProjectTileTilt(
       if (e.pointerType === 'touch' || !isFineHoverDevice()) return;
       const el = surfaceRef.current;
       if (!el) return;
-      const r = el.getBoundingClientRect();
+      const r = (el.parentElement ?? el).getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return;
 
       const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
