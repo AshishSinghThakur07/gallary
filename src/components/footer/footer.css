@@ -1,0 +1,240 @@
+/* ==========================================================================
+   RRGI TECHEXPO — Dynamic Engineering Footer ("The Innovation Circuit")
+   Pure compositor transforms & opacity; strict reduced-motion & offscreen pause.
+   ========================================================================== */
+
+@keyframes ftrDividerScan {
+  0% {
+    transform: translateX(-12%) scaleX(0.35);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(102%) scaleX(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes ftrPinRing {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes ftrArrowLaunchOut {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  42% {
+    transform: translate3d(0, -16px, 0);
+    opacity: 0;
+  }
+  43% {
+    transform: translate3d(0, 14px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes ftrTrailPulse {
+  0% {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+  35% {
+    transform: scaleY(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleY(0.3);
+    opacity: 0;
+  }
+}
+
+/* Horizontal divider reveal & single scan pass */
+.ftr-divider-track {
+  position: relative;
+  height: 1px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 950ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-footer-revealed='true'] .ftr-divider-track {
+  transform: scaleX(1);
+}
+
+.ftr-divider-scan {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 18%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 133, 0, 0) 0%,
+    rgba(255, 173, 66, 0.95) 55%,
+    rgba(255, 133, 0, 0) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-footer-revealed='true'] .ftr-divider-scan {
+  animation: ftrDividerScan 1.25s cubic-bezier(0.22, 1, 0.36, 1) 180ms 1 both;
+}
+
+/* Location pin confirmation pulse (infrequent + hover) */
+.ftr-pin-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid #ff8500;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ftr-findus:hover .ftr-pin-ring,
+.ftr-findus:focus-within .ftr-pin-ring {
+  animation: ftrPinRing 950ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+/* Back-to-top rocket hover trail & click launch */
+.ftr-btt-trail {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 1.5px;
+  height: 10px;
+  margin-left: -0.75px;
+  background: linear-gradient(180deg, #ff8500 0%, rgba(255, 133, 0, 0) 100%);
+  opacity: 0;
+  transform-origin: top center;
+  transform: scaleY(0.2);
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease;
+}
+
+.ftr-btt:hover .ftr-btt-trail,
+.ftr-btt:focus-visible .ftr-btt-trail {
+  opacity: 0.72;
+  transform: scaleY(1);
+}
+
+.ftr-btt[data-launching='true'] .ftr-btt-arrow {
+  animation: ftrArrowLaunchOut 560ms cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+.ftr-btt[data-launching='true'] .ftr-btt-trail {
+  animation: ftrTrailPulse 480ms ease-out 1;
+}
+
+/* Oversized wordmark reveal & pointer lift (pure typography, zero sheen) */
+.ftr-wordmark-wrap {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ftr-wordmark-letter {
+  display: inline-block;
+  transform: translate3d(0, 32px, 0);
+  opacity: 0;
+  transition:
+    transform 920ms cubic-bezier(0.16, 1, 0.3, 1) var(--wm-delay, 0ms),
+    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--wm-delay, 0ms),
+    filter 220ms ease;
+}
+
+[data-footer-revealed='true'] .ftr-wordmark-letter {
+  transform: translate3d(0, var(--wm-lift, 0px), 0);
+  opacity: 1;
+}
+
+.ftr-wordmark-wrap[data-wm-hover='true'] .ftr-wordmark-letter {
+  transition:
+    transform 190ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 190ms ease;
+}
+
+/* Engineering strip discipline label styling (no font-size/weight shifts) */
+.ftr-station-label {
+  fill: #8d9bb2;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.2px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: fill 240ms ease;
+}
+
+.ftr-station-underline {
+  transform-origin: center center;
+  transform: scaleX(0);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ftr-station:hover .ftr-station-label,
+.ftr-station:focus-within .ftr-station-label,
+.ftr-station[data-active='true'] .ftr-station-label {
+  fill: #ff9e33;
+}
+
+.ftr-station:hover .ftr-station-underline,
+.ftr-station:focus-within .ftr-station-underline,
+.ftr-station[data-active='true'] .ftr-station-underline {
+  transform: scaleX(1);
+}
+
+/* Subtle horizontal scrollbar styling for mobile swipeable strip */
+.ftr-circuit-scroll {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ftr-circuit-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ftr-divider-track {
+    transform: scaleX(1) !important;
+    transition: none !important;
+  }
+
+  .ftr-divider-scan,
+  .ftr-pin-ring,
+  .ftr-btt[data-launching='true'] .ftr-btt-arrow,
+  .ftr-btt[data-launching='true'] .ftr-btt-trail {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .ftr-wordmark-letter {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .ftr-station-label,
+  .ftr-station-underline {
+    transition: none !important;
+  }
+}
