@@ -1,6 +1,8 @@
 import { lazy, useState, useSyncExternalStore } from 'react';
 import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
 import { getIllustrationDefinition, IllustrationFallback } from '@/components/engineering-illustrations';
+import { preloadIllustrationScene } from '@/components/engineering-illustrations/controller/illustrationPreloader';
+import { SceneSpinner } from '@/components/utility/SceneSpinner';
 import { EXHIBITION_THEMES as themes } from './config/exhibitionThemes';
 import { MobileEngineeringThemes } from './MobileEngineeringThemes';
 import './themes.css';
@@ -25,7 +27,7 @@ export function InteractiveExhibition() {
   return (
     <>
       <h2 id="explore-exhibition-heading" className="type-section-arch mb-6">
-        Engineering <span className="heading-accent">themes</span>
+        Engineering <span className="heading-accent">Themes</span>
       </h2>
       {isMobile ? (
         <MobileEngineeringThemes />
@@ -40,7 +42,11 @@ export function InteractiveExhibition() {
                 aria-controls="theme-viewer"
                 aria-label={theme.title}
                 data-number={theme.code}
-                onClick={() => setActive(theme)}
+                onPointerEnter={() => preloadIllustrationScene(theme.id)}
+                onFocus={() => preloadIllustrationScene(theme.id)}
+                onClick={() => {
+                  if (active.id !== theme.id) setActive(theme);
+                }}
               >
                 <span className="hidden lg:inline">{theme.title}</span>
                 <span className="lg:hidden">{theme.shortTitle}</span>
@@ -49,7 +55,15 @@ export function InteractiveExhibition() {
           </div>
           <div id="theme-viewer" className="theme-viewer">
             <p className="sr-only" role="status">{active.title}</p>
-            <DeferredScene fallback={<IllustrationFallback definition={definition} />}>
+            <DeferredScene
+              fallback={<IllustrationFallback definition={definition} />}
+              loadingFallback={
+                <SceneSpinner
+                  discipline={active.id}
+                  label={`Loading ${active.title} animation`}
+                />
+              }
+            >
               <Viewer definition={definition} minimal className="h-full" />
             </DeferredScene>
           </div>
