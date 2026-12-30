@@ -52,7 +52,7 @@ export function ProjectDetailPage() {
           </header>
           <figure className="lg:row-span-2 m-0">
             {failed !== photo.src
-              ? <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height}
+              ? <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} decoding="async"
                   className="w-full max-h-[50svh] lg:max-h-[65svh] object-contain bg-ivory-subtle"
                   onError={() => setFailed(photo.src)} />
               : <p className="p-6 bg-white">Photograph unavailable</p>}
@@ -84,8 +84,8 @@ export function ProjectDetailPage() {
         <ArrowUpRight className="shrink-0" aria-hidden />
       </Link>}
       {total > 1 && <nav aria-label="Browse projects" className="grid grid-cols-2 gap-4 mt-6">
-        <Link to={previous.to + query} className="py-2"><span className="type-label block">← Previous</span>{previous.title}</Link>
-        <Link to={next.to + query} className="py-2 text-right"><span className="type-label block">Next →</span>{next.title}</Link>
+        <Link to={previous.to + query} className="inline-flex flex-col justify-center min-h-[44px] py-2"><span className="type-label block">← Previous</span>{previous.title}</Link>
+        <Link to={next.to + query} className="inline-flex flex-col justify-center min-h-[44px] py-2 text-right"><span className="type-label block">Next →</span>{next.title}</Link>
       </nav>}
     </Container>
   );

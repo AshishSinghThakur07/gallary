@@ -18,6 +18,7 @@ import {
   type ExhibitionProject,
 } from '@/config/projects';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useProjectTileReveals, useProjectTileTilt } from '@/hooks/useProjectTileTilt';
 import { ProjectPodiumModal } from '@/components/internal-exhibition/scenes/ProjectPodiumModal';
 import { ProjectNavigation } from './ProjectNavigation';
 
@@ -29,80 +30,93 @@ function HorizontalProjectCard({
   onOpenPodium: (project: ExhibitionProject) => void;
 }) {
   const [imgError, setImgError] = useState(false);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const tilt = useProjectTileTilt(surfaceRef);
 
   return (
-    <PaperFrame tone="white" layered className="h-full flex flex-col">
-      <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-ivory-rule">
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="type-label text-navy truncate">
-            <span className="text-red">{project.index}</span> / {project.category}
-          </span>
-          <span className="text-xs text-slate-ink truncate">
-            {project.stall ?? EVENT.venue}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => onOpenPodium(project)}
-          className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 border border-navy/25 bg-ivory text-navy hover:bg-orange hover:border-navy rounded-none type-action text-[0.7rem] cursor-pointer shrink-0 transition-colors"
-        >
-          <Box size={12} aria-hidden="true" />
-          <span>3D Podium</span>
-        </button>
+    <div className="project-tile-shell h-full flex flex-col">
+      <div
+        ref={surfaceRef}
+        className="project-tile-surface h-full flex flex-col"
+        onPointerMove={tilt.onPointerMove}
+        onPointerLeave={tilt.onPointerLeave}
+        onPointerCancel={tilt.onPointerCancel}
+        onBlur={tilt.onBlur}
+      >
+        <PaperFrame tone="white" layered className="h-full flex flex-col">
+          <div className="flex items-center justify-between gap-3 pb-3 mb-3 border-b border-ivory-rule">
+            <div className="flex flex-col gap-0.5 min-w-0">
+              <span className="type-label text-navy truncate">
+                <span className="text-red">{project.index}</span> / {project.category}
+              </span>
+              <span className="text-xs text-slate-ink truncate">
+                {project.stall ?? EVENT.venue}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenPodium(project)}
+              className="project-tile-icon inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-[36px] px-2.5 py-1 border border-navy/25 bg-ivory text-navy hover:bg-orange hover:border-navy rounded-none type-action text-[0.7rem] cursor-pointer shrink-0"
+            >
+              <Box size={12} aria-hidden="true" />
+              <span>3D Podium</span>
+            </button>
+          </div>
+
+          <article data-project-card className="group flex flex-col gap-4 flex-1 min-w-0">
+            <div className="relative w-full aspect-[16/10] overflow-hidden rounded-none border border-navy/15 bg-ivory-subtle">
+              {!imgError ? (
+                <img
+                  src={project.media.src}
+                  alt={project.media.alt}
+                  width={project.media.width}
+                  height={project.media.height}
+                  loading="eager"
+                  decoding="async"
+                  onError={() => setImgError(true)}
+                  className="project-tile-media h-full w-full object-cover object-center"
+                />
+              ) : (
+                <ImageFrame
+                  aspect="16/9"
+                  placeholderLabel={project.media.caption}
+                  className="border-0 h-full"
+                />
+              )}
+            </div>
+
+            <div className="flex flex-col gap-2 flex-1 min-w-0">
+              <h3 className="m-0 font-display font-bold text-navy tracking-[-0.025em] leading-[1.12] text-[clamp(1.25rem,1.05rem+0.6vw,1.625rem)]">
+                {project.title}
+              </h3>
+              {project.previewNote && (
+                <p className="m-0 type-editorial-italic text-red text-[0.95rem]">
+                  {project.previewNote}
+                </p>
+              )}
+              <p className="m-0 text-[0.875rem] leading-[1.58] text-slate-ink line-clamp-4 sm:line-clamp-3">
+                {project.description}
+              </p>
+            </div>
+
+            <div className="pt-2 mt-auto border-t border-navy/10">
+              <Link
+                to={project.to}
+                className="project-tile-cta group/link inline-flex items-center gap-2 w-fit min-h-[44px] lg:min-h-[38px] no-underline border-b-2 border-orange text-navy hover:text-red hover:border-red font-sans font-semibold text-[0.875rem]"
+              >
+                <span>Explore project</span>
+                <ArrowUpRight
+                  size={15}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="project-tile-arrow"
+                />
+              </Link>
+            </div>
+          </article>
+        </PaperFrame>
       </div>
-
-      <article data-project-card className="group flex flex-col gap-4 flex-1 min-w-0">
-        <div className="relative w-full aspect-[16/10] overflow-hidden rounded-none border border-navy/15 bg-ivory-subtle">
-          {!imgError ? (
-            <img
-              src={project.media.src}
-              alt={project.media.alt}
-              width={project.media.width}
-              height={project.media.height}
-              loading="lazy"
-              decoding="async"
-              onError={() => setImgError(true)}
-              className="h-full w-full object-cover object-center transition-transform duration-500 ease-[var(--ease-editorial)] group-hover:scale-[1.03]"
-            />
-          ) : (
-            <ImageFrame
-              aspect="16/9"
-              placeholderLabel={project.media.caption}
-              className="border-0 h-full"
-            />
-          )}
-        </div>
-
-        <div className="flex flex-col gap-2 flex-1 min-w-0">
-          <h3 className="m-0 font-display font-bold text-navy tracking-[-0.025em] leading-[1.12] text-[clamp(1.25rem,1.05rem+0.6vw,1.625rem)]">
-            {project.title}
-          </h3>
-          {project.previewNote && (
-            <p className="m-0 type-editorial-italic text-red text-[0.95rem]">
-              {project.previewNote}
-            </p>
-          )}
-          <p className="m-0 text-[0.875rem] leading-[1.58] text-slate-ink line-clamp-3">
-            {project.description}
-          </p>
-        </div>
-
-        <div className="pt-2 mt-auto border-t border-navy/10">
-          <Link
-            to={project.to}
-            className="group/link inline-flex items-center gap-2 w-fit min-h-[38px] no-underline border-b-2 border-orange text-navy hover:text-red hover:border-red font-sans font-semibold text-[0.875rem] transition-colors duration-200"
-          >
-            <span>Explore project</span>
-            <ArrowUpRight
-              size={15}
-              strokeWidth={2}
-              aria-hidden="true"
-              className="transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
-            />
-          </Link>
-        </div>
-      </article>
-    </PaperFrame>
+    </div>
   );
 }
 
@@ -117,6 +131,7 @@ export function FeaturedProjects() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [podiumProject, setPodiumProject] = useState<ExhibitionProject | null>(null);
+  useProjectTileReveals(trackRef, FEATURED_PROJECTS.length);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -227,13 +242,14 @@ export function FeaturedProjects() {
               scrollToSlide(currentIndex - 1);
             }
           }}
-          className="flex items-stretch gap-4 sm:gap-6 lg:gap-7 overflow-x-auto snap-x snap-mandatory scroll-pl-[var(--grid-margin)] px-[var(--grid-margin)] pb-6 cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-navy"
+          className="flex items-stretch gap-4 sm:gap-6 lg:gap-7 overflow-x-auto snap-x snap-mandatory scroll-pl-[var(--grid-margin)] px-[var(--grid-margin)] pt-3 -mt-3 pb-7 cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-navy"
           style={{ scrollbarWidth: 'thin' }}
         >
           {FEATURED_PROJECTS.map((project) => (
             <div
               key={project.id}
               data-project-slide
+              data-tile-reveal=""
               className="snap-start shrink-0 w-[84vw] sm:w-[420px] lg:w-[480px] flex flex-col"
             >
               <HorizontalProjectCard

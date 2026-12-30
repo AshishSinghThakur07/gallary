@@ -76,7 +76,7 @@ export function GalleryPreviewSection() {
                 width={plate.width}
                 height={plate.height}
                 alt={plate.alt}
-                loading={index < 2 ? 'eager' : 'lazy'}
+                loading="eager"
                 style={{ objectPosition: plate.objectPos }}
                 sizes={
                   index === 0

@@ -116,7 +116,21 @@ export function EngineeringIllustrationViewer({
   const baseTier = useMemo(() => detectIllustrationQualityTier(), []);
   const [degradedTier, setDegradedTier] = useState<typeof baseTier | null>(null);
   const activeTier = degradedTier ?? baseTier;
-  const profile = useMemo(() => ILLUSTRATION_QUALITY_PROFILES[activeTier], [activeTier]);
+  const isMobileInit = useMemo(
+    () => typeof window !== 'undefined' && window.innerWidth < 768,
+    [],
+  );
+  const profile = useMemo(() => {
+    const base = ILLUSTRATION_QUALITY_PROFILES[activeTier];
+    if (!isMobileInit || activeTier === 'FALLBACK' || activeTier === 'LOW') {
+      return base;
+    }
+    return {
+      ...base,
+      shadowMapSize: 512 as const,
+      envResolution: 64 as const,
+    };
+  }, [activeTier, isMobileInit]);
 
   const controller = useMemo(
     () =>
@@ -461,7 +475,7 @@ export function EngineeringIllustrationViewer({
               <button
                 type="button"
                 onClick={onReturnOverview}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[30px] rounded-[2px] border border-navy/25 bg-ivory text-navy hover:bg-orange hover:border-navy font-sans font-semibold uppercase text-[0.625rem] tracking-[0.08em] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[44px] sm:min-h-[30px] rounded-[2px] border border-navy/25 bg-ivory text-navy hover:bg-orange hover:border-navy font-sans font-semibold uppercase text-[0.625rem] tracking-[0.08em] cursor-pointer transition-colors"
               >
                 <ArrowLeft size={12} aria-hidden="true" />
                 <span>Explore All Disciplines</span>

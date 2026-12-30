@@ -50,9 +50,9 @@ export function VisitPage() {
         {(!ACCESS.gate || !ACCESS.hoursIST || !ACCESS.accessibleRoute) &&
           <p className="text-slate-ink mt-2">Check the gate, opening hours and accessible route here before travelling. Some details are still pending.</p>}
         <div className="flex flex-wrap gap-x-6">
-          {ACCESS.mapUrl && <a className="py-3" href={ACCESS.mapUrl}>Open campus map ↗</a>}
-          {ACCESS.accessibilityEmail && <a className="py-3" href={'mailto:' + ACCESS.accessibilityEmail}>Email accessibility support</a>}
-          {ACCESS.contactEmail && <a className="py-3" href={'mailto:' + ACCESS.contactEmail}>Email the help desk</a>}
+          {ACCESS.mapUrl && <a className="inline-flex items-center min-h-[44px] py-2" href={ACCESS.mapUrl}>Open campus map ↗</a>}
+          {ACCESS.accessibilityEmail && <a className="inline-flex items-center min-h-[44px] py-2" href={'mailto:' + ACCESS.accessibilityEmail}>Email accessibility support</a>}
+          {ACCESS.contactEmail && <a className="inline-flex items-center min-h-[44px] py-2" href={'mailto:' + ACCESS.contactEmail}>Email the help desk</a>}
         </div>
       </section>
       <div className="grid gap-8 lg:grid-cols-2 py-8">
@@ -62,7 +62,7 @@ export function VisitPage() {
             {group.items.map(faq => (
               <details key={faq.id} className="group border-t border-navy/20">
                 <summary className="flex items-center justify-between gap-3 list-none min-h-14 py-3 cursor-pointer font-semibold">
-                  {faq.question}<Plus className="shrink-0 group-open:rotate-45" size={18} aria-hidden />
+                  {faq.question}<Plus className="shrink-0 transition-transform duration-[260ms] ease-[var(--ease-entrance)] group-open:rotate-45" size={18} aria-hidden />
                 </summary>
                 <p className="text-slate-ink pb-4">{faq.answer}</p>
               </details>
@@ -70,7 +70,7 @@ export function VisitPage() {
             <Link to={'/?day=' + group.day + '#programme'} className="inline-flex items-center min-h-12 underline font-semibold">
               Day {group.day} · {group.programme} ↗
             </Link>
-            {group.day === 1 && submission && <a href={submission} className="block py-3 underline">Submit your idea</a>}
+            {group.day === 1 && submission && <a href={submission} className="inline-flex items-center min-h-[44px] py-2 underline">Submit your idea</a>}
           </section>
         ))}
       </div>

@@ -1,9 +1,10 @@
 import { useDesktopLayout } from '@/hooks/useDesktopLayout';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { ImageCaption, ImageFrame, OrangeAsterisk } from '@/components';
 import type { ExhibitionProject } from '@/config/projects';
+import { useProjectTileTilt } from '@/hooks/useProjectTileTilt';
 import { cn } from '@/lib/cn';
 
 export interface EditorialProjectCardProps {
@@ -20,18 +21,20 @@ export function EditorialProjectCard({ project, className }: EditorialProjectCar
   const desktop = useDesktopLayout();
   const [imgError, setImgError] = useState(false);
   const [secondaryError, setSecondaryError] = useState(false);
+  const surfaceRef = useRef<HTMLElement>(null);
+  const tilt = useProjectTileTilt(surfaceRef);
 
   const ctaLink = (
     <Link
       to={project.to}
-      className="group/link inline-flex items-center gap-2.5 w-fit min-h-11 py-1.5 no-underline border-b-2 border-orange text-navy hover:text-red hover:border-red font-sans font-semibold text-[0.9375rem] transition-colors duration-200"
+      className="project-tile-cta group/link inline-flex items-center gap-2.5 w-fit min-h-11 py-1.5 no-underline border-b-2 border-orange text-navy hover:text-red hover:border-red font-sans font-semibold text-[0.9375rem]"
     >
       <span>Explore project</span>
       <ArrowUpRight
         size={17}
         strokeWidth={2}
         aria-hidden="true"
-        className="transition-transform duration-200 ease-[var(--ease-editorial)] group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+        className="project-tile-arrow"
       />
     </Link>
   );
@@ -53,7 +56,7 @@ export function EditorialProjectCard({ project, className }: EditorialProjectCar
             loading="lazy"
             decoding="async"
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover object-center transition-transform duration-500 ease-[var(--ease-editorial)] group-hover:scale-[1.03]"
+            className="project-tile-media h-full w-full object-cover object-center"
           />
         ) : (
           <ImageFrame
@@ -79,13 +82,19 @@ export function EditorialProjectCard({ project, className }: EditorialProjectCar
   }
 
   return (
-    <article
-      data-project-card
-      className={cn(
-        'group flex flex-col gap-4 md:gap-6 min-w-0 bg-transparent',
-        className,
-      )}
-    >
+    <div className="project-tile-shell">
+      <article
+        ref={surfaceRef}
+        data-project-card
+        onPointerMove={tilt.onPointerMove}
+        onPointerLeave={tilt.onPointerLeave}
+        onPointerCancel={tilt.onPointerCancel}
+        onBlur={tilt.onBlur}
+        className={cn(
+          'project-tile-surface group flex flex-col gap-4 md:gap-6 min-w-0 bg-transparent',
+          className,
+        )}
+      >
       {/* VARIANT A: CINEMATIC PHOTO */}
       {project.variant === 'cinematic-photo' && (
         <div className="flex flex-col gap-6 flex-1 justify-between">
@@ -187,7 +196,7 @@ export function EditorialProjectCard({ project, className }: EditorialProjectCar
                       loading="lazy"
                       decoding="async"
                       onError={() => setSecondaryError(true)}
-                      className="h-full w-full object-cover object-center transition-transform duration-500 ease-[var(--ease-editorial)] group-hover:scale-[1.03]"
+                      className="project-tile-media h-full w-full object-cover object-center"
                     />
                   ) : (
                     <ImageFrame
@@ -209,5 +218,6 @@ export function EditorialProjectCard({ project, className }: EditorialProjectCar
         </div>
       )}
     </article>
+    </div>
   );
 }

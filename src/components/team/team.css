@@ -18,40 +18,20 @@
 
 .team-dignitary-card {
   transition:
-    border-color 220ms var(--ease-editorial),
-    box-shadow 260ms var(--ease-editorial),
-    transform 240ms var(--ease-editorial);
-}
-
-.team-dignitary-card:hover {
-  border-color: rgba(16, 27, 53, 0.34);
-  box-shadow: 0 10px 24px rgba(16, 27, 53, 0.06);
-  transform: translateY(-2px);
+    border-color var(--duration-hover-ui) var(--ease-entrance),
+    box-shadow var(--duration-hover-ui) var(--ease-entrance),
+    transform var(--duration-hover-ui) var(--ease-entrance);
 }
 
 .team-committee-card {
   transition:
-    border-color 220ms var(--ease-editorial),
-    box-shadow 260ms var(--ease-editorial),
-    transform 240ms var(--ease-editorial);
-}
-
-.team-committee-card:hover {
-  border-color: rgba(255, 133, 0, 0.6);
-  box-shadow: 0 12px 28px rgba(16, 27, 53, 0.08);
-  transform: translateY(-3px);
+    border-color var(--duration-hover-ui) var(--ease-entrance),
+    box-shadow var(--duration-hover-ui) var(--ease-entrance),
+    transform var(--duration-hover-ui) var(--ease-entrance);
 }
 
 .team-portrait-img {
-  transition: transform 420ms var(--ease-editorial);
-}
-
-.team-dignitary-card:hover .team-portrait-img {
-  transform: scale(1.025);
-}
-
-.team-committee-card:hover .team-portrait-img {
-  transform: scale(1.045);
+  transition: transform 460ms var(--ease-entrance);
 }
 
 .team-designation-line {
@@ -69,26 +49,72 @@
   background: var(--palette-orange);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 260ms var(--ease-editorial);
-}
-
-.team-dignitary-card:hover .team-designation-line::after,
-.team-committee-card:hover .team-designation-line::after {
-  transform: scaleX(1);
+  transition: transform var(--duration-icon) var(--ease-entrance);
 }
 
 .team-socials {
   opacity: 0.72;
   transform: translateY(2px);
   transition:
-    opacity 220ms var(--ease-editorial),
-    transform 220ms var(--ease-editorial);
+    opacity var(--duration-button) var(--ease-standard),
+    transform var(--duration-button) var(--ease-entrance);
 }
 
-.team-committee-card:hover .team-socials,
+@media (hover: hover) and (pointer: fine) {
+  .team-dignitary-card:hover {
+    border-color: rgba(16, 27, 53, 0.34);
+    box-shadow: 0 10px 24px rgba(16, 27, 53, 0.06);
+    transform: translate3d(0, -3px, 0);
+  }
+
+  .team-committee-card:hover {
+    border-color: rgba(255, 133, 0, 0.6);
+    box-shadow: 0 12px 28px rgba(16, 27, 53, 0.08);
+    transform: translate3d(0, -4px, 0);
+  }
+
+  .team-dignitary-card:hover .team-portrait-img {
+    transform: scale(1.025);
+  }
+
+  .team-committee-card:hover .team-portrait-img {
+    transform: scale(1.045);
+  }
+
+  .team-dignitary-card:hover .team-designation-line::after,
+  .team-committee-card:hover .team-designation-line::after {
+    transform: scaleX(1);
+  }
+
+  .team-committee-card:hover .team-socials {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .team-committee-card:focus-within .team-socials {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .team-socials {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.team-dignitary-card:active,
+.team-committee-card:active {
+  transform: scale(0.99);
+  transition-duration: 130ms;
+}
+
+@media (max-width: 767px) {
+  .team-dignitary-card:active,
+  .team-committee-card:active {
+    transition-duration: 100ms;
+  }
 }
 
 .team-card-enter {

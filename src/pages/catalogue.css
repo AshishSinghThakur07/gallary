@@ -21,7 +21,9 @@
 .catalogue input[type="search"] { padding-inline: 46px; }
 .catalogue input[type="search"] + button { border: none; }
 .catalogue ul { list-style: none; padding: 0; margin: 0; }
+@media (max-width: 767px) {
+  .catalogue select { font-size: 1rem; }
+}
 @media (max-width: 370px) {
   .catalogue-title { font-size: 1.9rem; }
-  .catalogue select { font-size: .875rem; }
 }

@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Link2, ZoomIn, ZoomOut } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ChevronLeft, ChevronRight, Link2, ZoomIn, ZoomOut } from 'lucide-react';
 import type { GalleryPlate } from '@/config/gallery';
 import { AccessibleDialog } from '@/components/utility/AccessibleDialog';
 import { IconButton } from '@/components/buttons';
@@ -14,23 +14,38 @@ export interface GalleryLightboxProps {
 function ImageTools({ link, zoom, toggle }: { link: string; zoom: boolean; toggle: () => void }) {
   const [copied, setCopied] = useState(false);
   const [manual, setManual] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(link);
       setCopied(true);
+      setManual(false);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 1400);
     } catch {
       setManual(true);
     }
   }
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm">
-      <button className="inline-flex items-center gap-2 min-h-11 cursor-pointer" type="button" onClick={toggle} aria-pressed={zoom}>
+      <button className="inline-flex items-center gap-2 min-h-11 px-1 cursor-pointer active:scale-[0.96] active:duration-[90ms] transition-transform" type="button" onClick={toggle} aria-pressed={zoom}>
         {zoom ? <ZoomOut size={18}/> : <ZoomIn size={18}/>} {zoom ? 'Fit image' : 'Zoom in'}
       </button>
-      <button className="inline-flex items-center gap-2 min-h-11 cursor-pointer" type="button" onClick={copy}>
-        <Link2 size={18}/><span aria-live="polite">{copied ? 'Link copied' : 'Copy link'}</span>
+      <button className="inline-flex items-center gap-2 min-h-11 px-1 cursor-pointer active:scale-[0.96] active:duration-[90ms] transition-transform" type="button" onClick={copy}>
+        {copied ? <Check size={18} className="text-orange" aria-hidden="true" /> : <Link2 size={18} aria-hidden="true" />}
+        <span aria-live="polite">{copied ? 'Link copied' : 'Copy link'}</span>
       </button>
-      {manual && <input aria-label="Shareable image link" className="bg-white text-navy p-2 w-full" value={link} readOnly onFocus={e => e.target.select()} />}
+      {manual && <input aria-label="Shareable image link" className="bg-white text-navy p-2 min-h-12 text-base w-full" value={link} readOnly onFocus={e => e.target.select()} />}
     </div>
   );
 }

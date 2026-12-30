@@ -149,7 +149,7 @@ export function TeamSection() {
                       type="button"
                       aria-pressed={committeeFilter === 'all'}
                       onClick={() => setCommitteeFilter('all')}
-                      className={`min-h-[38px] px-3.5 text-[0.8125rem] font-semibold border cursor-pointer transition-colors ${
+                      className={`min-h-[44px] lg:min-h-[38px] px-3.5 text-[0.8125rem] font-semibold border cursor-pointer active:scale-[0.98] active:duration-[90ms] transition-[background-color,border-color,color,transform] ${
                         committeeFilter === 'all'
                           ? 'bg-navy text-ivory border-navy'
                           : 'bg-white text-navy border-navy/20 hover:border-navy'
@@ -163,7 +163,7 @@ export function TeamSection() {
                         type="button"
                         aria-pressed={committeeFilter === tab.id}
                         onClick={() => setCommitteeFilter(tab.id)}
-                        className={`min-h-[38px] px-3.5 text-[0.8125rem] font-semibold border cursor-pointer transition-colors ${
+                        className={`min-h-[44px] lg:min-h-[38px] px-3.5 text-[0.8125rem] font-semibold border cursor-pointer active:scale-[0.98] active:duration-[90ms] transition-[background-color,border-color,color,transform] ${
                           committeeFilter === tab.id
                             ? 'bg-navy text-ivory border-navy'
                             : 'bg-white text-navy border-navy/20 hover:border-navy'

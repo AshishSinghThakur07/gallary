@@ -190,7 +190,7 @@ export function OverviewAnnotationsOverlay({
               onBlur={() => onHoverDiscipline(null)}
               onClick={() => onSelectDiscipline(d.id)}
               aria-label={`Inspect ${d.code} ${d.title}: ${d.roleSummary}`}
-              className="pointer-events-auto absolute top-0 left-0 w-[22px] h-[22px] flex items-center justify-center rounded-full border border-[#F7F4EC]/85 bg-[#101B35]/88 text-[#F7F4EC] font-sans text-[0.5625rem] font-bold tracking-[0.02em] cursor-pointer transition-colors duration-150 hover:bg-[#FF8500] hover:text-[#101B35] hover:border-[#FF8500] focus-visible:outline-2 focus-visible:outline-[#FF8500] focus-visible:outline-offset-2 will-change-transform"
+              className="pointer-events-auto absolute top-0 left-0 w-[22px] h-[22px] flex items-center justify-center rounded-full border border-[#F7F4EC]/85 bg-[#101B35]/88 text-[#F7F4EC] font-sans text-[0.5625rem] font-bold tracking-[0.02em] cursor-pointer transition-colors duration-150 hover:bg-[#FF8500] hover:text-[#101B35] hover:border-[#FF8500] focus-visible:outline-2 focus-visible:outline-[#FF8500] focus-visible:outline-offset-2 will-change-transform max-sm:after:content-[''] max-sm:after:absolute max-sm:after:-inset-[7px]"
               style={{
                 opacity: 0,
                 backgroundColor: isHi ? '#FF8500' : undefined,
@@ -205,7 +205,7 @@ export function OverviewAnnotationsOverlay({
               ref={(el) => {
                 ensureRef(d.id).labelCard = el;
               }}
-              className="absolute top-0 left-0 flex flex-col gap-0.5 px-2.5 py-1.5 rounded-[2px] border border-[#F7F4EC]/22 bg-[#101827]/90 backdrop-blur-sm will-change-transform"
+              className="absolute top-0 left-0 flex flex-col gap-0.5 px-2.5 py-1.5 rounded-[2px] border border-[#F7F4EC]/22 bg-[#101827]/96 will-change-transform"
               style={{ opacity: 0 }}
             >
               <span className="font-sans font-semibold text-[0.75rem] leading-[1.2] text-[#F7F4EC]">
