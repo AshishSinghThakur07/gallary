@@ -13,16 +13,13 @@ import {
   InaugurationAnimation,
   LunchBreakAnimation,
   ProjectSetupAnimation,
-  ResultDeclarationAnimation,
   StallAllotmentAnimation,
 } from './ExhibitionPhaseAnimations';
-import { PrizeClosingFinaleAnimation } from './ExhibitionFinaleAnimation';
+import { ResultsClosingCeremonyAnimation } from './ResultsClosingCeremony';
 
 /**
- * Architectural visual slot router across all 12 Event Programme stages (`01`–`12`).
- * - Batch B (`01`–`03`): `OnlinePhaseAnimations.tsx`
- * - Batch C (`04`–`05`): `PreparationPhaseAnimations.tsx`
- * - Batch D (`06`–`12`): `ExhibitionPhaseAnimations.tsx` + `ExhibitionFinaleAnimation.tsx`
+ * Architectural visual slot router across all 11 Two-Day Programme visual tiles
+ * (preserving all 12 original event activities cleanly).
  */
 export function ProgrammeStageSlot({
   id,
@@ -30,21 +27,19 @@ export function ProgrammeStageSlot({
   id: ProgrammeStageVisualId;
 }) {
   switch (id) {
-    // Phase 01 — Online Phase (B01–B03)
+    // Day 1 · Online submissions (01–05)
     case 'registration':
       return <RegistrationAnimation />;
     case 'ppt':
       return <PptSubmissionAnimation />;
     case 'selection':
       return <OnlineSelectionAnimation />;
-
-    // Phase 02 — Confirmation & Preparation (C01–C02)
     case 'confirmation':
       return <SelectionConfirmationAnimation />;
     case 'preparation':
       return <ProjectPreparationAnimation />;
 
-    // Phase 03 — Physical Exhibition Day (D01–D08)
+    // Day 2 · Campus exhibition (01–06)
     case 'inauguration':
       return <InaugurationAnimation />;
     case 'stall-allotment':
@@ -55,9 +50,7 @@ export function ProgrammeStageSlot({
       return <ExhibitionEvaluationAnimation />;
     case 'lunch-break':
       return <LunchBreakAnimation />;
-    case 'result-declaration':
-      return <ResultDeclarationAnimation />;
-    case 'finale':
-      return <PrizeClosingFinaleAnimation />;
+    case 'results-ceremony':
+      return <ResultsClosingCeremonyAnimation />;
   }
 }
