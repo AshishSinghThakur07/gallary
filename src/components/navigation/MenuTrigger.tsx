@@ -24,7 +24,7 @@ export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(funct
       aria-expanded={isOpen}
       aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
       className={cn(
-        'group inline-flex items-center justify-center gap-2.5 min-h-[44px] min-w-[44px] px-2.5 sm:px-3',
+        'group inline-flex items-center justify-center gap-2.5 min-h-[44px] min-w-[44px] px-2 md:px-3',
         'rounded-none bg-transparent cursor-pointer shrink-0',
         'transition-[background-color,border-color,color] duration-200 ease-[var(--ease-standard)]',
         isLight
@@ -41,18 +41,18 @@ export const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(funct
       )}
       <span
         aria-hidden="true"
-        className="relative inline-flex flex-col justify-center items-center w-5 h-4"
+        className="relative inline-flex flex-col justify-center items-center w-[18px] md:w-5 h-4"
       >
         <span
           className={cn(
-            'menu-trigger-line absolute block h-[1.5px] w-full',
+            'menu-trigger-line absolute block h-[1.75px] md:h-[1.5px] w-full',
             isLight ? 'bg-current' : 'bg-navy',
             isOpen ? 'translate-y-0 rotate-45' : '-translate-y-[4px]',
           )}
         />
         <span
           className={cn(
-            'menu-trigger-line absolute block h-[1.5px] w-full',
+            'menu-trigger-line absolute block h-[1.75px] md:h-[1.5px] w-full',
             isLight ? 'bg-current' : 'bg-navy',
             isOpen ? 'translate-y-0 -rotate-45' : 'translate-y-[4px]',
           )}

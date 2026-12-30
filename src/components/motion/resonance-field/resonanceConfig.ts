@@ -1,57 +1,39 @@
 /**
  * Resonance Field — Pure Configuration & Identity for RRGI TECHEXPO Hero.
- * Zero Three.js imports so entry bundles stay lean and deterministic.
+ * Strict white-and-orange architectural material palette (zero dark/grey pistons).
  */
 
-export type ResonanceMode = 'wave' | 'spiral' | 'pulse';
+export type ResonanceMode = 'wave';
 
 export const RESONANCE_IDENTITY = {
-  frameStampLabel: 'RRGI · TECHEXPO',
-  frameStampSublabel: 'Resonance Field',
-  frameMetaRight: 'Interactive Sculpture',
-  frameCaption:
-    'Move across or tap the field to send ripples through 400 kinetic anodized rods.',
   accessibilityDescription:
-    'Interactive three-dimensional kinetic piston sculpture composed of machined anodized rods rising and falling in a continuous waveform across deep slate, warm ivory, and signature orange crests.',
+    'Interactive full-screen kinetic piston installation composed of matte white ceramic and satin orange anodized cylinders rising and falling in smooth coordinated waves.',
 } as const;
 
 export const RESONANCE_CONFIG = {
-  gridCount: 20, // 20 x 20 = 400 precision-machined rods
-  spacing: 0.255, // tight architectural pitch
-  shaftRadius: 0.098,
-  capRadius: 0.101,
-  capHeight: 0.042,
-  minHeight: 0.24,
-  maxHeight: 1.92,
+  gridCount: 20,
+  spacing: 0.44,
+  shaftRadius: 0.146,
+  capRadius: 0.15,
+  capHeight: 0.052,
+  minHeight: 0.28,
+  maxHeight: 1.95,
   defaultMode: 'wave' as ResonanceMode,
-  modes: [
-    { id: 'wave' as ResonanceMode, label: 'Waveform' },
-  ],
-  palette: {
-    studioBg:
-      'radial-gradient(ellipse 84% 78% at 50% 42%, #1E2E48 0%, #121D32 58%, #0A1120 100%)',
-    trayColor: '#101A2C',
-    shaftColor: '#36465F',
-    capTrough: '#263650',
-    capMid: '#9CA8B8',
-    capIvory: '#F2EEE3',
-    capCrest: '#FF8500',
-    capImpulse: '#E14A2E',
-  },
+  /** Approved hero material palette — exclusively white & orange tones. */
   lightPalette: {
-    shaftColor: '#E3DDD0',
-    capTrough: '#EDE7DA',
-    capMid: '#46516b',
-    capIvory: '#263650',
-    capCrest: '#FF8500',
-    capImpulse: '#C93632',
+    primaryWhite: '#FFFFFF',
+    warmWhite: '#FFFCF6',
+    softIvory: '#F7F4EC',
+    signatureOrange: '#FF8500',
+    warmOrange: '#FF9828',
+    lightOrange: '#FFB45C',
   },
   physics: {
-    rippleStiffness: 38,
-    rippleDamping: 3.1,
-    rippleSpread: 0.42,
-    hoverImpulse: 0.24,
-    clickImpulse: 1.15,
-    maxRipple: 0.92,
+    rippleStiffness: 34,
+    rippleDamping: 3.6,
+    rippleSpread: 0.38,
+    hoverImpulse: 0.14,
+    clickImpulse: 0.46,
+    maxRipple: 0.38,
   },
 } as const;

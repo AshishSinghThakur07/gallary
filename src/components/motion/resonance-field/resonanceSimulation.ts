@@ -1,7 +1,11 @@
 /**
- * Resonance Field — Pure Zero-Allocation Heightfield & Damped Ripple Simulation.
- * Combines continuous analytic interference waves (`wave`, `spiral`, `pulse`)
- * with an interactive 2D damped spring-wave layer driven by pointer hover & click.
+ * Resonance Field — Zero-Allocation Heightfield & Critically Damped Ripple Simulation.
+ *
+ * Three coordinated sinusoidal motion layers:
+ * - Layer A: Broad primary diagonal wave (~12s cycle)
+ * - Layer B: Overlapping cross-axis secondary wave (~17s cycle, ~26% amplitude)
+ * - Layer C: Flowing coherent orange contour ridge (~15s cycle) flowing primarily
+ *            outside the centered typography quiet zone.
  */
 
 import { RESONANCE_CONFIG, type ResonanceMode } from './resonanceConfig';
@@ -9,77 +13,49 @@ import { RESONANCE_CONFIG, type ResonanceMode } from './resonanceConfig';
 export interface ResonanceFieldSim {
   readonly count: number;
   readonly total: number;
-  readonly heights: Float32Array; // normalized [0, 1] rendered height
-  readonly energy: Float32Array; // normalized [0, 1] crest + ripple intensity
-  readonly impulse: Float32Array; // extra click/red highlight [0, 1]
-  step: (
-    timeSec: number,
-    deltaSec: number,
-    mode: ResonanceMode,
-  ) => void;
+  readonly heights: Float32Array; // normalized [0, 1] rendered piston height
+  readonly orangeMix: Float32Array; // normalized [0, 1] white -> orange blend
+  readonly rippleBoost: Float32Array; // normalized [0, 1] interactive pointer response
+  step: (timeSec: number, deltaSec: number, mode?: ResonanceMode) => void;
   disturbGrid: (gx: number, gz: number, strength: number, radiusCells?: number) => void;
-  disturbWorld: (
-    wx: number,
-    wz: number,
-    strength: number,
-    radiusCells?: number,
-  ) => void;
+  disturbWorld: (wx: number, wz: number, strength: number, radiusCells?: number) => void;
   resetRipples: () => void;
 }
+
+const smoothstep = (edge0: number, edge1: number, x: number): number => {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
 
 export function createResonanceSimulation(
   n: number = RESONANCE_CONFIG.gridCount,
   customSpacing?: number,
+  options?: { quietCenter?: boolean },
 ): ResonanceFieldSim {
   const total = n * n;
   const heights = new Float32Array(total);
-  const energy = new Float32Array(total);
-  const impulse = new Float32Array(total);
+  const orangeMix = new Float32Array(total);
+  const rippleBoost = new Float32Array(total);
   const ripPos = new Float32Array(total);
   const ripVel = new Float32Array(total);
   const ripNext = new Float32Array(total);
 
   const half = (n - 1) * 0.5;
+  const invHalf = half > 0 ? 1 / half : 1;
+  const quietCenter = options?.quietCenter ?? false;
   const { physics } = RESONANCE_CONFIG;
   const spacing = customSpacing ?? RESONANCE_CONFIG.spacing;
 
-  const evaluateBase = (
-    gx: number,
-    gz: number,
-    t: number,
-    mode: ResonanceMode,
-  ): number => {
-    const x = gx - half;
-    const z = gz - half;
-    const r = Math.hypot(x, z);
-
-    if (mode === 'spiral') {
-      const ang = Math.atan2(z, x);
-      const w1 = Math.sin(r * 0.68 - t * 1.65 + ang * 2.0);
-      const w2 = Math.cos(r * 0.32 + t * 0.9 - ang);
-      return 0.5 + 0.3 * w1 + 0.16 * w2;
-    }
-
-    if (mode === 'pulse') {
-      const ring = Math.sin(r * 0.85 - t * 2.05) * Math.exp(-r * 0.045);
-      const breath = Math.cos(x * 0.28 + t * 0.7) * Math.sin(z * 0.28 - t * 0.6);
-      return 0.46 + 0.38 * ring + 0.12 * breath;
-    }
-
-    // Default 'wave' — sculpted diagonal gallery interference wave
-    const d1 = x * 0.34 + z * 0.26;
-    const d2 = x * 0.18 - z * 0.36;
-    const w1 = Math.sin(d1 - t * 1.35);
-    const w2 = Math.sin(d2 + t * 0.92);
-    const radial = Math.cos(r * 0.42 - t * 0.82) * 0.26;
-    return 0.47 + 0.24 * w1 + 0.16 * w2 + radial;
-  };
+  // Angular frequencies for calm, seamless architectural motion
+  const wPrimary = (Math.PI * 2) / 12.0; // Layer A: ~12s cycle
+  const wSecondary = (Math.PI * 2) / 17.0; // Layer B: ~17s cycle
+  const wAccent = (Math.PI * 2) / 14.5; // Layer C: ~14.5s contour flow
 
   const disturbGrid = (
     gx: number,
     gz: number,
     strength: number,
-    radiusCells = 2.4,
+    radiusCells = 4.0,
   ) => {
     const r2 = radiusCells * radiusCells;
     const minX = Math.max(0, Math.floor(gx - radiusCells));
@@ -93,15 +69,13 @@ export function createResonanceSimulation(
         const dz = z - gz;
         const d2 = dx * dx + dz * dz;
         if (d2 > r2) continue;
-        const falloff = Math.exp(-d2 / (r2 * 0.38));
+        const falloff = Math.exp(-d2 / (r2 * 0.36));
         const idx = z * n + x;
         ripVel[idx] = Math.max(
-          -6,
-          Math.min(6, ripVel[idx] + strength * 4.2 * falloff),
+          -3.2,
+          Math.min(3.2, ripVel[idx] + strength * 3.4 * falloff),
         );
-        if (strength >= 0.7) {
-          impulse[idx] = Math.min(1, impulse[idx] + falloff * 0.95);
-        }
+        rippleBoost[idx] = Math.min(1, rippleBoost[idx] + falloff * (strength >= 0.3 ? 0.65 : 0.25));
       }
     }
   };
@@ -110,7 +84,7 @@ export function createResonanceSimulation(
     wx: number,
     wz: number,
     strength: number,
-    radiusCells = 2.4,
+    radiusCells = 4.0,
   ) => {
     const gx = wx / spacing + half;
     const gz = wz / spacing + half;
@@ -118,7 +92,7 @@ export function createResonanceSimulation(
     disturbGrid(gx, gz, strength, radiusCells);
   };
 
-  const step = (timeSec: number, deltaSec: number, mode: ResonanceMode) => {
+  const step = (timeSec: number, deltaSec: number) => {
     const dt = Math.min(0.032, Math.max(0, deltaSec));
 
     if (dt > 0) {
@@ -149,42 +123,76 @@ export function createResonanceSimulation(
             nbrs += 1;
           }
           const avg = nbrs > 0 ? sum / nbrs : 0;
-          const force = (avg - ripPos[i]) * k * (1 + spread) - ripPos[i] * k * 0.42;
+          const force = (avg - ripPos[i]) * k * (1 + spread) - ripPos[i] * k * 0.55;
           ripVel[i] = (ripVel[i] + force * dt) * damp;
           ripNext[i] = Math.max(
             -physics.maxRipple,
             Math.min(physics.maxRipple, ripPos[i] + ripVel[i] * dt),
           );
-          impulse[i] = Math.max(0, impulse[i] - dt * 1.1);
+          rippleBoost[i] = Math.max(0, rippleBoost[i] - dt * 1.15);
         }
       }
       ripPos.set(ripNext);
     }
 
+    const pA = timeSec * wPrimary;
+    const pB = timeSec * wSecondary;
+    const pC = timeSec * wAccent;
+
     for (let z = 0; z < n; z += 1) {
       const zOff = z * n;
+      const dz = z - half;
+      const nz = dz * invHalf;
       for (let x = 0; x < n; x += 1) {
         const i = zOff + x;
-        const base = evaluateBase(x, z, timeSec, mode);
-        const rawH = base + ripPos[i] * 0.62;
-        const h = rawH < 0.02 ? 0.02 : rawH > 1 ? 1 : rawH;
+        const dx = x - half;
+        const nx = dx * invHalf;
+
+        // World-space-invariant wave scale regardless of grid size
+        const u = dx * 0.24;
+        const v = dz * 0.24;
+
+        // Layer A — Primary diagonal wave
+        const waveA = Math.sin(u * 1.15 + v * 0.85 - pA);
+        // Layer B — Secondary cross-axis wave (~26% amplitude)
+        const waveB = Math.sin(-u * 0.72 + v * 1.28 + pB) * 0.26;
+        // Layer C — Broad travelling contour ridge for orange accent pistons
+        const ridgePhase = Math.sin(u * 0.92 - v * 0.68 - pC);
+        const ridgeCross = Math.cos(u * 0.54 + v * 1.05 + pC * 0.75);
+        const ridgeRaw = 0.5 + 0.34 * ridgePhase + 0.22 * ridgeCross;
+
+        // Subtle central quiet zone protecting centered headline & CTA readability
+        let centerCalm = 1;
+        let orangeCenterMask = 1;
+        if (quietCenter) {
+          // Account for screen-aligned diamond orientation (45deg rotated grid)
+          const rNorm = Math.hypot(nx * 0.95, nz * 1.05);
+          centerCalm = 0.38 + 0.62 * smoothstep(0.14, 0.56, rNorm);
+          orangeCenterMask = 0.14 + 0.86 * smoothstep(0.24, 0.58, rNorm);
+        }
+
+        const waveSum = (waveA + waveB) * 0.32 * centerCalm;
+        const baseH = quietCenter ? 0.38 + waveSum : 0.48 + waveSum;
+        const rawH = baseH + ripPos[i] * 0.36;
+        const h = rawH < 0.06 ? 0.06 : rawH > 1 ? 1 : rawH;
         heights[i] = h;
-        const ripBoost = Math.min(0.42, Math.abs(ripPos[i]) * 0.75);
-        const e = Math.min(1, Math.max(0, (h - 0.14) / 0.8 + ripBoost));
-        energy[i] = e;
+
+        // ~15-20% coherent flowing orange bands, ~80-85% pure/warm white field
+        const crestSignal = ridgeRaw * orangeCenterMask + Math.abs(ripPos[i]) * 0.28 + rippleBoost[i] * 0.16;
+        orangeMix[i] = smoothstep(0.68, 0.84, crestSignal);
       }
     }
   };
 
-  // Seed a rich sculptural hero pose right on frame 0
-  step(1.35, 0, RESONANCE_CONFIG.defaultMode);
+  // Seed a balanced, flowing editorial frame right at frame 0
+  step(2.15, 0);
 
   return {
     count: n,
     total,
     heights,
-    energy,
-    impulse,
+    orangeMix,
+    rippleBoost,
     step,
     disturbGrid,
     disturbWorld,
@@ -192,7 +200,7 @@ export function createResonanceSimulation(
       ripPos.fill(0);
       ripVel.fill(0);
       ripNext.fill(0);
-      impulse.fill(0);
+      rippleBoost.fill(0);
     },
   };
 }

@@ -15,10 +15,10 @@ export function GlobalHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="site-header sticky top-0 z-[var(--z-header)] bg-ivory border-b border-ivory-rule">
-      <Container className="flex items-center justify-between gap-2">
-        <Link to="/#home" className="inline-flex items-center gap-2 min-h-11 font-display text-sm sm:text-base font-bold tracking-tight">
-          <InnovathonEmblem size={22} />
+    <header className="site-header sticky top-0 z-[var(--z-header)] bg-ivory border-b border-ivory-rule/70 md:border-ivory-rule">
+      <Container className="flex items-center justify-between gap-2 max-md:px-[clamp(16px,4.5vw,20px)]">
+        <Link to="/#home" className="inline-flex items-center gap-2 min-h-11 font-display text-[0.875rem] min-[390px]:text-[0.9375rem] md:text-base font-bold tracking-[-0.02em] md:tracking-tight whitespace-nowrap">
+          <InnovathonEmblem size={24} className="size-6 md:size-[22px]" />
           {SITE_BRAND.fullName}
         </Link>
         <nav aria-label="Primary navigation" className="hidden lg:flex gap-6 xl:gap-9">
@@ -29,8 +29,8 @@ export function GlobalHeader() {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-1 sm:gap-3">
-          <VisitButton to="/visit" active={pathname.replace(/\/$/, '') === '/visit'} label="Visit" compact />
+        <div className="flex items-center gap-1 md:gap-3">
+          <VisitButton to="/visit" active={pathname.replace(/\/$/, '') === '/visit'} label="Visit" compact className="max-md:px-3" />
           <MenuTrigger isOpen={open} aria-haspopup="dialog" onClick={() => setOpen(true)} />
         </div>
       </Container>

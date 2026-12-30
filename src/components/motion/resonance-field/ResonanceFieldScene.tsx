@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import {
   RESONANCE_CONFIG,
@@ -9,9 +9,14 @@ import type { ResonancePointerState } from './ResonanceFieldViewer';
 import { createResonanceSimulation } from './resonanceSimulation';
 
 const _dummy = new THREE.Object3D();
-const _color = new THREE.Color();
+const _capColor = new THREE.Color();
+const _shaftColor = new THREE.Color();
 
-function StudioSoftboxEnv({ light }: { light: boolean }) {
+/**
+ * Bright high-key daylight studio environment keeping white ceramic pistons
+ * clean and luminous (never grey or dark blue) and orange pistons vibrant.
+ */
+function HighKeyStudioEnv() {
   const get = useThree((s) => s.get);
   const invalidate = useThree((s) => s.invalidate);
 
@@ -21,7 +26,7 @@ function StudioSoftboxEnv({ light }: { light: boolean }) {
     pmrem.compileEquirectangularShader();
 
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(light ? '#F5F1E8' : '#0E1729');
+    envScene.background = new THREE.Color('#FFFCF6');
     const quad = new THREE.PlaneGeometry(1, 1);
     const mats: THREE.MeshBasicMaterial[] = [];
 
@@ -43,20 +48,15 @@ function StudioSoftboxEnv({ light }: { light: boolean }) {
       envScene.add(mesh);
     };
 
-    if (light) {
-      panel('#FFFFFF', 1.65, [7, 9, 5], [10, 6]);
-      panel('#EAE3D4', 1.15, [-8, 5, 4], [10, 6]);
-      panel('#FFF6EA', 1.3, [0, 10, -3], [12, 4]);
-    } else {
-      panel('#FFF3E2', 2.8, [7, 8, 5], [9, 5]);
-      panel('#A9C7EE', 1.45, [-8, 4, 4], [10, 6]);
-      panel('#F7F4EC', 1.9, [0, 10, -2], [11, 3.5]);
-      panel('#FF9A2E', 1.2, [0, 3, -8], [10, 2.5]);
-    }
+    // Broad diffused daylight softboxes (calibrated to preserve true #FF8500 saturation)
+    panel('#FFFFFF', 1.18, [6, 11, 6], [16, 10]);
+    panel('#FFFCF6', 1.04, [-8, 7, 5], [14, 10]);
+    panel('#FFFFFF', 1.1, [0, 12, -4], [18, 8]);
+    panel('#FFF2E0', 0.96, [0, 4, -9], [14, 5]);
 
-    const rt = pmrem.fromScene(envScene, 0.05);
+    const rt = pmrem.fromScene(envScene, 0.04);
     scene.environment = rt.texture;
-    scene.environmentIntensity = light ? 0.55 : 0.85;
+    scene.environmentIntensity = 0.52;
     invalidate();
 
     quad.dispose();
@@ -67,74 +67,108 @@ function StudioSoftboxEnv({ light }: { light: boolean }) {
       if (scene.environment === rt.texture) scene.environment = null;
       rt.dispose();
     };
-  }, [get, invalidate, light]);
+  }, [get, invalidate]);
 
   return null;
 }
 
 interface KineticMatrixProps {
   mode: ResonanceMode;
-  variant: 'framed' | 'background';
   paused: boolean;
   reducedMotion: boolean;
   pointerRef: { current: ResonancePointerState };
   onFirstFrame: () => void;
 }
 
+/**
+ * Builds a precision chamfered piston cap using LatheGeometry so daylight
+ * glides smoothly around every rounded edge with zero polygon faceting.
+ */
+function createBeveledCapGeometry(radius: number, height: number, segments: number) {
+  const bevel = Math.min(radius * 0.16, height * 0.42);
+  const pts = [
+    new THREE.Vector2(0, -height * 0.5),
+    new THREE.Vector2(radius, -height * 0.5),
+    new THREE.Vector2(radius, height * 0.5 - bevel),
+    new THREE.Vector2(radius - bevel * 0.35, height * 0.5 - bevel * 0.28),
+    new THREE.Vector2(radius - bevel, height * 0.5),
+    new THREE.Vector2(0, height * 0.5),
+  ];
+  const geo = new THREE.LatheGeometry(pts, segments);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 function KineticMatrix({
   mode,
-  variant,
   paused,
   reducedMotion,
   pointerRef,
   onFirstFrame,
 }: KineticMatrixProps) {
-  const isBg = variant === 'background';
+  const get = useThree((s) => s.get);
   const invalidate = useThree((s) => s.invalidate);
-  const scale = useThree(({ viewport }) =>
-    isBg ? Math.min(viewport.width / 12.8, viewport.height / 8.5) : 1,
-  );
+  const viewportW = useThree((s) => s.size.width);
+  const viewportH = useThree((s) => s.size.height);
+  const isMobile = viewportW < 768;
+  const isPortraitMobile = isMobile && viewportH > viewportW;
+
   const {
-    gridCount,
     spacing: baseSpacing,
-    shaftRadius: baseShaftR,
-    capRadius: baseCapR,
+    shaftRadius,
+    capRadius,
     capHeight,
     minHeight,
     maxHeight,
-    palette,
     lightPalette,
     physics,
   } = RESONANCE_CONFIG;
 
-  const N = isBg ? 24 : gridCount;
-  const spacing = isBg ? 0.36 : baseSpacing;
-  const shaftRadius = isBg ? 0.125 : baseShaftR;
-  const capRadius = isBg ? 0.128 : baseCapR;
+  // Oversized isometric field extending past all four viewport edges (+15–25% overscan)
+  // Mobile uses the same piston spacing as desktop so cylindrical proportions stay refined.
+  const N = isMobile ? 32 : 48;
+  const spacing = baseSpacing;
   const half = (N - 1) * 0.5;
-  const traySpan = N * spacing + 0.36;
+  const radialSegs = isMobile ? 16 : 28;
 
-  const pal = useMemo(() => {
-    const src = isBg ? lightPalette : palette;
-    return {
-      cTrough: new THREE.Color(src.capTrough),
-      cMid: new THREE.Color(src.capMid),
-      cIvory: new THREE.Color(src.capIvory),
-      cCrest: new THREE.Color(src.capCrest),
-      cImpulse: new THREE.Color(src.capImpulse),
-      shaftHex: src.shaftColor,
-    };
-  }, [isBg, lightPalette, palette]);
+  // Gently widen FOV on portrait mobile (<768px) to reveal balanced white & orange waves
+  useEffect(() => {
+    const cam = get().camera;
+    if (cam instanceof THREE.PerspectiveCamera) {
+      const nextFov = isPortraitMobile ? 29.5 : 25;
+      if (Math.abs(cam.fov - nextFov) > 0.01) {
+        cam.fov = nextFov;
+        cam.updateProjectionMatrix();
+        invalidate();
+      }
+    }
+  }, [get, isPortraitMobile, invalidate]);
 
-  const sim = useMemo(() => createResonanceSimulation(N, spacing), [N, spacing]);
-  const rigRef = useRef<THREE.Group>(null);
+  const pal = useMemo(
+    () => ({
+      white: new THREE.Color(lightPalette.primaryWhite),
+      warmWhite: new THREE.Color(lightPalette.warmWhite),
+      softIvory: new THREE.Color(lightPalette.softIvory),
+      lightOrange: new THREE.Color(lightPalette.lightOrange),
+      warmOrange: new THREE.Color(lightPalette.warmOrange),
+      orange: new THREE.Color(lightPalette.signatureOrange),
+    }),
+    [lightPalette],
+  );
+
+  const sim = useMemo(
+    () => createResonanceSimulation(N, spacing, { quietCenter: true }),
+    [N, spacing],
+  );
+
   const shaftsRef = useRef<THREE.InstancedMesh>(null);
   const capsRef = useRef<THREE.InstancedMesh>(null);
-  const timeRef = useRef(1.65);
+  const timeRef = useRef(2.15);
   const firstRef = useRef(false);
-  const camTiltRef = useRef({ rx: 0, ry: 0 });
   const finePointerRef = useRef(false);
-  const lastHoverCellRef = useRef({ x: -1, z: -1 });
+  const lastGlobalPtrRef = useRef({ nx: 0, ny: 0 });
+  const lastClickSeqRef = useRef(0);
+
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -147,51 +181,33 @@ function KineticMatrix({
   }, []);
 
   const geometries = useMemo(() => {
-    const shaft = new THREE.CylinderGeometry(shaftRadius, shaftRadius * 1.04, 1, isBg ? 14 : 20);
+    const shaft = new THREE.CylinderGeometry(shaftRadius, shaftRadius * 1.015, 1, radialSegs);
     shaft.translate(0, 0.5, 0);
-    const cap = new THREE.CylinderGeometry(capRadius * 0.96, capRadius, capHeight, isBg ? 14 : 20);
-    const tray = new THREE.BoxGeometry(traySpan, 0.24, traySpan);
-    const rim = new THREE.BoxGeometry(traySpan + 0.14, 0.06, traySpan + 0.14);
-    const hitPlane = new THREE.PlaneGeometry(traySpan, traySpan);
-    return { shaft, cap, tray, rim, hitPlane };
-  }, [shaftRadius, capRadius, capHeight, traySpan, isBg]);
+    const cap = createBeveledCapGeometry(capRadius, capHeight, radialSegs);
+    return { shaft, cap };
+  }, [shaftRadius, capRadius, capHeight, radialSegs]);
 
+  // Pure white base allows instance colors to render true ceramic white & satin orange
   const materials = useMemo(() => {
     const shaftMat = new THREE.MeshStandardMaterial({
-      color: pal.shaftHex,
-      roughness: isBg ? 0.66 : 0.42,
-      metalness: isBg ? 0.12 : 0.72,
+      color: '#FFFFFF',
+      roughness: 0.52,
+      metalness: 0.03,
     });
-    // MUST stay pure #FFFFFF so instancedMesh.setColorAt multiplies true hues
     const capMat = new THREE.MeshStandardMaterial({
       color: '#FFFFFF',
-      roughness: isBg ? 0.48 : 0.3,
-      metalness: isBg ? 0.12 : 0.26,
+      roughness: 0.44,
+      metalness: 0.04,
     });
-    const trayMat = new THREE.MeshStandardMaterial({
-      color: palette.trayColor,
-      roughness: 0.68,
-      metalness: 0.32,
-    });
-    const rimMat = new THREE.MeshStandardMaterial({
-      color: '#2B3A52',
-      roughness: 0.4,
-      metalness: 0.76,
-    });
-    return { shaftMat, capMat, trayMat, rimMat };
-  }, [pal.shaftHex, isBg, palette.trayColor]);
+    return { shaftMat, capMat };
+  }, []);
 
   useEffect(() => {
     return () => {
       geometries.shaft.dispose();
       geometries.cap.dispose();
-      geometries.tray.dispose();
-      geometries.rim.dispose();
-      geometries.hitPlane.dispose();
       materials.shaftMat.dispose();
       materials.capMat.dispose();
-      materials.trayMat.dispose();
-      materials.rimMat.dispose();
     };
   }, [geometries, materials]);
 
@@ -200,7 +216,7 @@ function KineticMatrix({
     const caps = capsRef.current;
     if (!shafts || !caps) return;
 
-    const hRange = (isBg ? 2.15 : maxHeight) - minHeight;
+    const hRange = maxHeight - minHeight;
     for (let z = 0; z < N; z += 1) {
       const zPos = (z - half) * spacing;
       const zOff = z * N;
@@ -208,8 +224,7 @@ function KineticMatrix({
         const i = zOff + x;
         const xPos = (x - half) * spacing;
         const hNorm = sim.heights[i];
-        const e = sim.energy[i];
-        const imp = sim.impulse[i];
+        const oMix = sim.orangeMix[i];
         const h = minHeight + hNorm * hRange;
 
         _dummy.position.set(xPos, 0, zPos);
@@ -218,35 +233,34 @@ function KineticMatrix({
         _dummy.updateMatrix();
         shafts.setMatrixAt(i, _dummy.matrix);
 
-        _dummy.position.set(xPos, h + capHeight * 0.46, zPos);
+        // Flush seat into cylinder top (zero gap, zero floating cap)
+        _dummy.position.set(xPos, h + capHeight * 0.34, zPos);
         _dummy.scale.set(1, 1, 1);
         _dummy.updateMatrix();
         caps.setMatrixAt(i, _dummy.matrix);
 
-        if (isBg) {
-          // Soft architectural ivory-stone field with restrained orange crests
-          if (e < 0.36) {
-            _color.lerpColors(pal.cTrough, pal.cMid, e / 0.36);
-          } else if (e < 0.66) {
-            _color.lerpColors(pal.cMid, pal.cIvory, (e - 0.36) / 0.3);
-          } else {
-            _color.lerpColors(pal.cIvory, pal.cCrest, Math.min(1, (e - 0.66) / 0.28));
-          }
-        } else if (e < 0.28) {
-          _color.lerpColors(pal.cTrough, pal.cMid, e / 0.28);
-        } else if (e < 0.56) {
-          _color.lerpColors(pal.cMid, pal.cIvory, (e - 0.28) / 0.28);
+        // Strict WHITE & ORANGE color synthesis only
+        if (oMix <= 0.01) {
+          _capColor.lerpColors(pal.warmWhite, pal.white, Math.min(1, hNorm * 1.15));
+          _shaftColor.lerpColors(pal.softIvory, pal.warmWhite, Math.min(1, hNorm * 0.95));
+        } else if (oMix < 0.5) {
+          const u = oMix * 2;
+          _capColor.lerpColors(pal.warmWhite, pal.lightOrange, u);
+          _shaftColor.lerpColors(pal.softIvory, pal.lightOrange, u * 0.88);
         } else {
-          _color.lerpColors(pal.cIvory, pal.cCrest, Math.min(1, (e - 0.56) / 0.26));
+          const u = (oMix - 0.5) * 2;
+          _capColor.lerpColors(pal.lightOrange, pal.orange, u);
+          _shaftColor.lerpColors(pal.warmOrange, pal.orange, u);
         }
-        if (imp > 0.02) {
-          _color.lerp(pal.cImpulse, Math.min(0.68, imp * 0.68));
-        }
-        caps.setColorAt(i, _color);
+
+        caps.setColorAt(i, _capColor);
+        shafts.setColorAt(i, _shaftColor);
       }
     }
+
     shafts.instanceMatrix.needsUpdate = true;
     caps.instanceMatrix.needsUpdate = true;
+    if (shafts.instanceColor) shafts.instanceColor.needsUpdate = true;
     if (caps.instanceColor) caps.instanceColor.needsUpdate = true;
   };
 
@@ -255,34 +269,55 @@ function KineticMatrix({
     writeInstances();
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, invalidate]);
+  }, [mode, N, spacing, invalidate]);
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(0.05, Math.max(0, rawDelta));
+
+    // Map hero screen coordinates directly into the 45°-rotated grid plane
+    const screenToGrid = (nx: number, ny: number) => {
+      const sx = nx * (isMobile ? 0.34 : 0.42);
+      const sy = ny * (isMobile ? 0.34 : 0.42);
+      // Inverse 45° rotation to align pointer ripple straight under cursor
+      const gx = ((sx + sy) * 0.7071 + 0.5) * (N - 1);
+      const gz = ((sy - sx) * 0.7071 + 0.5) * (N - 1);
+      return { gx, gz };
+    };
+
+    const clickSeq = pointerRef.current.clickSeq ?? 0;
+    if (clickSeq !== lastClickSeqRef.current) {
+      lastClickSeqRef.current = clickSeq;
+      if (!reducedMotion) {
+        const { gx, gz } = screenToGrid(
+          pointerRef.current.clickNx ?? 0,
+          pointerRef.current.clickNy ?? 0,
+        );
+        sim.disturbGrid(gx, gz, physics.clickImpulse, 4.2);
+        sim.step(timeRef.current, 0.016, mode);
+        writeInstances();
+        invalidate();
+      }
+    }
+
+    if (finePointerRef.current && pointerRef.current.inside && !reducedMotion) {
+      const { nx, ny } = pointerRef.current;
+      const moved = Math.hypot(nx - lastGlobalPtrRef.current.nx, ny - lastGlobalPtrRef.current.ny);
+      if (moved > 0.025) {
+        lastGlobalPtrRef.current = { nx, ny };
+        const { gx, gz } = screenToGrid(nx, ny);
+        sim.disturbGrid(gx, gz, physics.hoverImpulse, 3.8);
+        if (paused) {
+          sim.step(timeRef.current, 0.016, mode);
+          writeInstances();
+          invalidate();
+        }
+      }
+    }
 
     if (!paused && !reducedMotion) {
       timeRef.current += dt;
       sim.step(timeRef.current, dt, mode);
       writeInstances();
-    }
-
-    const rig = rigRef.current;
-    if (rig) {
-      const canTilt = finePointerRef.current && pointerRef.current.inside && !reducedMotion;
-      const targetRx = canTilt
-        ? pointerRef.current.ny * (isBg ? 0.024 : 0.052)
-        : 0;
-      const targetRy = canTilt
-        ? pointerRef.current.nx * (isBg ? 0.036 : 0.075)
-        : 0;
-      // Independent slow ambient harmonic drift (disabled on reduced motion)
-      const driftX = !paused && !reducedMotion ? Math.cos(timeRef.current * 0.17) * 0.008 : 0;
-      const driftY = !paused && !reducedMotion ? Math.sin(timeRef.current * 0.24) * 0.014 : 0;
-      const alpha = 1 - Math.exp(-4.2 * dt);
-      camTiltRef.current.rx += (targetRx + driftX - camTiltRef.current.rx) * alpha;
-      camTiltRef.current.ry += (targetRy + driftY - camTiltRef.current.ry) * alpha;
-      rig.rotation.x = camTiltRef.current.rx;
-      rig.rotation.y = Math.PI * 0.25 + camTiltRef.current.ry;
     }
 
     if (!firstRef.current) {
@@ -295,44 +330,12 @@ function KineticMatrix({
     }
   });
 
-  const handlePlaneMove = (e: ThreeEvent<PointerEvent>) => {
-    if (paused || reducedMotion || !rigRef.current || e.pointerType === 'touch') return;
-    pointerRef.current = { nx: e.pointer.x, ny: e.pointer.y, inside: true };
-    const local = rigRef.current.worldToLocal(e.point.clone());
-    const gx = Math.round(local.x / spacing + half);
-    const gz = Math.round(local.z / spacing + half);
-    if (gx !== lastHoverCellRef.current.x || gz !== lastHoverCellRef.current.z) {
-      lastHoverCellRef.current = { x: gx, z: gz };
-      sim.disturbWorld(local.x, local.z, physics.hoverImpulse, 2.2);
-
-    }
-  };
-
-  const handlePlaneDown = (e: ThreeEvent<PointerEvent>) => {
-    if (paused || reducedMotion || !rigRef.current) return;
-    const local = rigRef.current.worldToLocal(e.point.clone());
-    sim.disturbWorld(local.x, local.z, physics.clickImpulse, 3.2);
-    sim.step(timeRef.current, 0.016, mode);
-    writeInstances();
-    invalidate();
-  };
-
   return (
     <group
-      ref={rigRef}
       rotation={[0, Math.PI * 0.25, 0]}
-      position={[0, isBg ? -scale : -0.52, 0]}
-      scale={scale}
+      position={isPortraitMobile ? [0, -0.82, -2.35] : [0, -0.82, -2.1]}
     >
-      {/* Hide plinth tray in full-bleed background mode so rods rise straight from warm ivory */}
-      {!isBg && (
-        <>
-          <mesh geometry={geometries.tray} material={materials.trayMat} position={[0, -0.12, 0]} receiveShadow />
-          <mesh geometry={geometries.rim} material={materials.rimMat} position={[0, -0.02, 0]} receiveShadow />
-        </>
-      )}
-
-      {/* Brushed shafts (1 draw call) */}
+      {/* Precision white/orange cylinder bodies (1 draw call; soft shadows enabled on mobile too) */}
       <instancedMesh
         ref={shaftsRef}
         args={[geometries.shaft, materials.shaftMat, N * N]}
@@ -340,34 +343,18 @@ function KineticMatrix({
         receiveShadow
       />
 
-      {/* Anodized color-shifting caps (1 draw call) */}
+      {/* Beveled ceramic-white & satin-orange piston caps (1 draw call) */}
       <instancedMesh
         ref={capsRef}
         args={[geometries.cap, materials.capMat, N * N]}
         receiveShadow
       />
-
-      {/* Raycastable surface matching field height */}
-      <mesh
-        geometry={geometries.hitPlane}
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, 0.85, 0]}
-        onPointerMove={handlePlaneMove}
-        onPointerDown={handlePlaneDown}
-        onPointerLeave={() => {
-          pointerRef.current.inside = false;
-          lastHoverCellRef.current = { x: -1, z: -1 };
-        }}
-      >
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
     </group>
   );
 }
 
 export interface ResonanceFieldSceneProps {
   mode: ResonanceMode;
-  variant?: 'framed' | 'background';
   paused: boolean;
   reducedMotion: boolean;
   pointerRef: { current: ResonancePointerState };
@@ -391,86 +378,81 @@ function ContextGuard({ onContextLost }: { onContextLost: () => void }) {
 
 export function ResonanceFieldScene({
   mode,
-  variant = 'framed',
   paused,
   reducedMotion,
   pointerRef,
   onFirstFrame,
   onContextLost,
 }: ResonanceFieldSceneProps) {
-  const isBg = variant === 'background';
   const isMobileInit = useMemo(
     () => typeof window !== 'undefined' && window.innerWidth < 768,
     [],
   );
   const shadowSize = isMobileInit ? 512 : 1024;
+
   return (
     <Canvas
       frameloop={paused || reducedMotion ? 'demand' : 'always'}
-      dpr={[1, isMobileInit ? 1.2 : isBg ? 1.35 : 1.5]}
-      orthographic={isBg}
-      shadows={isMobileInit ? false : 'percentage'}
+      dpr={[1, isMobileInit ? 1.25 : 1.5]}
+      shadows="percentage"
       camera={{
-        zoom: isBg ? 60 : 1,
-        position: isBg ? [0, 10, 17] : [0, 6.4, 9.6],
-        fov: isBg ? 32 : 28,
-        near: 0.1,
-        far: 44,
+        position: [0, 7.6, 10.4],
+        fov: 25,
+        near: 0.2,
+        far: 60,
       }}
       gl={{
         antialias: true,
         alpha: true,
-        powerPreference: isBg ? 'default' : 'high-performance',
+        powerPreference: 'default',
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: isBg ? 1.05 : 1.1,
+        toneMappingExposure: 0.96,
       }}
       onCreated={({ gl, camera }) => {
         gl.outputColorSpace = THREE.SRGBColorSpace;
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = isBg ? 1.05 : 1.1;
-        camera.lookAt(0, isBg ? 0 : 0.14, 0);
+        gl.toneMappingExposure = 0.96;
+        camera.lookAt(0, 0.25, 0);
       }}
       style={{ width: '100%', height: '100%', display: 'block', touchAction: 'pan-y' }}
-      aria-label="Resonance Field kinetic background sculpture"
+      aria-label="Full-screen white and orange kinetic piston field"
       role="img"
     >
       <ContextGuard onContextLost={onContextLost} />
-      <StudioSoftboxEnv light={isBg} />
+      <HighKeyStudioEnv />
 
-      <hemisphereLight
-        args={isBg ? ['#FFFFFF', '#DDD5C4', 1.25] : ['#DCE8F7', '#182438', 0.92]}
-      />
+      {/* Warm high-key daylight illumination (zero black/grey shadow patches, true satin orange) */}
+      <hemisphereLight args={['#FFFFFF', '#F7F4EC', 1.48]} />
       <directionalLight
-        position={isBg ? [6.5, 9.5, 4.8] : [6.2, 9.2, 4.4]}
-        intensity={isBg ? 1.65 : 2.65}
-        color={isBg ? '#FFF9F0' : '#FFF4E4'}
+        position={[7.0, 11.5, 5.5]}
+        intensity={1.32}
+        color="#FFFCF6"
         castShadow
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}
         shadow-camera-near={1}
-        shadow-camera-far={24}
-        shadow-camera-left={isBg ? -6.2 : -4.6}
-        shadow-camera-right={isBg ? 6.2 : 4.6}
-        shadow-camera-top={isBg ? 6.2 : 4.6}
-        shadow-camera-bottom={isBg ? -6.2 : -4.6}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
-        shadow-radius={3.5}
+        shadow-camera-far={34}
+        shadow-camera-left={-11}
+        shadow-camera-right={11}
+        shadow-camera-top={11}
+        shadow-camera-bottom={-11}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.04}
+        shadow-radius={4}
       />
       <directionalLight
-        position={[-6.0, 4.0, 3.2]}
-        intensity={isBg ? 0.72 : 1.15}
-        color={isBg ? '#EDE7DA' : '#B8D2F0'}
+        position={[-7.5, 5.5, 4.0]}
+        intensity={0.68}
+        color="#FFFFFF"
       />
       <directionalLight
-        position={[0.4, 3.8, -6.4]}
-        intensity={isBg ? 0.85 : 1.5}
-        color={isBg ? '#FFECD4' : '#FFE4C2'}
+        position={[0.5, 4.5, -8.5]}
+        intensity={0.44}
+        color="#FFECD4"
       />
 
       <KineticMatrix
         mode={mode}
-        variant={variant}
         paused={paused}
         reducedMotion={reducedMotion}
         pointerRef={pointerRef}
