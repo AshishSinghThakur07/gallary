@@ -38,6 +38,7 @@ export default function CinematicEntranceSVG() {
   return (
     <ExhibitionEntranceSVG
       autoPlay
+      timeScale={1.6}
       onReady={handleReady}
       onStageChange={handleStageChange}
       onComplete={handleComplete}

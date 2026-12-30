@@ -86,7 +86,7 @@ export function AccessibleDialog({
       className={cn(
         'editorial-dialog m-auto p-0 rounded-none overflow-y-auto',
         fullscreen
-          ? 'w-screen h-dvh max-w-none max-h-none border-0 bg-navy text-ivory'
+          ? 'w-full h-dvh max-w-none max-h-none border-0 bg-navy text-ivory pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]'
           : 'w-[calc(100%-2rem)] max-h-[88dvh] border border-navy bg-ivory text-navy',
         !fullscreen && maxWidthClass,
         className,

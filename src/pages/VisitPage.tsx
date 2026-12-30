@@ -47,7 +47,7 @@ export function VisitPage() {
         </dl>
         <div className="mt-6 flex flex-wrap gap-3 items-center">
           <Link className="inline-flex min-h-12 px-4 gap-2 items-center bg-orange text-navy no-underline font-semibold"
-            to="/?day=2#programme">Day 2 programme <ArrowUpRight size={17}/></Link>
+            to="/#phase-03">Day 2 programme <ArrowUpRight size={17}/></Link>
           {EVENT.campusDay && (
             <a className="inline-flex min-h-11 items-center underline" href={calendarLink(EVENT.campusDay)} download="RRGI-TECHEXPO.ics">
               Add to calendar
@@ -82,7 +82,7 @@ export function VisitPage() {
                 <p className="text-slate-ink pb-4">{faq.answer}</p>
               </details>
             ))}
-            <Link to={'/?day=' + group.day + '#programme'} className="inline-flex items-center min-h-12 underline font-semibold">
+            <Link to={group.day === 1 ? '/#phase-01' : '/#phase-03'} className="inline-flex items-center min-h-12 underline font-semibold">
               Day {group.day} · {group.programme} ↗
             </Link>
             {group.day === 1 && submission && <a href={submission} className="inline-flex items-center min-h-[44px] py-2 underline">Submit your idea</a>}

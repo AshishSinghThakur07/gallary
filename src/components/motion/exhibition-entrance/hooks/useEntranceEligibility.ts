@@ -48,8 +48,9 @@ export function useEntranceEligibility(options: {
       routeEligible,
       hasSessionMarker,
       reducedMotion,
-      webglSupported: capability.webglSupported,
-      qualityTier: capability.tier,
+      // Mobile visitors get the short vector assembly. Keep 3D on capable desktops.
+      webglSupported: capability.webglVersion === 2,
+      qualityTier: capability.isTouchViewport ? 'LOW' : capability.tier,
       forceMode,
     });
 

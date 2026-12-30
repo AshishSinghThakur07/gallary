@@ -77,7 +77,7 @@ export default function CinematicEntrance3D() {
     const api = slotRef.current;
     if (!api || !api.isGenerationCurrent(generationRef.current)) return;
     api.markPlaying();
-    controller.play(1);
+    controller.play(1.25);
 
     // Zero-React-rerender playback progress bar synced directly to master timeline
     const tick = () => {

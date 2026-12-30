@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   clearEntranceSession,
   isReloadNavigation,
@@ -9,84 +10,23 @@ import { ENTRANCE_POLICY } from '@/components/motion/exhibition-entrance/config/
 import { isRouteEligibleForEntrance } from '@/components/motion/exhibition-entrance/hooks/useEntranceEligibility';
 import { useReducedMotion } from './useReducedMotion';
 
-export interface UseEntranceAnimationResult {
-  /** True when the branded first-visit entrance should currently play. */
-  shouldShowEntrance: boolean;
-  /** True if the visitor already completed/skipped the entrance in this session. */
-  isReturnVisit: boolean;
-  /** True once essential font/shell readiness settled (capped with timeout). */
-  isAssetsReady: boolean;
-  /** Callback invoked when the entrance concludes, skips, or fails open. */
-  completeEntrance: () => void;
-  /** Explicit replay from the menu. */
-  replayEntrance: () => void;
-}
-
-const FONT_READY_TIMEOUT_MS = 450;
-
-/**
- * Coordinates first-visit vs return-visit entrance state, route eligibility,
- * reduced-motion bypass, and the single authoritative AN-16 versioned session
- * marker (`rrgi-exhibition-2026:entrance:v4`).
- */
-export function useEntranceAnimation(): UseEntranceAnimationResult {
-  const prefersReducedMotion = useReducedMotion();
-  const [isReturnVisit] = useState<boolean>(() => Boolean(readEntranceSession()));
-  const [shouldShowEntrance, setShouldShowEntrance] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    if (!ENTRANCE_POLICY.enabled) return false;
-    if (!isRouteEligibleForEntrance(window.location.pathname)) return false;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      return false;
-    }
-    if (window.location.hash || isReloadNavigation()) return false;
-    return !readEntranceSession();
-  });
-  const [isAssetsReady, setIsAssetsReady] = useState<boolean>(() => {
-    return typeof document === 'undefined' || !document.fonts;
-  });
-
-  // Bounded font readiness check (never stalls rendering)
-  useEffect(() => {
-    if (isAssetsReady) return;
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      setIsAssetsReady(true);
-    };
-
-    const timer = window.setTimeout(finish, FONT_READY_TIMEOUT_MS);
-    document.fonts.ready.then(finish).catch(finish);
-
-    return () => {
-      settled = true;
-      window.clearTimeout(timer);
-    };
-  }, [isAssetsReady]);
-
-  const activeShow = prefersReducedMotion ? false : shouldShowEntrance;
+export function useEntranceAnimation() {
+  const reduced = useReducedMotion();
+  const { pathname, hash } = useLocation();
+  const eligible = ENTRANCE_POLICY.enabled && !reduced && !hash && isRouteEligibleForEntrance(pathname);
+  const [active, setActive] = useState(() => eligible && !isReloadNavigation() && !readEntranceSession());
 
   const completeEntrance = useCallback(() => {
-    if (!readEntranceSession()) {
-      writeEntranceSession(
-        prefersReducedMotion ? 'reduced-motion' : 'completed',
-      );
-    }
-    setShouldShowEntrance(false);
-  }, [prefersReducedMotion]);
+    if (!readEntranceSession()) writeEntranceSession('completed');
+    setActive(false);
+  }, []);
 
   const replayEntrance = useCallback(() => {
-    if (prefersReducedMotion || !ENTRANCE_POLICY.enabled) return;
+    if (reduced || !ENTRANCE_POLICY.enabled) return;
     clearEntranceSession();
-    setShouldShowEntrance(true);
-  }, [prefersReducedMotion]);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setActive(true);
+  }, [reduced]);
 
-  return {
-    shouldShowEntrance: activeShow,
-    isReturnVisit,
-    isAssetsReady,
-    completeEntrance,
-    replayEntrance,
-  };
+  return { shouldShowEntrance: active && eligible, completeEntrance, replayEntrance };
 }

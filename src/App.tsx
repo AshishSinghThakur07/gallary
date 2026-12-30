@@ -1,8 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { RootLayout } from '@/layouts/RootLayout';
-import { LoadingScreen } from '@/components';
-import { FoundationHomePage } from '@/pages/FoundationHomePage';
+import { LoadingScreen } from '@/components/motion/LoadingScreen';
+const FoundationHomePage = lazy(() =>
+  import('@/pages/FoundationHomePage').then(m => ({ default: m.FoundationHomePage })),
+);
 
 const ProjectsPage = lazy(() =>
   import('@/pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),

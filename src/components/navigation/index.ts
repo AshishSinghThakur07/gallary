@@ -7,4 +7,3 @@ export { VisitButton } from './VisitButton';
 export type { VisitButtonProps } from './VisitButton';
 export { ScrollProgressBar } from './ScrollProgressBar';
 export type { ScrollProgressBarProps } from './ScrollProgressBar';
-export { PageTransition } from './PageTransition';
