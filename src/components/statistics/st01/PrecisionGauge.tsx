@@ -152,7 +152,7 @@ export const PrecisionGauge = forwardRef<
   return (
     <div aria-hidden="true" className="flex flex-col gap-2 w-full select-none">
       <div className="flex items-end justify-between gap-3">
-        <svg viewBox="0 0 184 106" className="w-[172px] sm:w-[196px] h-auto shrink-0 overflow-visible">
+        <svg viewBox="0 0 184 106" className="w-[58%] max-w-[196px] h-auto shrink-0 overflow-visible">
           <defs>
             <linearGradient id="st01-gauge-pivot" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#263B66" />

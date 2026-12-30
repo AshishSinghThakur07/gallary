@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
-import { ArrowUpRight, RotateCcw } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { STATISTICS_CONTENT, type ExhibitionMetric } from '@/config/statistics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/cn';
@@ -16,18 +16,7 @@ import { ST01_TIMING, type StatVisualHandle } from './st01/useStatisticsAnimatio
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export interface ShowcaseScaleGridProps {
-  /** Incremented by parent Replay control to rewind & stagger all five cards. */
-  replayCount?: number;
-}
-
-/**
- * ST-01 Compact 6-column interactive Exhibition Impact Report grid.
- * Preserves the exact Row 1 (3-col) / Row 2 (2-col) editorial geometry,
- * typography, colors, borders, values, descriptions, and links while upgrading
- * Cards 01-03 and redesigning Cards 04-05 with hover-triggered rewind & replay.
- */
-export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
+export function ShowcaseScaleGrid() {
   const prefersReducedMotion = useReducedMotion();
   const gridRef = useRef<HTMLDivElement>(null);
   const visualRefs = useRef<(StatVisualHandle | null)[]>([]);
@@ -79,7 +68,7 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
         },
       });
     },
-    { scope: gridRef, dependencies: [prefersReducedMotion] },
+    { scope: gridRef, dependencies: [prefersReducedMotion], revertOnUpdate: true },
   );
 
   useEffect(() => {
@@ -87,21 +76,6 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
     clearStaggers();
     visualRefs.current.forEach((h) => h?.settle());
   }, [prefersReducedMotion, clearStaggers]);
-
-  // Global Replay button — rewind all five and stagger replay (0/100/200/300/400ms)
-  useEffect(() => {
-    if (replayCount === 0) return;
-    clearStaggers();
-    if (prefersReducedMotion) {
-      visualRefs.current.forEach((h) => h?.settle());
-      return;
-    }
-    visualRefs.current.forEach((h, i) => {
-      if (!h) return;
-      const tid = window.setTimeout(() => h.rewindAndReplay(), i * ST01_TIMING.staggerMs);
-      staggerTimersRef.current.push(tid);
-    });
-  }, [replayCount, prefersReducedMotion, clearStaggers]);
 
   // Trigger ONE clean rewind-and-replay cycle per deliberate hover entry
   const handleEnter = useCallback(
@@ -119,14 +93,6 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
     }
     visualRefs.current[idx]?.settle();
   }, []);
-
-  const handleExplicitReplay = useCallback(
-    (idx: number) => {
-      if (prefersReducedMotion) return;
-      visualRefs.current[idx]?.rewindAndReplay();
-    },
-    [prefersReducedMotion],
-  );
 
   const renderVisual = (metric: ExhibitionMetric, idx: number) => {
     const setRef = (el: StatVisualHandle | null) => {
@@ -197,7 +163,7 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
         <article
           key={metric.id}
           data-impact-tile
-          onMouseEnter={() => handleEnter(idx)}
+          onPointerEnter={event => { if (event.pointerType === 'mouse') handleEnter(idx); }}
           onFocus={event => { if (event.target.matches(":focus-visible")) handleEnter(idx); }}
           onBlur={() => handleLeave(idx)}
           onMouseLeave={() => handleLeave(idx)}
@@ -209,61 +175,18 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
             getSpanClass(idx),
           )}
         >
-          {/* Thin top orange accent bar (card geometry stays rock-steady) */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-orange origin-left scale-x-0 group-hover:scale-x-100 group-focus-within:scale-x-100 transition-transform duration-200"
-          />
-
-          {/* Stable screen-reader equivalent (zero frame-by-frame announcement spam) */}
-          <span className="sr-only">
-            {metric.value} {metric.label}. {metric.description}
-          </span>
-
-          {/* Top index + compact accessible replay control (never intercepts nav links) */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="type-label type-tabular text-[0.6875rem] font-bold text-red tracking-[0.12em]">
-              {metric.index}
-            </span>
-            <button
-              type="button"
-              hidden={prefersReducedMotion}
-              onClick={() => handleExplicitReplay(idx)}
-              aria-label={`Replay ${metric.label} animation`}
-              title="Rewind and replay"
-              className="inline-flex items-center justify-center w-11 h-11 border border-navy/15 bg-white text-navy rounded-[2px] cursor-pointer focus-visible:outline-2 focus-visible:outline-orange"
-            >
-              <RotateCcw size={12} aria-hidden="true" />
-            </button>
-          </div>
-
-          {/* Upgraded / Redesigned Engineering Visualization */}
-          <div className="flex-1 flex items-center py-1 min-w-0">
+          <span className="sr-only">{metric.value} {metric.label}</span>
+          <div className="flex-1 flex items-center py-2 min-w-0">
             {renderVisual(metric, idx)}
           </div>
-
-          {/* Stable Title, Description & Direct Navigation Link (consistent min-height aligns dividers across every row) */}
-          <div className="flex flex-col gap-1.5 pt-2.5 border-t border-navy/10 min-h-[68px]">
-            <div className="flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-baseline justify-between gap-x-3 gap-y-1">
-              <h4 className="m-0 font-display font-bold text-navy text-[1.0625rem] lg:text-[1.125rem] leading-tight tracking-[-0.02em]">
+          <h4 className="font-display font-semibold text-base border-t border-navy/15 mt-3">
+            {metric.ctaTo ? (
+              <Link to={metric.ctaTo} className="flex items-center justify-between gap-2 min-h-11 hover:text-red">
                 {metric.label}
-              </h4>
-              {metric.ctaTo && metric.ctaLabel && (
-                <Link
-                  to={metric.ctaTo}
-                  className="inline-flex min-h-11 items-center gap-1 type-action text-navy hover:text-red no-underline transition-colors focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
-                >
-                  <span>{metric.ctaLabel}</span>
-                  <ArrowUpRight
-                    size={13}
-                    aria-hidden="true"
-                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
-                </Link>
-              )}
-            </div>
-
-          </div>
+                <ArrowUpRight size={17} aria-hidden />
+              </Link>
+            ) : metric.label}
+          </h4>
         </article>
       ))}
     </div>
