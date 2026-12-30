@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { PageLoadBoundary } from '@/components/utility/PageLoadBoundary';
 import { usePageMetadata } from '@/hooks/usePageMetadata';
-import { useUniformHeadingReveals } from '@/hooks/useUniformHeadingReveals';
+import { useScrollReveals } from '@/hooks/useScrollReveals';
 import { GlobalHeader } from '@/components/navigation/GlobalHeader';
 import { RouteTransitionProvider } from '@/components/motion/RouteTransitionProvider';
 import { SkipLink } from '@/components/utility/SkipLink';
@@ -15,7 +15,7 @@ export function RootLayout() {
   const previousPath = useRef(pathname);
   const main = useRef<HTMLElement>(null);
   usePageMetadata(pathname);
-  useUniformHeadingReveals(pathname);
+  useScrollReveals(pathname);
 
   useLayoutEffect(() => {
     const changed = previousPath.current !== pathname;

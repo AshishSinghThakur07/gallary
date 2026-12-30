@@ -4,7 +4,8 @@ import { ArrowUpRight, Box } from 'lucide-react';
 import { Container } from '@/components/layout';
 import { PhotoPreview } from '@/components/gallery/PhotoPreview';
 import { FEATURED_PROJECTS, type ExhibitionProject } from '@/config/projects';
-import { useProjectTileReveals, useProjectTileTilt } from '@/hooks/useProjectTileTilt';
+import { useScrollReveals } from '@/hooks/useScrollReveals';
+import { useProjectTileTilt } from '@/hooks/useProjectTileTilt';
 import { ProjectPodiumModal } from '@/components/internal-exhibition/scenes/ProjectPodiumModal';
 
 interface TileProps {
@@ -53,7 +54,7 @@ function ProjectTile({ project, onOpen }: TileProps) {
 export function FeaturedProjects() {
   const list = useRef<HTMLUListElement>(null);
   const [selected, setSelected] = useState<ExhibitionProject | null>(null);
-  useProjectTileReveals(list);
+  useScrollReveals('featured', list);
 
   return (
     <section id="projects" aria-labelledby="featured-projects-heading">

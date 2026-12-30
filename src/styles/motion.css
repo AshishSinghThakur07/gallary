@@ -224,53 +224,7 @@
   animation: fadeSlideUp var(--duration-page) var(--ease-entrance) both;
 }
 
-/* Uniform main section heading reveal (JS-safe: visible by default unless
-   below-the-fold heading is explicitly marked `pending` after mount). */
-[data-heading-reveal='pending'] {
-  opacity: 0;
-  transform: translate3d(0, 20px, 0);
-}
-
-[data-heading-reveal='visible'] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition:
-    opacity var(--duration-section) var(--ease-entrance),
-    transform var(--duration-section) var(--ease-entrance);
-}
-
-/* Subtle uniform reveal & tactile interaction for project tiles (Prompt 06) */
-[data-tile-reveal='pending'] {
-  opacity: 0;
-  transform: translate3d(0, 24px, 0) scale(0.985);
-}
-
-[data-tile-reveal='visible'] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  transition:
-    opacity 680ms var(--ease-entrance) var(--tile-delay, 0ms),
-    transform 680ms var(--ease-entrance) var(--tile-delay, 0ms);
-}
-
-/* Prompt 18, M03, M08 & M10: tighter vertical travel & snappier reveal on mobile */
 @media (max-width: 767px) {
-  [data-heading-reveal='pending'] {
-    transform: translate3d(0, 14px, 0);
-  }
-
-  [data-heading-reveal='visible'] {
-    transition-duration: 550ms;
-  }
-
-  [data-tile-reveal='pending'] {
-    transform: translate3d(0, 16px, 0) scale(0.99);
-  }
-
-  [data-tile-reveal='visible'] {
-    transition-duration: 560ms;
-  }
-
   .project-tile-surface:active,
   .project-dir-tile:active {
     transition-duration: 100ms;
@@ -528,9 +482,7 @@ dialog.editorial-dialog::backdrop {
   }
 
   .motion-text-mask[data-state='hidden'] > .motion-text-inner,
-  .motion-stagger-item[data-state='hidden'],
-  [data-heading-reveal='pending'],
-  [data-tile-reveal='pending'] {
+  .motion-stagger-item[data-state='hidden'] {
     opacity: 1 !important;
     transform: none !important;
   }

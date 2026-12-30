@@ -5,7 +5,7 @@ import { Container } from '@/components/layout';
 import { PhotoPreview } from '@/components/gallery/PhotoPreview';
 import { EXHIBITION_CATEGORIES } from '@/config/categories';
 import { EVENT } from '@/config/event';
-import { useProjectTileReveals } from '@/hooks/useProjectTileTilt';
+import { useScrollReveals } from '@/hooks/useScrollReveals';
 import { directoryQuery, filterProjects, lastSearchKey } from '@/lib/directory';
 import './catalogue.css';
 
@@ -18,7 +18,7 @@ export function ProjectsPage() {
   const [previewId, setPreviewId] = useState('');
   const listRef = useRef<HTMLUListElement>(null);
   const results = filterProjects(query, category, sort);
-  useProjectTileReveals(listRef, `${grid}-${category}-${sort}-${query}`);
+  useScrollReveals(`${grid}-${category}-${sort}-${query}`, listRef);
   const preview = results.find(item => item.id === previewId) ?? results[0];
   const search = directoryQuery(params);
   const active = [

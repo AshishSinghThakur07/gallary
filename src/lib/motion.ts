@@ -88,31 +88,10 @@ export const GSAP_EASE = {
   linear: 'none',
 } as const;
 
-/** Uniform main section heading reveal contract. */
-export const HEADING_REVEAL = {
-  durationMs: MOTION_DURATION_MS.section,
-  distancePx: 20,
-  easing: MOTION_EASING_CSS.entrance,
-  threshold: 0.1,
-} as const;
-
-/** Shared project tile interaction contract. */
 export const TILE_MOTION = {
-  entranceDurationMs: 680,
-  entranceOffsetY: 24,
-  entranceScale: 0.985,
-  staggerMs: MOTION_STAGGER_MS.tile,
-  hoverLiftPx: -6,
-  hoverScale: 1.015,
-  hoverDurationMs: 360,
-  imageScale: 1.045,
   imageShiftPx: 3,
-  imageDurationMs: 520,
   maxTiltXDeg: 3,
   maxTiltYDeg: 4,
-  perspectivePx: 1200,
-  touchActiveScale: 0.99,
-  touchActiveDurationMs: 130,
 } as const;
 
 /**

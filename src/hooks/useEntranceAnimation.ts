@@ -13,8 +13,8 @@ import { useReducedMotion } from './useReducedMotion';
 export function useEntranceAnimation() {
   const reduced = useReducedMotion();
   const { pathname, hash } = useLocation();
-  const eligible = ENTRANCE_POLICY.enabled && !reduced && !hash && isRouteEligibleForEntrance(pathname);
-  const [active, setActive] = useState(() => eligible && !isReloadNavigation() && !readEntranceSession());
+  const eligible = ENTRANCE_POLICY.enabled && !hash && isRouteEligibleForEntrance(pathname);
+  const [active, setActive] = useState(() => eligible && !reduced && !isReloadNavigation() && !readEntranceSession());
 
   const completeEntrance = useCallback(() => {
     if (!readEntranceSession()) writeEntranceSession('completed');
@@ -28,5 +28,6 @@ export function useEntranceAnimation() {
     setActive(true);
   }, [reduced]);
 
+  // Keep the controller mounted so it can settle a live change to reduced motion.
   return { shouldShowEntrance: active && eligible, completeEntrance, replayEntrance };
 }
