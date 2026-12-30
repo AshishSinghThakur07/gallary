@@ -14,17 +14,17 @@ export function FooterWordmark({ revealed }: FooterWordmarkProps) {
   return (
     <div
       data-footer-revealed={revealed ? 'true' : 'false'}
-      className="ftr-wordmark-wrap w-full px-3 sm:px-5 lg:px-6 pt-3 pb-[max(0.95rem,env(safe-area-inset-bottom))] sm:pb-4 select-none"
+      className="ftr-wordmark-wrap w-full bg-white px-3 sm:px-5 lg:px-6 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pt-6 sm:pb-6 select-none"
     >
       <div
         aria-label="RRGI TECHEXPO"
         role="img"
-        className="w-full flex flex-col min-[480px]:flex-row min-[480px]:items-baseline min-[480px]:justify-center items-center gap-0 min-[480px]:gap-[0.24em] min-[480px]:text-[clamp(2.4rem,10.8vw,13rem)] leading-[0.88] font-display font-bold uppercase tracking-[-0.035em]"
+        className="w-full flex flex-col min-[480px]:flex-row min-[480px]:items-baseline min-[480px]:justify-center items-center gap-0 min-[480px]:gap-[0.22em] min-[480px]:text-[clamp(1.45rem,5.4vw,6.8rem)] leading-[0.88] font-brand font-extrabold uppercase tracking-[-0.04em]"
       >
         <span className="block overflow-hidden">
           <span
             aria-hidden="true"
-            className="ftr-wordmark-line block whitespace-nowrap text-[clamp(3.6rem,21vw,5.2rem)] min-[480px]:text-[1em] text-[#F7F4EC]"
+            className="ftr-wordmark-line block whitespace-nowrap text-[clamp(2.55rem,15.5vw,4.1rem)] min-[480px]:text-[1em] text-brand-rrgi"
             style={{ transitionDelay: '0ms' }}
           >
             RRGI
@@ -34,10 +34,11 @@ export function FooterWordmark({ revealed }: FooterWordmarkProps) {
         <span className="block overflow-hidden">
           <span
             aria-hidden="true"
-            className="ftr-wordmark-line block whitespace-nowrap text-[clamp(2.75rem,16.2vw,4.3rem)] min-[480px]:text-[1em] text-[#FF8500]"
+            className="ftr-wordmark-line block whitespace-nowrap text-[clamp(1.65rem,9.6vw,2.85rem)] min-[480px]:text-[1em]"
             style={{ transitionDelay: '80ms' }}
           >
-            TECHEXPO
+            <span className="text-brand-tech">TECH</span>
+            <span className="text-brand-expo">EXPO</span>
           </span>
         </span>
       </div>

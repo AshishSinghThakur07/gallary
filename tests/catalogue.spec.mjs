@@ -24,7 +24,7 @@ test('the complete catalogue fits phones, landscape, tablets and desktops', asyn
       } else {
         await expect(page.locator('.theme-picker button:visible')).toHaveCount(7);
       }
-      await expect(page.locator('[data-stage-number]:visible')).toHaveCount(12);
+      await expect(page.locator('[data-stage-number]:visible')).toHaveCount(11);
       await expect(page.locator('#gallery .photo-grid img:visible')).toHaveCount(6);
       await expect.poll(() => page.evaluate(() => {
         const problems = [];

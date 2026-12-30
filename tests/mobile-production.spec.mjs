@@ -33,6 +33,9 @@ test('mobile matrix: zero overflow, no clipped headings, 7 themes & 7 footer ico
       } else {
         await expect(page.locator('.theme-picker button')).toHaveCount(7);
       }
+      await expect(page.locator('#phase-01 [data-stage-number]')).toHaveCount(5);
+      await expect(page.locator('#phase-03 [data-stage-number]')).toHaveCount(6);
+      await expect(page.locator('[data-day-divider]')).toHaveCount(1);
     });
   }
 });
@@ -107,6 +110,15 @@ test('footer circuit, links, inaugural edition route, wordmark and back-to-top',
   await footer.locator('a[href="/inaugural-impact"]').tap();
   await expect(page).toHaveURL(/\/inaugural-impact$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Inaugural edition');
+});
+
+test('day transition divider scrolls smoothly to Day 2', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const dividerBtn = page.getByRole('button', { name: 'Continue to Day 2' });
+  await dividerBtn.scrollIntoViewIfNeeded();
+  await dividerBtn.tap();
+  await expect(page.locator('#phase-03')).toBeInViewport();
 });
 
 test('reduced-motion fallback shows static white/orange hero & 0 theme WebGL contexts', async ({ page }) => {
