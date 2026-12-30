@@ -18,10 +18,15 @@
   --color-orange-active: var(--palette-orange-active);
   --color-red: var(--palette-red);
   --color-red-hover: var(--palette-red-hover);
+  --color-brand-rrgi: var(--brand-rrgi);
+  --color-brand-tech: var(--brand-tech);
+  --color-brand-expo: var(--brand-expo);
   --color-slate: var(--palette-slate);
   --color-slate-ink: var(--palette-slate-ink);
   --color-white: var(--palette-white);
 
+  --font-brand: var(--font-brand);
+  --font-orbitron: var(--font-orbitron);
   --font-display: var(--font-display);
   --font-editorial: var(--font-editorial);
   --font-sans: var(--font-sans);
