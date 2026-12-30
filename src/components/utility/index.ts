@@ -12,3 +12,5 @@ export { VisuallyHidden } from './VisuallyHidden';
 export type { VisuallyHiddenProps } from './VisuallyHidden';
 export { SkipLink } from './SkipLink';
 export type { SkipLinkProps } from './SkipLink';
+export { SceneSpinner } from './SceneSpinner';
+export type { SceneSpinnerProps, SceneDisciplineId } from './SceneSpinner';
