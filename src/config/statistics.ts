@@ -1,4 +1,5 @@
 import { EXHIBITION_THEMES } from '@/components/exhibition/interactive/config/exhibitionThemes';
+import { SHOW_PROJECTS } from './navigation';
 
 export interface ExhibitionMetric {
   id: string;
@@ -9,7 +10,7 @@ export interface ExhibitionMetric {
 }
 
 export const METRICS: ExhibitionMetric[] = [
-  { id: 'projects', value: 148, label: 'Original exhibits', instrument: 'seven-segment', ctaTo: '/projects' },
+  { id: 'projects', value: 148, label: 'Original exhibits', instrument: 'seven-segment', ctaTo: SHOW_PROJECTS ? '/projects' : undefined },
   { id: 'innovators', value: 320, label: 'Student creators', instrument: 'odometer' },
   { id: 'categories', value: EXHIBITION_THEMES.length, label: 'Engineering themes', instrument: 'zone-segments', ctaTo: '/#exhibition' },
   { id: 'institutions', value: 24, label: 'Participating institutions', instrument: 'flip-counter' },

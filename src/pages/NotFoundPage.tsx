@@ -7,11 +7,13 @@ import {
   Section,
 } from '@/components';
 
+import { SHOW_PROJECTS } from '@/config/navigation';
+
 export function NotFoundPage() {
   return (
     <Section surface="ivory" spacing="spacious" paperTexture>
       <Container>
-        <div className="max-w-2xl flex flex-col gap-6 items-start">
+        <div className="max-w-2xl mx-auto flex flex-col gap-6 items-center text-center">
           <div className="inline-flex items-center gap-3">
             <OrangeAsterisk size={14} strokeWidth={2.6} />
             <EditorialLabel>Error 404 — Route Not Found</EditorialLabel>
@@ -24,11 +26,17 @@ export function NotFoundPage() {
             Return to the RRGI TECHEXPO homepage or browse the featured
             project catalogue to continue exploring.
           </p>
-          <div className="flex flex-wrap gap-3 pt-2">
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
             <PrimaryButton to="/">Return Home</PrimaryButton>
-            <SecondaryButton to="/projects" surface="ivory">
-              Browse Projects
-            </SecondaryButton>
+            {SHOW_PROJECTS ? (
+              <SecondaryButton to="/projects" surface="ivory">
+                Browse Projects
+              </SecondaryButton>
+            ) : (
+              <SecondaryButton to="/gallery" surface="ivory">
+                Browse Gallery
+              </SecondaryButton>
+            )}
           </div>
         </div>
       </Container>

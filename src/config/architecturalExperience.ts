@@ -11,6 +11,16 @@ export const ARCHITECTURAL_EXPERIENCE_CONFIG = {
   /** Total sequential playback duration (seconds) across all assembly stages. */
   totalDurationSec: 6.6,
 
+  /** Brief hold (seconds) on the assembled hall before automatically looping. */
+  loopHoldSec: 1.8,
+
+  /** Continuous orthographic zoom-in / zoom-out multiplier range around fit zoom. */
+  zoomPulse: {
+    minScale: 0.88,
+    maxScale: 1.12,
+    periodSec: 8.4,
+  },
+
   /** Sequential stage windows: Blueprint -> Platform -> Booths -> Exhibits -> Robotics -> Lighting. */
   schedule: {
     lighting: { start: 0.0, duration: 6.2 },

@@ -67,6 +67,8 @@ export interface ExhibitionCanvasProps {
   embeddedSchedule?: EmbeddedTimelineSchedule;
   /** Tight container-based orthographic zoom for embedded Architectural View cards. */
   embeddedFit?: boolean;
+  /** Enables continuous smooth zoom-in / zoom-out breathing while frameloop runs. */
+  embeddedZoomPulse?: boolean;
   /** Initial camera preset ID from sceneConfig.ts. */
   cameraPresetId?: CameraPresetId;
   /** 'demand' renders only when invalidated (idle-safe); 'always' during active animation. */
@@ -190,6 +192,7 @@ export function ExhibitionCanvas({
   experienceMode = 'construction',
   embeddedSchedule,
   embeddedFit = false,
+  embeddedZoomPulse = false,
   cameraPresetId = 'establishing',
   frameloop = 'demand',
   enableDevControls = false,
@@ -339,6 +342,7 @@ export function ExhibitionCanvas({
             experienceMode={experienceMode}
             embeddedSchedule={embeddedSchedule}
             embeddedFit={embeddedFit}
+            embeddedZoomPulse={embeddedZoomPulse}
             cameraPresetId={cameraPresetId}
             enableDevControls={enableDevControls}
             showBoundaries={showBoundaries}

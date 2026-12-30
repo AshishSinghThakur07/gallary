@@ -63,6 +63,8 @@ export interface ExhibitionSceneProps {
   embeddedSchedule?: EmbeddedTimelineSchedule;
   /** Uses tight container-based orthographic zoom suited to embedded cards & fullscreen toggle. */
   embeddedFit?: boolean;
+  /** Enables continuous smooth zoom-in / zoom-out breathing while frameloop runs. */
+  embeddedZoomPulse?: boolean;
   /** Active camera preset ID from sceneConfig.ts. */
   cameraPresetId?: CameraPresetId;
   /** Development-only OrbitControls toggle (ignored in production). */
@@ -180,6 +182,7 @@ export function ExhibitionScene({
   experienceMode = 'construction',
   embeddedSchedule,
   embeddedFit = false,
+  embeddedZoomPulse = false,
   cameraPresetId = 'establishing',
   enableDevControls = false,
   showBoundaries = true,
@@ -351,6 +354,7 @@ export function ExhibitionScene({
             presetId={cameraPresetId}
             enableDevControls={enableDevControls && !useCinematicCamera}
             embeddedFit={embeddedFit}
+            embeddedZoomPulse={embeddedZoomPulse}
             onCameraReady={onCameraReady}
           />
 

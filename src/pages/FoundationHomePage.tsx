@@ -3,12 +3,12 @@ import {
   FeaturedProjects,
   GalleryPreviewSection,
   HeroSection,
-  InauguralImpactPreview,
   ManifestoSection,
   ProgrammeTimeline,
   SponsorsSection,
   TeamSection,
 } from '@/components';
+import { SHOW_PROJECTS } from '@/config/navigation';
 
 export function FoundationHomePage() {
   return (
@@ -16,9 +16,8 @@ export function FoundationHomePage() {
       <HeroSection />
       <ManifestoSection />
       <ExhibitionCategories />
-      <FeaturedProjects />
+      {SHOW_PROJECTS && <FeaturedProjects />}
       <ProgrammeTimeline />
-      <InauguralImpactPreview />
       <SponsorsSection />
       <TeamSection />
       <GalleryPreviewSection />
