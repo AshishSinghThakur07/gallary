@@ -43,7 +43,7 @@ export function ExhibitionIsoStage({
   children: (ids: StudioDefsIds) => ReactNode;
 }) {
   const uid = useId().replace(/:/g, '');
-  const { ref, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
+  const { ref, reduced, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
 
   const ids: StudioDefsIds = {
     grain: `l-grain-${uid}`,
@@ -68,15 +68,15 @@ export function ExhibitionIsoStage({
   return (
     <div
       ref={ref}
-      role="button"
-      tabIndex={0}
-      aria-label={`${ariaLabel}. Hover, tap, or press Enter to replay.`}
+      role={reduced ? 'img' : 'button'}
+      tabIndex={reduced ? undefined : 0}
+      aria-label={reduced ? ariaLabel : `Replay ${ariaLabel}`}
       data-entered={hasEntered ? 'true' : 'false'}
       data-inview={inView ? 'true' : 'false'}
-      onMouseEnter={replay}
-      onClick={replay}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') replay(); }}
+      onClick={reduced ? undefined : replay}
       onKeyDown={onKeyDown}
-      className={`d-stage ${stageClass} relative w-full h-full flex items-center justify-center cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]`}
+      className={`d-stage ${stageClass} relative w-full h-full flex items-center justify-center [&[role=button]]:cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]`}
     >
       <svg
         key={playSeed}
@@ -218,7 +218,7 @@ export function InaugurationAnimation() {
   return (
     <ExhibitionIsoStage
       stageClass="d01-inaug"
-      ariaLabel="Miniature architectural exhibition entrance with ivory pillars, glass doors, planters, gold-topped stanchions, and red satin ribbon cut by metallic scissors"
+      ariaLabel="RRGI TECHEXPO ribbon cutting"
     >
       {(ids) => (
         <>

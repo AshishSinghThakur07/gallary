@@ -305,7 +305,7 @@ function buildCeremonyIds(uid: string, prefix: 'd' | 'm'): CeremonyIds {
 
 export function PrizeClosingFinaleAnimation() {
   const uid = useId().replace(/:/g, '');
-  const { ref, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
+  const { ref, reduced, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
 
   // Separate ID namespaces so display:none desktop <defs> never shadow mobile <defs>
   const ids = buildCeremonyIds(uid, 'd');
@@ -314,15 +314,15 @@ export function PrizeClosingFinaleAnimation() {
   return (
     <div
       ref={ref}
-      role="button"
-      tabIndex={0}
-      aria-label="Grand ivory auditorium award ceremony featuring a sculptural championship gold trophy, silver and bronze supporting awards, medals, certificate holder, pleated burgundy curtains, RRGI TECHEXPO wordmark, and Celebrating Innovation. Hover, tap, or press Enter to replay."
+      role={reduced ? 'img' : 'button'}
+      tabIndex={reduced ? undefined : 0}
+      aria-label={reduced ? 'RRGI TECHEXPO awards and closing ceremony' : 'Replay RRGI TECHEXPO Awards & Closing Ceremony Celebrating Innovation'}
       data-entered={hasEntered ? 'true' : 'false'}
       data-inview={inView ? 'true' : 'false'}
-      onMouseEnter={replay}
-      onClick={replay}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') replay(); }}
+      onClick={reduced ? undefined : replay}
       onKeyDown={onKeyDown}
-      className="fc-stage relative w-full h-full flex items-center justify-center cursor-pointer bg-[#F8F6F0] outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]"
+      className="fc-stage relative w-full h-full flex items-center justify-center [&[role=button]]:cursor-pointer bg-[#F8F6F0] outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]"
     >
       {/* DESKTOP & TABLET PANORAMIC 21:9 AUDITORIUM (`960 x 410`) */}
       <svg

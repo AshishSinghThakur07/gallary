@@ -203,16 +203,6 @@
   transform: scaleX(1);
 }
 
-/* Subtle horizontal scrollbar styling for mobile swipeable strip */
-.ftr-circuit-scroll {
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.ftr-circuit-scroll::-webkit-scrollbar {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ftr-divider-track {
     transform: scaleX(1) !important;

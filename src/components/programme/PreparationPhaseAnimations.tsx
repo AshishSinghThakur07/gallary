@@ -47,7 +47,7 @@ function PreparationStudioStage({
   children: (ids: PrepStudioIds) => ReactNode;
 }) {
   const uid = useId().replace(/:/g, '');
-  const { ref, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
+  const { ref, reduced, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
 
   const ids: PrepStudioIds = {
     grain: `c-grain-${uid}`,
@@ -67,15 +67,15 @@ function PreparationStudioStage({
   return (
     <div
       ref={ref}
-      role="button"
-      tabIndex={0}
-      aria-label={`${ariaLabel}. Hover, tap, or press Enter to replay.`}
+      role={reduced ? 'img' : 'button'}
+      tabIndex={reduced ? undefined : 0}
+      aria-label={reduced ? ariaLabel : `Replay ${ariaLabel}`}
       data-entered={hasEntered ? 'true' : 'false'}
       data-inview={inView ? 'true' : 'false'}
-      onMouseEnter={replay}
-      onClick={replay}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') replay(); }}
+      onClick={reduced ? undefined : replay}
       onKeyDown={onKeyDown}
-      className={`c-stage ${stageClass} relative w-full h-full flex items-center justify-center cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]`}
+      className={`c-stage ${stageClass} relative w-full h-full flex items-center justify-center [&[role=button]]:cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]`}
     >
       <svg
         key={playSeed}
@@ -201,7 +201,7 @@ export function SelectionConfirmationAnimation() {
   return (
     <PreparationStudioStage
       stageClass="c01-conf"
-      ariaLabel="Illustrative acceptance letter sliding from an institutional envelope with embossed verification seal"
+      ariaLabel="RRGI TECHEXPO acceptance letter"
     >
       {(ids) => (
         <>
@@ -445,7 +445,7 @@ export function PreparationWindowTransition() {
             stageClass="c03-window"
             viewBox="0 0 960 190"
             transparentBg
-            ariaLabel="Panoramic transition showing Selection Confirmed leading through an abstract Preparation Window calendar and developing prototype to Exhibition Day"
+            ariaLabel="From Concept to Creation. Project preparation timeline"
           >
             {(ids) => (
               <>

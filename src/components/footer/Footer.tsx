@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUp, MapPin } from 'lucide-react';
 import { Container } from '@/components/layout';
 import { MORE_LINKS, SECTION_LINKS } from '@/config/navigation';
 import { EVENT } from '@/config/event';
 import { ACCESS } from '@/config/visit';
-import { FooterEngineeringIllustration } from './FooterEngineeringIllustration';
 import { FooterWordmark } from './FooterWordmark';
 import './footer.css';
+
+const FooterEngineeringIllustration = lazy(() => import('./FooterEngineeringIllustration'));
 
 function FooterNavLink({ label, to }: { label: string; to: string }) {
   return (
@@ -15,11 +16,7 @@ function FooterNavLink({ label, to }: { label: string; to: string }) {
       to={to}
       className="group inline-flex items-center gap-1.5 font-sans text-[0.875rem] font-normal leading-[1.35] text-[#CBD5E1] hover:text-[#F7F4EC] transition-[color,transform] duration-[240ms] ease-[var(--ease-entrance)] hover:translate-x-[4px] no-underline min-h-[44px] lg:min-h-0 py-0.5 focus-visible:outline-2 focus-visible:outline-[#FF8500] focus-visible:outline-offset-2 rounded-[2px]"
     >
-      <span
-        aria-hidden="true"
-        className="w-0 h-[1.5px] bg-[#FF8500] transition-[width] duration-[240ms] ease-[var(--ease-entrance)] group-hover:w-2.5 group-focus-visible:w-2.5 shrink-0"
-      />
-      <span>{label}</span>
+      {label}
     </Link>
   );
 }
@@ -32,9 +29,17 @@ function FooterNavLink({ label, to }: { label: string; to: string }) {
 export function Footer() {
   const footerRef = useRef<HTMLElement>(null);
   const launchTimerRef = useRef<number | null>(null);
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 768px)').matches);
   const [inView, setInView] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [launching, setLaunching] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 768px)');
+    const resize = () => setWide(media.matches);
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, []);
 
   const email =
     ACCESS.contactEmail ??
@@ -209,12 +214,16 @@ export function Footer() {
         </div>
       </Container>
 
-      {/* LIVING 7-DISCIPLINE INNOVATION CIRCUIT */}
-      <div className="w-full border-t border-white/8">
-        <FooterEngineeringIllustration inView={inView} />
-      </div>
+      {wide && (
+        <div className="border-t border-white/10 min-h-[calc(9.167vw+44px)]">
+          {revealed && (
+            <Suspense fallback={null}>
+              <FooterEngineeringIllustration inView={inView} />
+            </Suspense>
+          )}
+        </div>
+      )}
 
-      {/* MONUMENTAL EDGE-TO-EDGE RRGI TECHEXPO WORDMARK */}
       <FooterWordmark revealed={revealed} />
     </footer>
   );

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 export type ProgrammeQualityTier = 'ultra' | 'balanced' | 'lite' | 'static';
 
@@ -29,6 +30,7 @@ export function detectProgrammeQuality(): ProgrammeQualityTier {
 
 export interface StagePlaybackState {
   ref: React.RefObject<HTMLDivElement | null>;
+  reduced: boolean;
   hasEntered: boolean;
   inView: boolean;
   playSeed: number;
@@ -44,6 +46,7 @@ export interface StagePlaybackState {
  * - Supports accessible Enter/Space keyboard replay without moving focus.
  */
 export function useStagePlayback(threshold = 0.2): StagePlaybackState {
+  const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const lastReplayRef = useRef(-Infinity);
   const [hasEntered, setHasEntered] = useState(false);
@@ -78,12 +81,13 @@ export function useStagePlayback(threshold = 0.2): StagePlaybackState {
   }, []);
 
   const replay = useCallback(() => {
+    if (reduced) return;
     const now = performance.now();
     if (now - lastReplayRef.current < REPLAY_DEBOUNCE_MS) return;
     lastReplayRef.current = now;
     setHasEntered(true);
     setPlaySeed((n) => n + 1);
-  }, []);
+  }, [reduced]);
 
   const onKeyDown = useCallback(
     (e: KeyboardEvent<HTMLDivElement>) => {
@@ -97,7 +101,8 @@ export function useStagePlayback(threshold = 0.2): StagePlaybackState {
 
   return {
     ref,
-    hasEntered,
+    reduced,
+    hasEntered: reduced || hasEntered,
     inView: isIntersecting && isTabVisible,
     playSeed,
     replay,
