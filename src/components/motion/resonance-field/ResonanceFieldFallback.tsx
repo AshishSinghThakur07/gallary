@@ -18,9 +18,6 @@ function mixRgb(a: [number, number, number], b: [number, number, number], t: num
 const WHITE = parseHex('#FFFFFF');
 const WARM_WHITE = parseHex('#FFFCF6');
 const SOFT_IVORY = parseHex('#F7F4EC');
-const LIGHT_ORANGE = parseHex('#FFB45C');
-const WARM_ORANGE = parseHex('#FF9828');
-const SIGNATURE_ORANGE = parseHex('#FF8500');
 
 /**
  * High-key white-and-orange full-bleed static poster for reduced-motion,
@@ -53,37 +50,17 @@ export function ResonanceFieldFallback() {
       for (let x = n - 1; x >= 0; x -= 1) {
         const i = z * n + x;
         const hNorm = field.heights[i];
-        const oMix = field.orangeMix[i];
         const height = 28 + hNorm * 108;
         const px = w * 0.5 + (x + z - (n - 1)) * stepX;
         const py = h * 0.54 + (z - x) * stepY;
 
         if (px < -rx * 2.5 || px > w + rx * 2.5 || py - height > h + 40 || py < -60) continue;
 
-        // Smoothly interpolate BOTH cap and shaft together — zero floating cap seams
-        let capFill: string;
-        let shaftLeft: string;
-        let shaftMid: string;
-        let shaftRight: string;
-        if (oMix <= 0.01) {
-          const wTone = Math.min(1, hNorm * 1.15);
-          capFill = mixRgb(WARM_WHITE, WHITE, wTone);
-          shaftLeft = mixRgb(SOFT_IVORY, WARM_WHITE, 0.35);
-          shaftMid = WHITE_HEX;
-          shaftRight = mixRgb(SOFT_IVORY, WARM_WHITE, 0.15);
-        } else if (oMix < 0.5) {
-          const u = oMix * 2;
-          capFill = mixRgb(WARM_WHITE, LIGHT_ORANGE, u);
-          shaftLeft = mixRgb(SOFT_IVORY, LIGHT_ORANGE, u * 0.85);
-          shaftMid = mixRgb(WHITE, LIGHT_ORANGE, u * 0.9);
-          shaftRight = mixRgb(SOFT_IVORY, WARM_ORANGE, u * 0.85);
-        } else {
-          const u = (oMix - 0.5) * 2;
-          capFill = mixRgb(LIGHT_ORANGE, SIGNATURE_ORANGE, u);
-          shaftLeft = mixRgb(LIGHT_ORANGE, WARM_ORANGE, u);
-          shaftMid = mixRgb(WARM_ORANGE, SIGNATURE_ORANGE, u * 0.65);
-          shaftRight = mixRgb(WARM_ORANGE, SIGNATURE_ORANGE, u);
-        }
+        // Pure white/ivory ceramic throughout — zero orange or red on shafts or tips
+        const shaftLeft = mixRgb(SOFT_IVORY, WARM_WHITE, 0.25 + hNorm * 0.45);
+        const shaftMid = WHITE_HEX;
+        const shaftRight = mixRgb(SOFT_IVORY, WARM_WHITE, 0.1 + hNorm * 0.35);
+        const capFill = mixRgb(SOFT_IVORY, WHITE, Math.min(1, 0.35 + hNorm * 0.65));
 
         const shaftGrad = ctx.createLinearGradient(px - rx, 0, px + rx, 0);
         shaftGrad.addColorStop(0, shaftLeft);
@@ -104,8 +81,7 @@ export function ResonanceFieldFallback() {
         ctx.ellipse(px, py - height, rx, ry, 0, 0, Math.PI * 2);
         ctx.fillStyle = capFill;
         ctx.fill();
-        ctx.strokeStyle =
-          oMix > 0.35 ? 'rgba(255, 252, 246, 0.42)' : 'rgba(247, 244, 236, 0.85)';
+        ctx.strokeStyle = 'rgba(222, 217, 207, 0.55)';
         ctx.lineWidth = 0.8;
         ctx.stroke();
       }
