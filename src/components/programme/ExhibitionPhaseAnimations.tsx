@@ -369,7 +369,7 @@ export function StallAllotmentAnimation() {
   return (
     <ExhibitionIsoStage
       stageClass="d02-allot"
-      ariaLabel="Miniature ivory architectural exhibition floor plan raising modular white and aluminium booths with display tables and participant pass markers moving along corridors"
+      ariaLabel="Stall allocation on the exhibition floor"
     >
       {(ids) => (
         <>
@@ -445,7 +445,7 @@ export function ProjectSetupAnimation() {
   return (
     <ExhibitionIsoStage
       stageClass="d03-setup"
-      ariaLabel="Modular ivory and aluminium exhibition stall assembling a presentation board, oak display table, equipment case, engineering prototype, cables, and active monitor"
+      ariaLabel="Exhibition stall setup"
     >
       {(ids) => (
         <>
@@ -560,7 +560,7 @@ export function ExhibitionEvaluationAnimation() {
   return (
     <ExhibitionIsoStage
       stageClass="d04-expo"
-      ariaLabel="Detailed miniature architectural exhibition platform with wind turbine, solar array, mechanical gear assembly, cable-stayed bridge, articulated robotic arm, electronics PCB, and neutral evaluation clipboard"
+      ariaLabel="Project evaluation"
     >
       {(ids) => (
         <>
@@ -697,7 +697,7 @@ export function LunchBreakAnimation() {
   return (
     <ExhibitionIsoStage
       stageClass="d05-lunch"
-      ariaLabel="Warm ivory miniature hospitality dining room with natural oak table, upholstered chairs, ceramic plates, steel cutlery, glass tumblers, greenery vase, pendant lamp, and lifting serving cloche"
+      ariaLabel="Lunch break"
     >
       {(ids) => (
         <>
@@ -783,7 +783,7 @@ export function ResultDeclarationAnimation() {
   return (
     <ExhibitionIsoStage
       stageClass="d06-res"
-      ariaLabel="Light ivory institutional announcement display revealing RESULT DECLARATION after opening a gold-sealed envelope on a stone podium"
+      ariaLabel="Result declaration"
     >
       {(ids) => (
         <>

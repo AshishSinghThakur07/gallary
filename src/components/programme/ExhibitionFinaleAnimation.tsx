@@ -316,7 +316,7 @@ export function PrizeClosingFinaleAnimation() {
       ref={ref}
       role={reduced ? 'img' : 'button'}
       tabIndex={reduced ? undefined : 0}
-      aria-label={reduced ? 'RRGI TECHEXPO awards and closing ceremony' : 'Replay RRGI TECHEXPO Awards & Closing Ceremony Celebrating Innovation'}
+      aria-label={reduced ? 'RRGI TECHEXPO awards and closing ceremony' : 'Replay RRGI TECHEXPO Awards & Closing Ceremony'}
       data-entered={hasEntered ? 'true' : 'false'}
       data-inview={inView ? 'true' : 'false'}
       onPointerEnter={event => { if (event.pointerType === 'mouse') replay(); }}
@@ -477,20 +477,6 @@ export function PrizeClosingFinaleAnimation() {
             <circle key={`${cx}-${cy}`} cx={cx as number} cy={cy as number} r={r as number} fill="#C5A05A" className={`fc-mote ${cls as string}`} />
           ))}
 
-          {/* Grand closing editorial message on the clean travertine step apron */}
-          <text
-            x="480"
-            y="378"
-            textAnchor="middle"
-            fontSize="20"
-            fontFamily="serif"
-            fontStyle="italic"
-            fill="#252525"
-            letterSpacing="0.8"
-            className="fc-closing-msg"
-          >
-            Celebrating Innovation.
-          </text>
         </g>
 
         {/* Rich Burgundy Ceremonial Curtains parting smoothly to outer edges */}
@@ -549,9 +535,6 @@ export function PrizeClosingFinaleAnimation() {
           <circle cx="0" cy="-13" r="3.4" fill={`url(#${mIds.gold})`} />
         </g>
 
-        <text x="180" y="204" textAnchor="middle" fontSize="12.5" fontFamily="serif" fontStyle="italic" fill="#252525" letterSpacing="0.5">
-          Celebrating Innovation.
-        </text>
       </svg>
     </div>
   );

@@ -134,16 +134,6 @@ export function SelectionToConfirmationTransition() {
           <path d="M718 46 l2.2 2.2 4.4-4.5" fill="none" stroke="#FDFBF7" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="e02-seal" />
         </g>
       </svg>
-
-      {/* Crisp HTML caption + downward arrow (never collides or shrinks illegibly on mobile) */}
-      <div className="e02-down flex items-center gap-2 text-[#252525]">
-        <span className="font-display italic text-[0.8125rem] sm:text-[0.875rem] leading-tight">
-          From Selection to Confirmation.
-        </span>
-        <span aria-hidden="true" className="text-[#E88A24] text-[0.85rem] leading-none font-bold">
-          ↓
-        </span>
-      </div>
     </div>
   );
 }

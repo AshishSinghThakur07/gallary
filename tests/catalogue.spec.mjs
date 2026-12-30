@@ -102,6 +102,7 @@ test('back navigation preserves project search', async ({ page }) => {
   await expect(page.locator('.project-dir-tile')).toHaveCount(1);
   await page.locator('.project-dir-tile').tap();
   await expect(page).toHaveURL(/projects\/autonomous-rover-platform/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Modular Field Rover' })).toBeVisible();
   await page.goBack();
   await expect(search).toHaveValue('Rover');
   await button(page, 'Clear search').tap();

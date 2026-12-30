@@ -188,7 +188,7 @@ export function RegistrationAnimation() {
   return (
     <OnlineStudioStage
       stageClass="b01-reg"
-      ariaLabel="Illustrative registration sequence transforming a digital form into a verified exhibition pass"
+      ariaLabel="Exhibition pass registration"
     >
       {(ids) => (
         <>
@@ -364,7 +364,7 @@ export function PptSubmissionAnimation() {
   return (
     <OnlineStudioStage
       stageClass="b02-ppt"
-      ariaLabel="Illustrative presentation deck assembling from slides and transferring into an online submission portal"
+      ariaLabel="Presentation submission"
     >
       {(ids) => (
         <>
@@ -552,7 +552,7 @@ export function OnlineSelectionAnimation() {
   return (
     <OnlineStudioStage
       stageClass="b03-sel"
-      ariaLabel="Illustrative online screening workspace showing submitted documents scanned and shortlisted with verification seal"
+      ariaLabel="Online project selection"
     >
       {(ids) => (
         <>
