@@ -9,6 +9,8 @@ export {
   ChapterMarker,
   AbstractGeometricPattern,
 } from './GeometricMarks';
+export { BrandWordmark } from './BrandWordmark';
+export type { BrandWordmarkProps } from './BrandWordmark';
 export {
   InnovathonEmblem,
   InnovathonBrandLockup,

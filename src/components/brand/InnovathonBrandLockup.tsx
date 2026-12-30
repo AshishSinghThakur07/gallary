@@ -118,7 +118,7 @@ export function InnovathonBrandLockup({
         <div className="flex items-center gap-2 sm:gap-2.5 mb-0.5 sm:mb-1">
           <span
             className={cn(
-              'type-label text-navy font-bold tracking-[0.16em]',
+              'font-brand text-brand-rrgi font-bold tracking-[0.14em]',
               isMasthead ? 'text-[0.6875rem] sm:text-[0.75rem]' : 'text-[0.625rem]',
             )}
           >
@@ -146,13 +146,20 @@ export function InnovathonBrandLockup({
         <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
           <span
             className={cn(
-              'font-display font-bold uppercase text-navy leading-none tracking-[-0.03em]',
+              'font-brand font-extrabold uppercase leading-none tracking-[-0.03em]',
               isMasthead
-                ? 'text-[1.25rem] sm:text-[1.5rem] lg:text-[1.6875rem]'
-                : 'text-[0.9375rem]',
+                ? 'text-[1.15rem] sm:text-[1.4rem] lg:text-[1.55rem]'
+                : 'text-[0.875rem]',
             )}
           >
-            {name}
+            {name.toUpperCase() === 'TECHEXPO' ? (
+              <>
+                <span className="text-brand-tech">TECH</span>
+                <span className="text-brand-expo">EXPO</span>
+              </>
+            ) : (
+              name
+            )}
           </span>
           {year && (
             <span
