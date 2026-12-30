@@ -17,7 +17,7 @@ export interface IllustrationController {
   readonly clock: IllustrationClock;
   getSnapshot: () => IllustrationControllerSnapshot;
   subscribe: (listener: (snapshot: IllustrationControllerSnapshot) => void) => () => void;
-  setActiveDefinition: (definition: IllustrationDefinition) => void;
+  setActiveDefinition: (definition: IllustrationDefinition, resumeTimeSec?: number) => void;
   setVisible: (visible: boolean) => void;
   setTabHidden: (hidden: boolean) => void;
   setReducedMotion: (reducedMotion: boolean) => void;
@@ -144,10 +144,15 @@ export function createIllustrationController(
         listeners.delete(listener);
       };
     },
-    setActiveDefinition: (nextDef) => {
+    setActiveDefinition: (nextDef, resumeTimeSec) => {
+      if (activeId === nextDef.id && isReady && !forceFallback) return;
       definition = nextDef;
       activeId = nextDef.id;
-      const startTime = reducedMotion ? nextDef.staticCompletionSec : 0;
+      const startTime = reducedMotion
+        ? nextDef.staticCompletionSec
+        : typeof resumeTimeSec === 'number' && Number.isFinite(resumeTimeSec) && resumeTimeSec >= 0
+          ? resumeTimeSec
+          : 0;
       clock = createAnimationClock(nextDef.durationSec, startTime, 2.0);
       lastStage = resolveStage(definition, startTime);
       userPaused = reducedMotion;
