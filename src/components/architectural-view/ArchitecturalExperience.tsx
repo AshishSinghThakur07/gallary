@@ -51,7 +51,7 @@ export function ArchitecturalExperience() {
 
   const [webglOk, setWebglOk] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
-  const [hasApproached, setHasApproached] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false);
   const [isInPlayView, setIsInPlayView] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(true);
   const [canvasReady, setCanvasReady] = useState(false);
@@ -80,7 +80,7 @@ export function ArchitecturalExperience() {
       (entries) => {
         if (entries[0]?.isIntersecting) {
           setWebglOk(hasWebGLSupport());
-          setHasApproached(true);
+
           preloadObserver.disconnect();
         }
       },
@@ -92,7 +92,11 @@ export function ArchitecturalExperience() {
 
     const playObserver = new IntersectionObserver(
       (entries) => {
-        setIsInPlayView(Boolean(entries[0]?.isIntersecting));
+        const entry = entries[0];
+        const visible = entry.isIntersecting &&
+          entry.intersectionRatio >= ARCHITECTURAL_EXPERIENCE_CONFIG.visibility.playThreshold;
+        setIsInPlayView(visible);
+        if (visible) setHasEntered(true);
       },
       {
         rootMargin: '0px',
@@ -123,7 +127,7 @@ export function ArchitecturalExperience() {
   const shouldMountCanvas =
     canUseWebGL &&
     !isEntranceActive &&
-    (hasApproached || userRequestedPlayback) &&
+    (hasEntered || userRequestedPlayback || isFullscreen) &&
     (!prefersReducedMotion || userRequestedPlayback);
 
   const shouldPlay =

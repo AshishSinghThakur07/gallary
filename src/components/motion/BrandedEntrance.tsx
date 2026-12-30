@@ -6,6 +6,7 @@ import { ENTRANCE_POLICY } from './exhibition-entrance/config/entrancePolicy';
 import { EntranceController } from './exhibition-entrance/controller/EntranceController';
 import { useEntranceSlot } from './exhibition-entrance/controller/entranceSlotContext';
 import { StaticEntrance } from './exhibition-entrance/fallback/StaticEntrance';
+import CinematicEntranceSVG from './exhibition-entrance/runtime/CinematicEntranceSVG';
 import { LegacyBrandedEntrance } from './LegacyBrandedEntrance';
 
 /**
@@ -14,9 +15,6 @@ import { LegacyBrandedEntrance } from './LegacyBrandedEntrance';
  */
 const LazyCinematic3D = lazy(
   () => import('./exhibition-entrance/runtime/CinematicEntrance3D'),
-);
-const LazyCinematicSVG = lazy(
-  () => import('./exhibition-entrance/runtime/CinematicEntranceSVG'),
 );
 
 /**
@@ -117,11 +115,7 @@ export function BrandedEntrance({ active, onComplete }: BrandedEntranceProps) {
             <LazyCinematic3D />
           </Suspense>
         }
-        renderSVG={
-          <Suspense fallback={null}>
-            <LazyCinematicSVG />
-          </Suspense>
-        }
+        renderSVG={<CinematicEntranceSVG />}
         renderStatic={<StaticEntrance />}
         onTerminate={finishOnce}
       />

@@ -76,13 +76,18 @@ export const EXHIBITION_QUALITY_PROFILES: Readonly<
   },
 } as const;
 
+// Reuse one capability check across scenes instead of allocating a new context on every scroll.
+let webglAvailable: boolean | undefined;
+
 export function hasWebGLSupport(): boolean {
+  if (webglAvailable !== undefined) return webglAvailable;
   if (typeof document === 'undefined') return false;
   try {
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2');
+    const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true });
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return Boolean(gl);
+    webglAvailable = Boolean(gl);
+    return webglAvailable;
   } catch {
     return false;
   }

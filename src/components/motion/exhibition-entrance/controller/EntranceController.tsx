@@ -95,6 +95,7 @@ export function EntranceController({
     initialTerminal ? 'BYPASSED' : 'INITIALISING',
   );
   const [activeMode, setActiveMode] = useState<EntranceRendererMode>(initialMode);
+  const [frameReady, setFrameReady] = useState(false);
   const [generation, setGeneration] = useState(1);
 
   const stateRef = useRef<ControllerLifecycleState>(state);
@@ -334,6 +335,7 @@ export function EntranceController({
   const markReady = useCallback(() => {
     if (terminatedRef.current) return;
     timeouts.clearInitTimer();
+    setFrameReady(true);
     transitionTo('READY');
   }, [timeouts, transitionTo]);
 
@@ -418,8 +420,10 @@ export function EntranceController({
           {(activeMode === 'FULL_3D' || activeMode === 'OPTIMIZED_3D') && render3D}
           {activeMode === 'SVG' && renderSVG}
           {activeMode === 'STATIC' && renderStatic}
-          {state === 'INITIALISING' && activeMode !== 'STATIC' && activeMode !== 'SVG' && (
-            <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-navy">
+          {/* Keep the hall visible over the canvas until its first rendered frame. */}
+          {(activeMode === 'FULL_3D' || activeMode === 'OPTIMIZED_3D') && (
+            <div aria-hidden="true" className="absolute inset-0 pointer-events-none bg-navy transition-opacity duration-300"
+              style={{ zIndex: TRANSITION_CONFIG.layers.mask, opacity: frameReady ? 0 : 1 }}>
               <SVGExhibitionScene startCompleted />
             </div>
           )}
