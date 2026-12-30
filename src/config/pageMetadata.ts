@@ -10,7 +10,7 @@ const pages = new Map([
   ['/', page('Exhibition catalogue', 'Discover seven engineering disciplines, student projects and demonstrations at the ' + EVENT.venue + '.')],
   ['/projects', page('Student projects', 'Browse the online selection of student-built exhibits by title or subject.')],
   ['/gallery', page('Photo gallery', 'See the prototypes, studio work and spaces behind the exhibition.', '/images/category-technology-placeholder.jpg')],
-  ['/inaugural-impact', page('Inaugural Season — The Beginning of a Legacy', 'Explore the inaugural archive, institutional contributions, and milestones of ' + EVENT.name + ', hosted by RRGI and HACKLANCE.')],
+  ['/inaugural-impact', page('Inaugural edition', 'Explore the inaugural archive, institutional contributions, and milestones of ' + EVENT.name + ', hosted by RRGI and HACKLANCE.')],
   ['/visit', page('Plan your visit', EVENT.venue + ' · ' + EVENT.admission + '. Find the programme, access information and visitor FAQs.')],
   ['/style-guide', page('Style guide', 'A reference for the exhibition’s typography, colours and interface components.')],
 ]);

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import { Container } from '@/components/layout';
-import { CHAPTER, EVENT } from '@/config/event';
+import { EVENT } from '@/config/event';
 import { PROGRAMME_SUBMISSION_ACTIONS } from '@/config/programme';
 import { ACCESS, EXHIBITOR_FAQS, VISITOR_FAQS } from '@/config/visit';
 import './catalogue.css';
@@ -10,6 +10,18 @@ const audiences = [
   { title: 'Visitors', items: VISITOR_FAQS, day: 2, programme: 'Campus exhibition' },
   { title: 'Exhibitors', items: EXHIBITOR_FAQS, day: 1, programme: 'Idea and PPT submission' },
 ];
+
+function calendarLink(day: string) {
+  const date = day.replaceAll('-', '');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const contents = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RRGI//TECHEXPO//EN',
+    'BEGIN:VEVENT', 'UID:rrgi-techexpo-' + date + '@rrgi', 'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + date, 'SUMMARY:' + EVENT.name,
+    'LOCATION:' + EVENT.venue, 'END:VEVENT', 'END:VCALENDAR', '',
+  ].join('\r\n');
+  return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(contents);
+}
 
 export function VisitPage() {
   const submission = PROGRAMME_SUBMISSION_ACTIONS.find(action => action.id === 'submit-idea')?.href;
@@ -21,8 +33,7 @@ export function VisitPage() {
 
   return (
     <Container className="py-8 md:py-12">
-      <span className="type-label text-red">{CHAPTER.visit} / Day 2 · On campus</span>
-      <h1 className="catalogue-title mt-3 mb-6">Plan your <em className="type-editorial-italic text-red font-normal">visit.</em></h1>
+      <h1 className="catalogue-title mt-3 mb-6">Plan your visit</h1>
       <section aria-label="Visit essentials" className="p-5 md:p-8 bg-navy text-ivory border-l-4 border-orange">
         <dl className="grid md:grid-cols-3 gap-4 md:gap-7">
           {[
@@ -37,7 +48,11 @@ export function VisitPage() {
         <div className="mt-6 flex flex-wrap gap-3 items-center">
           <Link className="inline-flex min-h-12 px-4 gap-2 items-center bg-orange text-navy no-underline font-semibold"
             to="/?day=2#programme">Day 2 programme <ArrowUpRight size={17}/></Link>
-          <Link className="inline-flex min-h-11 items-center px-2 text-ivory underline" to="/#exhibition">Explore the hall</Link>
+          {EVENT.campusDay && (
+            <a className="inline-flex min-h-11 items-center underline" href={calendarLink(EVENT.campusDay)} download="RRGI-TECHEXPO.ics">
+              Add to calendar
+            </a>
+          )}
         </div>
       </section>
       <section className="border-b border-navy/25 py-7">
