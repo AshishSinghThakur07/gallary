@@ -21,7 +21,7 @@ export const TRANSITION_CONFIG = {
 
   /**
    * Relative 0.00–0.60s schedule mapped 1:1 to
-   * `MASTER_TIMELINE_CONFIG.slots.transition` (9.40–10.00s).
+   * `MASTER_TIMELINE_CONFIG.slots.transition` (11.40–12.00s).
    */
   timing: {
     masterStartSec: MASTER_TIMELINE_CONFIG.slots.transition.start,

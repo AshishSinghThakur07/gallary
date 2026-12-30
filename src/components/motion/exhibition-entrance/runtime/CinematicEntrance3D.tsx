@@ -82,11 +82,14 @@ export default function CinematicEntrance3D() {
     // Zero-React-rerender playback progress bar synced directly to master timeline
     const tick = () => {
       if (!api.isGenerationCurrent(generationRef.current)) return;
+      const progress = controller.getProgress();
       if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${controller.getProgress().toFixed(4)})`;
+        progressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
       }
-      if (controller.getProgress() < 1) {
+      if (progress < 1) {
         progressRafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        progressRafRef.current = null;
       }
     };
     if (progressRafRef.current !== null) {
@@ -165,10 +168,13 @@ export default function CinematicEntrance3D() {
         <EntranceBranding showTagline onControllerReady={handleBrandingReady} />
       </div>
 
-      {/* Thin real cinematic playback progress line (1.5px Signature Orange) */}
+      {/* Thin real cinematic playback progress line (fades smoothly before doors part) */}
       <div
         aria-hidden="true"
-        className="fixed inset-x-0 bottom-0 h-[2px] bg-ivory/10 pointer-events-none"
+        className={cn(
+          'fixed inset-x-0 bottom-0 h-[2px] bg-ivory/10 pointer-events-none transition-opacity duration-200',
+          canvasConcealed && 'opacity-0',
+        )}
         style={{ zIndex: TRANSITION_CONFIG.layers.controls }}
       >
         <div

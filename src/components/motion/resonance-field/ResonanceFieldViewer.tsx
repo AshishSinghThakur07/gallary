@@ -91,6 +91,18 @@ export function ResonanceFieldViewer({
     setLiveReady(false);
   }, []);
 
+  useEffect(() => {
+    if (hasEntranceSettled || failed) return;
+    // Prefetch lazy WebGL scene chunk quietly behind the preloader so the Hero
+    // mounts immediately after the gateway doors part (no concurrent WebGL ctx).
+    const timer = window.setTimeout(() => {
+      import('./ResonanceFieldScene').catch(() => {
+        // Safe to ignore; Suspense retry/error boundary handles real failures
+      });
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [hasEntranceSettled, failed]);
+
   const effectivePaused = paused || !visible || tabHidden;
   const canRender = hasEntranceSettled && !failed;
 
@@ -132,8 +144,11 @@ export function ResonanceFieldViewer({
       {/* Zero-WebGL isometric dot-wave fallback fading cleanly after first valid frame */}
       <div
         aria-hidden={liveReady}
-        className="absolute inset-0 z-[2] transition-opacity duration-300 ease-out pointer-events-none"
-        style={{ opacity: liveReady ? 0 : 1 }}
+        className="absolute inset-0 z-[2] pointer-events-none"
+        style={{
+          opacity: liveReady ? 0 : 1,
+          transition: 'opacity var(--duration-card) var(--ease-natural)',
+        }}
       >
         <ResonanceFieldFallback variant={variant} />
       </div>
@@ -143,7 +158,7 @@ export function ResonanceFieldViewer({
         <div
           className={
             isBg
-              ? 'pointer-events-auto absolute bottom-5 right-5 sm:right-8 lg:right-12 z-20 flex items-center gap-1.5'
+              ? 'pointer-events-auto absolute bottom-3 right-3 sm:bottom-5 sm:right-8 lg:right-12 z-20 flex items-center gap-1.5'
               : 'pointer-events-auto absolute bottom-2.5 right-2.5 z-10 flex items-center'
           }
         >
@@ -154,7 +169,7 @@ export function ResonanceFieldViewer({
             aria-pressed={paused}
             className={
               isBg
-                ? 'inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-navy/15 bg-ivory/80 backdrop-blur-[2px] text-navy/75 transition-colors hover:border-orange hover:text-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange cursor-pointer'
+                ? 'inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-navy/15 bg-ivory/92 text-navy/75 transition-colors hover:border-orange hover:text-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange cursor-pointer'
                 : 'inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-ivory/20 bg-[#0A1120]/70 text-ivory/82 transition-colors hover:border-orange hover:text-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange cursor-pointer'
             }
           >

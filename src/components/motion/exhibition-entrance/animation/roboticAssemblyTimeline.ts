@@ -207,14 +207,14 @@ export function createRoboticAssemblyTimeline(
       },
       phases.alignTarget.start,
     )
-    // 7. PLACE CPU — slow precision descent (4.65–5.30s local | 5.65–6.30s global)
+    // 7. PLACE CPU — smooth servo deceleration onto Booth D PCB socket
     .call(() => emitState('PLACING'), [], phases.place.start)
     .to(
       pose,
       {
         ...ROBOTIC_KEY_POSES.placeTarget,
         duration: phases.place.duration,
-        ease: 'power3.out',
+        ease: 'power2.inOut',
       },
       phases.place.start,
     )

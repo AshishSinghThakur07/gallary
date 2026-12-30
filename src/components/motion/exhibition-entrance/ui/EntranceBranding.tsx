@@ -46,13 +46,13 @@ export interface EntranceBrandingProps {
  * Accessible HTML screen-space event wordmark overlay for AN-12.
  *
  * Uses architectural overflow masking + GPU-composited GSAP transforms synced
- * directly into AN-10's MasterEntranceTimeline `brandingSlot` (`3.00–3.50s`),
- * positioned in the upper negative-space band reserved by AN-11 Shot 04.
+ * directly into AN-10's MasterEntranceTimeline `brandingSlot` (`10.40–11.40s`),
+ * positioned in the upper negative-space band reserved by the closing shot.
  *
  * Visual restraint:
  * - Zero modal card, zero backdrop blur, zero glow, zero rainbow gradients.
  * - Strictly ONE accent treatment: a single thin Signature Orange hairline rule.
- * - Official copy strictly sourced from SITE_BRAND: "RRGI EXHIBITION 2026".
+ * - Official copy strictly sourced from SITE_BRAND: "RRGI TECHEXPO".
  */
 export function EntranceBranding({
   showTagline = false,
@@ -207,10 +207,11 @@ export function EntranceBranding({
           </span>
         </div>
 
-        {/* Architectural datum line (single Signature Orange accent) + tabular year */}
+        {/* Architectural datum line (single Signature Orange accent) + optional year */}
         <div
           className={cn(
-            'flex items-center gap-[clamp(0.65rem,1.4vw,1.1rem)]',
+            'flex items-center',
+            BRANDING_CONFIG.copy.year && 'gap-[clamp(0.65rem,1.4vw,1.1rem)]',
             isCentered ? 'justify-center' : 'justify-start',
           )}
         >
@@ -219,15 +220,17 @@ export function EntranceBranding({
             className="block h-[2px] w-[clamp(2.5rem,5.5vw,4.5rem)] origin-left will-change-transform"
             style={{ backgroundColor: BRANDING_CONFIG.colors.accentRule }}
           />
-          <span className="overflow-hidden inline-flex items-center">
-            <span
-              ref={yearRef}
-              className="inline-block font-display font-medium tabular-nums tracking-[0.18em] leading-none text-[clamp(0.875rem,1.55vw,1.25rem)] will-change-transform"
-              style={{ color: BRANDING_CONFIG.colors.primaryText }}
-            >
-              {BRANDING_CONFIG.copy.year}
+          {BRANDING_CONFIG.copy.year && (
+            <span className="overflow-hidden inline-flex items-center">
+              <span
+                ref={yearRef}
+                className="inline-block font-display font-medium tabular-nums tracking-[0.18em] leading-none text-[clamp(0.875rem,1.55vw,1.25rem)] will-change-transform"
+                style={{ color: BRANDING_CONFIG.colors.primaryText }}
+              >
+                {BRANDING_CONFIG.copy.year}
+              </span>
             </span>
-          </span>
+          )}
         </div>
 
         {/* Optional verified tagline — exact MENU_EDITORIAL_META.statement */}

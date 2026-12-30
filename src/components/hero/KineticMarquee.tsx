@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { Container, OrangeAsterisk } from '@/components';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -23,7 +23,32 @@ export function KineticMarquee({
 }: KineticMarqueeProps) {
   const prefersReducedMotion = useReducedMotion();
   const [isPaused, setIsPaused] = useState(false);
+  const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(() =>
+    typeof document === 'undefined' ? true : !document.hidden,
+  );
+  const wrapRef = useRef<HTMLDivElement>(null);
   const isRibbon = variant === 'ribbon';
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.02 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const sync = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, []);
+
+  const effectivelyPaused = isPaused || !inView || !tabVisible;
 
   const renderGroup = (keyPrefix: string) => (
     <div className="flex items-center shrink-0">
@@ -48,6 +73,7 @@ export function KineticMarquee({
 
   return (
     <div
+      ref={wrapRef}
       data-surface={isRibbon ? 'ivory' : 'navy'}
       aria-label="Exhibition programme"
       className={cn(
@@ -67,7 +93,7 @@ export function KineticMarquee({
           <div className="flex-1 overflow-hidden min-w-0">
             <div
               className="marquee-track"
-              data-paused={isPaused ? 'true' : 'false'}
+              data-paused={effectivelyPaused ? 'true' : 'false'}
             >
               {renderGroup('primary')}
               <div aria-hidden="true" className="flex items-center shrink-0">

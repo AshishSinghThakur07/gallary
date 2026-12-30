@@ -91,6 +91,8 @@ function KineticMatrix({
 }: KineticMatrixProps) {
   const isBg = variant === 'background';
   const invalidate = useThree((s) => s.invalidate);
+  const viewportW = useThree((s) => s.size.width);
+  const isMobileBg = isBg && viewportW < 768;
   const {
     gridCount,
     spacing: baseSpacing,
@@ -130,9 +132,21 @@ function KineticMatrix({
   const timeRef = useRef(1.65);
   const firstRef = useRef(false);
   const camTiltRef = useRef({ rx: 0, ry: 0 });
+  const finePointerRef = useRef(false);
   const lastHoverCellRef = useRef({ x: -1, z: -1 });
   const lastGlobalPtrRef = useRef({ nx: 0, ny: 0 });
   const lastClickSeqRef = useRef(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const sync = () => {
+      finePointerRef.current = mq.matches;
+    };
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
 
   const geometries = useMemo(() => {
     const shaft = new THREE.CylinderGeometry(shaftRadius, shaftRadius * 1.04, 1, isBg ? 14 : 20);
@@ -263,7 +277,7 @@ function KineticMatrix({
     }
 
     // In background mode, moving pointer anywhere over the Hero emits responsive ripples
-    if (isBg && pointerRef.current.inside && !reducedMotion) {
+    if (isBg && finePointerRef.current && pointerRef.current.inside && !reducedMotion) {
       const { nx, ny } = pointerRef.current;
       const moved =
         Math.hypot(nx - lastGlobalPtrRef.current.nx, ny - lastGlobalPtrRef.current.ny);
@@ -288,17 +302,19 @@ function KineticMatrix({
 
     const rig = rigRef.current;
     if (rig) {
-      const targetRx =
-        pointerRef.current.inside && !reducedMotion
-          ? pointerRef.current.ny * (isBg ? 0.025 : 0.055)
-          : 0;
-      const targetRy =
-        pointerRef.current.inside && !reducedMotion
-          ? pointerRef.current.nx * (isBg ? 0.04 : 0.08)
-          : 0;
-      const alpha = 1 - Math.exp(-4.5 * dt);
-      camTiltRef.current.rx += (targetRx - camTiltRef.current.rx) * alpha;
-      camTiltRef.current.ry += (targetRy - camTiltRef.current.ry) * alpha;
+      const canTilt = finePointerRef.current && pointerRef.current.inside && !reducedMotion;
+      const targetRx = canTilt
+        ? pointerRef.current.ny * (isBg ? 0.024 : 0.052)
+        : 0;
+      const targetRy = canTilt
+        ? pointerRef.current.nx * (isBg ? 0.036 : 0.075)
+        : 0;
+      // Independent slow ambient harmonic drift (disabled on reduced motion)
+      const driftX = !paused && !reducedMotion ? Math.cos(timeRef.current * 0.17) * 0.008 : 0;
+      const driftY = !paused && !reducedMotion ? Math.sin(timeRef.current * 0.24) * 0.014 : 0;
+      const alpha = 1 - Math.exp(-4.2 * dt);
+      camTiltRef.current.rx += (targetRx + driftX - camTiltRef.current.rx) * alpha;
+      camTiltRef.current.ry += (targetRy + driftY - camTiltRef.current.ry) * alpha;
       rig.rotation.x = camTiltRef.current.rx;
       rig.rotation.y = Math.PI * (isBg ? 0.22 : 0.25) + camTiltRef.current.ry;
     }
@@ -342,7 +358,8 @@ function KineticMatrix({
     <group
       ref={rigRef}
       rotation={[0, Math.PI * (isBg ? 0.22 : 0.25), 0]}
-      position={isBg ? [1.65, -0.78, -0.45] : [0, -0.52, 0]}
+      position={isBg ? (isMobileBg ? [0.35, -0.62, -0.35] : [1.65, -0.78, -0.45]) : [0, -0.52, 0]}
+      scale={isMobileBg ? 0.92 : 1}
     >
       {/* Hide plinth tray in full-bleed background mode so rods rise straight from warm ivory */}
       {!isBg && (
@@ -418,10 +435,15 @@ export function ResonanceFieldScene({
   onContextLost,
 }: ResonanceFieldSceneProps) {
   const isBg = variant === 'background';
+  const isMobileInit = useMemo(
+    () => typeof window !== 'undefined' && window.innerWidth < 768,
+    [],
+  );
+  const shadowSize = isMobileInit ? 512 : 1024;
   return (
     <Canvas
       frameloop={paused || reducedMotion ? 'demand' : 'always'}
-      dpr={[1, isBg ? 1.35 : 1.5]}
+      dpr={[1, isMobileInit ? 1.2 : isBg ? 1.35 : 1.5]}
       shadows="percentage"
       camera={{
         position: isBg ? [0.2, 5.1, 8.2] : [0, 6.4, 9.6],
@@ -457,8 +479,8 @@ export function ResonanceFieldScene({
         intensity={isBg ? 1.65 : 2.65}
         color={isBg ? '#FFF9F0' : '#FFF4E4'}
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={shadowSize}
+        shadow-mapSize-height={shadowSize}
         shadow-camera-near={1}
         shadow-camera-far={24}
         shadow-camera-left={isBg ? -6.2 : -4.6}

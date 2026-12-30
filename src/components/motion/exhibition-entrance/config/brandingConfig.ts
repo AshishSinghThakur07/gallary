@@ -16,7 +16,7 @@ const BRAND_TOKENS = SITE_BRAND.fullName.split(' ');
 
 export const BRANDING_CONFIG = {
   copy: {
-    /** Official canonical event name: 'RRGI EXHIBITION 2026' */
+    /** Official canonical event name: 'RRGI TECHEXPO' */
     fullName: SITE_BRAND.fullName,
     /** Primary wordmark tokens derived directly from SITE_BRAND.fullName */
     prefix: BRAND_TOKENS[0] ?? 'RRGI',
@@ -75,8 +75,8 @@ export const BRANDING_CONFIG = {
    * robotic assembly.
    */
   layout: {
-    desktopMode: 'two-line' as const, // 'RRGI EXHIBITION' / '2026'
-    mobileMode: 'stacked' as const,   // 'RRGI' / 'EXHIBITION' / '2026'
+    desktopMode: 'two-line' as const, // 'RRGI TECHEXPO'
+    mobileMode: 'stacked' as const,   // 'RRGI' / 'TECHEXPO'
   },
 } as const;
 

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { EVENT } from '@/config/event';
 import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -12,7 +12,6 @@ import {
 import { ResonanceFieldFallback, type ResonancePointerState } from '@/components/motion/resonance-field';
 import { ENGINEERING_INTRO_CONFIG } from '@/config/engineeringIntro';
 import { HERO_CONTENT } from '@/config/hero';
-import { ENTRANCE_POLICY } from '@/components/motion/exhibition-entrance/config/entrancePolicy';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useRouteTransition } from '@/hooks/useRouteTransition';
 import { GSAP_EASE } from '@/lib/motion';
@@ -38,7 +37,8 @@ gsap.registerPlugin(ScrollTrigger);
  */
 export function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
-  const { hasEntranceSettled } = useRouteTransition();
+  const { hasEntranceSettled, isEntranceActive } = useRouteTransition();
+  const mountHadEntranceRef = useRef(isEntranceActive);
 
   const heroRef = useRef<HTMLElement>(null);
   const filmTriggerRef = useRef<HTMLButtonElement>(null);
@@ -58,6 +58,7 @@ export function HeroSection() {
   );
 
   const handleHeroPointerMove = useCallback((e: ReactPointerEvent<HTMLElement>) => {
+    if (e.pointerType === 'touch') return;
     const el = heroRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
@@ -77,7 +78,9 @@ export function HeroSection() {
     pointerRef.current.clickNx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
     pointerRef.current.clickNy = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
     pointerRef.current.clickSeq = (pointerRef.current.clickSeq ?? 0) + 1;
-    pointerRef.current.inside = true;
+    if (e.pointerType !== 'touch') {
+      pointerRef.current.inside = true;
+    }
   }, []);
 
   const handleHeroPointerLeave = useCallback(() => {
@@ -86,14 +89,18 @@ export function HeroSection() {
     pointerRef.current.ny = 0;
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const hero = heroRef.current;
+    // On first-visit preloader playback, keep Hero settled under the sliding
+    // gateway mask so parting doors reveal crisp content immediately with zero
+    // delayed pop-in or double entrance. On direct visits (return/reload), play
+    // a concise choreographed entrance before first paint (zero flash).
     if (
       !hero ||
       prefersReducedMotion ||
       !hasEntranceSettled ||
       hasPlayedRef.current ||
-      (ENTRANCE_POLICY.enabled && !ENTRANCE_POLICY.legacyFallback)
+      mountHadEntranceRef.current
     ) {
       return;
     }
@@ -103,26 +110,48 @@ export function HeroSection() {
 
     const ctx = gsap.context(() => {
       const headlineLines = hero.querySelectorAll<HTMLElement>('[data-hero-line]');
+      const desc = hero.querySelectorAll<HTMLElement>('[data-hero-desc]');
+      const primary = hero.querySelectorAll<HTMLElement>('[data-hero-primary]');
+      const secondary = hero.querySelectorAll<HTMLElement>('[data-hero-secondary]');
       const supporting = hero.querySelectorAll<HTMLElement>('[data-hero-support]');
 
       const tl = gsap.timeline({ defaults: { ease: GSAP_EASE.entrance } });
       tl.fromTo(
         headlineLines,
-        { yPercent: 106, opacity: 0 },
+        { yPercent: 104, opacity: 0 },
         {
           yPercent: 0,
           opacity: 1,
-          duration: isMobile ? 0.5 : 0.65,
-          stagger: 0.07,
+          duration: isMobile ? 0.52 : 0.68,
+          stagger: 0.06,
           clearProps: 'transform,opacity',
         },
         0,
-      ).fromTo(
-        supporting,
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.48, stagger: 0.06, clearProps: 'transform,opacity' },
-        0.18,
-      );
+      )
+        .fromTo(
+          desc,
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 0.52, clearProps: 'transform,opacity' },
+          0.1,
+        )
+        .fromTo(
+          primary,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.44, clearProps: 'transform,opacity' },
+          0.18,
+        )
+        .fromTo(
+          secondary,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.44, clearProps: 'transform,opacity' },
+          0.24,
+        )
+        .fromTo(
+          supporting,
+          { opacity: 0, y: 10 },
+          { opacity: 1, y: 0, duration: 0.46, stagger: 0.05, clearProps: 'transform,opacity' },
+          0.32,
+        );
     }, hero);
 
     return () => ctx.revert();
@@ -173,9 +202,9 @@ export function HeroSection() {
         </div>
 
         {/* Foreground Editorial Branding, Bold Headline & Actions over the waveform pistons */}
-        <Container className="relative z-10 pointer-events-none py-14 md:py-20 lg:py-24 min-h-[min(78vh,680px)] flex items-center">
+        <Container className="relative z-10 pointer-events-none py-10 max-sm:pb-[4.75rem] sm:py-14 md:py-20 lg:py-24 max-[960px]:[@media(max-height:460px)]:py-6 min-h-[min(74svh,640px)] md:min-h-[min(78vh,680px)] max-[960px]:[@media(max-height:460px)]:min-h-0 flex items-center">
           <div className="min-w-0 max-w-3xl">
-            <div data-hero-support className="flex flex-wrap items-center gap-x-5 gap-y-3 mb-7">
+            <div data-hero-support className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-3 mb-5 sm:mb-7">
               <InnovathonBrandLockup
                 institution="RRGI"
                 name="TECHEXPO"
@@ -190,7 +219,7 @@ export function HeroSection() {
             </div>
             <h1
               id="hero-headline"
-              className="m-0 font-display font-black text-navy leading-[0.92] tracking-[-0.045em] text-[clamp(2.75rem,13vw,5.25rem)] md:text-[clamp(3.25rem,7.5vw,7.75rem)]"
+              className="m-0 font-display font-black text-navy leading-[0.95] md:leading-[0.92] tracking-[-0.04em] md:tracking-[-0.045em] text-[clamp(2.25rem,0.25rem+9.2vw,3.25rem)] md:text-[clamp(3.25rem,7.5vw,7.75rem)] max-[960px]:[@media(max-height:460px)]:text-[2.5rem]"
             >
               <span className="block overflow-hidden pb-[0.06em] -mb-[0.06em]">
                 <span data-hero-line className="inline-block font-black">
@@ -215,22 +244,24 @@ export function HeroSection() {
 
             <div className="flex flex-col gap-4 pt-5 md:pt-7 max-w-xl pointer-events-auto">
               <p
-                data-hero-support
+                data-hero-desc
                 className="type-body md:text-[1.125rem] leading-[1.6] text-navy/80 max-w-[44ch] m-0"
               >
                 {HERO_CONTENT.introduction}
               </p>
 
-              <div data-hero-support className="grid grid-cols-2 gap-2 sm:max-w-[25rem]">
+              <div className="grid grid-cols-2 gap-2 sm:max-w-[25rem]">
                 <Link
+                  data-hero-primary
                   to={HERO_CONTENT.primaryCta.to}
-                  className="inline-flex items-center justify-center text-center bg-orange text-navy min-h-12 px-1 py-2 text-[clamp(.75rem,3.6vw,.9375rem)] font-semibold no-underline hover:bg-orange-hover"
+                  className="inline-flex items-center justify-center text-center bg-orange text-navy min-h-12 px-1 py-2 text-[clamp(.75rem,3.6vw,.9375rem)] font-semibold no-underline hover:bg-orange-hover active:scale-[0.985] transition-[background-color,transform] duration-[var(--duration-button)] ease-[var(--ease-entrance)]"
                 >
                   {HERO_CONTENT.primaryCta.label}
                 </Link>
                 <Link
+                  data-hero-secondary
                   to={HERO_CONTENT.secondaryCta.to}
-                  className="inline-flex items-center justify-center text-center border border-navy text-navy min-h-12 px-1 py-2 text-[clamp(.75rem,3.6vw,.9375rem)] font-semibold no-underline hover:bg-navy hover:text-ivory"
+                  className="inline-flex items-center justify-center text-center border border-navy text-navy min-h-12 px-1 py-2 text-[clamp(.75rem,3.6vw,.9375rem)] font-semibold no-underline hover:bg-navy hover:text-ivory active:scale-[0.985] transition-[background-color,color,transform] duration-[var(--duration-button)] ease-[var(--ease-entrance)]"
                 >
                   {HERO_CONTENT.secondaryCta.label}
                 </Link>

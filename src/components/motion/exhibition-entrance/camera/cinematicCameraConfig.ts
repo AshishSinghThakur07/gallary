@@ -140,7 +140,9 @@ export const CINEMATIC_CAMERA_LIMITS = {
   far: 120,
   minFloorY: 1.2,
   portraitDistanceScale: 1.38,
-  portraitNarrowDistanceScale: 1.52,
-  portraitFovBoostDeg: 6,
-  maxMobileFovDeg: 56,
+  portraitNarrowDistanceScale: 1.85,
+  portraitAspectScaleFactor: 1.04,
+  portraitMaxDistanceScale: 2.35,
+  portraitFovBoostDeg: 8,
+  maxMobileFovDeg: 58,
 } as const;

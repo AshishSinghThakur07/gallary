@@ -25,11 +25,13 @@ export interface PerspectiveCameraRigProps {
 function sampleShot(t: number) {
   const points = CINEMATIC_CAMERA_WAYPOINTS;
   const last = points.length - 1;
+  const clampedT = Math.max(points[0].t, Math.min(points[last].t, t));
   let i = 0;
-  while (i < last - 1 && t > points[i + 1].t) i++;
+  while (i < last - 1 && clampedT > points[i + 1].t) i++;
   const a = points[i];
   const b = points[i + 1];
-  const u = (t - a.t) / (b.t - a.t);
+  const span = Math.max(1e-6, b.t - a.t);
+  const u = Math.max(0, Math.min(1, (clampedT - a.t) / span));
   return {
     progress: (i + u) / last,
     fov: a.fov + (b.fov - a.fov) * u * u * (3 - 2 * u),
@@ -87,18 +89,20 @@ export function PerspectiveCameraRig({
       const h = Math.max(1, sizeRef.current.height);
       const aspect = w / h;
 
-      // Dedicated portrait mobile framing (pull camera back & widen FOV slightly)
+      // Dedicated portrait mobile framing (aspect-scaled pull-back & FOV compensation)
       let fov = shot.fov;
       if (aspect < 0.85) {
-        const distScale =
-          w < 380
-            ? CINEMATIC_CAMERA_LIMITS.portraitNarrowDistanceScale
-            : CINEMATIC_CAMERA_LIMITS.portraitDistanceScale;
+        const aspectScale =
+          CINEMATIC_CAMERA_LIMITS.portraitAspectScaleFactor / Math.max(0.4, aspect);
+        const distScale = Math.min(
+          CINEMATIC_CAMERA_LIMITS.portraitMaxDistanceScale,
+          Math.max(CINEMATIC_CAMERA_LIMITS.portraitDistanceScale, aspectScale),
+        );
         scratchOffset
           .subVectors(scratchPos, scratchTgt)
           .multiplyScalar(distScale);
         scratchPos.addVectors(scratchTgt, scratchOffset);
-        // Protect upper RRGI EXHIBITION 2026 branding band on tall phones
+        // Protect upper RRGI TECHEXPO branding band on tall phones
         // Keep the focal point on the part through pickup and release.
         const wide = Math.min(1, Math.max(0, (Math.abs(p - 0.485) - 0.17) / 0.1));
         scratchTgt.y += 0.28 * wide;

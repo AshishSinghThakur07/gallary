@@ -19,7 +19,7 @@ import { CHAPTER } from '@/config/event';
 import { MANIFESTO_CONTENT } from '@/config/manifesto';
 import { STATISTICS_CONTENT } from '@/config/statistics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { GSAP_EASE } from '@/lib/motion';
+import { GSAP_EASE, MOTION_DURATION_SEC } from '@/lib/motion';
 import { ShowcaseScaleGrid } from '../statistics/ShowcaseScaleGrid';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -76,7 +76,7 @@ export function ManifestoSection({
         tl.fromTo(
           lines,
           { yPercent: 108, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.68, stagger: 0.08, clearProps: 'transform,opacity' },
+          { yPercent: 0, opacity: 1, duration: MOTION_DURATION_SEC.section, stagger: 0.08, clearProps: 'transform,opacity' },
           0,
         );
         if (ring) {
@@ -86,17 +86,18 @@ export function ManifestoSection({
         }
       }
 
+      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
       section.querySelectorAll<HTMLElement>('[data-mf-reveal]').forEach((block) => {
         gsap.fromTo(
           block,
-          { opacity: 0, y: 18 },
+          { opacity: 0, y: isMobile ? 14 : 24 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.6,
-            ease: GSAP_EASE.content,
+            duration: isMobile ? 0.56 : 0.7,
+            ease: GSAP_EASE.entrance,
             clearProps: 'transform,opacity',
-            scrollTrigger: { trigger: block, start: 'top 84%', once: true },
+            scrollTrigger: { trigger: block, start: 'top 86%', once: true },
           },
         );
       });
@@ -107,10 +108,10 @@ export function ManifestoSection({
       mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
         gsap.fromTo(
           curiosityImgRef.current,
-          { y: -18, scale: 1.07 },
+          { y: -14, scale: 1.06 },
           {
-            y: 18,
-            scale: 1.07,
+            y: 14,
+            scale: 1.06,
             ease: 'none',
             scrollTrigger: {
               trigger: curiosityFrameRef.current,

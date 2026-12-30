@@ -105,6 +105,7 @@ export function EntranceController({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const prevOverflowRef = useRef<string | null>(null);
   const prevHtmlOverflowRef = useRef<string | null>(null);
+  const prevPaddingRightRef = useRef<string | null>(null);
   const appliedOverflowRef = useRef<string | null>(null);
   const restoreInertRef = useRef<(() => void) | null>(null);
 
@@ -124,6 +125,9 @@ export function EntranceController({
     // Restore ONLY if no external menu/dialog subsequently took ownership
     if (document.body.style.overflow === appliedOverflowRef.current) {
       document.body.style.overflow = prevOverflowRef.current;
+      if (prevPaddingRightRef.current !== null) {
+        document.body.style.paddingRight = prevPaddingRightRef.current;
+      }
     }
     if (
       prevHtmlOverflowRef.current !== null &&
@@ -133,6 +137,7 @@ export function EntranceController({
     }
     prevOverflowRef.current = null;
     prevHtmlOverflowRef.current = null;
+    prevPaddingRightRef.current = null;
     appliedOverflowRef.current = null;
   }, []);
 
@@ -238,9 +243,14 @@ export function EntranceController({
       return;
     }
     if (typeof document !== 'undefined' && prevOverflowRef.current === null) {
+      const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
       prevOverflowRef.current = document.body.style.overflow;
       prevHtmlOverflowRef.current = document.documentElement.style.overflow;
+      prevPaddingRightRef.current = document.body.style.paddingRight;
       appliedOverflowRef.current = 'hidden';
+      if (scrollbarWidth > 0) {
+        document.body.style.paddingRight = `${scrollbarWidth}px`;
+      }
       document.body.style.overflow = 'hidden';
       document.documentElement.style.overflow = 'hidden';
     }
@@ -416,11 +426,15 @@ export function EntranceController({
         </div>
       </EntranceSlotContext.Provider>
 
-      {/* Subtle bottom-left editorial identifier (unobtrusive during playback) */}
+      {/* Subtle bottom-left editorial identifier (fades out cleanly before doors part) */}
       <div
         aria-hidden="true"
-        className="fixed pointer-events-none select-none flex flex-col justify-center min-h-11 px-2 sm:px-3 py-2 gap-1.5 bg-[#101827]/90 border-l-2 border-orange max-w-[calc(100vw-11rem)] left-[max(env(safe-area-inset-left),clamp(1rem,3vw,2.25rem))] bottom-[max(env(safe-area-inset-bottom),clamp(1.25rem,3.2vh,2.25rem))]"
-        style={{ zIndex: TRANSITION_CONFIG.layers.controls }}
+        className="fixed pointer-events-none select-none flex flex-col justify-center min-h-11 px-2 sm:px-3 py-2 gap-1.5 bg-[#101827]/90 border-l-2 border-orange max-w-[calc(100vw-12.5rem)] sm:max-w-none left-[max(env(safe-area-inset-left),clamp(1rem,3vw,2.25rem))] bottom-[max(env(safe-area-inset-bottom),clamp(1.25rem,3.2vh,2.25rem))]"
+        style={{
+          zIndex: TRANSITION_CONFIG.layers.controls,
+          opacity: state === 'TRANSITIONING' ? 0 : 1,
+          transition: 'opacity var(--duration-micro) var(--ease-exit)',
+        }}
       >
         <span className="font-display font-bold uppercase text-[0.625rem] sm:text-xs tracking-[0.10em] text-ivory leading-none">
           RRGI TECHEXPO
@@ -430,8 +444,16 @@ export function EntranceController({
         </span>
       </div>
 
-      {/* Immediately accessible skip button in bottom-right safe area */}
-      <SkipEntranceButton onSkip={() => finalize('SKIPPED', 'skipped')} />
+      {/* Immediately accessible skip button (fades quietly during final door reveal) */}
+      <div
+        style={{
+          opacity: state === 'TRANSITIONING' ? 0 : 1,
+          pointerEvents: state === 'TRANSITIONING' ? 'none' : 'auto',
+          transition: 'opacity var(--duration-micro) var(--ease-exit)',
+        }}
+      >
+        <SkipEntranceButton onSkip={() => finalize('SKIPPED', 'skipped')} />
+      </div>
     </div>
   );
 }
