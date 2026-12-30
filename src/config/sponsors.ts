@@ -65,32 +65,13 @@ export interface SponsorRecord {
 
 export const ACTIVE_EDITION = '2026';
 
-export const SPONSORS_INTRO = {
-  eyebrow: 'Sponsors & Partners',
-  heading: {
-    line1: 'The Partners Behind the',
-    line2Emphasis: 'Vision.',
-  },
-  subtitle:
-    'Bringing institutions, industry leaders and communities together to empower the next generation of innovators.',
-  revealTitle: 'Revealing Soon',
-  revealMicrocopy: 'Something exciting is in the making.',
-  classificationNote:
-    'Sponsorship categories below represent proposed classifications and do not indicate confirmed partnerships until officially announced.',
-  cta: {
-    label: 'Become a Partner',
-    supporting:
-      'Join us in shaping the future of innovation, technology and engineering.',
-  },
-} as const;
-
 export const SPONSORSHIP_ENQUIRY = {
   /** Official partnership desk email. Keep `null` until verified and supplied. */
   contactEmail: null as string | null,
   /** Optional backend endpoint URL to accept JSON POST enquiries. */
   endpointUrl: null as string | null,
   pendingNotice:
-    'Direct online enquiry delivery will be activated once the official partnership desk email or endpoint is confirmed. You can still compose and copy a structured enquiry brief below.',
+    'Copy your enquiry to share with the organizers. Online submission is unavailable.',
   tiers: [
     'Title Sponsor',
     'Powered By Partner',
@@ -420,10 +401,4 @@ export function getVisibleSponsorsByCategory(
       s.edition === edition &&
       s.category === category,
   ).sort((a, b) => a.priority - b.priority);
-}
-
-export function getSponsorCategoriesByGroup(group: SponsorTierGroup): SponsorCategoryMeta[] {
-  return SPONSOR_CATEGORIES.filter((c) => c.group === group).sort(
-    (a, b) => a.displayOrder - b.displayOrder,
-  );
 }
