@@ -16,7 +16,7 @@ export function GuideChecks() {
   return (
     <section id="review-cases" className="py-10 scroll-mt-24">
       <Container>
-        <h2 className="type-subsection">Review cases</h2>
+        <h2 className="type-subsection">Review Cases</h2>
         <div className="grid gap-6 mt-5 lg:grid-cols-2">
           <div>
             <div className="w-full max-w-[320px] bg-white p-3 border border-navy/30">
