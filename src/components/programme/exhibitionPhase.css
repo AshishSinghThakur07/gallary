@@ -49,86 +49,89 @@
   animation: d-fade-in 1.0s ease 4.5s forwards;
 }
 
-/* D02 — Stall Allotment (6.0s) */
+/* D02 — Stall Allotment (6.0s) — rigid vertical placement, zero rubber stretch */
 .d02-draw-plan {
   stroke-dashoffset: 100;
-  animation: d-draw 1.1s ease 0.1s forwards;
+  animation: d-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
 }
 .d02-stall {
   opacity: 0;
-  transform: scaleY(0.12);
+  transform: translateY(10px);
 }
-.d02-s1 { animation: d02-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards; }
-.d02-s2 { animation: d02-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.4s forwards; }
-.d02-s3 { animation: d02-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.6s forwards; }
-.d02-s4 { animation: d02-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.85s forwards; }
-.d02-s5 { animation: d02-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 2.05s forwards; }
-.d02-s6 { animation: d02-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 2.25s forwards; }
+.d02-s1 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards; }
+.d02-s2 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards; }
+.d02-s3 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards; }
+.d02-s4 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.25s forwards; }
+.d02-s5 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.45s forwards; }
+.d02-s6 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.65s forwards; }
 .d02-path {
   stroke-dashoffset: 100;
-  animation: d-draw 1.15s ease 3.2s forwards;
+  animation: d-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) 2.1s forwards;
 }
 .d02-pass { opacity: 0; }
-.d02-p1 { animation: d02-pass-run 1.3s ease 3.4s forwards; }
-.d02-p2 { animation: d02-pass-run 1.3s ease 3.7s forwards; }
-.d02-p3 { animation: d02-pass-run 1.3s ease 4.0s forwards; }
-.d02-fascia { animation: d02-lit 0.55s ease forwards; }
-.d02-fascia.d02-s1 { animation-delay: 4.5s; }
-.d02-fascia.d02-s2 { animation-delay: 4.65s; }
-.d02-fascia.d02-s3 { animation-delay: 4.8s; }
-.d02-fascia.d02-s4 { animation-delay: 4.95s; }
-.d02-fascia.d02-s5 { animation-delay: 5.1s; }
-.d02-fascia.d02-s6 { animation-delay: 5.25s; }
+.d02-p1 { animation: d02-pass-run 2.4s cubic-bezier(0.32, 0.08, 0.68, 0.92) 2.3s infinite; }
+.d02-p2 { animation: d02-pass-run 2.4s cubic-bezier(0.32, 0.08, 0.68, 0.92) 3.1s infinite; }
+.d02-p3 { animation: d02-pass-run 2.4s cubic-bezier(0.32, 0.08, 0.68, 0.92) 3.9s infinite; }
+.d02-pin { opacity: 0; transform-origin: center; }
+.d02-fascia { animation: d02-lit 0.45s ease forwards; }
+.d02-pin.d02-s1, .d02-fascia.d02-s1 { animation-delay: 2.5s; }
+.d02-pin.d02-s2, .d02-fascia.d02-s2 { animation-delay: 2.7s; }
+.d02-pin.d02-s3, .d02-fascia.d02-s3 { animation-delay: 2.9s; }
+.d02-pin.d02-s4, .d02-fascia.d02-s4 { animation-delay: 3.1s; }
+.d02-pin.d02-s5, .d02-fascia.d02-s5 { animation-delay: 3.3s; }
+.d02-pin.d02-s6, .d02-fascia.d02-s6 { animation-delay: 3.5s; }
+.d02-pin { animation: d-fade-in 0.4s ease forwards; }
 
-/* D03 — Project Setup (7.0s) */
-.d03-platform { opacity: 0; transform: translateY(10px); animation: d-rise 0.75s ease 0.08s forwards; }
-.d03-frame { opacity: 0; transform: translateY(-14px); animation: d-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.0s forwards; }
+/* D03 — Project Setup (7.0s) — exact 12:8 gear mesh (7.2s CW vs 4.8s CCW) */
+.d03-platform { opacity: 0; transform: translateY(8px); animation: d-rise 0.6s ease 0.05s forwards; }
+.d03-frame { opacity: 0; transform: translateY(-10px); animation: d-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.6s forwards; }
 .d03-board,
 .d03-monitor,
-.d03-table { opacity: 0; transform: translateY(12px); animation: d-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.0s forwards; }
-.d03-crate { opacity: 0; transform: translateX(-14px); animation: d-rise 0.65s ease 3.0s forwards; }
-.d03-crate-lid { animation: d03-lid 0.6s ease 3.45s forwards; }
-.d03-proto { opacity: 0; transform: translateY(-14px); animation: d-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 4.0s forwards; }
-.d03-cable { stroke-dashoffset: 100; animation: d-draw 0.65s ease 5.05s forwards; }
-.d03-screen-on { opacity: 0.25; animation: d-fade-in 0.55s ease 5.45s forwards; }
-.d03-screen-trace { opacity: 0; animation: d-fade-in 0.45s ease 5.75s forwards; }
-.d03-gear { animation: d-spin 6.5s linear 5.9s infinite; }
-.d03-gear-b { animation: d-spin-rev 4.1s linear 5.9s infinite; }
-.d03-led { opacity: 0.3; animation: d-pulse 1.9s ease-in-out 5.9s infinite; }
+.d03-table { opacity: 0; transform: translateY(10px); animation: d-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards; }
+.d03-crate { opacity: 0; transform: translateX(-10px); animation: d-rise 0.55s ease 1.8s forwards; }
+.d03-crate-lid { animation: d03-lid 0.75s cubic-bezier(0.22, 1, 0.36, 1) 2.25s forwards; }
+.d03-proto { opacity: 0; transform: translateY(-10px); animation: d-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 2.75s forwards; }
+.d03-cable { stroke-dashoffset: 100; animation: d-draw 0.65s ease 3.45s forwards; }
+.d03-screen-on { opacity: 0.25; animation: d-fade-in 0.5s ease 3.85s forwards; }
+.d03-screen-trace { opacity: 0; animation: d-fade-in 0.4s ease 4.1s forwards; }
+.d03-live-wave { animation: d03-wave 2.6s cubic-bezier(0.25, 0.1, 0.25, 1) 4.2s infinite; }
+.d03-gear { animation: d-spin 7.2s linear 4.1s infinite; }
+.d03-gear-b { animation: d-spin-rev 4.8s linear 4.1s infinite; }
+.d03-led { opacity: 0.35; animation: d-pulse 1.8s ease-in-out 4.1s infinite; }
 
-/* D04 — Exhibition & Evaluation (8.0s) */
-.d04-floor { opacity: 0; transform: translateY(8px); animation: d-rise 0.75s ease 0.08s forwards; }
-.d04-mod { opacity: 0; transform: translateY(14px); }
-.d04-m1 { animation: d-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.0s forwards; }
-.d04-m2 { animation: d-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.25s forwards; }
-.d04-m3 { animation: d-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.5s forwards; }
-.d04-m4 { animation: d-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.75s forwards; }
-.d04-m5 { animation: d-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 2.0s forwards; }
-.d04-turbine { animation: d-spin 5.8s linear 2.6s infinite; }
-.d04-gear-a { animation: d-spin 7.2s linear 2.6s infinite; }
-.d04-gear-b { animation: d-spin-rev 4.4s linear 2.6s infinite; }
-.d04-arm-shoulder { animation: d04-shoulder 4.6s ease-in-out 2.8s infinite; }
-.d04-arm-elbow { animation: d04-elbow 4.6s ease-in-out 2.8s infinite; }
-.d04-solar-led { animation: d-pulse 2.2s ease-in-out 2.8s infinite; }
-.d04-pcb-dot { animation: d-pulse 1.8s ease-in-out 2.8s infinite; }
-.d04-observer { opacity: 0; animation: d04-roam 4.6s ease-in-out 4.8s infinite; }
-.d04-eval { opacity: 0; animation: d-fade-in 0.6s ease 4.8s forwards; }
+/* D04 — Exhibition & Evaluation (8.0s) — exact 12:8 gear mesh + bridge vehicle + phased arm */
+.d04-floor { opacity: 0; transform: translateY(8px); animation: d-rise 0.65s ease 0.05s forwards; }
+.d04-mod { opacity: 0; transform: translateY(10px); }
+.d04-m1 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards; }
+.d04-m2 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.85s forwards; }
+.d04-m3 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards; }
+.d04-m4 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.25s forwards; }
+.d04-m5 { animation: d-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.45s forwards; }
+.d04-turbine { animation: d-spin 5.8s linear 1.9s infinite; }
+.d04-gear-a { animation: d-spin 7.2s linear 1.9s infinite; }
+.d04-gear-b { animation: d-spin-rev 4.8s linear 1.9s infinite; }
+.d04-vehicle { animation: d04-drive 5.4s linear 1.9s infinite; }
+.d04-arm-shoulder { animation: d04-shoulder 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) 2.1s infinite; }
+.d04-arm-elbow { animation: d04-elbow 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) 2.45s infinite; }
+.d04-solar-led { animation: d-pulse 2.2s ease-in-out 2.1s infinite; }
+.d04-pcb-dot { animation: d-pulse 1.8s ease-in-out 2.1s infinite; }
+.d04-eval { opacity: 0; animation: d-fade-in 0.55s ease 2.8s forwards; }
 .d04-tick { opacity: 0; }
-.d04-tk1 { animation: d-fade-in 0.35s ease 5.4s forwards; }
-.d04-tk2 { animation: d-fade-in 0.35s ease 6.0s forwards; }
-.d04-tk3 { animation: d-fade-in 0.35s ease 6.6s forwards; }
+.d04-tk1 { animation: d-fade-in 0.35s ease 3.3s forwards; }
+.d04-tk2 { animation: d-fade-in 0.35s ease 3.85s forwards; }
+.d04-tk3 { animation: d-fade-in 0.35s ease 4.4s forwards; }
 
-/* D05 — Lunch Break (6.0s) */
-.d05-glow { opacity: 0; animation: d-fade-in 0.9s ease 0.15s forwards; }
-.d05-plant { opacity: 0; transform: translateX(-8px); animation: d-rise 0.7s ease 0.4s forwards; }
-.d05-table { opacity: 0; transform: translateY(10px); animation: d-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards; }
-.d05-settings { opacity: 0; transform: translateY(6px); animation: d-rise 0.65s ease 2.0s forwards; }
-.d05-dish { opacity: 0; animation: d-fade-in 0.55s ease 2.9s forwards; }
-.d05-cloche { animation: d05-lift 1.2s cubic-bezier(0.22, 1, 0.36, 1) 3.9s forwards; }
+/* D05 — Lunch Break (prompt staging — never sits as an empty table!) */
+.d05-glow { opacity: 0; animation: d-fade-in 0.65s ease 0.05s forwards; }
+.d05-plant { opacity: 0; transform: translateX(-6px); animation: d-rise 0.55s ease 0.2s forwards; }
+.d05-table { opacity: 0; transform: translateY(8px); animation: d-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards; }
+.d05-settings { opacity: 0; transform: translateY(5px); animation: d-rise 0.55s ease 0.85s forwards; }
+.d05-dish { opacity: 0; animation: d-fade-in 0.5s ease 1.15s forwards; }
+.d05-cloche { animation: d05-lift 1.25s cubic-bezier(0.22, 1, 0.36, 1) 2.05s forwards; }
 .d05-steam { opacity: 0; }
-.d05-st1 { animation: d05-steam-rise 3.6s ease-in-out 4.6s infinite; }
-.d05-st2 { animation: d05-steam-rise 3.6s ease-in-out 5.1s infinite; }
-.d05-st3 { animation: d05-steam-rise 3.6s ease-in-out 5.6s infinite; }
+.d05-st1 { animation: d05-steam-rise 3.4s ease-in-out 2.65s infinite; }
+.d05-st2 { animation: d05-steam-rise 3.4s ease-in-out 3.1s infinite; }
+.d05-st3 { animation: d05-steam-rise 3.4s ease-in-out 3.55s infinite; }
 
 /* D06 — Result Declaration (7.0s) */
 .d06-podium { opacity: 0; transform: translateY(10px); animation: d-rise 0.75s ease 0.1s forwards; }
@@ -228,28 +231,48 @@
 }
 @keyframes d01-snip-t { 0% { transform: rotate(-18deg); } 55%, 100% { transform: rotate(0deg); } }
 @keyframes d01-snip-b { 0% { transform: rotate(18deg); } 55%, 100% { transform: rotate(0deg); } }
-@keyframes d01-drop-l { to { transform: rotate(26deg) translateY(5px); } }
-@keyframes d01-drop-r { to { transform: rotate(-26deg) translateY(5px); } }
+@keyframes d01-drop-l {
+  0% { transform: rotate(0deg); }
+  58% { transform: rotate(19deg) translateY(1px); }
+  80% { transform: rotate(14.5deg) translateY(1px); }
+  100% { transform: rotate(16.5deg) translateY(1px); }
+}
+@keyframes d01-drop-r {
+  0% { transform: rotate(0deg); }
+  58% { transform: rotate(-19deg) translateY(1px); }
+  80% { transform: rotate(-14.5deg) translateY(1px); }
+  100% { transform: rotate(-16.5deg) translateY(1px); }
+}
 @keyframes d01-open-l { to { transform: translateX(-34px); } }
 @keyframes d01-open-r { to { transform: translateX(34px); } }
-@keyframes d02-rise { to { opacity: 1; transform: scaleY(1); } }
 @keyframes d02-pass-run {
   0% { opacity: 0; transform: translate(0, 0); }
-  20%, 80% { opacity: 1; }
-  100% { opacity: 0; transform: translate(152px, -68px); }
+  14%, 84% { opacity: 1; }
+  100% { opacity: 0; transform: translate(150px, -69px); }
 }
 @keyframes d02-lit { to { stroke: #e88a24; } }
-@keyframes d03-lid { to { transform: rotate(-55deg); } }
-@keyframes d04-shoulder { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
-@keyframes d04-elbow { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(-15deg); } }
-@keyframes d04-roam {
-  0% { opacity: 1; transform: translate(0, 0); }
-  25% { opacity: 1; transform: translate(72px, 28px); }
-  50% { opacity: 1; transform: translate(148px, 12px); }
-  75% { opacity: 1; transform: translate(214px, 26px); }
-  100% { opacity: 1; transform: translate(262px, 42px); }
+@keyframes d03-lid { to { transform: rotate(-104deg); } }
+@keyframes d03-wave {
+  0% { stroke-dashoffset: 100; opacity: 0.4; }
+  45%, 80% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.3; }
 }
-@keyframes d05-lift { to { transform: translateY(-20px); } }
+@keyframes d04-drive {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(92px); }
+}
+@keyframes d04-shoulder {
+  0%, 100% { transform: rotate(-4deg); }
+  45%, 58% { transform: rotate(18deg); }
+}
+@keyframes d04-elbow {
+  0%, 100% { transform: rotate(18deg); }
+  45%, 58% { transform: rotate(38deg); }
+}
+@keyframes d05-lift {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translate(0px, -21px) rotate(-10deg); }
+}
 @keyframes d05-steam-rise {
   0% { opacity: 0; transform: translateY(4px); }
   40% { opacity: 0.72; }
@@ -337,18 +360,19 @@
     transform: none !important;
     stroke-dashoffset: 0 !important;
   }
-  .d01-ribbon-l { transform: rotate(26deg) translateY(5px) !important; }
-  .d01-ribbon-r { transform: rotate(-26deg) translateY(5px) !important; }
+  .d01-ribbon-l { transform: rotate(16.5deg) translateY(1px) !important; }
+  .d01-ribbon-r { transform: rotate(-16.5deg) translateY(1px) !important; }
   .d01-door-l { transform: translateX(-34px) !important; }
   .d01-door-r { transform: translateX(34px) !important; }
   .d02-fascia { stroke: #e88a24 !important; }
-  .d03-crate-lid { transform: rotate(-55deg) !important; }
-  .d05-cloche { transform: translateY(-20px) !important; }
+  .d02-pin { opacity: 1 !important; }
+  .d03-crate-lid { transform: rotate(-104deg) !important; }
+  .d03-live-wave { stroke-dashoffset: 0 !important; opacity: 1 !important; }
+  .d05-cloche { transform: translate(0px, -21px) rotate(-10deg) !important; }
   .fc-curtain-l { transform: translateX(-376px) !important; }
   .fc-curtain-r { transform: translateX(376px) !important; }
   .d01-scissors,
   .d02-pass,
-  .d04-observer,
   .d05-steam,
   .d06-envelope,
   .d06-sheen,
