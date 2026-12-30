@@ -34,3 +34,7 @@ cinematics/engineering-journey/exports/
 cinematics/engineering-journey/reports/*.json
 **/__pycache__/
 *.py[cod]
+
+# Browser checks
+/test-results/
+/playwright-report/
