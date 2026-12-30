@@ -1,11 +1,5 @@
 import { EVENT } from './event';
 
-export interface VisitorDetail {
-  label: string;
-  value: string;
-  note: string;
-}
-
 export interface VisitorFaqItem {
   id: string;
   question: string;
@@ -33,7 +27,7 @@ export const VISITOR_FAQS: VisitorFaqItem[] = [
   { id: 'entry', question: 'Do I need a pass?',
     answer: ACCESS.entryPolicy ?? 'Entry requirements are awaiting confirmation.' },
   { id: 'access', question: 'How can I plan an accessible visit?',
-    answer: ACCESS.accessibleRoute ?? 'The campus team has yet to confirm the accessible route. Check this page for access instructions before travelling.' },
+    answer: ACCESS.accessibleRoute ?? 'The campus team will confirm the accessible route here.' },
 ];
 
 export const EXHIBITOR_FAQS: VisitorFaqItem[] = [
@@ -41,21 +35,7 @@ export const EXHIBITOR_FAQS: VisitorFaqItem[] = [
     answer: 'Explain the problem, the idea, how it works and one practical application. Prepare a presentation for online submission.' },
   { id: 'submission', question: 'Where and when do I submit?',
     answer: EVENT.submissionDeadlineIST ? 'Submit by ' + EVENT.submissionDeadlineIST + ' IST.' :
-      'The deadline is pending. The Day 1 programme will list the official submission link and file requirements when available.' },
+      'Check the Day 1 programme for the submission link and deadline once announced.' },
   { id: 'display', question: 'When do teams demonstrate their projects?',
     answer: 'Teams present their work on campus on Day 2. Use the programme to see the order of sessions.' },
 ];
-
-// Preserve the public configuration shape for other catalogue consumers.
-export const VISIT_INFO = {
-  heading: { line1: 'Plan Your', line2Emphasis: 'Visit.' },
-  subtitle: 'Plan your visit to the campus exhibition.',
-  primaryDateDisplay: EVENT.date,
-  primaryDateNote: 'Day 1 online · Day 2 on campus',
-  details: [
-    { label: 'Venue', value: EVENT.venue, note: ACCESS.directions ?? '' },
-    { label: 'Admission', value: EVENT.admission, note: ACCESS.entryPolicy ?? 'Entry policy pending' },
-  ] satisfies VisitorDetail[],
-  registrationNotice: ACCESS.entryPolicy ?? 'Entry policy pending',
-  faqs: VISITOR_FAQS,
-};

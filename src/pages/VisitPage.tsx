@@ -7,8 +7,8 @@ import { ACCESS, EXHIBITOR_FAQS, VISITOR_FAQS } from '@/config/visit';
 import './catalogue.css';
 
 const audiences = [
-  { title: 'Visitors', items: VISITOR_FAQS, day: 2, programme: 'Campus exhibition' },
-  { title: 'Exhibitors', items: EXHIBITOR_FAQS, day: 1, programme: 'Idea and PPT submission' },
+  { title: 'Visitors', items: VISITOR_FAQS, day: 2 },
+  { title: 'Exhibitors', items: EXHIBITOR_FAQS, day: 1 },
 ];
 
 function calendarLink(day: string) {
@@ -55,21 +55,21 @@ export function VisitPage() {
           )}
         </div>
       </section>
-      <section className="border-b border-navy/25 py-7">
-        <h2 className="type-subsection mb-3">Getting there</h2>
-        <dl className="grid sm:grid-cols-2 gap-3">
-          {travel.map(([label, value]) => (
-            <div key={label}><dt className="font-semibold">{label}</dt><dd className="m-0">{value}</dd></div>
-          ))}
-        </dl>
-        {(!ACCESS.gate || !ACCESS.hoursIST || !ACCESS.accessibleRoute) &&
-          <p className="text-slate-ink mt-2">Check the gate, opening hours and accessible route here before travelling. Some details are still pending.</p>}
-        <div className="flex flex-wrap gap-x-6">
-          {ACCESS.mapUrl && <a className="inline-flex items-center min-h-[44px] py-2" href={ACCESS.mapUrl}>Open campus map ↗</a>}
-          {ACCESS.accessibilityEmail && <a className="inline-flex items-center min-h-[44px] py-2" href={'mailto:' + ACCESS.accessibilityEmail}>Email accessibility support</a>}
-          {ACCESS.contactEmail && <a className="inline-flex items-center min-h-[44px] py-2" href={'mailto:' + ACCESS.contactEmail}>Email the help desk</a>}
-        </div>
-      </section>
+      {(travel.length > 0 || ACCESS.mapUrl || ACCESS.accessibilityEmail || ACCESS.contactEmail) && (
+        <section className="border-b border-navy/25 py-7">
+          <h2 className="type-subsection mb-3">Getting there</h2>
+          <dl className="grid sm:grid-cols-2 gap-3">
+            {travel.map(([label, value]) => (
+              <div key={label}><dt className="font-semibold">{label}</dt><dd className="m-0">{value}</dd></div>
+            ))}
+          </dl>
+          <div className="flex flex-wrap gap-x-6">
+            {ACCESS.mapUrl && <a className="inline-flex items-center min-h-[44px] py-2" href={ACCESS.mapUrl}>Open campus map ↗</a>}
+            {ACCESS.accessibilityEmail && <a className="inline-flex items-center min-h-[44px] py-2" href={'mailto:' + ACCESS.accessibilityEmail}>Email accessibility support</a>}
+            {ACCESS.contactEmail && <a className="inline-flex items-center min-h-[44px] py-2" href={'mailto:' + ACCESS.contactEmail}>Email the help desk</a>}
+          </div>
+        </section>
+      )}
       <div className="grid gap-8 lg:grid-cols-2 py-8">
         {audiences.map(group => (
           <section key={group.title}>
@@ -82,10 +82,14 @@ export function VisitPage() {
                 <p className="text-slate-ink pb-4">{faq.answer}</p>
               </details>
             ))}
-            <Link to={group.day === 1 ? '/#phase-01' : '/#phase-03'} className="inline-flex items-center min-h-12 underline font-semibold">
-              Day {group.day} · {group.programme} ↗
-            </Link>
-            {group.day === 1 && submission && <a href={submission} className="inline-flex items-center min-h-[44px] py-2 underline">Submit your idea</a>}
+            {group.day === 1 && (
+              <div className="flex flex-wrap gap-x-5">
+                <Link to="/#phase-01" className="inline-flex items-center min-h-12 underline font-semibold">
+                  Day 1 programme <ArrowUpRight size={17} aria-hidden />
+                </Link>
+                {submission && <a href={submission} className="inline-flex items-center min-h-12 underline">Submit your idea</a>}
+              </div>
+            )}
           </section>
         ))}
       </div>

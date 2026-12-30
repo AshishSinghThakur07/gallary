@@ -45,10 +45,10 @@ export function ProjectDetailPage() {
       </Link>
       <article>
         <div className="grid gap-5 lg:grid-cols-2 lg:gap-x-12 items-center">
-          <header>
+          <header className="max-sm:text-center">
             <span className="type-label text-red">Exhibit {project.index}</span>
             <h1 className="catalogue-title my-3">{project.title}</h1>
-            <p className="type-body max-w-xl text-slate-ink">{project.description}</p>
+            <p className="type-body max-w-xl max-sm:mx-auto text-slate-ink">{project.description}</p>
           </header>
           <figure className="lg:row-span-2 m-0">
             {failed !== photo.src
@@ -56,14 +56,13 @@ export function ProjectDetailPage() {
                   className="w-full max-h-[50svh] lg:max-h-[65svh] object-contain bg-ivory-subtle"
                   onError={() => setFailed(photo.src)} />
               : <p className="p-6 bg-white">Photograph unavailable</p>}
-            <figcaption className="text-sm text-slate-ink mt-2">{photo.caption}</figcaption>
           </figure>
           <dl className="grid grid-cols-2 border-y border-navy/20 gap-4 py-5">
             {[
-              ['Team', project.team ?? 'To be announced'],
+              ['Team', project.team],
               ['Discipline', project.category],
-              ['Stall', project.stall ?? 'Assignment pending'],
-            ].map(([label, value], i) => <div key={label} className={i === 0 ? 'col-span-2' : ''}>
+              ['Stall', project.stall],
+            ].map(([label, value]) => value && <div key={label} className={label === 'Team' && project.stall ? 'col-span-2' : ''}>
               <dt className="type-label text-red">{label}</dt><dd className="m-0 mt-1 font-semibold">{value}</dd>
             </div>)}
           </dl>

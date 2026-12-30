@@ -23,8 +23,6 @@ export interface ExhibitionProject {
     alt: string;
     width: number;
     height: number;
-    caption: string;
-    credit: string;
   };
   secondaryMedia?: {
     src: string;
@@ -42,8 +40,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     title: 'Solar Kinetic Bench Study',
     category: 'Science',
     categoryId: 'science',
-    description:
-      'An applied-physics demonstration pairing tabletop photovoltaic panels with a precision mechanical tracking linkage that follows shifting light.',
+    description: 'A tabletop solar panel tilts to follow a moving light source.',
     team: 'Science Studio Collective',
     legacyStall: 'Main Atrium — Zone 01',
     status: 'confirmed',
@@ -53,24 +50,22 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
       alt: 'Two students arranging small pieces on a wooden tabletop model',
       width: 1344,
       height: 756,
-      caption: 'A tabletop model takes shape, piece by piece.',
-      credit: 'Science',
     },
     chapters: [
       {
         index: '01',
-        title: 'The Idea',
-        body: 'How much extra energy can a compact classroom panel capture when it tilts smoothly with the sun? This hands-on rig turns textbook theory into measurable live output.',
+        title: 'Panel angle',
+        body: 'How does a tracking panel compare with a fixed one under the same light?',
       },
       {
         index: '02',
-        title: 'The Approach',
-        body: 'Built from calibrated angles, clean wiring harnesses, and repeatable light-source tests so visitors can compare static and tracking performance in real time.',
+        title: 'The experiment',
+        body: 'The team moves a lamp through a series of angles and measures the output of both panels.',
       },
       {
         index: '03',
-        title: 'The Takeaway',
-        body: 'Small mechanical refinements unlock dramatic efficiency gains—demonstrating smart, accessible engineering designed for everyday spaces.',
+        title: 'What to watch',
+        body: 'Compare the readings as the lamp moves away from the centre.',
       },
     ],
   },
@@ -80,8 +75,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     title: 'Modular Field Rover',
     category: 'Technology',
     categoryId: 'technology',
-    description:
-      'A sleek robotics prototype uniting lightweight aluminum framing, clean cable routing, and sensor-driven obstacle avoidance across live terrain.',
+    description: 'A four-wheel rover uses sensors to steer around obstacles.',
     team: 'Robotics & Electronics Crew',
     legacyStall: 'Main Atrium — Zone 02',
     status: 'confirmed',
@@ -91,24 +85,22 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
       alt: 'Hands adjusting a circuit board beside a black four-wheel rover',
       width: 1344,
       height: 756,
-      caption: 'A circuit board sits beside a four-wheel rover.',
-      credit: 'Technology',
     },
     chapters: [
       {
         index: '01',
-        title: 'The Idea',
-        body: 'Designing a modular, serviceable field rover that students can rapidly reconfigure for mapping, sensing, and autonomous navigation demos.',
+        title: 'Modular frame',
+        body: 'Students can rearrange the rover’s sensors for mapping or navigation.',
       },
       {
         index: '02',
-        title: 'The Approach',
-        body: 'Precision-mounted ultrasonic and optical sensors feed a streamlined control loop engineered for responsive turns and clean field diagnostics.',
+        title: 'Steering',
+        body: 'Ultrasonic and optical sensors detect obstacles and tell the controller when to turn.',
       },
       {
         index: '03',
-        title: 'The Takeaway',
-        body: 'Visitors can rearrange obstacles on the demo mat and watch the rover calculate fresh routes right before their eyes.',
+        title: 'Try it',
+        body: 'Move an obstacle on the demonstration mat and watch the rover choose a new route.',
       },
     ],
   },
@@ -118,8 +110,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     title: 'Pavilion Proportion Grid',
     category: 'Mathematics',
     categoryId: 'mathematics',
-    description:
-      'Scale basswood massing models revealing how golden ratios, modular grids, and daylight angles shape welcoming community spaces.',
+    description: 'Basswood models show how a pavilion’s proportions affect daylight and shade.',
     team: 'Spatial Design Studio Team',
     legacyStall: 'Main Atrium — Zone 03',
     status: 'confirmed',
@@ -129,19 +120,17 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
       alt: 'Two students studying a timber model beside a tall window',
       width: 864,
       height: 1152,
-      caption: 'Two students examine a scale model by the window.',
-      credit: 'Mathematics',
     },
     chapters: [
       {
         index: '01',
-        title: 'The Idea',
-        body: 'Translating pure geometric ratios into a walkable architectural pavilion that balances open sightlines with calm shaded courtyards.',
+        title: 'The courtyard',
+        body: 'A modular grid sets the width of openings and the spacing between columns.',
       },
       {
         index: '02',
-        title: 'The Approach',
-        body: 'Iterative basswood prototypes paired with directional light studies trace how sunlight moves across the structure from morning to dusk.',
+        title: 'Light study',
+        body: 'The team shines light across successive models to compare morning and evening shadows.',
       },
     ],
   },
@@ -151,8 +140,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     title: 'Charcoal & Form Series',
     category: 'Creative Arts',
     categoryId: 'creative-arts',
-    description:
-      'A gallery-style print and drawing series exploring raw paper textures, architectural line weight, and high-contrast geometric balance.',
+    description: 'Charcoal drawings and prints explore the effect of line weight on textured paper.',
     team: 'Printmaking & Fine Arts Guild',
     legacyStall: 'Main Atrium — Zone 04',
     status: 'confirmed',
@@ -162,8 +150,6 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
       alt: 'Hands pinning a geometric drawing to a pale wall',
       width: 864,
       height: 1152,
-      caption: 'A geometric study goes up on the studio wall.',
-      credit: 'Creative Arts',
     },
     secondaryMedia: {
       src: '/images/category-culture-placeholder.jpg',
@@ -174,13 +160,13 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     chapters: [
       {
         index: '01',
-        title: 'The Idea',
-        body: 'Stripping visual noise away to let proportion, surface grain, and confident line weight carry emotional tension across the gallery wall.',
+        title: 'The drawing',
+        body: 'A change in line thickness can make the same shape appear closer or farther away.',
       },
       {
         index: '02',
-        title: 'The Approach',
-        body: 'Layered charcoal washes, hand-cut templates, and textured cotton rag sheets refined through peer studio critique sessions.',
+        title: 'Materials',
+        body: 'The artists layer charcoal washes over hand-cut templates on cotton rag paper.',
       },
     ],
   },
@@ -190,8 +176,7 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
     title: 'Closed-Loop Planter System',
     category: 'Environment',
     categoryId: 'environment',
-    description:
-      'A luminous sustainability installation combining clear glass observation vessels, pale timber joinery, and solar-assisted water circulation.',
+    description: 'A solar-assisted pump recirculates water through a classroom planter.',
     team: 'Eco Systems Lab Team',
     legacyStall: 'Main Atrium — Zone 05',
     status: 'confirmed',
@@ -201,19 +186,17 @@ export const FEATURED_PROJECTS: ExhibitionProject[] = [
       alt: 'Visitors in a sunlit gallery with a planted model in a glass tank in the foreground',
       width: 1344,
       height: 756,
-      caption: 'Visitors gather around the exhibition tables in a sunlit hall.',
-      credit: 'Environment',
     },
     chapters: [
       {
         index: '01',
-        title: 'The Idea',
-        body: 'Reimagining indoor classrooms as micro-ecosystems that produce clean greenery while recycling virtually every drop of water.',
+        title: 'Water reuse',
+        body: 'The planter returns water to the roots after it passes through the filter.',
       },
       {
         index: '02',
-        title: 'The Approach',
-        body: 'Transparent vessels let visitors trace root oxygenation, natural filtration layers, and continuous nutrient circulation up close.',
+        title: 'Inside the planter',
+        body: 'Clear vessels expose the roots, filter layers and path of the nutrient solution.',
       },
     ],
   },
@@ -227,8 +210,7 @@ export const ALL_PROJECTS: ExhibitionProject[] = [
     title: 'Living Craft & Courtyard Archive',
     category: 'Culture & Heritage',
     categoryId: 'culture-heritage',
-    description:
-      'A curated heritage display uniting handcrafted ceramics, woven textile swatches, and a miniature timber courtyard celebrating regional craft.',
+    description: 'Ceramics, textiles and a timber courtyard model bring three regional crafts together.',
     team: 'Heritage & History Curators',
     legacyStall: 'Main Atrium — Zone 06',
     status: 'confirmed',
@@ -238,19 +220,17 @@ export const ALL_PROJECTS: ExhibitionProject[] = [
       alt: 'Exhibition display of handmade ceramics, woven textiles, and a wooden courtyard model',
       width: 1344,
       height: 756,
-      caption: 'Curated material plinths celebrating regional textiles, clay & timber craft.',
-      credit: 'Heritage',
     },
     chapters: [
       {
         index: '01',
-        title: 'The Idea',
-        body: 'Bridging timeless vernacular craftsmanship with contemporary exhibition design to keep local stories vivid for a new generation.',
+        title: 'Local materials',
+        body: 'The display traces how makers shape clay, weave cloth and join timber.',
       },
       {
         index: '02',
-        title: 'The Approach',
-        body: 'Catalogued textile weaves, wheel-thrown clay samples, and precision-joined courtyard miniatures presented together on museum plinths.',
+        title: 'Construction',
+        body: 'Compare the repeating patterns of woven samples with the joints in the miniature courtyard.',
       },
     ],
   },

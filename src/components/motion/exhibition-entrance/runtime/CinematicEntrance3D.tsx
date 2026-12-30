@@ -165,7 +165,7 @@ export default function CinematicEntrance3D() {
         )}
         style={{ zIndex: TRANSITION_CONFIG.layers.branding }}
       >
-        <EntranceBranding showTagline onControllerReady={handleBrandingReady} />
+        <EntranceBranding onControllerReady={handleBrandingReady} />
       </div>
 
       {/* Thin real cinematic playback progress line (fades smoothly before doors part) */}
