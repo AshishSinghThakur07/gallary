@@ -19,20 +19,27 @@
   font: 600 clamp(.875rem, 1.3vw, 1.25rem)/1.3 var(--font-display);
   letter-spacing: -.02em;
   border: 1px solid var(--palette-ivory-rule);
+  border-radius: var(--radius-sm);
   overflow-wrap: anywhere;
   cursor: pointer;
   transition: background-color 200ms, color 200ms, transform 100ms var(--ease-entrance);
 }
 
 .theme-picker button:first-child { grid-column: span 2; }
+.theme-picker button[aria-pressed="false"] {
+  background: var(--palette-ivory);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: var(--neo-ivory-raised-sm);
+}
 .theme-picker button[aria-pressed="true"] {
   background: var(--palette-navy);
   color: var(--palette-ivory);
   border-color: var(--palette-navy);
+  box-shadow: none;
 }
 .theme-picker button:active { transform: scale(.985); }
 @media (hover: hover) and (pointer: fine) {
-  .theme-picker button[aria-pressed="false"]:hover { background: var(--palette-ivory); }
+  .theme-picker button[aria-pressed="false"]:hover { background: #FAF8F3; }
 }
 
 /* Reserve the same pixels during import, WebGL warmup and theme switches. */
@@ -41,12 +48,14 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   min-width: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
   background: var(--palette-navy);
 }
 .theme-viewer > div { position: absolute; inset: 0; }
 
 @media (min-width: 640px) {
-  .theme-viewer { aspect-ratio: 16 / 10; }
+  .theme-viewer { aspect-ratio: 16 / 9; }
   .theme-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
@@ -64,8 +73,15 @@
     justify-content: start;
     padding-inline: 1rem;
     border: 0;
+    border-radius: 0;
     border-bottom: 1px solid var(--palette-ivory-rule);
+    background: transparent;
+    box-shadow: none;
     text-align: left;
+  }
+  .theme-picker button[aria-pressed="false"] {
+    background: transparent;
+    box-shadow: none;
   }
   .theme-picker button::before {
     content: attr(data-number);
