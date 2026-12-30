@@ -27,6 +27,15 @@
   --palette-orange-active: #cc6a00; /* 4.58:1 with Deep Navy text */
   --palette-red-hover: #a82b28; /* 6.28:1 with Warm Ivory text */
 
+  /* Universal brand wordmark colors (RRGI / TECH / EXPO) */
+  --brand-rrgi: #dc2626;
+  --brand-tech: #000000;
+  --brand-expo: #2563eb;
+
+  /* Universal main heading combination (Space Grotesk) */
+  --heading-primary: #2563eb;
+  --heading-accent: #f97316;
+
   /* GR-02 Architectural paper & border hierarchy */
   --paper-primary: #ffffff;
   --paper-secondary: #f2efe6;
@@ -80,9 +89,9 @@
 
   /* Borders & Dividers */
   --color-border-subtle: var(--palette-ivory-rule);
-  --color-border-default: rgba(16, 27, 53, 0.16);
+  --color-border-default: rgba(16, 27, 53, 0.1);
   --color-border-strong: var(--palette-navy);
-  --color-border-inverse: rgba(247, 244, 236, 0.24);
+  --color-border-inverse: rgba(255, 255, 255, 0.12);
   --color-border-inverse-strong: var(--palette-ivory);
   --color-border-accent: var(--palette-orange);
   --color-border-editorial: var(--palette-red);
@@ -120,8 +129,10 @@
   --color-backdrop: rgba(16, 27, 53, 0.62);
 
   /* ------------------------------------------------------------------------
-     03. TYPOGRAPHY SYSTEM (Space Grotesk · Fraunces · Manrope)
+     03. TYPOGRAPHY SYSTEM (Space Grotesk · Fraunces · Manrope · Syne brand)
      ------------------------------------------------------------------------ */
+  --font-brand: 'Syne', 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-orbitron: 'Orbitron', 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-editorial: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif;
@@ -194,19 +205,21 @@
   --grid-columns: 4;
   --grid-margin: clamp(1rem, 0.25rem + 3.75vw, 1.25rem); /* 16px (320) -> 19px (390) -> 20px (430-767) */
   --grid-gap: clamp(0.75rem, 0.5rem + 1.07vw, 1rem); /* 12px -> 16px */
-  --section-space: clamp(2.5rem, 2rem + 2.2vw, 3.5rem); /* 40px -> 56px mobile */
+  --section-space: clamp(2.5rem, 2rem + 2vw, 3rem); /* 40px -> 48px mobile */
   --section-space-directory: clamp(1.25rem, 3vw, 2.5rem);
   --section-space-compact: clamp(2rem, 1.6rem + 1.5vw, 2.5rem);
   --section-space-spacious: clamp(2.75rem, 2.2rem + 2vw, 3.5rem);
 
   /* ------------------------------------------------------------------------
      06. BORDER, RADIUS, STROKE & MINIMAL SHADOW SYSTEM
-     Predominantly sharp 0-6px corners, thin 1px borders, minimal elevation.
+     Subtle restrained corner rounding (4px-18px), flat low-contrast borders.
      ------------------------------------------------------------------------ */
   --radius-none: 0px;
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
   --radius-full: 9999px; /* Reserved strictly for geometric dots/circles */
 
   --stroke-hairline: 1px;
@@ -214,8 +227,26 @@
   --stroke-strong: 2px;
 
   --shadow-none: none;
-  --shadow-subtle: 0 1px 2px rgba(16, 27, 53, 0.06);
+  --shadow-subtle: 0 1px 2px rgba(16, 27, 53, 0.05);
+  --shadow-soft: 0 2px 6px rgba(16, 27, 53, 0.035), 0 6px 18px rgba(16, 27, 53, 0.045);
   --shadow-dialog: 0 20px 56px rgba(16, 27, 53, 0.2);
+
+  /* Editorial neomorphism (soft dual light/shadow tuned to Warm Ivory & White) */
+  --neo-ivory-raised:
+    6px 6px 14px rgba(16, 27, 53, 0.085),
+    -6px -6px 14px rgba(255, 255, 255, 0.9);
+  --neo-ivory-raised-sm:
+    4px 4px 10px rgba(16, 27, 53, 0.075),
+    -4px -4px 10px rgba(255, 255, 255, 0.88);
+  --neo-ivory-inset:
+    inset 3px 3px 7px rgba(16, 27, 53, 0.085),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+  --neo-white-raised:
+    5px 5px 14px rgba(16, 27, 53, 0.068),
+    -5px -5px 14px rgba(255, 255, 255, 0.96);
+  --neo-white-inset:
+    inset 2px 2px 6px rgba(16, 27, 53, 0.075),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.96);
 
   /* Static printed-editorial paper grain texture (ultra-subtle, no animation) */
   --texture-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
