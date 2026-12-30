@@ -240,10 +240,10 @@ function BurgundyCurtain({
   ids: CeremonyIds;
 }) {
   const isLeft = side === 'left';
-  // Gently scalloped bottom hem + soft curved inner swag edge
+  // Straight center meeting seam with 2px overlap when closed so zero vertical gap peeks through
   const d = isLeft
-    ? `M0 10 L${width} 10 Q${width - 14} ${height * 0.45}, ${width - 4} ${height - 14} Q${width * 0.72} ${height + 2}, ${width * 0.48} ${height - 10} Q${width * 0.24} ${height + 4}, 0 ${height - 8} Z`
-    : `M${width} 10 L0 10 Q14 ${height * 0.45}, 4 ${height - 14} Q${width * 0.28} ${height + 2}, ${width * 0.52} ${height - 10} Q${width * 0.76} ${height + 4}, ${width} ${height - 8} Z`;
+    ? `M0 10 L${width + 2} 10 L${width + 2} ${height - 14} Q${width * 0.72} ${height + 2}, ${width * 0.48} ${height - 10} Q${width * 0.24} ${height + 4}, 0 ${height - 8} Z`
+    : `M${width} 10 L-2 10 L-2 ${height - 14} Q${width * 0.28} ${height + 2}, ${width * 0.52} ${height - 10} Q${width * 0.76} ${height + 4}, ${width} ${height - 8} Z`;
 
   return (
     <g className={isLeft ? 'fc-curtain-l' : 'fc-curtain-r'}>
@@ -264,11 +264,7 @@ function BurgundyCurtain({
       })}
       {/* Restrained champagne-gold inner braid hem */}
       <path
-        d={
-          isLeft
-            ? `M${width - 2} 10 Q${width - 16} ${height * 0.45}, ${width - 6} ${height - 14}`
-            : `M2 10 Q16 ${height * 0.45}, 6 ${height - 14}`
-        }
+        d={isLeft ? `M${width - 1} 10 L${width - 1} ${height - 14}` : `M1 10 L1 ${height - 14}`}
         fill="none"
         stroke="#C5A05A"
         strokeWidth="2.6"
@@ -303,7 +299,7 @@ function buildCeremonyIds(uid: string, prefix: 'd' | 'm'): CeremonyIds {
   };
 }
 
-export function PrizeClosingFinaleAnimation() {
+export function PrizeClosingFinaleAnimation({ interactive = true }: { interactive?: boolean } = {}) {
   const uid = useId().replace(/:/g, '');
   const { ref, reduced, hasEntered, inView, playSeed, replay, onKeyDown } = useStagePlayback(0.2);
 
@@ -314,14 +310,14 @@ export function PrizeClosingFinaleAnimation() {
   return (
     <div
       ref={ref}
-      role={reduced ? 'img' : 'button'}
-      tabIndex={reduced ? undefined : 0}
-      aria-label={reduced ? 'RRGI TECHEXPO awards and closing ceremony' : 'Replay RRGI TECHEXPO Awards & Closing Ceremony'}
+      role={interactive ? (reduced ? 'img' : 'button') : undefined}
+      tabIndex={interactive && !reduced ? 0 : undefined}
+      aria-label={interactive ? (reduced ? 'RRGI TECHEXPO awards and closing ceremony' : 'Replay RRGI TECHEXPO Awards & Closing Ceremony') : undefined}
       data-entered={hasEntered ? 'true' : 'false'}
       data-inview={inView ? 'true' : 'false'}
-      onPointerEnter={event => { if (event.pointerType === 'mouse') replay(); }}
-      onClick={reduced ? undefined : replay}
-      onKeyDown={onKeyDown}
+      onPointerEnter={interactive ? (event => { if (event.pointerType === 'mouse') replay(); }) : undefined}
+      onClick={interactive && !reduced ? replay : undefined}
+      onKeyDown={interactive ? onKeyDown : undefined}
       className="fc-stage relative w-full h-full flex items-center justify-center [&[role=button]]:cursor-pointer bg-[#F8F6F0] outline-none focus-visible:outline-2 focus-visible:outline-[#E88A24] focus-visible:outline-offset-[-2px]"
     >
       {/* DESKTOP & TABLET PANORAMIC 21:9 AUDITORIUM (`960 x 410`) */}
@@ -405,12 +401,11 @@ export function PrizeClosingFinaleAnimation() {
               y="92"
               textAnchor="middle"
               fontSize="26"
-              fontFamily="var(--font-display, sans-serif)"
+              fontFamily="var(--font-brand, sans-serif)"
               fontWeight="700"
-              fill="#252525"
               letterSpacing="5.5"
             >
-              RRGI TECHEXPO
+              <tspan fill="#DC2626">RRGI</tspan> <tspan fill="#000000">TECH</tspan><tspan fill="#2563EB">EXPO</tspan>
             </text>
             <line x1="376" y1="108" x2="584" y2="108" stroke="#B3262D" strokeWidth="2" pathLength={100} strokeDasharray="100" className="fc-brand-rule" />
             <text x="480" y="126" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#746E64" letterSpacing="2.4">
@@ -518,8 +513,8 @@ export function PrizeClosingFinaleAnimation() {
         <rect x="0" y="3" width="360" height="6" fill={`url(#${mIds.gold})`} />
 
         {/* Crisp readable wordmark seated cleanly inside arch */}
-        <text x="180" y="66" textAnchor="middle" fontSize="11.5" fontFamily="var(--font-display, sans-serif)" fontWeight="700" fill="#252525" letterSpacing="1.8">
-          RRGI TECHEXPO
+        <text x="180" y="66" textAnchor="middle" fontSize="10.5" fontFamily="var(--font-brand, sans-serif)" fontWeight="700" letterSpacing="1.6">
+          <tspan fill="#DC2626">RRGI</tspan> <tspan fill="#000000">TECH</tspan><tspan fill="#2563EB">EXPO</tspan>
         </text>
         <line x1="134" y1="73" x2="226" y2="73" stroke="#B3262D" strokeWidth="1.5" />
 

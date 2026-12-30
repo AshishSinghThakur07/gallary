@@ -3,10 +3,9 @@ import { useStagePlayback } from './useStagePlayback';
 import './preparationPhase.css';
 
 /**
- * Phase 02 — Confirmation & Prototype Preparation Animations.
+ * Day 1 (04–05) — Confirmation & Prototype Preparation Animations.
  * - 04: Selection Confirmation & Acceptance Letter (5.0s)
  * - 05: Project & Prototype Development (7.0s)
- * - E03: Preparation Window & Calendar Progression (panoramic transition)
  *
  * Unified Warm-Ivory / Soft-Stone Light Architectural Dioramas:
  *   Warm Ivory #F8F6F0 · Canvas #FDFBF7 · Beige #EFEBE3 · Stone #E5E1D8
@@ -245,11 +244,11 @@ export function SelectionConfirmationAnimation() {
                 stroke="#C5BEB0"
                 strokeWidth="1.2"
               />
-              {/* Institutional charcoal & champagne-gold masthead */}
-              <path d="M114 36a2 2 0 0 1 2-2h124a2 2 0 0 1 2 2v19H114Z" fill="#252525" />
+              {/* Clean white & champagne-gold masthead so universal brand colors stay crisp */}
+              <path d="M114 36a2 2 0 0 1 2-2h124a2 2 0 0 1 2 2v19H114Z" fill="#FFFFFF" />
               <line x1="114" y1="55" x2="242" y2="55" stroke="#C5A05A" strokeWidth="1.8" />
-              <text x="125" y="47" fontSize="7.4" fontFamily="monospace" fontWeight="700" fill="#FDFBF7" letterSpacing="1">
-                RRGI TECHEXPO
+              <text x="125" y="47" fontSize="6.8" fontFamily="var(--font-brand, sans-serif)" fontWeight="700" letterSpacing="0.8">
+                <tspan fill="#DC2626">RRGI</tspan> <tspan fill="#000000">TECH</tspan><tspan fill="#2563EB">EXPO</tspan>
               </text>
               <rect x="226" y="41" width="7" height="7" rx="0.8" fill="#E88A24" />
 
@@ -406,106 +405,5 @@ export function ProjectPreparationAnimation() {
         </>
       )}
     </PreparationStudioStage>
-  );
-}
-
-export function PreparationWindowTransition() {
-  return (
-    <div className="c03-wrapper mt-5 border border-[#DED9CF] bg-[#FDFBF7] overflow-hidden">
-      <div className="relative h-[72px] sm:h-[144px] lg:h-[156px] w-full">
-        <div aria-hidden="true" className="absolute inset-0 grid grid-cols-3 pointer-events-none">
-          <div className="bg-[#F8F6F0]" />
-          <div className="bg-[#EFEBE3] border-x border-dashed border-[#D2CCC1]" />
-          <div className="bg-[#E5E1D8]" />
-        </div>
-        <div className="relative z-[1] h-full w-full">
-          <PreparationStudioStage
-            stageClass="c03-window"
-            viewBox="0 0 960 190"
-            transparentBg
-            ariaLabel="Project preparation timeline"
-          >
-            {(ids) => (
-              <>
-                {/* Continuous progression pathway connecting all three zones */}
-                <line x1="196" y1="96" x2="770" y2="96" stroke="#C5BEB0" strokeWidth="1.4" strokeDasharray="5 4" />
-                <line x1="196" y1="96" x2="770" y2="96" stroke="#E88A24" strokeWidth="2.1" pathLength={100} strokeDasharray="100" className="c03-pathway" />
-                <circle cx="196" cy="96" r="3.6" fill="#E88A24" className="c03-dot c03-d1" />
-                <circle cx="196" cy="96" r="3.2" fill="#B3262D" className="c03-dot c03-d2" />
-
-                {/* LEFT ZONE: Confirmed Acceptance Linen Envelope */}
-                <g className="c03-left-doc">
-                  <ellipse cx="144" cy="144" rx="54" ry="11" fill={`url(#${ids.ao})`} />
-                  <rect x="98" y="64" width="92" height="62" rx="2" fill={`url(#${ids.paper})`} filter={`url(#${ids.grain})`} stroke="#B8B0A0" strokeWidth="1.3" />
-                  <polygon points="98,64 144,98 190,64" fill="#EFE9DC" stroke="#BDB5A6" strokeWidth="1.1" />
-                  <circle cx="144" cy="96" r="10.5" fill={`url(#${ids.gold})`} stroke="#947432" strokeWidth="1" />
-                  <path d="M140.5 96.2 l2.5 2.5 5-5.2" fill="none" stroke="#FDFBF7" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </g>
-
-                {/* CENTER ZONE: Warm-Stone Abstract Bound Calendar */}
-                <g className="c03-calendar">
-                  <ellipse cx="424" cy="144" rx="44" ry="10" fill={`url(#${ids.ao})`} />
-                  <rect x="382" y="54" width="84" height="78" rx="3" fill="#D2CCC1" />
-                  <rect x="378" y="50" width="84" height="78" rx="3" fill={`url(#${ids.paper})`} filter={`url(#${ids.grain})`} stroke="#B8B0A0" strokeWidth="1.2" />
-                  <path d="M378 53a3 3 0 0 1 3-3h78a3 3 0 0 1 3 3v14h-84Z" fill="#252525" />
-                  <line x1="378" y1="67" x2="462" y2="67" stroke="#C5A05A" strokeWidth="1.2" />
-                  {/* Brushed-silver binding rings */}
-                  {[392, 412, 432, 448].map((rx) => (
-                    <rect key={rx} x={rx} y="43" width="4" height="12" rx="1.5" fill={`url(#${ids.metal})`} stroke="#9E9A94" strokeWidth="0.9" />
-                  ))}
-                  {/* Flipping cream page (zero fabricated dates/numbers!) */}
-                  <rect x="382" y="69" width="76" height="54" fill={`url(#${ids.paper})`} stroke="#DCD7CE" strokeWidth="0.8" className="c03-cal-page" style={{ transformOrigin: '420px 67px' }} />
-                  {/* Abstract milestone blocks */}
-                  {[0, 1, 2].map((r) =>
-                    [0, 1, 2, 3].map((c) => (
-                      <rect
-                        key={`${r}-${c}`}
-                        x={390 + c * 16}
-                        y={76 + r * 14}
-                        width="11"
-                        height="9"
-                        rx="1"
-                        fill={
-                          r === 2 && c === 3
-                            ? '#E88A24'
-                            : r === 0 || (r === 1 && c < 3)
-                              ? '#C5BEB0'
-                              : '#EAE5DB'
-                        }
-                        className={`c03-cell c03-cell-${r * 4 + c}`}
-                      />
-                    )),
-                  )}
-                </g>
-
-                {/* Wireframe -> Solid Architectural Prototype Cube */}
-                <g className="c03-morph-cube" style={{ transformOrigin: '548px 92px' }}>
-                  <ellipse cx="548" cy="144" rx="44" ry="10" fill={`url(#${ids.ao})`} />
-                  <polygon points="548,54 584,74 584,114 548,134 512,114 512,74" fill="none" stroke="#8C857A" strokeWidth="1.2" strokeDasharray="3 2" className="c03-wf" />
-                  <g className="c03-solid">
-                    <polygon points="548,54 584,74 548,94 512,74" fill="#E88A24" stroke="#FDFBF7" strokeWidth="1" />
-                    <polygon points="512,74 548,94 548,134 512,114" fill="#252525" stroke="#FDFBF7" strokeWidth="1" />
-                    <polygon points="584,74 548,94 548,134 584,114" fill="#474542" stroke="#FDFBF7" strokeWidth="1" />
-                    <circle cx="548" cy="74" r="7" fill="#FDFBF7" />
-                    <circle cx="548" cy="74" r="3" fill="#C5A05A" />
-                  </g>
-                </g>
-
-                {/* RIGHT ZONE: Warmly Lit Ivory Architectural Exhibition Entrance */}
-                <g className="c03-entrance">
-                  <line x1="726" y1="154" x2="910" y2="154" stroke="#C5BEB0" strokeWidth="1.2" />
-                  <rect x="760" y="42" width="116" height="112" rx="1.5" fill="#FDFBF7" stroke="#CFC9BD" strokeWidth="1.4" />
-                  <line x1="760" y1="56" x2="876" y2="56" stroke="#B3262D" strokeWidth="2" />
-                  <rect x="768" y="58" width="49" height="95" fill="#EFEBE3" stroke="#D5CFC3" strokeWidth="1" className="c03-door-l" />
-                  <rect x="819" y="58" width="49" height="95" fill="#EFEBE3" stroke="#D5CFC3" strokeWidth="1" className="c03-door-r" />
-                  <rect x="802" y="138" width="32" height="14" rx="2" fill="rgba(232,138,36,0.28)" className="c03-hall-glow" />
-                </g>
-
-              </>
-            )}
-          </PreparationStudioStage>
-        </div>
-      </div>
-    </div>
   );
 }

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   PHASE 02 — CONFIRMATION & PREPARATION CHOREOGRAPHY
-   04 Confirmation (5.0s) · 05 Prototype (7.0s) · E03 Prep Window (5.5s)
+   DAY 1 (04–05) — CONFIRMATION & PREPARATION CHOREOGRAPHY
+   04 Confirmation (5.0s) · 05 Prototype (7.0s)
    Warm-ivory / soft-stone architectural studio. Pure GPU transforms, opacity & dash.
    ========================================================================== */
 
@@ -134,50 +134,6 @@
 }
 
 /* --------------------------------------------------------------------------
-   E03 — PREPARATION WINDOW PANORAMIC TRANSITION (0.0 -> 5.5s)
-   -------------------------------------------------------------------------- */
-.c03-left-doc {
-  opacity: 0;
-  transform: translateY(10px);
-  animation: c-slide-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
-}
-.c03-pathway {
-  stroke-dashoffset: 100;
-  animation: c-draw 5.2s cubic-bezier(0.35, 0, 0.2, 1) 0.55s forwards;
-}
-.c03-dot { opacity: 0; }
-.c03-d1 { animation: c03-travel 5.6s linear 0.7s infinite; }
-.c03-d2 { animation: c03-travel 5.6s linear 3.5s infinite; }
-
-.c03-calendar {
-  opacity: 0;
-  transform: translateY(8px);
-  animation: c-slide-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
-}
-.c03-cal-page {
-  animation: c03-page-flip 1.2s cubic-bezier(0.4, 0, 0.2, 1) 1.35s forwards;
-}
-.c03-wf {
-  opacity: 0;
-  animation: c-fade-in 0.7s ease 2.1s forwards;
-}
-.c03-solid {
-  opacity: 0;
-  transform: scale(0.92);
-  animation: c-pop 0.95s cubic-bezier(0.22, 1, 0.36, 1) 3.4s forwards;
-}
-.c03-hall-glow {
-  opacity: 0;
-  animation: c-fade-in 1.0s ease 5.4s forwards;
-}
-.c03-door-l {
-  animation: c03-open-l 1.2s cubic-bezier(0.22, 1, 0.36, 1) 5.5s forwards;
-}
-.c03-door-r {
-  animation: c03-open-r 1.2s cubic-bezier(0.22, 1, 0.36, 1) 5.5s forwards;
-}
-
-/* --------------------------------------------------------------------------
    KEYFRAMES
    -------------------------------------------------------------------------- */
 @keyframes c-fade-in { to { opacity: 1; } }
@@ -223,18 +179,6 @@
   0%, 100% { opacity: 0.65; }
   50% { opacity: 1; }
 }
-@keyframes c03-travel {
-  0% { opacity: 0; transform: translateX(0); }
-  10%, 90% { opacity: 1; }
-  100% { opacity: 0; transform: translateX(574px); }
-}
-@keyframes c03-page-flip {
-  0% { transform: scaleY(1); opacity: 0.9; }
-  50% { transform: scaleY(-0.15); opacity: 0.5; }
-  100% { transform: scaleY(1); opacity: 0; }
-}
-@keyframes c03-open-l { to { transform: translateX(-28px); } }
-@keyframes c03-open-r { to { transform: translateX(28px); } }
 
 /* Reduced Motion: crisp resting final compositions with zero motion */
 @media (prefers-reduced-motion: reduce) {
@@ -257,26 +201,16 @@
   .c02-part,
   .c02-ready,
   .c02-spotlight,
-  .c02-led,
-  .c03-left-doc,
-  .c03-pathway,
-  .c03-calendar,
-  .c03-wf,
-  .c03-solid,
-  .c03-hall-glow {
+  .c02-led {
     opacity: 1 !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;
   }
   .c01-flap { transform: scaleY(-0.88) !important; }
-  .c03-door-l { transform: translateX(-28px) !important; }
-  .c03-door-r { transform: translateX(28px) !important; }
   .c01-sheen,
   .c01-notify-dot,
   .c02-wireframe,
-  .c02-signal-dot,
-  .c03-dot,
-  .c03-cal-page {
+  .c02-signal-dot {
     opacity: 0 !important;
   }
 }
