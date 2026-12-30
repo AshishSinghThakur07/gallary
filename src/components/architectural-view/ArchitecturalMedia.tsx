@@ -120,6 +120,7 @@ export default function ArchitecturalMedia({
       showRobotics
       useCinematicLighting
       enableMasterTimeline
+      transparentBackground
       onReady={onReady}
       onFailure={onFailure}
       onMasterComplete={handleComplete}

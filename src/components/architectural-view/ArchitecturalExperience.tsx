@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { SVGExhibitionScene } from '@/components/motion/exhibition-entrance/fallback/SVGExhibitionScene';
 import { usePageVisibility } from '@/components/motion/exhibition-entrance/hooks/usePageVisibility';
+import { SceneSpinner } from '@/components/utility/SceneSpinner';
 import { ARCHITECTURAL_EXPERIENCE_CONFIG } from '@/config/architecturalExperience';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useRouteTransition } from '@/hooks/useRouteTransition';
@@ -50,7 +51,11 @@ export function ArchitecturalExperience() {
     const preloadObserver = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setWebglOk(hasWebGLSupport());
+          if (hasWebGLSupport()) {
+            setWebglOk(true);
+          } else {
+            setWebglFailed(true);
+          }
           preloadObserver.disconnect();
         }
       },
@@ -110,17 +115,27 @@ export function ArchitecturalExperience() {
       ref={hostRef}
       role="region"
       aria-label={ARCHITECTURAL_EXPERIENCE_CONFIG.labels.region}
-      className="relative w-full h-full overflow-hidden bg-[#101B35]"
+      className="relative w-full h-full overflow-hidden bg-transparent"
     >
-      {/* Authentic isometric SVG poster underneath (prevents blank frame & serves reduced-motion / WebGL fallback) */}
-      <div
-        className={cn(
-          'absolute inset-0 transition-opacity duration-300',
-          shouldMountCanvas && canvasReady ? 'opacity-0 pointer-events-none' : 'opacity-100',
-        )}
-      >
-        <SVGExhibitionScene startCompleted={prefersReducedMotion || !canUseWebGL || !shouldMountCanvas} />
-      </div>
+      {/* Clean spinner while WebGL loads; static SVG reserved for reduced-motion / WebGL errors */}
+      {prefersReducedMotion || webglFailed ? (
+        <div className="absolute inset-0">
+          <SVGExhibitionScene startCompleted />
+        </div>
+      ) : (
+        <div
+          className={cn(
+            'absolute inset-0 transition-opacity duration-300',
+            shouldMountCanvas && canvasReady ? 'opacity-0 pointer-events-none' : 'opacity-100',
+          )}
+        >
+          <SceneSpinner
+            discipline="architectural"
+            surface="transparent"
+            label="Loading exhibition floor animation"
+          />
+        </div>
+      )}
 
       {/* Lazy-mounted preserved WebGL exhibition assembly (`experienceMode="embedded"`) */}
       {shouldMountCanvas && (
