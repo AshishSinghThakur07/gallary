@@ -13,6 +13,7 @@
 .hero-copy em { padding-left: .32em; letter-spacing: -.05em; }
 .hero-copy p {
   max-width: 34ch;
+  text-wrap: balance;
   margin: clamp(1.25rem, 2vw, 2rem) 0 1rem;
   color: var(--palette-slate-ink);
   line-height: 1.5;
@@ -50,7 +51,7 @@
   }
   .hero-copy h1 { font-size: clamp(2.85rem, 15vw, 5.5rem); }
   .hero-copy em { padding-left: 0; }
-  .hero-copy p { margin: 1rem auto .5rem; max-width: 30ch; text-wrap: balance; }
+  .hero-copy p { margin: 1rem auto .5rem; max-width: 30ch; }
   .hero-sculpture { max-width: 26rem; margin-inline: auto; }
   .hero-details { font-size: .875rem; padding-block: 1rem; gap: .5rem; }
   .hero-details p:nth-child(2) { text-align: right; }

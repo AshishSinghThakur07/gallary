@@ -18,7 +18,7 @@ function ProjectTile({ project, onOpen }: TileProps) {
   const { media } = project;
 
   return (
-    <li data-tile-reveal="" className="project-tile-shell first:col-span-2 sm:col-span-2 sm:nth-[n+4]:col-span-3">
+    <li data-tile-reveal="" className="project-tile-shell group first:col-span-2 sm:col-span-2 sm:nth-[n+4]:col-span-3">
       <article ref={surface} {...tilt} className="project-tile-surface bg-white h-full flex flex-col">
         <Link to={project.to} className="block flex-1 no-underline hover:text-red">
           <div className="aspect-[4/3] sm:aspect-[8/5] overflow-hidden bg-ivory-subtle">
@@ -32,15 +32,15 @@ function ProjectTile({ project, onOpen }: TileProps) {
             {project.title}
           </h3>
         </Link>
-        <div className="flex flex-wrap items-center justify-between pl-3 pr-1 sm:pl-5 sm:pr-3 py-1">
-          <p className="text-sm text-slate-ink">{project.category}</p>
+        <div className="flex items-center justify-between gap-1 pl-3 pr-1 sm:pl-5 sm:pr-3 py-1">
+          <p className="max-[400px]:hidden group-first:block text-sm text-slate-ink">{project.category}</p>
           <button
             type="button"
             aria-label={'Preview ' + project.title + ' in 3D'}
             title="3D preview"
             aria-haspopup="dialog"
             onClick={() => onOpen(project)}
-            className="project-tile-icon grid place-items-center size-11 cursor-pointer hover:text-red"
+            className="project-tile-icon ml-auto shrink-0 grid place-items-center size-11 cursor-pointer hover:text-red"
           >
             <Box size={19} aria-hidden />
           </button>

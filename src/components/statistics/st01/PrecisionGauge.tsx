@@ -23,8 +23,8 @@ const SEMI_PATH_D = `M ${CX - R_OUT} ${CY} A ${R_OUT} ${R_OUT} 0 0 1 ${CX + R_OU
  */
 export const PrecisionGauge = forwardRef<
   StatVisualHandle,
-  { value: number; microLabel?: string; reducedMotion: boolean }
->(function PrecisionGauge({ value, microLabel, reducedMotion }, ref) {
+  { value: number; reducedMotion: boolean }
+>(function PrecisionGauge({ value, reducedMotion }, ref) {
   const numRef = useRef<HTMLSpanElement>(null);
   const arcRef = useRef<SVGPathElement>(null);
   const needleRef = useRef<SVGGElement>(null);
@@ -254,9 +254,6 @@ export const PrecisionGauge = forwardRef<
             className="font-display font-bold type-tabular text-navy leading-none tracking-[-0.04em] text-[clamp(2.35rem,2rem+1.2vw,3.25rem)]"
           >
             {Math.round(value)}
-          </span>
-          <span className="type-label text-[0.5625rem] tracking-[0.12em] text-slate-ink text-right leading-tight">
-            {microLabel}
           </span>
         </div>
       </div>

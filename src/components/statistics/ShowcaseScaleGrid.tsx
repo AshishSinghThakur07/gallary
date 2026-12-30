@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowUpRight } from 'lucide-react';
-import { STATISTICS_CONTENT, type ExhibitionMetric } from '@/config/statistics';
+import { METRICS, type ExhibitionMetric } from '@/config/statistics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/cn';
 import { EngineeringRadialNetwork } from './st01/EngineeringRadialNetwork';
@@ -23,11 +23,6 @@ export function ShowcaseScaleGrid() {
   const staggerTimersRef = useRef<number[]>([]);
   const playedEntranceRef = useRef(false);
   const hoveredIdxRef = useRef<number | null>(null);
-
-  const metrics: ExhibitionMetric[] = useMemo(() => {
-    const { featured, secondary, supporting } = STATISTICS_CONTENT;
-    return [featured, secondary, ...supporting];
-  }, []);
 
   const clearStaggers = useCallback(() => {
     staggerTimersRef.current.forEach((t) => window.clearTimeout(t));
@@ -105,7 +100,6 @@ export function ShowcaseScaleGrid() {
           <PrecisionGauge
             ref={setRef}
             value={metric.value}
-            microLabel={metric.microLabel}
             reducedMotion={prefersReducedMotion}
           />
         );
@@ -114,7 +108,6 @@ export function ShowcaseScaleGrid() {
           <ParticipationAreaChart
             ref={setRef}
             value={metric.value}
-            microLabel={metric.microLabel}
             reducedMotion={prefersReducedMotion}
           />
         );
@@ -123,7 +116,6 @@ export function ShowcaseScaleGrid() {
           <EngineeringRadialNetwork
             ref={setRef}
             value={metric.value}
-            microLabel={metric.microLabel}
             reducedMotion={prefersReducedMotion}
           />
         );
@@ -132,7 +124,6 @@ export function ShowcaseScaleGrid() {
           <InstitutionsSplitFlap
             ref={setRef}
             value={metric.value}
-            microLabel={metric.microLabel}
             reducedMotion={prefersReducedMotion}
           />
         );
@@ -141,7 +132,6 @@ export function ShowcaseScaleGrid() {
           <StallsFloorPlan
             ref={setRef}
             value={metric.value}
-            microLabel={metric.microLabel}
             reducedMotion={prefersReducedMotion}
           />
         );
@@ -159,7 +149,7 @@ export function ShowcaseScaleGrid() {
       ref={gridRef}
       className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 border-t border-l border-navy/20"
     >
-      {metrics.map((metric, idx) => (
+      {METRICS.map((metric, idx) => (
         <article
           key={metric.id}
           data-impact-tile
@@ -175,11 +165,11 @@ export function ShowcaseScaleGrid() {
             getSpanClass(idx),
           )}
         >
-          <span className="sr-only">{metric.value} {metric.label}</span>
-          <div className="flex-1 flex items-center py-2 min-w-0">
+          <div aria-hidden="true" className="flex-1 flex items-center py-2 min-w-0">
             {renderVisual(metric, idx)}
           </div>
           <h4 className="font-display font-semibold text-base border-t border-navy/15 mt-3">
+            <span className="sr-only">{metric.value} </span>
             {metric.ctaTo ? (
               <Link to={metric.ctaTo} className="flex items-center justify-between gap-2 min-h-11 hover:text-red">
                 {metric.label}
