@@ -20,20 +20,20 @@ function ProjectTile({ project, onOpen }: TileProps) {
 
   return (
     <li data-tile-reveal="" className="project-tile-shell group first:col-span-2 sm:col-span-2 sm:nth-[n+4]:col-span-3">
-      <article ref={surface} {...tilt} className="project-tile-surface bg-white h-full flex flex-col">
+      <article ref={surface} {...tilt} className="project-tile-surface h-full flex flex-col transition-transform duration-300 ease-[var(--ease-entrance)] hover:-translate-y-0.5">
         <Link to={project.to} className="block flex-1 no-underline hover:text-red">
-          <div className="aspect-[4/3] sm:aspect-[8/5] overflow-hidden bg-ivory-subtle">
+          <div className="aspect-[16/10] sm:aspect-[16/9] overflow-hidden rounded-[var(--radius-md)] sm:rounded-[var(--radius-lg)] bg-ivory-subtle">
             <PhotoPreview
               src={media.src} alt={media.alt} width={media.width} height={media.height}
               sizes="(min-width: 1600px) 680px, (min-width: 640px) 45vw, 92vw"
-              loading="lazy" className="project-tile-media size-full object-cover"
+              loading="lazy" className="project-tile-media size-full object-cover transition-transform duration-[360ms] ease-[var(--ease-entrance)] group-hover:scale-[1.03]"
             />
           </div>
-          <h3 className="p-3 sm:p-5 pb-0 sm:pb-0 font-display font-bold leading-tight tracking-tight text-base sm:text-2xl">
+          <h3 className="pt-2.5 sm:pt-3 font-display font-bold leading-tight tracking-tight text-base sm:text-xl">
             {project.title}
           </h3>
         </Link>
-        <div className="flex items-center justify-between gap-1 pl-3 pr-1 sm:pl-5 sm:pr-3 py-1">
+        <div className="flex items-center justify-between gap-1 pt-0.5">
           <p className="max-[400px]:hidden group-first:block text-sm text-slate-ink">{project.category}</p>
           <button
             type="button"
@@ -41,7 +41,7 @@ function ProjectTile({ project, onOpen }: TileProps) {
             title="3D preview"
             aria-haspopup="dialog"
             onClick={() => onOpen(project)}
-            className="project-tile-icon ml-auto shrink-0 grid place-items-center size-11 cursor-pointer hover:text-red"
+            className="project-tile-icon ml-auto shrink-0 grid place-items-center size-11 rounded-[var(--radius-sm)] cursor-pointer hover:text-red"
           >
             <Box size={19} aria-hidden />
           </button>
@@ -61,7 +61,7 @@ export function FeaturedProjects() {
       <Container className="py-[var(--section-space)]">
         <div className="section-masthead">
           <h2 id="featured-projects-heading" className="type-section-arch">
-            Student <span className="heading-accent">projects</span>
+            Student <span className="heading-accent">Projects</span>
           </h2>
           <Link to="/projects" className="section-link">All projects <ArrowUpRight size={18} aria-hidden /></Link>
         </div>

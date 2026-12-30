@@ -19,10 +19,10 @@ export function TeamMemberCard({ member, index }: TeamMemberCardProps) {
   if (isDignitary) {
     return (
       <article
-        className="team-dignitary-card team-card-enter bg-white border border-navy/16 flex flex-col min-w-0 overflow-hidden"
+        className="team-dignitary-card team-card-enter bg-white border border-navy/10 rounded-[var(--radius-lg)] flex flex-col min-w-0 overflow-hidden"
         style={{ animationDelay: `${Math.min(index * 55, 280)}ms` }}
       >
-        <div className="relative aspect-[4/5] w-full bg-ivory-subtle overflow-hidden border-b border-navy/12">
+        <div className="relative aspect-[4/5] w-full bg-ivory-subtle overflow-hidden border-b border-navy/10">
           {showPhoto ? (
             <img
               src={member.photo!.src}
@@ -62,7 +62,7 @@ export function TeamMemberCard({ member, index }: TeamMemberCardProps) {
 
   return (
     <article
-      className="team-committee-card team-card-enter bg-white border border-navy/15 flex flex-col min-w-0 overflow-hidden"
+      className="team-committee-card team-card-enter bg-white border border-navy/10 rounded-[12px] flex flex-col min-w-0 overflow-hidden"
       style={{ animationDelay: `${Math.min(index * 45, 280)}ms` }}
     >
       <div className="relative aspect-[4/4] w-full bg-ivory-subtle overflow-hidden border-b border-navy/10">

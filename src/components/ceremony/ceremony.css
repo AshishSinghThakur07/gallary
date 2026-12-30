@@ -34,7 +34,7 @@
 
 /* Metallic gold sweep over the continuously visible primary title */
 .ceremony-title-text {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-family: var(--font-brand, 'Space Grotesk', sans-serif);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.16em;

@@ -13,7 +13,9 @@ export function GalleryPreviewSection() {
     <section id="gallery" aria-labelledby="gallery-heading" className="bg-ivory">
       <Container className="py-[var(--section-space)]">
         <div className="section-masthead">
-          <h2 id="gallery-heading" className="type-section-arch">Gallery</h2>
+          <h2 id="gallery-heading" className="type-section-arch">
+            Visual <span className="heading-accent">Gallery</span>
+          </h2>
           <Link to="/gallery" className="section-link">
             Full gallery <ArrowUpRight size={18} aria-hidden />
           </Link>

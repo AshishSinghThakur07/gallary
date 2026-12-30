@@ -1,3 +1,4 @@
+import { BrandWordmark } from '@/components/brand';
 import type { CeremonyContentState, CeremonyScreenPreset } from './ceremonyConfig';
 
 export interface CeremonyOverlayProps {
@@ -44,13 +45,19 @@ export function CeremonyOverlay({
         className="pointer-events-none absolute inset-x-[8%] top-[4.2%] z-10 flex flex-col items-center text-center"
         aria-live="polite"
       >
-        <h1
-          className={`ceremony-title-text m-0 text-[clamp(1.45rem,3.35vw,4.0rem)] ${
-            titleSweep ? 'ceremony-title-sweep' : ''
-          }`}
-        >
-          {mainTitle}
-        </h1>
+        {mainTitle === 'RRGI TECHEXPO' ? (
+          <h1 className="m-0 font-brand font-extrabold uppercase tracking-[0.08em] leading-[1.02] text-[clamp(1.45rem,3.35vw,4.0rem)]">
+            <BrandWordmark />
+          </h1>
+        ) : (
+          <h1
+            className={`ceremony-title-text m-0 text-[clamp(1.45rem,3.35vw,4.0rem)] ${
+              titleSweep ? 'ceremony-title-sweep' : ''
+            }`}
+          >
+            {mainTitle}
+          </h1>
+        )}
 
         {/* Symmetrical golden divider with central diamond */}
         <div className="mt-1.5 sm:mt-2 flex items-center justify-center gap-3 w-[min(42vw,480px)]">
@@ -72,7 +79,7 @@ export function CeremonyOverlay({
           className="ceremony-subtitle-text m-0 mt-1.5 sm:mt-2 font-sans font-semibold uppercase tracking-[0.28em] text-[#4E4942] text-[clamp(0.7rem,1.15vw,1.2rem)]"
           style={{ textShadow: '0 1px 0 rgba(255,252,245,0.9)' }}
         >
-          {subTitle}
+          {subTitle === 'RRGI TECHEXPO' ? <BrandWordmark /> : subTitle}
         </p>
       </div>
 

@@ -26,7 +26,9 @@ export function TeamSection() {
   return (
     <section id="team" aria-labelledby="team-heading" className="bg-white">
       <Container className="py-[var(--section-space)]">
-        <h2 id="team-heading" className="type-section-arch">Team</h2>
+        <h2 id="team-heading" className="type-section-arch">
+          Our <span className="heading-accent">Team</span>
+        </h2>
         {dignitaries.length === 0 && committee.length === 0 && (
           <p className="text-slate-ink mt-3 text-center">Dignitaries and organizers will be announced soon.</p>
         )}
@@ -39,7 +41,7 @@ export function TeamSection() {
         {committee.length > 0 && (
           <div id="team-committee" className="mt-8 scroll-mt-24">
             <h3 className="type-subsection text-center">
-              Organizing <span className="heading-accent">committee</span>
+              Organizing <span className="heading-accent">Committee</span>
             </h3>
             {roles.length > 1 && (
               <div className="flex flex-wrap justify-center gap-2 mt-4" role="group" aria-label="Committee roles">
