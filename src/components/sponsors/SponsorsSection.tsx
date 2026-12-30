@@ -7,21 +7,51 @@ import { PartnerEnquiryDialog } from './PartnerEnquiryDialog';
 function Partner({ sponsor, category }: { sponsor: SponsorRecord; category: string }) {
   const [failed, setFailed] = useState(false);
   const { logo, website, name } = sponsor;
-  const identity = logo && !failed ? (
-    <img src={logo.src} alt={logo.alt || name} width={logo.width} height={logo.height}
-      loading="lazy" className="h-12 w-auto object-contain" onError={() => setFailed(true)} />
-  ) : name;
+  const media =
+    logo && !failed ? (
+      <img
+        src={logo.src}
+        alt={logo.alt || name}
+        width={logo.width}
+        height={logo.height}
+        loading="lazy"
+        decoding="async"
+        className="max-h-full max-w-full w-auto h-auto object-contain mix-blend-multiply"
+        onError={() => setFailed(true)}
+      />
+    ) : (
+      <span className="font-display font-bold text-sm text-navy">
+        {sponsor.monogramLabel ?? name.slice(0, 2).toUpperCase()}
+      </span>
+    );
+
+  const inner = (
+    <>
+      <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] shrink-0 rounded-[12px] border border-white/80 bg-[#FAF8F4] shadow-[var(--neo-white-inset)] p-2 flex items-center justify-center overflow-hidden">
+        {media}
+      </div>
+      <div className="min-w-0 flex flex-col justify-center">
+        <h3 className="m-0 font-display font-bold text-[1.125rem] sm:text-[1.25rem] leading-tight tracking-[-0.02em] text-navy flex items-center gap-1.5">
+          <span className="truncate">{name}</span>
+          {website && <ArrowUpRight aria-hidden size={16} className="shrink-0 text-orange" />}
+        </h3>
+        <p className="m-0 mt-1 text-sm text-slate-ink leading-snug">{category}</p>
+      </div>
+    </>
+  );
 
   return (
-    <article className="flex flex-col items-center text-center justify-between gap-5 bg-white p-6 sm:p-9">
-      <p className="text-sm text-slate-ink">{category}</p>
-      <h3 className="font-display font-bold text-3xl sm:text-4xl leading-tight">
-        {website ? (
-          <a href={website} className="inline-flex items-center gap-2 min-h-11 hover:text-red">
-            {identity} <ArrowUpRight aria-hidden size={20} />
-          </a>
-        ) : identity}
-      </h3>
+    <article className="rounded-[var(--radius-lg)] border border-white/80 bg-[#FBF9F4] shadow-[var(--neo-ivory-raised)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--neo-white-raised)]">
+      {website ? (
+        <a
+          href={website}
+          className="flex items-center gap-4 p-4 sm:p-5 min-h-[96px] no-underline text-inherit rounded-[var(--radius-lg)] focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
+        >
+          {inner}
+        </a>
+      ) : (
+        <div className="flex items-center gap-4 p-4 sm:p-5 min-h-[96px]">{inner}</div>
+      )}
     </article>
   );
 }
@@ -39,13 +69,15 @@ export function SponsorsSection() {
       <Container className="py-[var(--section-space)]">
         <div className="section-masthead">
           <h2 id="sponsors-heading" className="type-section-arch">
-            Sponsors &amp; <span className="heading-accent">partners</span>
+            Our <span className="heading-accent">Partners</span>
           </h2>
           <button className="section-link cursor-pointer" aria-haspopup="dialog" onClick={() => setOpen(true)}>
             Become a partner <ArrowUpRight size={17} aria-hidden />
           </button>
         </div>
-        <div className="grid sm:grid-cols-2 gap-px border border-ivory-rule bg-ivory-rule">{partners}</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          {partners}
+        </div>
       </Container>
       <PartnerEnquiryDialog open={open} onClose={() => setOpen(false)} />
     </section>
