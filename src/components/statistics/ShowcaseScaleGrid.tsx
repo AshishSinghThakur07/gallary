@@ -1,4 +1,3 @@
-import { ReportPlan } from './ReportPlan';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
@@ -9,8 +8,10 @@ import { STATISTICS_CONTENT, type ExhibitionMetric } from '@/config/statistics';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { cn } from '@/lib/cn';
 import { EngineeringRadialNetwork } from './st01/EngineeringRadialNetwork';
+import { InstitutionsSplitFlap } from './st01/InstitutionsSplitFlap';
 import { ParticipationAreaChart } from './st01/ParticipationAreaChart';
 import { PrecisionGauge } from './st01/PrecisionGauge';
+import { StallsFloorPlan } from './st01/StallsFloorPlan';
 import { ST01_TIMING, type StatVisualHandle } from './st01/useStatisticsAnimation';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -161,9 +162,23 @@ export function ShowcaseScaleGrid({ replayCount = 0 }: ShowcaseScaleGridProps) {
           />
         );
       case 'flip-counter':
+        return (
+          <InstitutionsSplitFlap
+            ref={setRef}
+            value={metric.value}
+            microLabel={metric.microLabel}
+            reducedMotion={prefersReducedMotion}
+          />
+        );
       case 'segments':
-        return <ReportPlan ref={setRef} seats={metric.instrument === 'flip-counter'}
-          value={metric.value} reducedMotion={prefersReducedMotion} />;
+        return (
+          <StallsFloorPlan
+            ref={setRef}
+            value={metric.value}
+            microLabel={metric.microLabel}
+            reducedMotion={prefersReducedMotion}
+          />
+        );
     }
   };
 
