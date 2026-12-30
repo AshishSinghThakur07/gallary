@@ -169,6 +169,8 @@ export interface ExhibitionCanvasProps {
   transitionSlot?: gsap.core.Timeline | null;
   /** Optional DEV-only throttled WebGLRenderer.info diagnostics callback. */
   onDevStats?: (snapshot: RendererStatsSnapshot) => void;
+  /** Renders the WebGL canvas with a transparent background so it composites directly onto the host surface. */
+  transparentBackground?: boolean;
   /** Optional subtle depth fog toggle. */
   enableSubtleFog?: boolean;
   /** Optional idempotent callbacks for host entrance/preview controllers. */
@@ -243,6 +245,7 @@ export function ExhibitionCanvas({
   brandingSlot = null,
   transitionSlot = null,
   onDevStats,
+  transparentBackground = false,
   enableSubtleFog = true,
   onReady,
   onFailure,
@@ -291,7 +294,11 @@ export function ExhibitionCanvas({
         !enableDevControls && 'pointer-events-none',
         className,
       )}
-      style={{ backgroundColor: ENTRANCE_COLOR_TOKENS.sceneBackground }}
+      style={{
+        backgroundColor: transparentBackground
+          ? 'transparent'
+          : ENTRANCE_COLOR_TOKENS.sceneBackground,
+      }}
     >
       <CanvasErrorBoundary
         onError={(message) => markFailure('render-error', message)}
@@ -319,7 +326,7 @@ export function ExhibitionCanvas({
           }
           gl={{
             antialias: profile.antialias,
-            alpha: false,
+            alpha: transparentBackground,
             stencil: false,
             preserveDrawingBuffer: false,
             powerPreference: 'high-performance',
@@ -392,6 +399,7 @@ export function ExhibitionCanvas({
             brandingSlot={brandingSlot}
             transitionSlot={transitionSlot}
             onDevStats={onDevStats}
+            transparentBackground={transparentBackground}
             enableSubtleFog={enableSubtleFog}
             onCameraReady={readiness.markCameraReady}
             onSceneMounted={readiness.markSceneMounted}

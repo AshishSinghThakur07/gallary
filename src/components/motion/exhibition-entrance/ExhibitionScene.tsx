@@ -163,6 +163,8 @@ export interface ExhibitionSceneProps {
   transitionSlot?: gsap.core.Timeline | null;
   /** Optional DEV-only throttled WebGLRenderer.info stats observer. */
   onDevStats?: (snapshot: RendererStatsSnapshot) => void;
+  /** Composites directly onto the host surface without opaque cyclorama dome, clear color, or dark floor disc. */
+  transparentBackground?: boolean;
   /** Optional subtle depth fog toggle. */
   enableSubtleFog?: boolean;
   /** Readiness callbacks reported idempotently by the scene. */
@@ -232,6 +234,7 @@ export function ExhibitionScene({
   brandingSlot = null,
   transitionSlot = null,
   onDevStats,
+  transparentBackground = false,
   enableSubtleFog = true,
   onCameraReady,
   onSceneMounted,
@@ -337,7 +340,10 @@ export function ExhibitionScene({
 
   return (
     <group name="ExhibitionScene">
-      <SceneEnvironment enableSubtleFog={enableSubtleFog} />
+      <SceneEnvironment
+        enableSubtleFog={enableSubtleFog && !transparentBackground}
+        transparent={transparentBackground}
+      />
 
       {import.meta.env.DEV && onDevStats && <DevRendererStats onStats={onDevStats} />}
 
@@ -386,7 +392,10 @@ export function ExhibitionScene({
         <FoundationLighting profile={profile} />
       )}
 
-      <SceneGround receiveShadow={receiveShadow} />
+      <SceneGround
+        receiveShadow={receiveShadow}
+        transparent={transparentBackground}
+      />
 
       <group name="ArchitectureGroup">
         <SceneBoundaries visible={showBoundaries} />
