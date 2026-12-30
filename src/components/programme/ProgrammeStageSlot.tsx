@@ -28,8 +28,6 @@ export function ProgrammeStageSlot({
   id,
 }: {
   id: ProgrammeStageVisualId;
-  ariaLabel?: string;
-  tone?: 'light' | 'blueprint' | 'navy';
 }) {
   switch (id) {
     // Phase 01 — Online Phase (B01–B03)

@@ -9,13 +9,3 @@ export const EVENT = {
   venue: 'Main Campus Atrium',
   admission: 'Open Campus Showcase',
 } as const;
-
-export const CHAPTER = {
-  home: '01',
-  about: '02',
-  exhibition: '03',
-  projects: '04',
-  programme: '05',
-  gallery: '06',
-  visit: '07',
-} as const;

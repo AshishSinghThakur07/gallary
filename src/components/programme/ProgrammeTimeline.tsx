@@ -15,7 +15,7 @@ import {
   SelectionToConfirmationTransition,
 } from './PhaseTransitions';
 import { PreparationWindowTransition } from './PreparationPhaseAnimations';
-import { AnimatedPrinterIcon } from './ProgrammeIllustrations';
+import { AnimatedPrinterIcon } from './AnimatedPrinterIcon';
 import { ProgrammeStageSlot } from './ProgrammeStageSlot';
 import { detectProgrammeQuality } from './useStagePlayback';
 import './programme.css';
@@ -44,7 +44,6 @@ function StageFrame({
       aria-label={stage.ariaDescription}
       className="prog-card flex flex-col min-w-0 overflow-hidden bg-[#FDFBF7] border border-[#DED9CF] rounded-none text-[#252525]"
     >
-      {/* Compact top bar: stage number + short title + optional single-line meta */}
       <header className="flex items-baseline justify-between gap-3 px-4 py-2.5 sm:px-5 sm:py-3 border-b border-[#DED9CF] bg-[#F8F6F0]">
         <div className="flex items-baseline gap-2.5 min-w-0">
           <span className="font-mono text-[0.8125rem] font-bold type-tabular tracking-[0.06em] shrink-0 text-[#B3262D]">
@@ -54,7 +53,6 @@ function StageFrame({
             {stage.title}
           </h4>
         </div>
-
       </header>
 
       {/* Dedicated reserved-ratio animation canvas */}
@@ -67,7 +65,7 @@ function StageFrame({
               : 'aspect-[16/10] p-1 sm:p-1.5'
         }`}
       >
-        <ProgrammeStageSlot id={stage.visual} ariaLabel={stage.ariaDescription} tone="light" />
+        <ProgrammeStageSlot id={stage.visual} />
       </div>
 
     </article>
