@@ -13,7 +13,7 @@ function Partner({ sponsor, category }: { sponsor: SponsorRecord; category: stri
   ) : name;
 
   return (
-    <article className="flex flex-col items-start justify-between gap-5 bg-white p-6 sm:p-9">
+    <article className="flex flex-col items-center text-center justify-between gap-5 bg-white p-6 sm:p-9">
       <p className="text-sm text-slate-ink">{category}</p>
       <h3 className="font-display font-bold text-3xl sm:text-4xl leading-tight">
         {website ? (
@@ -38,7 +38,9 @@ export function SponsorsSection() {
     <section id="sponsors" aria-labelledby="sponsors-heading">
       <Container className="py-[var(--section-space)]">
         <div className="section-masthead">
-          <h2 id="sponsors-heading" className="type-section-arch">Sponsors &amp; partners</h2>
+          <h2 id="sponsors-heading" className="type-section-arch">
+            Sponsors &amp; <span className="heading-accent">partners</span>
+          </h2>
           <button className="section-link cursor-pointer" aria-haspopup="dialog" onClick={() => setOpen(true)}>
             Become a partner <ArrowUpRight size={17} aria-hidden />
           </button>

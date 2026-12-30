@@ -44,12 +44,12 @@ function StageFrame({
       aria-label={stage.ariaDescription}
       className="prog-card flex flex-col min-w-0 overflow-hidden bg-[#FDFBF7] border border-[#DED9CF] rounded-none text-[#252525]"
     >
-      <header className="flex items-baseline justify-between gap-3 px-4 py-2.5 sm:px-5 sm:py-3 border-b border-[#DED9CF] bg-[#F8F6F0]">
-        <div className="flex items-baseline gap-2.5 min-w-0">
+      <header className="flex items-baseline justify-center text-center gap-3 px-4 py-2.5 sm:px-5 sm:py-3 border-b border-[#DED9CF] bg-[#F8F6F0]">
+        <div className="flex items-baseline justify-center gap-2.5 min-w-0">
           <span className="font-mono text-[0.8125rem] font-bold type-tabular tracking-[0.06em] shrink-0 text-[#B3262D]">
             {stage.number}
           </span>
-          <h4 className="m-0 font-display font-semibold text-[0.95rem] sm:text-[1.025rem] leading-tight tracking-[-0.015em] text-[#252525]">
+          <h4 className="m-0 font-display font-bold text-[0.95rem] sm:text-[1.025rem] leading-tight tracking-[-0.015em] text-[#252525]">
             {stage.title}
           </h4>
         </div>
@@ -98,9 +98,18 @@ function StepConnector({
 }
 
 function PhaseHeader({ phase }: { phase: ProgrammePhaseConfig }) {
+  const words = phase.label.trim().split(' ');
+  const last = words.pop();
+  const lead = words.join(' ');
   return (
-    <h3 className="type-subsection text-navy max-sm:text-center pb-4 mb-6 border-b border-ivory-rule">
-      {phase.label}
+    <h3 className="type-subsection text-navy text-center pb-4 mb-6 border-b border-ivory-rule">
+      {lead ? (
+        <>
+          {lead} <span className="heading-accent">{last}</span>
+        </>
+      ) : (
+        phase.label
+      )}
     </h3>
   );
 }
@@ -124,7 +133,9 @@ function PrintedProgramme() {
     <div className="printed-programme">
       <header className="printed-head">
         <p>{EVENT.name} · {PROGRAMME_INTRO.datesLabel}</p>
-        <h2>Event programme</h2>
+        <h2>
+          Event <span className="heading-accent">programme</span>
+        </h2>
       </header>
       {PROGRAMME_PHASES.map((phase) => (
         <article key={phase.id}>

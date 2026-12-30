@@ -168,7 +168,7 @@ export function ShowcaseScaleGrid() {
           <div aria-hidden="true" className="flex-1 flex items-center py-2 min-w-0">
             {renderVisual(metric, idx)}
           </div>
-          <h4 className="font-display font-semibold text-base border-t border-navy/15 mt-3">
+          <h4 className={cn('font-display font-bold text-base border-t border-navy/15 mt-3', !metric.ctaTo && 'text-center pt-2.5')}>
             <span className="sr-only">{metric.value} </span>
             {metric.ctaTo ? (
               <Link to={metric.ctaTo} className="flex items-center justify-between gap-2 min-h-11 hover:text-red">

@@ -28,19 +28,21 @@ export function TeamSection() {
       <Container className="py-[var(--section-space)]">
         <h2 id="team-heading" className="type-section-arch">Team</h2>
         {dignitaries.length === 0 && committee.length === 0 && (
-          <p className="text-slate-ink mt-3 max-sm:text-center">Dignitaries and organizers will be announced soon.</p>
+          <p className="text-slate-ink mt-3 text-center">Dignitaries and organizers will be announced soon.</p>
         )}
         {dignitaries.length > 0 && (
           <div id="team-dignitaries" className="mt-8 scroll-mt-24">
-            <h3 className="type-subsection">Dignitaries</h3>
+            <h3 className="type-subsection text-center">Dignitaries</h3>
             <Members members={dignitaries} />
           </div>
         )}
         {committee.length > 0 && (
           <div id="team-committee" className="mt-8 scroll-mt-24">
-            <h3 className="type-subsection">Organizing committee</h3>
+            <h3 className="type-subsection text-center">
+              Organizing <span className="heading-accent">committee</span>
+            </h3>
             {roles.length > 1 && (
-              <div className="flex flex-wrap gap-2 mt-4" role="group" aria-label="Committee roles">
+              <div className="flex flex-wrap justify-center gap-2 mt-4" role="group" aria-label="Committee roles">
                 {[{ id: 'all' as const, label: 'All' }, ...roles].map(role => (
                   <button key={role.id} type="button" aria-pressed={filter === role.id}
                     onClick={() => setFilter(role.id)}

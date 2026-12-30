@@ -33,7 +33,9 @@ export function VisitPage() {
 
   return (
     <Container className="py-8 md:py-12">
-      <h1 className="catalogue-title mt-3 mb-6">Plan your visit</h1>
+      <h1 className="catalogue-title mt-3 mb-6">
+        Plan your <span className="heading-accent">visit</span>
+      </h1>
       <section aria-label="Visit essentials" className="p-5 md:p-8 bg-navy text-ivory border-l-4 border-orange">
         <dl className="grid md:grid-cols-3 gap-4 md:gap-7">
           {[
@@ -57,7 +59,9 @@ export function VisitPage() {
       </section>
       {(travel.length > 0 || ACCESS.mapUrl || ACCESS.accessibilityEmail || ACCESS.contactEmail) && (
         <section className="border-b border-navy/25 py-7">
-          <h2 className="type-subsection mb-3">Getting there</h2>
+          <h2 className="type-subsection text-center mb-3">
+            Getting <span className="heading-accent">there</span>
+          </h2>
           <dl className="grid sm:grid-cols-2 gap-3">
             {travel.map(([label, value]) => (
               <div key={label}><dt className="font-semibold">{label}</dt><dd className="m-0">{value}</dd></div>
@@ -73,7 +77,7 @@ export function VisitPage() {
       <div className="grid gap-8 lg:grid-cols-2 py-8">
         {audiences.map(group => (
           <section key={group.title}>
-            <h2 className="type-subsection mb-4">{group.title}</h2>
+            <h2 className="type-subsection text-center mb-4">{group.title}</h2>
             {group.items.map(faq => (
               <details key={faq.id} className="group border-t border-navy/20">
                 <summary className="flex items-center justify-between gap-3 list-none min-h-14 py-3 cursor-pointer font-semibold">

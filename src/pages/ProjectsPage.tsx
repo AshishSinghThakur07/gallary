@@ -83,7 +83,9 @@ export function ProjectsPage() {
       </div>
       {!results.length ? (
         <div className="py-12">
-          <h2 className="type-subsection">No matching projects</h2>
+          <h2 className="type-subsection">
+            No matching <span className="heading-accent">projects</span>
+          </h2>
           <p className="mt-3">Try a team name or clear a filter to see more exhibits.</p>
         </div>
       ) : (

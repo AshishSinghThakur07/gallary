@@ -27,9 +27,11 @@ export function InauguralImpactPage() {
 
   return (
     <Container className="py-[var(--section-space)] space-y-12">
-      <header id="the-beginning" className="grid gap-6 md:grid-cols-2 items-end">
-        <h1 className="catalogue-title">Inaugural edition</h1>
-        <p className="type-lead max-w-[48ch]">
+      <header id="the-beginning" className="flex flex-col items-center text-center gap-4">
+        <h1 className="catalogue-title">
+          Inaugural <span className="heading-accent">edition</span>
+        </h1>
+        <p className="type-lead max-w-[52ch] mx-auto">
           RRGI and HACKLANCE started TechExpo so students could demonstrate working prototypes
           to classmates, faculty and visitors across seven engineering disciplines.
         </p>
@@ -79,7 +81,7 @@ export function InauguralImpactPage() {
       {archive.length > 0 && (
         <section>
           <h2 className="type-section-arch">Archive</h2>
-          <div className="catalogue flex flex-wrap justify-center sm:justify-start gap-2 my-5">
+          <div className="catalogue flex flex-wrap justify-center gap-2 my-5">
             {GALLERY_FILTERS.filter(item => item.id === 'all' || archive.some(p => p.category === item.id))
               .map(item => (
                 <button key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>

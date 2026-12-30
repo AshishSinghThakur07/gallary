@@ -60,7 +60,9 @@ export function FeaturedProjects() {
     <section id="projects" aria-labelledby="featured-projects-heading">
       <Container className="py-[var(--section-space)]">
         <div className="section-masthead">
-          <h2 id="featured-projects-heading" className="type-section-arch">Student projects</h2>
+          <h2 id="featured-projects-heading" className="type-section-arch">
+            Student <span className="heading-accent">projects</span>
+          </h2>
           <Link to="/projects" className="section-link">All projects <ArrowUpRight size={18} aria-hidden /></Link>
         </div>
         <ul ref={list} className="grid grid-cols-2 sm:grid-cols-6 gap-3 sm:gap-5 lg:gap-7">

@@ -22,7 +22,7 @@ export function GalleryPage() {
   return (
     <Container className="py-8 md:py-12">
       <h1 className="catalogue-title mb-5">Gallery</h1>
-      <div role="group" aria-label="Filter photos" className="flex flex-wrap gap-x-5 mb-5 max-sm:justify-center">
+      <div role="group" aria-label="Filter photos" className="flex flex-wrap gap-x-5 mb-5 justify-center">
         {GALLERY_FILTERS.map((item) => (
           <button
             type="button"
