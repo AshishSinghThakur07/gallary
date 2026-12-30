@@ -20,13 +20,13 @@ interface TileCameraSpec {
 }
 
 const TILE_SPECS: readonly TileCameraSpec[] = [
-  { id: 'computing-ai', cam: [1.62, 1.48, 1.82], target: [0, 0.08, 0], fov: 28 },
-  { id: 'robotics-mechatronics', cam: [1.55, 1.15, 1.75], target: [0.06, 0.34, 0], fov: 34 },
-  { id: 'mechanical-engineering', cam: [1.55, 0.96, 1.72], target: [0.05, 0.34, 0], fov: 34 },
-  { id: 'electronics-communication', cam: [1.88, 1.15, 2.08], target: [0.02, 0.65, -0.02], fov: 36 },
-  { id: 'civil-engineering', cam: [1.95, 1.48, 3.35], target: [0, 0.36, 0], fov: 35 },
-  { id: 'biotechnology-healthcare', cam: [1.55, 0.92, 1.75], target: [0, 0.52, 0], fov: 35 },
-  { id: 'energy-sustainability', cam: [2.52, 1.66, 3.45], target: [0.1, 0.96, 0.08], fov: 38 },
+  { id: 'computing-ai', cam: [1.78, 1.56, 2.02], target: [0, 0.08, 0], fov: 31 },
+  { id: 'robotics-mechatronics', cam: [1.82, 1.32, 2.04], target: [0.04, 0.36, 0], fov: 36 },
+  { id: 'mechanical-engineering', cam: [1.8, 1.12, 1.98], target: [0.04, 0.34, 0], fov: 36 },
+  { id: 'electronics-communication', cam: [2.22, 1.34, 2.48], target: [0.02, 0.7, -0.02], fov: 40 },
+  { id: 'civil-engineering', cam: [2.16, 1.58, 3.68], target: [0, 0.34, 0], fov: 36 },
+  { id: 'biotechnology-healthcare', cam: [2.06, 1.16, 2.34], target: [0, 0.56, 0], fov: 39 },
+  { id: 'energy-sustainability', cam: [3.28, 1.98, 4.48], target: [0.06, 1.0, 0.08], fov: 41 },
 ];
 
 const NOOP = () => {};
@@ -50,6 +50,7 @@ interface ScissorScenesProps {
 }
 
 function ScissorScenes({ stageRefs, active, onFirstFrame }: ScissorScenesProps) {
+  const invalidate = useThree((s) => s.invalidate);
   const materials = useMemo(() => createOverviewMaterials(), []);
   const timeRef = useRef(2.6);
   const readyRef = useRef(false);
@@ -65,7 +66,7 @@ function ScissorScenes({ stageRefs, active, onFirstFrame }: ScissorScenesProps) 
 
   useEffect(() => {
     camerasRef.current = TILE_SPECS.map((spec) => {
-      const camera = new THREE.PerspectiveCamera(spec.fov, 1.25, 0.1, 40);
+      const camera = new THREE.PerspectiveCamera(spec.fov, 1.6, 0.1, 40);
       camera.position.set(spec.cam[0], spec.cam[1], spec.cam[2]);
       camera.lookAt(spec.target[0], spec.target[1], spec.target[2]);
       return camera;
@@ -79,6 +80,17 @@ function ScissorScenes({ stageRefs, active, onFirstFrame }: ScissorScenesProps) 
       materials.dispose();
     };
   }, [materials]);
+
+  // Repaint on scroll/resize even if paused so newly visible scissor viewports never show blank
+  useEffect(() => {
+    const onScrollOrResize = () => invalidate();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, [invalidate]);
 
   // Priority 1 replaces R3F's single default scene render with scissor multi-view rendering
   useFrame((state, rawDelta) => {
@@ -100,7 +112,9 @@ function ScissorScenes({ stageRefs, active, onFirstFrame }: ScissorScenesProps) 
     renderer.clear(true, true, true);
     renderer.setScissorTest(true);
 
-    const vh = window.innerHeight || 900;
+    const headerEl = document.querySelector('header');
+    const clipTop = headerEl ? Math.max(0, headerEl.getBoundingClientRect().bottom) : 0;
+
     for (let i = 0; i < views.length; i += 1) {
       const v = views[i];
       const cam = cameras[i];
@@ -108,17 +122,31 @@ function ScissorScenes({ stageRefs, active, onFirstFrame }: ScissorScenesProps) 
       if (!el || !cam) continue;
       const r = el.getBoundingClientRect();
       // Skip offscreen tiles to conserve mobile GPU cycles
-      if (r.width <= 2 || r.height <= 2 || r.bottom < -40 || r.top > vh + 40) continue;
+      if (r.width <= 2 || r.height <= 2 || r.bottom <= clipTop || r.top >= canvasRect.bottom) continue;
 
       const left = r.left - canvasRect.left;
       const bottom = canvasRect.bottom - r.bottom;
+      if (
+        left + r.width <= 0 ||
+        left >= canvasRect.width ||
+        bottom + r.height <= 0 ||
+        bottom >= canvasRect.height
+      ) {
+        continue;
+      }
+      // Keep full projection viewport aligned to tile rect; clamp scissor below sticky header
+      const scissorTop = Math.max(clipTop, r.top);
+      const scissorBottom = Math.min(canvasRect.bottom, r.bottom);
+      const scissorH = Math.max(0, scissorBottom - scissorTop);
+      if (scissorH <= 1) continue;
+
       const aspect = r.width / r.height;
       if (Math.abs(cam.aspect - aspect) > 0.002) {
         cam.aspect = aspect;
         cam.updateProjectionMatrix();
       }
       renderer.setViewport(left, bottom, r.width, r.height);
-      renderer.setScissor(left, bottom, r.width, r.height);
+      renderer.setScissor(left, canvasRect.bottom - scissorBottom, r.width, scissorH);
       renderer.render(v.scene, cam);
     }
 
