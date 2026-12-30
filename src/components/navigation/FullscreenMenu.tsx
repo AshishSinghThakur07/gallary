@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
+import { BrandWordmark } from '@/components/brand';
 import { Container } from '@/components/layout';
-import { MORE_LINKS, SECTION_LINKS, SITE_BRAND } from '@/config/navigation';
+import { MORE_LINKS, SECTION_LINKS } from '@/config/navigation';
 import type { HomepageSectionId } from '@/hooks/useActiveSection';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useRouteTransition } from '@/hooks/useRouteTransition';
@@ -35,8 +36,8 @@ export function FullscreenMenu({ onClose, activeSection }: FullscreenMenuProps) 
     <dialog ref={dialog} aria-label="Exhibition navigation menu" onCancel={onClose}
       className="site-menu fixed inset-0 m-0 w-full h-dvh max-w-none max-h-none bg-navy text-ivory p-0 border-0 overflow-y-auto overscroll-contain">
       <Container className="flex items-center justify-between gap-2">
-        <Link to="/#home" onClick={onClose} className="inline-flex items-center min-h-11 font-display font-bold">
-          {SITE_BRAND.fullName}
+        <Link to="/#home" onClick={onClose} className="inline-flex items-center min-h-11 font-brand font-bold">
+          <BrandWordmark onDark />
         </Link>
         <MenuTrigger isOpen tone="light" onClick={onClose} />
       </Container>
