@@ -15,9 +15,10 @@ export interface SectionHeaderProps {
 }
 
 /**
- * Uniform section header matching the Hero display scale (Space Grotesk bold,
- * 40px mobile -> 148px desktop) with restrained technical eyebrows, concise
- * descriptions, and clean left-aligned institutional hierarchy.
+ * Uniform section header using the shared `type-section-arch` token
+ * (Space Grotesk bold, 32px mobile -> 40px tablet -> 56px desktop) with
+ * restrained technical eyebrows, concise descriptions, and clean left-aligned
+ * institutional hierarchy.
  */
 export function SectionHeader({
   eyebrow,

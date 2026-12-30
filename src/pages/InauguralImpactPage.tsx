@@ -125,7 +125,7 @@ export function InauguralImpactPage() {
               <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-red">
                 {INAUGURAL_IMPACT_COPY.beginning.eyebrow}
               </span>
-              <h2 className="m-0 font-display font-bold tracking-[-0.03em] leading-[1.06] text-[clamp(2rem,1.3rem+2.4vw,3.25rem)] text-navy">
+              <h2 className="m-0 type-section-arch text-navy">
                 {INAUGURAL_IMPACT_COPY.beginning.heading}
               </h2>
             </div>
@@ -163,7 +163,7 @@ export function InauguralImpactPage() {
               <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-red">
                 {INAUGURAL_IMPACT_COPY.stats.eyebrow}
               </span>
-              <h2 className="m-0 mt-1 font-display font-bold tracking-[-0.03em] text-[clamp(1.85rem,1.2rem+2.2vw,3rem)] text-navy">
+              <h2 className="m-0 mt-1 type-section-arch text-navy">
                 {INAUGURAL_IMPACT_COPY.stats.heading}
               </h2>
             </div>
@@ -224,7 +224,7 @@ export function InauguralImpactPage() {
               <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-red">
                 {INAUGURAL_IMPACT_COPY.highlights.eyebrow}
               </span>
-              <h2 className="m-0 mt-1 font-display font-bold tracking-[-0.03em] text-[clamp(1.85rem,1.2rem+2.2vw,3rem)] text-navy">
+              <h2 className="m-0 mt-1 type-section-arch text-navy">
                 {INAUGURAL_IMPACT_COPY.highlights.heading}
               </h2>
             </div>
@@ -329,7 +329,7 @@ export function InauguralImpactPage() {
               <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-red">
                 {INAUGURAL_IMPACT_COPY.contributions.eyebrow}
               </span>
-              <h2 className="m-0 mt-1 font-display font-bold tracking-[-0.03em] text-[clamp(1.85rem,1.2rem+2.2vw,3rem)] text-navy">
+              <h2 className="m-0 mt-1 type-section-arch text-navy">
                 {INAUGURAL_IMPACT_COPY.contributions.heading}
               </h2>
             </div>
@@ -382,7 +382,7 @@ export function InauguralImpactPage() {
               <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.16em] text-red">
                 {INAUGURAL_IMPACT_COPY.gallery.eyebrow}
               </span>
-              <h2 className="m-0 mt-1 font-display font-bold tracking-[-0.03em] text-[clamp(1.85rem,1.2rem+2.2vw,3rem)] text-navy">
+              <h2 className="m-0 mt-1 type-section-arch text-navy">
                 {INAUGURAL_IMPACT_COPY.gallery.heading}
               </h2>
             </div>
@@ -485,7 +485,7 @@ export function InauguralImpactPage() {
               <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.18em] text-orange">
                 {INAUGURAL_IMPACT_COPY.lookingAhead.eyebrow}
               </span>
-              <h2 className="m-0 font-display font-bold tracking-[-0.035em] leading-[1.02] text-[clamp(2rem,1.25rem+3vw,3.75rem)] text-ivory">
+              <h2 className="m-0 type-section-arch text-ivory">
                 {INAUGURAL_IMPACT_COPY.lookingAhead.headingLine1}{' '}
                 <em className="type-editorial-italic font-normal text-orange">
                   {INAUGURAL_IMPACT_COPY.lookingAhead.headingEmphasis}

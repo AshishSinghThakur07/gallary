@@ -43,9 +43,13 @@
     3px 6px 12px rgba(16, 27, 53, 0.08),
     6px 12px 28px rgba(16, 27, 53, 0.05);
 
-  /* Uniform compact editorial section heading scale across all main sections */
+  /* Uniform compact editorial section heading scale across all main sections.
+     Mobile (<768px): 28px (320px) -> 32px (390px) -> 34px (430px+).
+     Tablet/Desktop (>=768px): restored in min-width: 768px query (locked). */
   --font-heading-arch: var(--font-display);
-  --text-section-arch: clamp(2rem, 1.35rem + 2.4vw, 3.5rem); /* 32px -> 56px */
+  --text-section-arch: clamp(1.75rem, 0.95rem + 4vw, 2.125rem);
+  --leading-section-arch: 1.08;
+  --tracking-section-arch: -0.028em;
 
   /* ------------------------------------------------------------------------
      02. SEMANTIC COLOUR TOKENS
@@ -188,7 +192,7 @@
      ------------------------------------------------------------------------ */
   --container-max: 1600px;
   --grid-columns: 4;
-  --grid-margin: clamp(1.25rem, 1rem + 1.07vw, 1.5rem); /* 20px -> 24px */
+  --grid-margin: clamp(1rem, 0.25rem + 3.75vw, 1.5rem); /* 16px (320) -> 19px (390) -> 24px (533+) */
   --grid-gap: clamp(0.75rem, 0.5rem + 1.07vw, 1rem); /* 12px -> 16px */
   --section-space: clamp(2.25rem, 1.8rem + 1.8vw, 3rem); /* 36px -> 48px mobile */
   --section-space-directory: clamp(1.25rem, 3vw, 2.5rem);
@@ -232,43 +236,62 @@
   --z-skip-link: 100;
 
   /* ------------------------------------------------------------------------
-     08. HEADER HEIGHT TOKENS (Desktop 76-88px · Mobile 64-72px)
+     08. HEADER HEIGHT TOKENS (Desktop 84/68px locked · Mobile 60/56px)
      ------------------------------------------------------------------------ */
-  --header-height-mobile: 68px;
-  --header-height-mobile-scrolled: 60px;
+  --header-height-mobile: 60px;
+  --header-height-mobile-scrolled: 56px;
   --header-height-desktop: 84px;
   --header-height-desktop-scrolled: 68px;
 
   /* ------------------------------------------------------------------------
      09. MOTION FOUNDATION TOKENS
-     Timings:
-       Hover 160-240ms · Micro 220-350ms · Content Reveal 600-900ms ·
-       Cinematic 800-1200ms · Page Transition 300-500ms · Stagger 50-90ms
+     Global baseline timings:
+       Instant 80-120ms · Micro 150-220ms · Button 180-250ms · Icon 200-300ms ·
+       Hover 250-400ms · Card 350-500ms · Content 500-750ms · Section 650-900ms ·
+       Page 400-650ms · Cinematic 900-1400ms · Ambient 4-12s
      ------------------------------------------------------------------------ */
+  --duration-instant: 100ms;
   --duration-hover-fast: 160ms;
+  --duration-micro-fast: 180ms;
   --duration-hover: 200ms;
+  --duration-button: 210ms;
   --duration-hover-slow: 240ms;
+  --duration-icon: 240ms;
   --duration-micro: 280ms;
+  --duration-hover-ui: 300ms;
   --duration-micro-slow: 340ms;
+  --duration-card: 400ms;
+  --duration-page: 450ms;
+  --duration-content: 620ms;
+  --duration-section: 720ms;
   --duration-reveal: 750ms;
   --duration-reveal-slow: 880ms;
-  --duration-cinematic: 1000ms;
+  --duration-cinematic: 1050ms;
   --duration-cinematic-slow: 1180ms;
-  --duration-page: 400ms;
+  --duration-ambient: 8000ms;
 
   --stagger-tight: 50ms;
   --stagger-base: 70ms;
+  --stagger-tile: 80ms;
   --stagger-wide: 90ms;
 
+  /* 5 Core Easing Curves (plus semantic aliases preserved for compatibility) */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-sharp: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-exit: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-natural: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-symmetrical: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --ease-editorial: var(--ease-natural);
+  --ease-sharp: var(--ease-entrance);
 }
 
 /* Tablet: 8 cols · 28-40px margins · 20-24px gaps · 40-56px section space */
 @media (min-width: 768px) {
   :root {
+    --text-section-arch: clamp(2rem, 1.35rem + 2.4vw, 3.5rem); /* locked 40px tablet -> 56px desktop */
+    --leading-section-arch: 1.04;
+    --tracking-section-arch: -0.03em;
     --grid-columns: 8;
     --grid-margin: clamp(1.75rem, -0.5rem + 4.6875vw, 2.5rem); /* 28px -> 40px */
     --grid-gap: clamp(1.25rem, 0.5rem + 1.56vw, 1.5rem); /* 20px -> 24px */

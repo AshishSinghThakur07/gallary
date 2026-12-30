@@ -119,8 +119,8 @@
   font-family: var(--font-heading-arch);
   font-size: var(--text-section-arch);
   font-weight: var(--weight-bold);
-  line-height: 1.04;
-  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-section-arch);
+  letter-spacing: var(--tracking-section-arch);
 }
 
 .type-statement {
@@ -144,8 +144,8 @@
   font-family: var(--font-heading-arch);
   font-size: var(--text-section-arch);
   font-weight: var(--weight-bold);
-  line-height: 1.04;
-  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-section-arch);
+  letter-spacing: var(--tracking-section-arch);
 }
 
 .type-subsection {
@@ -324,6 +324,15 @@
     border-color var(--duration-hover) var(--ease-standard),
     background-color var(--duration-hover) var(--ease-standard),
     box-shadow var(--duration-hover) var(--ease-standard);
+}
+
+/* M14: 16px editable text floor on mobile prevents iOS Safari focus zoom */
+@media (max-width: 767px) {
+  .editorial-input,
+  .editorial-select,
+  .editorial-textarea {
+    font-size: 1rem;
+  }
 }
 
 .editorial-input[type='search'] {

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { GSAP_EASE } from '@/lib/motion';
+import { GSAP_EASE, MOTION_DURATION_SEC } from '@/lib/motion';
 
 export interface PageTransitionProps {
   onTransitionChange?: (isTransitioning: boolean) => void;
@@ -63,13 +63,13 @@ export function PageTransition({ onTransitionChange }: PageTransitionProps) {
         .set(edge, { opacity: 1 })
         .to(curtain, {
           scaleY: 1,
-          duration: 0.18,
+          duration: MOTION_DURATION_SEC.microFast,
           ease: GSAP_EASE.panel,
         })
         .set(curtain, { transformOrigin: 'top center' })
         .to(curtain, {
           scaleY: 0,
-          duration: 0.24,
+          duration: MOTION_DURATION_SEC.page - MOTION_DURATION_SEC.microFast,
           ease: GSAP_EASE.entrance,
         })
         .set(curtain, { visibility: 'hidden' })
@@ -81,6 +81,8 @@ export function PageTransition({ onTransitionChange }: PageTransitionProps) {
     return () => {
       window.clearTimeout(fallbackTimer);
       timelineRef.current?.kill();
+      gsap.set(curtain, { visibility: 'hidden', scaleY: 0 });
+      gsap.set(edge, { opacity: 0 });
       ctx.revert();
       onTransitionChange?.(false);
     };

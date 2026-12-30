@@ -22,9 +22,9 @@ export interface StaggerGroupProps {
 export function StaggerGroup({
   children,
   delay = 0,
-  duration = 0.6,
-  stagger = 0.065,
-  yOffset = 18,
+  duration = 0.68,
+  stagger = 0.08,
+  yOffset = 22,
   play = true,
   replayKey = 0,
   className,
@@ -49,7 +49,7 @@ export function StaggerGroup({
           duration,
           delay,
           stagger,
-          ease: GSAP_EASE.content,
+          ease: GSAP_EASE.entrance,
           clearProps: 'transform,opacity',
         },
       );

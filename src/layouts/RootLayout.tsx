@@ -1,6 +1,7 @@
 import { PageLoadBoundary } from '@/components/utility/PageLoadBoundary';
 import { usePageMetadata } from '@/hooks/usePageMetadata';
-import { Outlet, useLocation } from 'react-router-dom';
+import { useUniformHeadingReveals } from '@/hooks/useUniformHeadingReveals';
+import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { useEffect } from 'react';
 import {
   GlobalHeader,
@@ -16,8 +17,10 @@ import { Footer } from '@/components/footer/Footer';
  */
 export function RootLayout() {
   const { pathname, hash, key } = useLocation();
+  const navigationType = useNavigationType();
   const anchorKey = hash ? key : null;
   usePageMetadata(pathname);
+  useUniformHeadingReveals(pathname);
 
   useEffect(() => {
     if (hash) {
@@ -29,8 +32,11 @@ export function RootLayout() {
         return () => window.cancelAnimationFrame(timer);
       }
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [pathname, hash, anchorKey]);
+    // Preserve native scroll restoration on browser back/forward (POP)
+    if (navigationType !== 'POP') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [pathname, hash, anchorKey, navigationType]);
 
   const isHomepage = pathname === '/';
 

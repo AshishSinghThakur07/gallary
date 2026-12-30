@@ -657,7 +657,7 @@ export function StyleGuidePage() {
                 <span className="type-label type-tabular text-slate-ink">{step.px}px</span>
                 <div className="w-full overflow-hidden">
                   <div
-                    className="h-5 bg-navy transition-all"
+                    className="h-5 bg-navy transition-[width] duration-[var(--duration-card)] ease-[var(--ease-entrance)]"
                     style={{ width: `min(100%, ${step.px}px)` }}
                   />
                 </div>

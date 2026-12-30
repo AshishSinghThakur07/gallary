@@ -391,6 +391,8 @@ export function CeremonyAtmosphere({
         castShadow={preset.shadows}
         shadow-mapSize={[preset.shadowMapSize, preset.shadowMapSize]}
         shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+        shadow-radius={3}
         shadow-camera-left={-9}
         shadow-camera-right={9}
         shadow-camera-top={9}
