@@ -224,7 +224,6 @@ function KineticMatrix({
         const i = zOff + x;
         const xPos = (x - half) * spacing;
         const hNorm = sim.heights[i];
-        const oMix = sim.orangeMix[i];
         const h = minHeight + hNorm * hRange;
 
         _dummy.position.set(xPos, 0, zPos);
@@ -239,19 +238,10 @@ function KineticMatrix({
         _dummy.updateMatrix();
         caps.setMatrixAt(i, _dummy.matrix);
 
-        // Strict WHITE & ORANGE color synthesis only
-        if (oMix <= 0.01) {
-          _capColor.lerpColors(pal.warmWhite, pal.white, Math.min(1, hNorm * 1.15));
-          _shaftColor.lerpColors(pal.softIvory, pal.warmWhite, Math.min(1, hNorm * 0.95));
-        } else if (oMix < 0.5) {
-          const u = oMix * 2;
-          _capColor.lerpColors(pal.warmWhite, pal.lightOrange, u);
-          _shaftColor.lerpColors(pal.softIvory, pal.lightOrange, u * 0.88);
-        } else {
-          const u = (oMix - 0.5) * 2;
-          _capColor.lerpColors(pal.lightOrange, pal.orange, u);
-          _shaftColor.lerpColors(pal.warmOrange, pal.orange, u);
-        }
+        // Pure white/ivory ceramic throughout — ZERO orange or red on shafts or tips
+        const tone = Math.min(1, 0.25 + hNorm * 0.75);
+        _shaftColor.lerpColors(pal.softIvory, pal.warmWhite, tone);
+        _capColor.lerpColors(pal.softIvory, pal.white, Math.min(1, 0.35 + hNorm * 0.65));
 
         caps.setColorAt(i, _capColor);
         shafts.setColorAt(i, _shaftColor);
