@@ -1,34 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, ArrowUpRight, MapPin } from 'lucide-react';
-import { Container, PaperEdge } from '@/components';
+import { ArrowUp, MapPin } from 'lucide-react';
+import { Container } from '@/components/layout';
+import { MORE_LINKS, SECTION_LINKS } from '@/config/navigation';
 import { EVENT } from '@/config/event';
 import { ACCESS } from '@/config/visit';
 import { FooterEngineeringIllustration } from './FooterEngineeringIllustration';
 import { FooterWordmark } from './FooterWordmark';
 import './footer.css';
-
-export interface FooterProps {
-  isHomepage: boolean;
-}
-
-const EXPLORE_LINKS: ReadonlyArray<{ label: string; to: string }> = [
-  { label: 'Home', to: '/#home' },
-  { label: 'About', to: '/#about' },
-  { label: 'Disciplines', to: '/#exhibition' },
-  { label: 'Projects', to: '/#projects' },
-  { label: 'Sponsors', to: '/#sponsors' },
-  { label: 'Our Team', to: '/#team' },
-  { label: 'Gallery', to: '/#gallery' },
-];
-
-const VISIT_LINKS: ReadonlyArray<{ label: string; to: string }> = [
-  { label: 'Event Programme', to: '/#programme' },
-  { label: 'Inaugural Impact', to: '/inaugural-impact' },
-  { label: 'Plan Your Visit', to: '/visit' },
-  { label: 'Project Directory', to: '/projects' },
-  { label: 'Full Gallery', to: '/gallery' },
-];
 
 function FooterNavLink({ label, to }: { label: string; to: string }) {
   return (
@@ -50,7 +29,7 @@ function FooterNavLink({ label, to }: { label: string; to: string }) {
  * Compact four-column navigation grid, living 7-discipline circuit strip,
  * and monumental edge-to-edge RRGI TECHEXPO wordmark.
  */
-export function Footer({ isHomepage }: FooterProps) {
+export function Footer() {
   const footerRef = useRef<HTMLElement>(null);
   const launchTimerRef = useRef<number | null>(null);
   const [inView, setInView] = useState(false);
@@ -109,19 +88,12 @@ export function Footer({ isHomepage }: FooterProps) {
       data-surface="navy"
       data-footer-inview={inView ? 'true' : 'false'}
       data-footer-revealed={revealed ? 'true' : 'false'}
-      className="relative w-full text-[#F7F4EC] print:hidden overflow-x-clip"
+      className="relative w-full text-[#F7F4EC] print:hidden overflow-x-clip min-w-0"
       style={{
         background: 'linear-gradient(180deg, #0D1729 0%, #101C31 100%)',
       }}
     >
-      <PaperEdge
-        variant="perforated"
-        fill="#0D1729"
-        backFill={isHomepage ? 'var(--palette-ivory)' : 'var(--palette-ivory)'}
-        position="top"
-      />
-
-      <Container className="relative z-[1] pt-8 pb-4 sm:pt-10 sm:pb-5 pl-[max(var(--grid-margin),env(safe-area-inset-left))] pr-[max(var(--grid-margin),env(safe-area-inset-right))] lg:px-[var(--grid-margin)]">
+      <Container className="relative z-[1] pt-8 pb-4 sm:pt-10 sm:pb-5">
         {/* COMPACT FOUR-COLUMN TOP GRID (Explore splits into 2 tight sub-columns on lg) */}
         <div className="grid grid-cols-2 lg:grid-cols-[1.25fr_1.35fr_0.95fr_1.05fr] gap-y-6 gap-x-6 lg:gap-x-10 pb-6">
           {/* COLUMN 01 — Identity */}
@@ -134,9 +106,6 @@ export function Footer({ isHomepage }: FooterProps) {
               <span className="text-[#FF8500]">TECHEXPO</span>
             </Link>
 
-            <p className="m-0 font-sans text-[0.8125rem] leading-[1.5] text-[#A9B4C5] max-w-[30ch]">
-              Student innovation, engineering excellence, and ideas shaping tomorrow.
-            </p>
           </div>
 
           {/* COLUMN 02 — Explore (2 compact sub-columns on desktop to avoid tall void) */}
@@ -145,15 +114,8 @@ export function Footer({ isHomepage }: FooterProps) {
               Explore
             </h2>
             <ul className="m-0 p-0 list-none grid grid-cols-1 lg:grid-cols-2 gap-x-4 gap-y-0 lg:gap-y-1.5">
-              {EXPLORE_LINKS.map((item) => (
-                <li
-                  key={item.to}
-                  className={
-                    ['/#projects', '/#gallery', '/#sponsors', '/#team'].includes(item.to)
-                      ? 'hidden lg:block'
-                      : undefined
-                  }
-                >
+              {SECTION_LINKS.map((item) => (
+                <li key={item.id}>
                   <FooterNavLink label={item.label} to={item.to} />
                 </li>
               ))}
@@ -166,7 +128,7 @@ export function Footer({ isHomepage }: FooterProps) {
               Visit &amp; Discover
             </h2>
             <ul className="m-0 p-0 list-none grid grid-cols-1 gap-y-0 lg:gap-y-1.5">
-              {VISIT_LINKS.map((item) => (
+              {MORE_LINKS.map((item) => (
                 <li key={item.label}>
                   <FooterNavLink label={item.label} to={item.to} />
                 </li>
@@ -175,7 +137,7 @@ export function Footer({ isHomepage }: FooterProps) {
           </nav>
 
           {/* COLUMN 04 — Verified Venue & Primary CTA */}
-          <div className="ftr-findus col-span-2 lg:col-span-1 flex flex-col gap-2.5">
+          <div className="ftr-findus col-span-2 lg:col-span-1 hidden md:flex flex-col gap-2.5">
             <h2 className="m-0 font-mono font-semibold uppercase text-[0.6875rem] tracking-[0.12em] text-[#8D9BB2]">
               Find Us
             </h2>
@@ -202,17 +164,7 @@ export function Footer({ isHomepage }: FooterProps) {
                 </div>
               </div>
 
-              <Link
-                to="/visit"
-                className="group mt-1 inline-flex items-center gap-2 min-h-[44px] sm:min-h-[38px] bg-[#FF8500] hover:bg-[#E67700] hover:-translate-y-[2px] active:scale-[0.98] active:duration-[90ms] text-[#101B35] px-4 rounded-[2px] font-sans font-semibold text-[0.8125rem] tracking-[0.01em] no-underline w-fit transition-[background-color,transform] duration-[220ms] ease-[var(--ease-entrance)] focus-visible:outline-2 focus-visible:outline-[#F7F4EC] focus-visible:outline-offset-2"
-              >
-                <span>Plan your visit</span>
-                <ArrowUpRight
-                  size={14}
-                  aria-hidden="true"
-                  className="transition-transform duration-[220ms] ease-[var(--ease-entrance)] group-hover:translate-x-[3px] group-hover:-translate-y-[3px]"
-                />
-              </Link>
+
             </div>
           </div>
         </div>
@@ -225,7 +177,7 @@ export function Footer({ isHomepage }: FooterProps) {
         {/* BOTTOM LEGAL & ROCKET BACK-TO-TOP STRIP */}
         <div className="pt-4 pb-3 flex items-center justify-between gap-4">
           <p className="m-0 font-sans text-[0.75rem] text-[#A9B4C5]">
-            © 2026 RRGI TECHEXPO. All rights reserved.
+            © 2026 RRGI TECHEXPO
           </p>
 
           <div className="flex items-center gap-3 shrink-0">

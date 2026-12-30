@@ -38,7 +38,7 @@ export function RootLayout() {
     }
   }, [pathname, hash, anchorKey, navigationType]);
 
-  const isHomepage = pathname === '/';
+
 
   return (
     <RouteTransitionProvider>
@@ -54,8 +54,7 @@ export function RootLayout() {
           <PageLoadBoundary key={pathname}><Outlet /></PageLoadBoundary>
         </main>
 
-        {/* GR-03 Compact Institutional Footer */}
-        <Footer isHomepage={isHomepage} />
+        <Footer />
       </div>
     </RouteTransitionProvider>
   );

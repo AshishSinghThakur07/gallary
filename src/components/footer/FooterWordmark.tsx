@@ -71,7 +71,7 @@ export function FooterWordmark({ revealed }: FooterWordmarkProps) {
     >
       <div
         aria-label="RRGI TECHEXPO"
-        role="text"
+        role="img"
         className="w-full flex flex-col min-[480px]:flex-row min-[480px]:items-baseline min-[480px]:justify-center items-center gap-0 min-[480px]:gap-[0.24em] min-[480px]:text-[clamp(2.4rem,10.8vw,13rem)] leading-[0.88] font-display font-extrabold uppercase tracking-[-0.035em] overflow-hidden"
       >
         <span className="inline-flex items-baseline whitespace-nowrap text-[clamp(3.9rem,22vw,5.4rem)] min-[480px]:text-[1em] text-[#F7F4EC]">
