@@ -1,4 +1,4 @@
-import { CHAPTER, EVENT } from '@/config/event';
+import { EVENT } from '@/config/event';
 
 /**
  * Centralized Three-Phase, 12-Stage Event Programme configuration for RRGI TECHEXPO.
@@ -52,10 +52,7 @@ export interface ProgrammeStageConfig {
 
 export interface ProgrammePhaseConfig {
   id: ProgrammePhaseId;
-  eyebrow: string;
   label: string;
-  headingLine1: string;
-  headingEmphasis: string;
   theme: 'ivory' | 'blueprint' | 'navy';
   layout: 'three-col' | 'two-col-centered' | 'exhibition-rows';
   stages: ProgrammeStageConfig[];
@@ -84,16 +81,9 @@ export interface ProgrammeSession {
 }
 
 export const PROGRAMME_INTRO = {
-  chapterIndex: CHAPTER.programme,
-  chapterLabel: 'Event Programme',
-  heading: {
-    line1: 'From Ideas to',
-    line2Emphasis: 'Reality.',
-  },
-  description: 'Register. Create. Showcase. Celebrate.',
-  datesLabel: EVENT.date === 'Announcing soon' ? 'Dates Announcing Soon' : EVENT.date,
+  datesLabel: EVENT.date,
   printDisclaimer:
-    'Dates, timings, room allocations, and award details will be published once officially confirmed.',
+    'Timings and room assignments will follow.',
 } as const;
 
 export const PREPARATION_WINDOW_MILESTONES = [
@@ -130,10 +120,7 @@ export const PROGRAMME_SUBMISSION_ACTIONS: ProgrammeAction[] = [
 export const PROGRAMME_PHASES: ProgrammePhaseConfig[] = [
   {
     id: 'phase-01',
-    eyebrow: '01 / ONLINE PHASE',
-    label: 'ONLINE REGISTRATION & SELECTION',
-    headingLine1: 'Every Innovation',
-    headingEmphasis: 'Starts Here.',
+    label: 'Day 1 · Online submissions',
     theme: 'ivory',
     layout: 'three-col',
     stages: [
@@ -177,10 +164,7 @@ export const PROGRAMME_PHASES: ProgrammePhaseConfig[] = [
   },
   {
     id: 'phase-02',
-    eyebrow: '02 / PREPARATION PHASE',
-    label: 'CONFIRMATION & PREPARATION',
-    headingLine1: 'From Selection to',
-    headingEmphasis: 'Creation.',
+    label: 'Confirmation and preparation',
     theme: 'blueprint',
     layout: 'two-col-centered',
     stages: [
@@ -212,10 +196,7 @@ export const PROGRAMME_PHASES: ProgrammePhaseConfig[] = [
   },
   {
     id: 'phase-03',
-    eyebrow: '03 / EXHIBITION DAY',
-    label: 'ON CAMPUS · EXHIBITION DAY',
-    headingLine1: 'Where Ideas Come',
-    headingEmphasis: 'Alive.',
+    label: 'Day 2 · Campus exhibition',
     theme: 'navy',
     layout: 'exhibition-rows',
     stages: [

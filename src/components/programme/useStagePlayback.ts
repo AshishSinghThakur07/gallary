@@ -38,14 +38,14 @@ export interface StagePlaybackState {
 
 /**
  * Unified playback hook for all 12 Event Programme stages & transitions (G01/G02/G07/G08).
- * - Preloads via generous rootMargin (`200px`), starts on meaningful entry (`threshold`).
+ * - Starts on meaningful entry (`threshold`).
  * - Pauses offscreen and when the browser tab becomes hidden (`visibilitychange`).
  * - Debounces rapid hover/tap replay so timelines never stack or flicker.
  * - Supports accessible Enter/Space keyboard replay without moving focus.
  */
 export function useStagePlayback(threshold = 0.2): StagePlaybackState {
   const ref = useRef<HTMLDivElement>(null);
-  const lastReplayRef = useRef(0);
+  const lastReplayRef = useRef(-Infinity);
   const [hasEntered, setHasEntered] = useState(false);
   const [isIntersecting, setIsIntersecting] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(() =>
@@ -58,10 +58,11 @@ export function useStagePlayback(threshold = 0.2): StagePlaybackState {
     if (!el || typeof IntersectionObserver === 'undefined') return;
     const obs = new IntersectionObserver(
       ([entry]) => {
-        setIsIntersecting(entry.isIntersecting);
-        if (entry.isIntersecting) setHasEntered(true);
+        const visible = entry.isIntersecting && entry.intersectionRatio >= threshold;
+        setIsIntersecting(visible);
+        if (visible) setHasEntered(true);
       },
-      { threshold, rootMargin: '200px 0px 200px 0px' },
+      { threshold },
     );
     obs.observe(el);
     return () => obs.disconnect();
