@@ -133,24 +133,23 @@
 
 /* Uniform compact section heading scale shared by all main homepage sections */
 .type-directory, .type-section-arch {
-  font-family: var(--font-heading-arch);
+  font-family: var(--font-display);
   font-size: var(--text-section-arch);
   font-weight: var(--weight-bold);
   line-height: var(--leading-section-arch);
   letter-spacing: var(--tracking-section-arch);
+  color: var(--heading-primary-color);
   text-align: center;
   text-wrap: balance;
 }
 
-/* Two-color editorial heading accent — inherits nearest surface so nested
-   navy/ivory bands always pick the right accessible orange contrast. */
+/* Two-color main heading combination: Space Grotesk #2563EB + #F97316 */
 :root,
 [data-surface='ivory'],
-[data-surface='white'] {
-  --heading-accent-color: var(--palette-orange-active);
-}
+[data-surface='white'],
 [data-surface='navy'] {
-  --heading-accent-color: var(--palette-orange);
+  --heading-primary-color: var(--heading-primary);
+  --heading-accent-color: var(--heading-accent);
 }
 .heading-accent {
   color: var(--heading-accent-color);
