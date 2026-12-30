@@ -1,22 +1,16 @@
 /* ==========================================================================
-   EVENT PROGRAMME — UNIFIED WARM-IVORY THREE-PHASE DESIGN SYSTEM
-   Disciplined architectural grid (3 cols desktop / 2 cols tablet / 1 col mobile).
-   Reserved 16:10 & 21:9 canvas aspect ratios for zero layout shift.
+   EVENT PROGRAMME — TWO-DAY SWISS EDITORIAL SYSTEM
+   Compact rounded frames, single animated horizontal day separator,
+   zero obsolete three-phase banners or connectors.
    ========================================================================== */
 
-/* Phase 01 — Warm Ivory Architectural Studio */
-.prog-phase-ivory {
-  background-color: #f8f6f0;
+.prog-day-block {
+  scroll-margin-top: calc(var(--header-height-desktop-scrolled) + 1rem);
 }
-
-/* Phase 02 — Soft Warm Stone Atelier (subtle tonal rhythm, zero blueprint blue) */
-.prog-phase-blueprint {
-  background-color: #f3efe6;
-}
-
-/* Phase 03 — Warm Ivory Architectural Exhibition Catalogue */
-.prog-phase-exhibition {
-  background-color: #f8f6f0;
+@media (max-width: 1023px) {
+  .prog-day-block {
+    scroll-margin-top: calc(var(--header-height-mobile) + 0.75rem);
+  }
 }
 
 /* Animated Printer Icon on hover/focus */
@@ -28,49 +22,155 @@
   transform: translateY(2px);
 }
 
-/* Decorative horizontal & vertical reading-order connectors */
-.prog-conn-right {
-  position: absolute;
-  top: 50%;
-  right: -1.5rem;
-  width: 1.5rem;
-  transform: translateY(-50%);
-  pointer-events: none;
-  z-index: 2;
-}
-@media (min-width: 1024px) {
-  .prog-conn-right {
-    right: -1.75rem;
-    width: 1.75rem;
-  }
-  .prog-conn-right.prog-conn-gap-lg {
-    right: -2rem;
-    width: 2rem;
-  }
-}
-
-.prog-conn-down {
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-block: 0.25rem;
-  pointer-events: none;
-}
-
-/* Ensure stage SVG artwork fills reserved 16:10 / 21:9 frames proportionally */
+/* Ensure stage SVG artwork fills reserved frames cleanly */
 .prog-canvas > svg {
   width: 100%;
   height: 100%;
   max-height: 100%;
 }
 
-/* Subtle ambient motion only for non-reduced motion */
+/* Soft tactile neomorphic elevation on programme activity tiles & day divider disc */
+.prog-card {
+  box-shadow: var(--neo-ivory-raised-sm);
+  transition: box-shadow 220ms var(--ease-entrance), transform 220ms var(--ease-entrance);
+}
+.prog-card:active {
+  box-shadow: var(--neo-ivory-inset);
+}
+
+.day-divider-btn {
+  box-shadow: var(--neo-ivory-raised-sm);
+  transition: box-shadow 200ms var(--ease-entrance), transform 200ms var(--ease-entrance);
+}
+.day-divider-btn:active {
+  box-shadow: var(--neo-ivory-inset);
+}
+
+/* ── DAY TRANSITION DIVIDER (Day 1 -> Day 2) ─────────────────────────────── */
+.day-divider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0;
+}
+
+.day-divider-rail {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.day-divider-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  opacity: 0;
+  transform: scale(0.75);
+  transition:
+    opacity 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 768px) {
+  .day-divider-dot {
+    width: 7px;
+    height: 7px;
+  }
+}
+
+.day-divider-dot-start {
+  background: var(--palette-navy);
+  transition-delay: 0ms;
+}
+.day-divider-dot-end {
+  background: var(--palette-orange);
+  transition-delay: 1620ms;
+}
+
+.day-divider-track {
+  position: relative;
+  display: block;
+  flex: 1;
+  height: 1.25px;
+  background: rgba(16, 27, 53, 0.14);
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .day-divider-track {
+    height: 1.5px;
+  }
+}
+
+.day-divider-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--palette-orange);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.day-divider-fill-left {
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+.day-divider-fill-right {
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1) 1220ms;
+}
+
+.day-divider-ring {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 650ms cubic-bezier(0.22, 1, 0.36, 1) 580ms;
+}
+
+.day-divider-chevron {
+  opacity: 0;
+  transform: translate3d(0, -3.5px, 0);
+  transition:
+    opacity 340ms cubic-bezier(0.22, 1, 0.36, 1) 1020ms,
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1) 1020ms;
+}
+
+[data-day-divider][data-entered='true'] .day-divider-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+[data-day-divider][data-entered='true'] .day-divider-fill {
+  transform: scaleX(1);
+}
+[data-day-divider][data-entered='true'] .day-divider-ring {
+  stroke-dashoffset: 0;
+}
+[data-day-divider][data-entered='true'] .day-divider-chevron {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.day-divider-btn:hover .day-divider-chevron {
+  transform: translate3d(0, 3px, 0);
+  transition-delay: 0ms;
+  transition-duration: 240ms;
+}
+.day-divider-btn:hover .day-divider-ring {
+  filter: brightness(0.92);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .prog-v2 *,
   .prog-v2 *::before,
-  .prog-v2 *::after {
+  .prog-v2 *::after,
+  .day-divider * {
     animation: none !important;
     transition: none !important;
+  }
+  .day-divider-dot,
+  .day-divider-chevron {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .day-divider-fill {
+    transform: scaleX(1) !important;
+  }
+  .day-divider-ring {
+    stroke-dashoffset: 0 !important;
   }
 }
 
@@ -83,7 +183,6 @@
   .printed-programme .printed-head { border-bottom: 2pt solid #252525; padding-bottom: 4mm; margin-bottom: 6mm; }
   .printed-programme h2 { font: bold 24pt var(--font-display); margin: 2mm 0; }
   .printed-programme article { margin-bottom: 6mm; break-inside: avoid; }
-  .printed-programme .printed-eyebrow { font: bold 8.5pt monospace; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 1mm; color: #b3262d; }
   .printed-programme h3 { font: bold 15pt var(--font-display); margin: 0 0 3mm; }
   .printed-programme section { border-top: 0.5pt solid #252525; padding: 2.5mm 0; break-inside: avoid; }
   .printed-programme p { margin: 1mm 0 0; }
