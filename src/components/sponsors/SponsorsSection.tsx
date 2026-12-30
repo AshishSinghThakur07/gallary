@@ -181,26 +181,24 @@ export function SponsorsSection() {
 
             {/* Title + Powered By (Highest prominence) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {headline.map((cat, idx) => (
+              {headline.map((cat) => (
                 <SponsorRevealSlot
                   key={cat.id}
                   category={cat}
                   records={getVisibleSponsorsByCategory(cat.id)}
                   variant="hero"
-                  delaySweep={idx === 1}
                 />
               ))}
             </div>
 
             {/* Platinum · Gold · Silver */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {major.map((cat, idx) => (
+              {major.map((cat) => (
                 <SponsorRevealSlot
                   key={cat.id}
                   category={cat}
                   records={getVisibleSponsorsByCategory(cat.id)}
                   variant={cat.id === 'silver' ? 'standard' : 'featured'}
-                  delaySweep={idx % 2 === 1}
                 />
               ))}
             </div>
@@ -222,8 +220,7 @@ export function SponsorsSection() {
             {/* Compact grouped board for unrevealed lower-tier classifications */}
             {upcomingPartners.length > 0 && (
               <div className="sponsor-placeholder p-5 sm:p-7">
-                <span aria-hidden="true" className="sponsor-sweep" />
-                <div className="relative z-[2] flex flex-col gap-5">
+                <div className="relative z-[1] flex flex-col gap-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-navy/12">
                     <div>
                       <p className="m-0 font-display font-semibold text-[1.05rem] text-navy">
@@ -257,7 +254,7 @@ export function SponsorsSection() {
                       <button
                         type="button"
                         onClick={() => setEnquiryOpen(true)}
-                        className="group w-full flex flex-col items-start justify-center gap-1 p-3.5 bg-navy text-ivory border border-navy hover:border-orange text-left cursor-pointer transition-colors"
+                        className="group w-full flex flex-col items-start justify-center gap-1 min-h-[48px] p-3.5 bg-navy text-ivory border border-navy hover:border-orange active:scale-[0.985] active:duration-[90ms] text-left cursor-pointer transition-[border-color,transform] duration-[var(--duration-button)]"
                       >
                         <span className="font-display font-semibold text-[0.9rem] text-ivory group-hover:text-orange transition-colors leading-snug flex items-center gap-1.5">
                           <span>Partner With Us</span>
@@ -291,7 +288,7 @@ export function SponsorsSection() {
             <button
               type="button"
               onClick={() => setEnquiryOpen(true)}
-              className="group inline-flex items-center justify-center gap-2 min-h-[48px] px-6 bg-orange text-navy hover:bg-[#E67700] font-semibold text-[0.9375rem] border border-orange shrink-0 cursor-pointer transition-colors"
+              className="group inline-flex items-center justify-center gap-2 min-h-[48px] px-6 bg-orange text-navy hover:bg-[#E67700] active:scale-[0.985] active:duration-[90ms] font-semibold text-[0.9375rem] border border-orange shrink-0 cursor-pointer transition-[background-color,transform] duration-[var(--duration-button)]"
             >
               <span>{SPONSORS_INTRO.cta.label}</span>
               <ArrowRight

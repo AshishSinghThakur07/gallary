@@ -10,18 +10,16 @@ export interface SponsorRevealSlotProps {
   category: SponsorCategoryMeta;
   records: SponsorRecord[];
   variant: 'hero' | 'featured' | 'standard' | 'compact';
-  delaySweep?: boolean;
 }
 
 /**
  * Renders either verified confirmed sponsor logo cards (with short mask reveal)
- * or an understated frosted "Revealing Soon" placeholder — never fictional brands.
+ * or a calm architectural "Revealing Soon" ledger card — never fictional brands.
  */
 export function SponsorRevealSlot({
   category,
   records,
   variant,
-  delaySweep = false,
 }: SponsorRevealSlotProps) {
   const confirmed = records.filter((r) => r.status === 'confirmed' && r.name !== 'Undisclosed');
   const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
@@ -136,15 +134,10 @@ export function SponsorRevealSlot({
 
   return (
     <div
-      className={`sponsor-placeholder ${delaySweep ? 'sponsor-placeholder--delayed' : ''} flex flex-col justify-between min-w-0 ${sizeClass}`}
+      className={`sponsor-placeholder flex flex-col justify-between min-w-0 ${sizeClass}`}
       aria-label={`${category.label}: ${SPONSORS_INTRO.revealTitle}`}
     >
-      <span aria-hidden="true" className="sponsor-glow" />
-      <span aria-hidden="true" className="sponsor-sweep" />
-      <span aria-hidden="true" className="sponsor-particle top-4 right-8" />
-      <span aria-hidden="true" className="sponsor-particle sponsor-particle--b bottom-5 left-10" />
-
-      <div className="relative z-[2] flex items-center justify-between gap-2">
+      <div className="relative z-[1] flex items-center justify-between gap-2">
         <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-navy/75">
           {category.label}
         </span>
@@ -154,8 +147,8 @@ export function SponsorRevealSlot({
         </span>
       </div>
 
-      {/* Abstract geometric silhouette + restrained revealing typography */}
-      <div className="relative z-[2] my-4 flex items-center gap-4">
+      {/* Architectural geometric placeholder + restrained typography */}
+      <div className="relative z-[1] my-4 flex items-center gap-4">
         <svg
           width={variant === 'hero' ? '44' : '34'}
           height={variant === 'hero' ? '44' : '34'}

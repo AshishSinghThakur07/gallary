@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, Copy, Info, Mail, Send } from 'lucide-react';
 import { AccessibleDialog } from '@/components/utility/AccessibleDialog';
 import { EVENT } from '@/config/event';
@@ -25,6 +25,14 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
   const [copyFallback, setCopyFallback] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [validationError, setValidationError] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const officialEmail =
     SPONSORSHIP_ENQUIRY.contactEmail ??
@@ -45,7 +53,11 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
       await navigator.clipboard.writeText(brief);
       setCopied(true);
       setCopyFallback(false);
-      window.setTimeout(() => setCopied(false), 2600);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 1400);
     } catch {
       setCopyFallback(true);
     }
@@ -53,9 +65,12 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setStatusMessage(null);
+    setValidationError(false);
 
     if (!org.trim() || !name.trim() || !email.trim()) {
+      setValidationError(true);
       setStatusMessage('Please fill in your organization, name, and reply email.');
       return;
     }
@@ -117,17 +132,17 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-2 min-h-[42px] px-4 border border-navy/25 bg-white text-navy hover:border-navy font-semibold text-[0.875rem] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] sm:min-h-[42px] w-full sm:w-auto px-4 border border-navy/25 bg-white text-navy hover:border-navy active:scale-[0.985] active:duration-[90ms] font-semibold text-[0.875rem] cursor-pointer transition-[border-color,transform] duration-[var(--duration-button)]"
           >
-            {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-            <span>{copied ? 'Brief Copied' : 'Copy Enquiry Brief'}</span>
+            {copied ? <Check size={15} className="text-navy" aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+            <span aria-live="polite">{copied ? 'Brief Copied' : 'Copy Enquiry Brief'}</span>
           </button>
 
           <button
             type="submit"
             form="partner-enquiry-form"
             disabled={submitting}
-            className="inline-flex items-center gap-2 min-h-[42px] px-5 bg-orange text-navy hover:bg-[#E67700] border border-orange font-semibold text-[0.875rem] cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 min-h-[48px] sm:min-h-[42px] w-full sm:w-auto px-5 bg-orange text-navy hover:bg-[#E67700] active:scale-[0.985] active:duration-[90ms] border border-orange font-semibold text-[0.875rem] cursor-pointer disabled:opacity-60 transition-[background-color,transform] duration-[var(--duration-button)]"
           >
             {SPONSORSHIP_ENQUIRY.endpointUrl ? (
               <Send size={15} aria-hidden="true" />
@@ -159,50 +174,64 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label className="flex flex-col gap-1.5 text-[0.8125rem] font-semibold text-navy">
+          <label className="flex flex-col gap-1.5 text-[0.875rem] sm:text-[0.8125rem] font-semibold text-navy">
             Organization
             <input
+              name="organization"
               type="text"
+              autoComplete="organization"
+              enterKeyHint="next"
+              aria-invalid={validationError && !org.trim() ? 'true' : undefined}
               value={org}
               onChange={(e) => setOrg(e.target.value)}
-              placeholder="Organization or institution name"
+              placeholder="Organization name"
               required
-              className="min-h-[44px] px-3 border border-navy/22 bg-white text-navy font-normal text-[0.9375rem] focus:outline-2 focus:outline-orange focus:border-navy"
+              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base sm:text-[0.9375rem] transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
             />
           </label>
 
-          <label className="flex flex-col gap-1.5 text-[0.8125rem] font-semibold text-navy">
+          <label className="flex flex-col gap-1.5 text-[0.875rem] sm:text-[0.8125rem] font-semibold text-navy">
             Contact Name
             <input
+              name="name"
               type="text"
+              autoComplete="name"
+              enterKeyHint="next"
+              aria-invalid={validationError && !name.trim() ? 'true' : undefined}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your full name"
               required
-              className="min-h-[44px] px-3 border border-navy/22 bg-white text-navy font-normal text-[0.9375rem] focus:outline-2 focus:outline-orange focus:border-navy"
+              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base sm:text-[0.9375rem] transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
             />
           </label>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <label className="flex flex-col gap-1.5 text-[0.8125rem] font-semibold text-navy">
+          <label className="flex flex-col gap-1.5 text-[0.875rem] sm:text-[0.8125rem] font-semibold text-navy">
             Email Address
             <input
+              name="email"
               type="email"
+              inputMode="email"
+              autoComplete="email"
+              enterKeyHint="next"
+              aria-invalid={validationError && !email.trim() ? 'true' : undefined}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@organization.org"
               required
-              className="min-h-[44px] px-3 border border-navy/22 bg-white text-navy font-normal text-[0.9375rem] focus:outline-2 focus:outline-orange focus:border-navy"
+              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base sm:text-[0.9375rem] transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
             />
           </label>
 
-          <label className="flex flex-col gap-1.5 text-[0.8125rem] font-semibold text-navy">
+          <label className="flex flex-col gap-1.5 text-[0.875rem] sm:text-[0.8125rem] font-semibold text-navy">
             Proposed Category
             <select
+              name="tier"
               value={tier}
               onChange={(e) => setTier(e.target.value)}
-              className="min-h-[44px] px-3 border border-navy/22 bg-white text-navy font-normal text-[0.9375rem] focus:outline-2 focus:outline-orange focus:border-navy"
+              className="min-h-[48px] sm:min-h-[44px] px-3.5 sm:px-3 border border-navy/22 bg-white text-navy font-normal text-base sm:text-[0.9375rem] transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
             >
               {SPONSORSHIP_ENQUIRY.tiers.map((option) => (
                 <option key={option} value={option}>
@@ -213,14 +242,15 @@ export function PartnerEnquiryDialog({ open, onClose }: PartnerEnquiryDialogProp
           </label>
         </div>
 
-        <label className="flex flex-col gap-1.5 text-[0.8125rem] font-semibold text-navy">
+        <label className="flex flex-col gap-1.5 text-[0.875rem] sm:text-[0.8125rem] font-semibold text-navy">
           Notes &amp; Interest
           <textarea
+            name="message"
             rows={4}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Share how your organization would like to collaborate with RRGI TECHEXPO."
-            className="p-3 border border-navy/22 bg-white text-navy font-normal text-[0.9375rem] resize-y focus:outline-2 focus:outline-orange focus:border-navy"
+            className="min-h-[120px] p-3.5 sm:p-3 border border-navy/22 bg-white text-navy font-normal text-base sm:text-[0.9375rem] resize-y transition-[border-color,box-shadow] duration-[180ms] ease-[var(--ease-standard)] focus:outline-2 focus:outline-orange focus:border-navy"
           />
         </label>
 
