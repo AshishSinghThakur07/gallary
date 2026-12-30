@@ -48,8 +48,8 @@ export function IconButton({
       disabled={disabled}
       className={cn(
         'inline-flex items-center justify-center rounded-none shrink-0',
-        'transition-[background-color,border-color,color] duration-200 ease-[var(--ease-standard)]',
-        !disabled && 'cursor-pointer',
+        'transition-[background-color,border-color,color,transform] duration-[var(--duration-button)] ease-[var(--ease-entrance)]',
+        !disabled && 'cursor-pointer active:scale-[0.95] active:duration-[90ms]',
         sizeClass,
         variantClass,
         className,

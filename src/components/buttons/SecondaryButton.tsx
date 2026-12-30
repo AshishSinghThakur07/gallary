@@ -40,7 +40,7 @@ type RouterLinkProps = SharedProps &
 export type SecondaryButtonProps = ButtonProps | AnchorProps | RouterLinkProps;
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: 'min-h-[40px] px-4 py-2 text-[0.875rem] gap-2.5',
+  sm: 'min-h-[44px] lg:min-h-[40px] px-4 py-2 text-[0.875rem] gap-2.5',
   md: 'min-h-[48px] px-6 py-3 text-[0.9375rem] gap-3',
   lg: 'min-h-[56px] px-8 py-3.5 text-[1rem] gap-4',
 };
@@ -57,7 +57,7 @@ function getSecondaryClasses(
   return cn(
     'group motion-arrow-trigger inline-flex items-center justify-between whitespace-nowrap',
     'rounded-none font-sans font-semibold tracking-[0.01em] no-underline',
-    'border transition-[background-color,border-color,color] duration-200 ease-[var(--ease-standard)]',
+    'border transition-[background-color,border-color,color,transform] duration-[var(--duration-button)] ease-[var(--ease-entrance)]',
     SIZE_CLASSES[size],
     fullWidth && 'w-full',
     disabled
@@ -65,10 +65,10 @@ function getSecondaryClasses(
         ? 'bg-ivory/10 text-ivory/55 border-ivory/25 cursor-not-allowed pointer-events-none'
         : 'bg-navy/[0.07] text-slate-ink border-navy/20 cursor-not-allowed pointer-events-none'
       : isLight
-        ? 'bg-transparent text-ivory border-ivory hover:bg-ivory hover:text-navy active:bg-ivory-subtle cursor-pointer'
+        ? 'bg-transparent text-ivory border-ivory hover:bg-ivory hover:text-navy active:bg-ivory-subtle active:scale-[0.985] active:duration-[90ms] cursor-pointer'
         : cn(
             surface === 'ivory' ? 'bg-ivory' : 'bg-transparent',
-            'text-navy border-navy hover:bg-navy hover:text-ivory active:bg-navy-elevated cursor-pointer',
+            'text-navy border-navy hover:bg-navy hover:text-ivory active:bg-navy-elevated active:scale-[0.985] active:duration-[90ms] cursor-pointer',
           ),
     className,
   );

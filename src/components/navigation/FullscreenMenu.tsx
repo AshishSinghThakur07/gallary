@@ -109,7 +109,7 @@ export function FullscreenMenu({
     let fallbackTimer: number | undefined;
 
     const ctx = gsap.context(() => {
-      const linkInners = overlay.querySelectorAll<HTMLElement>('[data-menu-link-inner]');
+      const linkRows = overlay.querySelectorAll<HTMLElement>('[data-menu-row]');
       const dividers = overlay.querySelectorAll<HTMLElement>('[data-menu-divider]');
       const secondaryItems = overlay.querySelectorAll<HTMLElement>('[data-menu-secondary]');
       const artwork = overlay.querySelector<HTMLElement>('[data-menu-artwork]');
@@ -118,7 +118,7 @@ export function FullscreenMenu({
       if (prefersReducedMotion) {
         if (isOpen) {
           gsap.set(overlay, { clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 });
-          gsap.set([headerBar, linkInners, secondaryItems, artwork], {
+          gsap.set([headerBar, linkRows, secondaryItems, artwork], {
             clearProps: 'transform,opacity',
           });
           gsap.set(dividers, { scaleX: 1 });
@@ -129,41 +129,42 @@ export function FullscreenMenu({
       }
 
       if (isOpen) {
-        const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+        // Animate per row (6 rows x 40ms stagger -> all links readable in <420ms)
+        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
         tl.fromTo(
           overlay,
           { clipPath: 'inset(0% 0% 100% 0%)', opacity: 1 },
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.48, ease: 'power3.inOut' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.36, ease: 'power3.inOut' },
         )
           .fromTo(
             headerBar,
-            { opacity: 0, y: -10 },
-            { opacity: 1, y: 0, duration: 0.28 },
-            0.16,
+            { opacity: 0, y: -8 },
+            { opacity: 1, y: 0, duration: 0.22 },
+            0.08,
           )
           .fromTo(
-            linkInners,
-            { yPercent: 110, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 0.56, stagger: 0.06 },
-            0.18,
+            linkRows,
+            { y: 12, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.28, stagger: 0.04, clearProps: 'transform,opacity' },
+            0.1,
           )
           .fromTo(
             dividers,
             { scaleX: 0, transformOrigin: 'left center' },
-            { scaleX: 1, duration: 0.42, stagger: 0.045 },
-            0.22,
+            { scaleX: 1, duration: 0.28, stagger: 0.03 },
+            0.14,
           )
           .fromTo(
             secondaryItems,
-            { opacity: 0, y: 16 },
-            { opacity: 1, y: 0, duration: 0.42, stagger: 0.06 },
-            0.28,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.28, stagger: 0.04, clearProps: 'transform,opacity' },
+            0.2,
           )
           .fromTo(
             artwork,
-            { opacity: 0, scale: 0.92, rotate: -6 },
-            { opacity: 1, scale: 1, rotate: 0, duration: 0.54, ease: 'power3.out' },
-            0.32,
+            { opacity: 0, scale: 0.94, rotate: -4 },
+            { opacity: 1, scale: 1, rotate: 0, duration: 0.38, ease: 'power3.out' },
+            0.22,
           );
         timelineRef.current = tl;
       } else {
@@ -173,7 +174,7 @@ export function FullscreenMenu({
           closed = true;
           setIsRendered(false);
         };
-        fallbackTimer = window.setTimeout(finishClose, 520);
+        fallbackTimer = window.setTimeout(finishClose, 380);
         const tl = gsap.timeline({
           onComplete: () => {
             if (fallbackTimer !== undefined) {
@@ -185,18 +186,18 @@ export function FullscreenMenu({
         });
         tl.to(secondaryItems, {
           opacity: 0,
-          y: -8,
-          duration: 0.14,
-          stagger: 0.015,
+          y: -6,
+          duration: 0.12,
+          stagger: 0.01,
           ease: 'power2.in',
         })
           .to(
-            linkInners,
+            linkRows,
             {
-              yPercent: -60,
+              y: -8,
               opacity: 0,
-              duration: 0.18,
-              stagger: 0.015,
+              duration: 0.14,
+              stagger: 0.012,
               ease: 'power2.in',
             },
             0,
@@ -205,10 +206,10 @@ export function FullscreenMenu({
             overlay,
             {
               clipPath: 'inset(0% 0% 100% 0%)',
-              duration: 0.3,
+              duration: 0.24,
               ease: 'power3.inOut',
             },
-            0.08,
+            0.05,
           );
         timelineRef.current = tl;
       }
@@ -289,12 +290,12 @@ export function FullscreenMenu({
       aria-label="Exhibition navigation menu"
       data-surface="navy"
       className={cn(
-        'fixed inset-0 z-[var(--z-menu)] bg-navy text-ivory overflow-y-auto overflow-x-hidden',
+        'fixed inset-0 z-[var(--z-menu)] bg-navy text-ivory overflow-y-auto overflow-x-hidden overscroll-contain',
         !isOpen && 'pointer-events-none',
       )}
       style={{ clipPath: 'inset(0% 0% 100% 0%)' }}
     >
-      <div className="surface-paper min-h-[100svh] flex flex-col" data-surface="navy">
+      <div className="surface-paper min-h-[100svh] [min-height:100dvh] flex flex-col" data-surface="navy">
         {/* Top Overlay Header Bar */}
         <div
           data-menu-header
@@ -334,25 +335,23 @@ export function FullscreenMenu({
                   {FULLSCREEN_MENU_LINKS.map((item) => {
                     const isActive = activeSection === item.id;
                     return (
-                      <li key={item.id} className="relative">
+                      <li key={item.id} data-menu-row className="relative">
                         <Link
                           to={item.to}
                           aria-current={isActive ? 'true' : undefined}
                           onClick={onClose}
                           className={cn(
-                            'fs-menu-link group flex items-baseline justify-between gap-4 py-2.5 sm:py-3 lg:py-2 no-underline',
+                            'fs-menu-link group flex items-baseline justify-between gap-4 py-2.5 sm:py-3 lg:py-2 min-h-[48px] no-underline active:scale-[0.99] transition-transform duration-100',
                             isActive ? 'text-orange' : 'text-ivory',
                           )}
                         >
                           <span className="flex items-baseline gap-2 sm:gap-6 min-w-0 overflow-hidden pb-0.5">
                             <span
-                              data-menu-link-inner
                               className="type-label type-tabular text-orange/90 shrink-0 w-7 sm:w-8"
                             >
                               {item.index}
                             </span>
                             <span
-                              data-menu-link-inner
                               className={cn(
                                 'fs-menu-link-label font-display font-semibold tracking-[-0.03em] leading-[1.03] inline-block',
                                 'text-[clamp(1.55rem,0.95rem+3.7vw,4.5rem)]',
@@ -363,7 +362,6 @@ export function FullscreenMenu({
                             </span>
                           </span>
                           <span
-                            data-menu-link-inner
                             aria-hidden="true"
                             className={cn(
                               'shrink-0 self-center transition-transform duration-200 ease-[var(--ease-editorial)]',

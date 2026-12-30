@@ -87,7 +87,7 @@ export function AccessibleDialog({
         'editorial-dialog m-auto p-0 rounded-none overflow-y-auto',
         fullscreen
           ? 'w-screen h-dvh max-w-none max-h-none border-0 bg-navy text-ivory'
-          : 'w-[calc(100%-2rem)] max-h-[88svh] border border-navy bg-ivory text-navy',
+          : 'w-[calc(100%-2rem)] max-h-[88dvh] border border-navy bg-ivory text-navy',
         !fullscreen && maxWidthClass,
         className,
       )}
@@ -117,7 +117,7 @@ export function AccessibleDialog({
         {footer && (
           <div className={cn(
             'flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-t shrink-0',
-            fullscreen ? 'border-ivory/15' : 'border-ivory-rule bg-ivory-subtle',
+            fullscreen ? 'border-ivory/15 pb-[max(1rem,env(safe-area-inset-bottom))]' : 'border-ivory-rule bg-ivory-subtle',
           )}>
             {footer}
           </div>

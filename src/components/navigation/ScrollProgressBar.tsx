@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 
@@ -8,12 +8,12 @@ export interface ScrollProgressBarProps {
 
 /**
  * Minimal 2px Signature Orange scroll progress bar pinned to the header edge.
- * Automatically hides when the page has no meaningful vertical scroll length
- * and resets cleanly on route navigation.
+ * Updates transform directly via DOM ref inside rAF (zero per-frame React state
+ * re-renders while scrolling) and hides automatically when non-scrollable.
  */
 export function ScrollProgressBar({ className }: ScrollProgressBarProps) {
   const { pathname } = useLocation();
-  const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
   const [isScrollable, setIsScrollable] = useState(false);
 
   useEffect(() => {
@@ -23,14 +23,12 @@ export function ScrollProgressBar({ className }: ScrollProgressBarProps) {
       rafId = 0;
       const doc = document.documentElement;
       const maxScroll = doc.scrollHeight - window.innerHeight;
-      if (maxScroll <= 48) {
-        setIsScrollable(false);
-        setProgress(0);
-        return;
+      const canScroll = maxScroll > 48;
+      setIsScrollable((prev) => (prev === canScroll ? prev : canScroll));
+      if (canScroll && barRef.current) {
+        const next = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        barRef.current.style.transform = `scaleX(${next.toFixed(4)})`;
       }
-      setIsScrollable(true);
-      const next = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      setProgress(next);
     };
 
     const scheduleUpdate = () => {
@@ -56,19 +54,19 @@ export function ScrollProgressBar({ className }: ScrollProgressBarProps) {
     };
   }, [pathname]);
 
-  if (!isScrollable) return null;
-
   return (
     <div
       aria-hidden="true"
       className={cn(
         'pointer-events-none absolute inset-x-0 bottom-[-1px] h-[2px] overflow-hidden',
+        !isScrollable && 'opacity-0',
         className,
       )}
     >
       <div
-        className="h-full w-full origin-left bg-orange will-change-transform"
-        style={{ transform: `scaleX(${progress.toFixed(4)})` }}
+        ref={barRef}
+        className="h-full w-full origin-left bg-orange"
+        style={{ transform: 'scaleX(0)' }}
       />
     </div>
   );

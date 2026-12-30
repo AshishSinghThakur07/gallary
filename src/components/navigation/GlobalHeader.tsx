@@ -26,12 +26,22 @@ export function GlobalHeader() {
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
-      setIsScrolled(window.scrollY > 36);
+    let rafId = 0;
+    const sync = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      // Hysteresis band (20px..44px) prevents sticky-height oscillation
+      setIsScrolled((prev) => (prev ? y > 20 : y > 44));
     };
-    onScroll();
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(sync);
+    };
+    sync();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, []);
 
   const handleClose = useCallback(() => {
@@ -47,20 +57,20 @@ export function GlobalHeader() {
       <header
         data-surface="ivory"
         className={cn(
-          'fixed inset-x-0 top-0 z-[var(--z-header)] w-full bg-ivory border-b',
+          'fixed inset-x-0 top-0 z-[var(--z-header)] w-full bg-ivory border-b pt-[env(safe-area-inset-top)]',
           'transition-[height,border-color,background-color] duration-300 ease-[var(--ease-editorial)]',
           isScrolled ? 'border-navy/20' : 'border-ivory-rule',
           isScrolled
-            ? 'h-[var(--header-height-mobile-scrolled)] lg:h-[var(--header-height-desktop-scrolled)]'
-            : 'h-[var(--header-height-mobile)] lg:h-[var(--header-height-desktop)]',
+            ? 'h-[calc(var(--header-height-mobile-scrolled)+env(safe-area-inset-top))] lg:h-[var(--header-height-desktop-scrolled)]'
+            : 'h-[calc(var(--header-height-mobile)+env(safe-area-inset-top))] lg:h-[var(--header-height-desktop)]',
         )}
       >
-        <Container className="h-full flex items-center justify-between gap-2 sm:gap-4">
+        <Container className="h-full flex items-center justify-between gap-2 sm:gap-4 pl-[max(var(--grid-margin),env(safe-area-inset-left))] pr-[max(var(--grid-margin),env(safe-area-inset-right))] lg:px-[var(--grid-margin)]">
           {/* LEFT — Institutional Brand Identity */}
           <div className="flex items-center min-w-0 shrink-0">
             <Link
               to="/#home"
-              className="inline-flex items-center gap-2 sm:gap-2.5 no-underline text-navy group"
+              className="inline-flex items-center min-h-[44px] lg:min-h-0 gap-2 sm:gap-2.5 no-underline text-navy group"
             >
               <InnovathonEmblem
                 size={22}
@@ -153,7 +163,7 @@ export function GlobalHeader() {
       {/* Constant layout spacer prevents CLS when sticky header shrinks on scroll */}
       <div
         aria-hidden="true"
-        className="w-full shrink-0 h-[var(--header-height-mobile)] lg:h-[var(--header-height-desktop)]"
+        className="w-full shrink-0 h-[calc(var(--header-height-mobile)+env(safe-area-inset-top))] lg:h-[var(--header-height-desktop)]"
       />
 
       <FullscreenMenu

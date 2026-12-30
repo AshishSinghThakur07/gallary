@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -15,8 +15,8 @@ export interface VisitButtonProps {
 
 /**
  * Primary navigation CTA: Signature Orange fill, Deep Navy text (7.00:1 AAA),
- * sharp edges, and restrained magnetic motion applied strictly to the internal
- * arrow layer on fine-pointer desktop devices (outer hit target remains fixed).
+ * sharp edges, and restrained rAF magnetic arrow motion on fine-pointer desktop
+ * devices with zero React re-renders (outer hit target remains fixed).
  */
 export function VisitButton({
   to,
@@ -28,24 +28,61 @@ export function VisitButton({
 }: VisitButtonProps) {
   const prefersReducedMotion = useReducedMotion();
   const arrowRef = useRef<HTMLSpanElement>(null);
-  const [arrowOffset, setArrowOffset] = useState({ x: 0, y: 0 });
+  const rafRef = useRef<number | null>(null);
+  const targetRef = useRef({ x: 0, y: 0 });
+  const currentRef = useRef({ x: 0, y: 0 });
 
-  const handleMouseMove = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (prefersReducedMotion) return;
-    if (typeof window !== 'undefined' && !window.matchMedia('(pointer: fine)').matches) {
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  const schedule = () => {
+    if (rafRef.current !== null) return;
+    const step = () => {
+      const c = currentRef.current;
+      const t = targetRef.current;
+      c.x += (t.x - c.x) * 0.24;
+      c.y += (t.y - c.y) * 0.24;
+      if (arrowRef.current) {
+        arrowRef.current.style.transform = `translate3d(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px, 0)`;
+      }
+      if (Math.abs(t.x - c.x) < 0.05 && Math.abs(t.y - c.y) < 0.05) {
+        c.x = t.x;
+        c.y = t.y;
+        if (arrowRef.current) {
+          arrowRef.current.style.transform = `translate3d(${c.x}px, ${c.y}px, 0)`;
+        }
+        rafRef.current = null;
+        return;
+      }
+      rafRef.current = window.requestAnimationFrame(step);
+    };
+    rafRef.current = window.requestAnimationFrame(step);
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    if (prefersReducedMotion || event.pointerType === 'touch') return;
+    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       return;
     }
     const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     const relX = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
     const relY = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-    setArrowOffset({
+    targetRef.current = {
       x: Math.max(-4, Math.min(4, relX * 4)),
       y: Math.max(-3, Math.min(3, relY * 3)),
-    });
+    };
+    schedule();
   };
 
-  const handleMouseLeave = () => {
-    setArrowOffset({ x: 0, y: 0 });
+  const handlePointerLeave = () => {
+    targetRef.current = { x: 0, y: 0 };
+    schedule();
   };
 
   return (
@@ -53,14 +90,15 @@ export function VisitButton({
       to={to}
       aria-current={active ? 'page' : undefined}
       onClick={onClick}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onPointerCancel={handlePointerLeave}
       className={cn(
         'group inline-flex items-center justify-center whitespace-nowrap no-underline shrink-0',
         'rounded-none bg-orange text-navy border border-orange',
         'font-sans font-semibold tracking-[0.01em]',
-        'transition-[background-color,border-color,color,transform] duration-200 ease-[var(--ease-standard)]',
-        'hover:bg-orange-hover hover:border-navy active:bg-orange-active active:translate-y-px',
+        'transition-[background-color,border-color,color,transform] duration-[var(--duration-button)] ease-[var(--ease-standard)]',
+        'hover:bg-orange-hover hover:border-navy active:bg-orange-active active:scale-[0.985] active:duration-[90ms]',
         compact
           ? 'min-h-[44px] px-3.5 py-2 text-[0.8125rem] gap-1.5'
           : 'min-h-[44px] px-4 xl:px-5 py-2.5 text-[0.875rem] gap-2',
@@ -69,20 +107,11 @@ export function VisitButton({
       )}
     >
       <span>{label}</span>
-      <span
-        ref={arrowRef}
-        aria-hidden="true"
-        className="inline-flex transition-transform duration-200 ease-[var(--ease-editorial)]"
-        style={{
-          transform: prefersReducedMotion
-            ? undefined
-            : `translate3d(${arrowOffset.x}px, ${arrowOffset.y}px, 0)`,
-        }}
-      >
+      <span ref={arrowRef} aria-hidden="true" className="inline-flex">
         <ArrowUpRight
           size={compact ? 15 : 16}
           strokeWidth={2}
-          className="transition-transform duration-200 ease-[var(--ease-editorial)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          className="transition-transform duration-[var(--duration-icon)] ease-[var(--ease-entrance)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         />
       </span>
     </Link>
