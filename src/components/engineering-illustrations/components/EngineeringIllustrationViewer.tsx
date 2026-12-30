@@ -15,6 +15,7 @@ import { Canvas } from '@react-three/fiber';
 import { ArrowLeft, Eye, EyeOff, Maximize2, Minimize2, Pause, Play } from 'lucide-react';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { SceneSpinner } from '@/components/utility/SceneSpinner';
 import { cn } from '@/lib/cn';
 import { AnnotationOverlay } from '../annotations/AnnotationOverlay';
 import { AnnotationProjector } from '../annotations/AnnotationProjector';
@@ -152,6 +153,7 @@ export function EngineeringIllustrationViewer({
   const [overviewPauseOverride, setOverviewPauseOverride] = useState<boolean | null>(null);
   const [overviewWebGLReady, setOverviewWebGLReady] = useState(false);
   const [readySceneId, setReadySceneId] = useState<string | null>(null);
+  const [paintedScenes, setPaintedScenes] = useState<ReadonlySet<string>>(() => new Set());
   const overviewUserPaused = overviewPauseOverride ?? prefersReducedMotion;
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isExpandedFallback, setIsExpandedFallback] = useState(false);
@@ -176,6 +178,7 @@ export function EngineeringIllustrationViewer({
   const overviewRefsMap = useRef<Record<string, OverviewMarkerDomRef>>({});
   const prevDefIdRef = useRef(definition.id);
   const prevViewModeRef = useRef(viewMode);
+  const savedTimesRef = useRef<Partial<Record<IllustrationId, number>>>({});
   const switchReqIdRef = useRef(0);
   const readyRafRef = useRef<number | null>(null);
   const recoveryAttemptsRef = useRef(0);
@@ -201,11 +204,14 @@ export function EngineeringIllustrationViewer({
     };
   }, [controller]);
 
-  // Show matching poster immediately on switch until new WebGL scene presents its first frame
+  // Preserve per-discipline progress on switches so returning resumes cleanly instead of restarting from 0
   useEffect(() => {
     const defChanged = prevDefIdRef.current !== definition.id;
     const modeChanged = prevViewModeRef.current !== viewMode;
     if (!defChanged && !modeChanged) return;
+    if (prevViewModeRef.current !== 'overview' && defChanged) {
+      savedTimesRef.current[prevDefIdRef.current] = controller.clock.getTime();
+    }
     prevDefIdRef.current = definition.id;
     prevViewModeRef.current = viewMode;
     switchReqIdRef.current += 1;
@@ -216,14 +222,20 @@ export function EngineeringIllustrationViewer({
 
     if (!isOverview) {
       if (canUseWebGL) preloadIllustrationScene(definition.id);
-      prevTickRef.current = 0;
+      const savedSec = savedTimesRef.current[definition.id];
+      const resumeSec =
+        typeof savedSec === 'number' && Number.isFinite(savedSec) ? savedSec : 0;
+      prevTickRef.current = resumeSec;
       holdingRef.current = false;
-      if (timelineRef.current) timelineRef.current.valueAsNumber = prefersReducedMotion ? definition.staticCompletionSec : 0;
+      const startSec = prefersReducedMotion ? definition.staticCompletionSec : resumeSec;
+      if (timelineRef.current) timelineRef.current.valueAsNumber = Math.min(startSec, definition.durationSec);
       if (timeReadoutRef.current) {
-        const startSec = prefersReducedMotion ? definition.staticCompletionSec : 0;
-        timeReadoutRef.current.textContent = `${startSec.toFixed(1)} / ${definition.durationSec.toFixed(1)}s`;
+        timeReadoutRef.current.textContent =
+          startSec >= definition.durationSec
+            ? `${definition.durationSec.toFixed(1)}s · LIVE`
+            : `${startSec.toFixed(1)} / ${definition.durationSec.toFixed(1)}s`;
       }
-      controller.setActiveDefinition(definition);
+      controller.setActiveDefinition(definition, savedSec);
       scene.current?.setView(0, 1);
     }
   }, [canUseWebGL, controller, definition, isOverview, prefersReducedMotion, viewMode]);
@@ -359,12 +371,18 @@ export function EngineeringIllustrationViewer({
     const activeToken = `discipline:${definition.id}`;
     controller.markReady();
     if (readyRafRef.current !== null) window.cancelAnimationFrame(readyRafRef.current);
-    // Wait one compositor frame after first useFrame so the canvas has painted before fading the poster
+    // Wait one compositor frame after first useFrame so the canvas has painted before fading the overlay
     readyRafRef.current = window.requestAnimationFrame(() => {
       readyRafRef.current = null;
       if (switchReqIdRef.current === req) {
         handleClockTick(controller.clock.getTime());
         setReadySceneId(activeToken);
+        setPaintedScenes((prev) => {
+          if (prev.has(activeToken)) return prev;
+          const next = new Set(prev);
+          next.add(activeToken);
+          return next;
+        });
       }
     });
   }, [controller, definition.id, handleClockTick]);
@@ -442,11 +460,10 @@ export function EngineeringIllustrationViewer({
     <figure
       className={cn(
         'm-0 flex flex-col',
-        !minimal && 'bg-white border rounded-[2px] p-3 sm:p-4 lg:p-[18px]',
-        'border-t-white border-l-[#ECE9E2] border-r-[#D2CFC7] border-b-[#C5C0B5]',
+        !minimal && 'bg-white border border-navy/10 rounded-[var(--radius-xl)] p-3 sm:p-4',
         className,
       )}
-      style={minimal ? undefined : { boxShadow: 'var(--shadow-paper-board)' }}
+      style={minimal ? undefined : { boxShadow: 'var(--shadow-soft)' }}
       onKeyDown={handleKeyDown}
     >
       <span className="sr-only" aria-live="polite" aria-atomic="true">
@@ -499,7 +516,7 @@ export function EngineeringIllustrationViewer({
         className={cn(
           'overflow-hidden touch-pan-y touch-pinch-zoom',
           !isAnyFullscreen && 'relative w-full',
-          !minimal && 'aspect-square sm:aspect-[16/10] sm:min-h-[300px] max-h-[600px] rounded-[2px] border border-[#B8BDC5]',
+          !minimal && 'aspect-square sm:aspect-[16/10] sm:min-h-[300px] max-h-[540px] rounded-[var(--radius-lg)] border border-navy/10',
           !minimal && !isOverview && 'aspect-[4/3] min-h-[250px]',
           minimal && 'flex-1 min-h-0 cursor-pointer select-none',
           isAnyFullscreen &&
@@ -678,31 +695,42 @@ export function EngineeringIllustrationViewer({
           )}
         </div>
 
-        {/* IA-15 Instant matching static poster eliminating any blank black WebGL flash */}
+        {/* Discipline-matched loading glyph shown until WebGL paints its first frame */}
         {isOverview && canUseWebGL && (
           <div
-            aria-hidden="true"
             className={cn(
               'pointer-events-none absolute inset-0 z-[5] transition-opacity duration-200 ease-out',
               overviewWebGLReady && hasEnteredViewport ? 'opacity-0' : 'opacity-100',
             )}
           >
-            <OverviewFallbackSVG mode="loading" />
+            <SceneSpinner discipline="ecosystem" label="Loading connected ecosystem animation" />
           </div>
         )}
 
-        {/* Instant matching discipline vector poster eliminating blank dark screen during scene swap */}
+        {/* Show discipline glyph on first uncached paint; keep brief studio mask on already-painted switches */}
         {!isOverview && canUseWebGL && (
           <div
-            aria-hidden="true"
             className={cn(
               'pointer-events-none absolute inset-0 z-[5] transition-opacity duration-150 ease-out',
               readySceneId === `discipline:${definition.id}` && hasEnteredViewport
                 ? 'opacity-0'
                 : 'opacity-100',
             )}
+            style={
+              paintedScenes.has(`discipline:${definition.id}`)
+                ? {
+                    background:
+                      'radial-gradient(ellipse at 34% 26%, #203451 0%, #14223B 54%, #101B35 100%)',
+                  }
+                : undefined
+            }
           >
-            <IllustrationFallback definition={definition} mode="static" />
+            {!paintedScenes.has(`discipline:${definition.id}`) && (
+              <SceneSpinner
+                discipline={definition.id}
+                label={`Loading ${definition.title} animation`}
+              />
+            )}
           </div>
         )}
 
