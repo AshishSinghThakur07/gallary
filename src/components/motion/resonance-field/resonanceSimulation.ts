@@ -4,8 +4,8 @@
  * Three coordinated sinusoidal motion layers:
  * - Layer A: Broad primary diagonal wave (~12s cycle)
  * - Layer B: Overlapping cross-axis secondary wave (~17s cycle, ~26% amplitude)
- * - Layer C: Flowing coherent orange contour ridge (~15s cycle) flowing primarily
- *            outside the centered typography quiet zone.
+ * - Layer C: Subtle crest-height modulation driving piston tip color directly
+ *            (white when low, fading smoothly to signature orange when raised).
  */
 
 import { RESONANCE_CONFIG, type ResonanceMode } from './resonanceConfig';
@@ -49,7 +49,6 @@ export function createResonanceSimulation(
   // Angular frequencies for calm, seamless architectural motion
   const wPrimary = (Math.PI * 2) / 12.0; // Layer A: ~12s cycle
   const wSecondary = (Math.PI * 2) / 17.0; // Layer B: ~17s cycle
-  const wAccent = (Math.PI * 2) / 14.5; // Layer C: ~14.5s contour flow
 
   const disturbGrid = (
     gx: number,
@@ -137,7 +136,6 @@ export function createResonanceSimulation(
 
     const pA = timeSec * wPrimary;
     const pB = timeSec * wSecondary;
-    const pC = timeSec * wAccent;
 
     for (let z = 0; z < n; z += 1) {
       const zOff = z * n;
@@ -156,30 +154,25 @@ export function createResonanceSimulation(
         const waveA = Math.sin(u * 1.15 + v * 0.85 - pA);
         // Layer B — Secondary cross-axis wave (~26% amplitude)
         const waveB = Math.sin(-u * 0.72 + v * 1.28 + pB) * 0.26;
-        // Layer C — Broad travelling contour ridge for orange accent pistons
-        const ridgePhase = Math.sin(u * 0.92 - v * 0.68 - pC);
-        const ridgeCross = Math.cos(u * 0.54 + v * 1.05 + pC * 0.75);
-        const ridgeRaw = 0.5 + 0.34 * ridgePhase + 0.22 * ridgeCross;
 
         // Subtle central quiet zone protecting centered headline & CTA readability
         let centerCalm = 1;
-        let orangeCenterMask = 1;
         if (quietCenter) {
           // Account for screen-aligned diamond orientation (45deg rotated grid)
           const rNorm = Math.hypot(nx * 0.95, nz * 1.05);
-          centerCalm = 0.38 + 0.62 * smoothstep(0.14, 0.56, rNorm);
-          orangeCenterMask = 0.14 + 0.86 * smoothstep(0.24, 0.58, rNorm);
+          centerCalm = 0.42 + 0.58 * smoothstep(0.14, 0.56, rNorm);
         }
 
-        const waveSum = (waveA + waveB) * 0.32 * centerCalm;
+        const waveSum = (waveA + waveB) * 0.34 * centerCalm;
         const baseH = quietCenter ? 0.38 + waveSum : 0.48 + waveSum;
         const rawH = baseH + ripPos[i] * 0.36;
         const h = rawH < 0.06 ? 0.06 : rawH > 1 ? 1 : rawH;
         heights[i] = h;
 
-        // ~15-20% coherent flowing orange bands, ~80-85% pure/warm white field
-        const crestSignal = ridgeRaw * orangeCenterMask + Math.abs(ripPos[i]) * 0.28 + rippleBoost[i] * 0.16;
-        orangeMix[i] = smoothstep(0.68, 0.84, crestSignal);
+        // Elevation-driven tip color ONLY: fade out cleanly to white when low,
+        // brighten smoothly to signature orange as the piston rises to a peak.
+        const elevationSignal = h + rippleBoost[i] * 0.14;
+        orangeMix[i] = smoothstep(0.36, 0.66, elevationSignal);
       }
     }
   };

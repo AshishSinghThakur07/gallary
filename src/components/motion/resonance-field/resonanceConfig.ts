@@ -7,7 +7,7 @@ export type ResonanceMode = 'wave';
 
 export const RESONANCE_IDENTITY = {
   accessibilityDescription:
-    'Interactive full-screen kinetic piston installation composed of matte white ceramic and satin orange anodized cylinders rising and falling in smooth coordinated waves.',
+    'Interactive full-screen kinetic piston installation composed of matte white and ivory ceramic cylinders rising and falling in smooth coordinated waves.',
 } as const;
 
 export const RESONANCE_CONFIG = {
