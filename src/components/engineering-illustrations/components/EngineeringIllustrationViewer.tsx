@@ -25,6 +25,11 @@ import {
   ILLUSTRATION_QUALITY_PROFILES,
 } from '../config/qualityConfig';
 import { createIllustrationController } from '../controller/illustrationController';
+import {
+  ILLUSTRATION_SCENE_LOADERS,
+  preloadAllIllustrationScenes,
+  preloadIllustrationScene,
+} from '../controller/illustrationPreloader';
 import { EngineeringEcosystem } from '../overview/EngineeringEcosystem';
 import {
   OverviewAnnotationsOverlay,
@@ -49,42 +54,14 @@ import type {
 import { IllustrationControls } from './IllustrationControls';
 import { IllustrationFallback } from './IllustrationFallback';
 
-// Lazily load all 7 detailed individual scenes so default IA-14 Overview stays ultra-light
-const ComputingAIScene = lazy(() =>
-  import('../scenes/computing-ai/ComputingAIScene').then((m) => ({
-    default: m.ComputingAIScene,
-  })),
-);
-const RoboticsMechatronicsScene = lazy(() =>
-  import('../scenes/robotics-mechatronics/RoboticsMechatronicsScene').then((m) => ({
-    default: m.RoboticsMechatronicsScene,
-  })),
-);
-const MechanicalEngineeringScene = lazy(() =>
-  import('../scenes/mechanical-engineering/MechanicalEngineeringScene').then((m) => ({
-    default: m.MechanicalEngineeringScene,
-  })),
-);
-const ElectronicsCommunicationScene = lazy(() =>
-  import('../scenes/electronics-communication/ElectronicsCommunicationScene').then((m) => ({
-    default: m.ElectronicsCommunicationScene,
-  })),
-);
-const CivilEngineeringScene = lazy(() =>
-  import('../scenes/civil-engineering/CivilEngineeringScene').then((m) => ({
-    default: m.CivilEngineeringScene,
-  })),
-);
-const BiotechnologyHealthcareScene = lazy(() =>
-  import('../scenes/biotechnology-healthcare/BiotechnologyHealthcareScene').then((m) => ({
-    default: m.BiotechnologyHealthcareScene,
-  })),
-);
-const EnergySustainabilityScene = lazy(() =>
-  import('../scenes/energy-sustainability/EnergySustainabilityScene').then((m) => ({
-    default: m.EnergySustainabilityScene,
-  })),
-);
+// Lazily load all 7 detailed individual scenes from the shared preloader registry
+const ComputingAIScene = lazy(ILLUSTRATION_SCENE_LOADERS['computing-ai']);
+const RoboticsMechatronicsScene = lazy(ILLUSTRATION_SCENE_LOADERS['robotics-mechatronics']);
+const MechanicalEngineeringScene = lazy(ILLUSTRATION_SCENE_LOADERS['mechanical-engineering']);
+const ElectronicsCommunicationScene = lazy(ILLUSTRATION_SCENE_LOADERS['electronics-communication']);
+const CivilEngineeringScene = lazy(ILLUSTRATION_SCENE_LOADERS['civil-engineering']);
+const BiotechnologyHealthcareScene = lazy(ILLUSTRATION_SCENE_LOADERS['biotechnology-healthcare']);
+const EnergySustainabilityScene = lazy(ILLUSTRATION_SCENE_LOADERS['energy-sustainability']);
 
 class IllustrationErrorBoundary extends Component<
   { fallback: ReactNode; onError: () => void; children: ReactNode },
@@ -161,16 +138,17 @@ export function EngineeringIllustrationViewer({
   const [isTabHidden, setIsTabHidden] = useState(false);
   const [overviewPauseOverride, setOverviewPauseOverride] = useState<boolean | null>(null);
   const [overviewWebGLReady, setOverviewWebGLReady] = useState(false);
+  const [readySceneId, setReadySceneId] = useState<string | null>(null);
   const overviewUserPaused = overviewPauseOverride ?? prefersReducedMotion;
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isExpandedFallback, setIsExpandedFallback] = useState(false);
-  const [isSwitching, setIsSwitching] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
   const [localHover, setLocalHover] = useState<IllustrationId | null>(null);
 
   const activeHover = hoveredDiscipline ?? localHover;
   const handleHover = useCallback(
     (id: IllustrationId | null) => {
+      if (id) preloadIllustrationScene(id);
       if (onHoverDiscipline) onHoverDiscipline(id);
       else setLocalHover(id);
     },
@@ -186,8 +164,8 @@ export function EngineeringIllustrationViewer({
   const prevDefIdRef = useRef(definition.id);
   const prevViewModeRef = useRef(viewMode);
   const switchReqIdRef = useRef(0);
+  const readyRafRef = useRef<number | null>(null);
   const recoveryAttemptsRef = useRef(0);
-  const switchTimerRef = useRef<number | null>(null);
   const cleanupListenersRef = useRef<(() => void) | null>(null);
   const prevTickRef = useRef(0);
   const holdingRef = useRef(false);
@@ -202,7 +180,7 @@ export function EngineeringIllustrationViewer({
   useEffect(() => {
     const unsub = controller.subscribe(setSnapshot);
     return () => {
-      if (switchTimerRef.current !== null) window.clearTimeout(switchTimerRef.current);
+      if (readyRafRef.current !== null) window.cancelAnimationFrame(readyRafRef.current);
       cleanupListenersRef.current?.();
       cleanupListenersRef.current = null;
       unsub();
@@ -210,7 +188,13 @@ export function EngineeringIllustrationViewer({
     };
   }, [controller]);
 
-  // Brief crossfade when switching between overview & disciplines
+  // Preload active chunk immediately and warm remaining discipline chunks when visible
+  useEffect(() => {
+    if (!hasEnteredViewport) return;
+    preloadAllIllustrationScenes();
+  }, [hasEnteredViewport]);
+
+  // Show matching poster immediately on switch until new WebGL scene presents its first frame
   useEffect(() => {
     const defChanged = prevDefIdRef.current !== definition.id;
     const modeChanged = prevViewModeRef.current !== viewMode;
@@ -218,9 +202,13 @@ export function EngineeringIllustrationViewer({
     prevDefIdRef.current = definition.id;
     prevViewModeRef.current = viewMode;
     switchReqIdRef.current += 1;
-    setIsSwitching(true);
+    if (readyRafRef.current !== null) {
+      window.cancelAnimationFrame(readyRafRef.current);
+      readyRafRef.current = null;
+    }
 
     if (!isOverview) {
+      preloadIllustrationScene(definition.id);
       prevTickRef.current = 0;
       holdingRef.current = false;
       if (timelineRef.current) timelineRef.current.valueAsNumber = prefersReducedMotion ? definition.staticCompletionSec : 0;
@@ -231,15 +219,6 @@ export function EngineeringIllustrationViewer({
       controller.setActiveDefinition(definition);
       scene.current?.setView(0, 1);
     }
-
-    if (switchTimerRef.current !== null) window.clearTimeout(switchTimerRef.current);
-    const req = switchReqIdRef.current;
-    switchTimerRef.current = window.setTimeout(() => {
-      if (switchReqIdRef.current === req) {
-        setIsSwitching(false);
-      }
-      switchTimerRef.current = null;
-    }, 380);
   }, [controller, definition, isOverview, prefersReducedMotion, viewMode]);
 
   useEffect(() => {
@@ -370,16 +349,22 @@ export function EngineeringIllustrationViewer({
 
   const handleSceneReady = useCallback(() => {
     const req = switchReqIdRef.current;
+    const activeToken = `discipline:${definition.id}`;
     controller.markReady();
-    if (switchReqIdRef.current === req) {
-      handleClockTick(controller.clock.getTime());
-      setIsSwitching(false);
-    }
-  }, [controller, handleClockTick]);
+    if (readyRafRef.current !== null) window.cancelAnimationFrame(readyRafRef.current);
+    // Wait one compositor frame after first useFrame so the canvas has painted before fading the poster
+    readyRafRef.current = window.requestAnimationFrame(() => {
+      readyRafRef.current = null;
+      if (switchReqIdRef.current === req) {
+        handleClockTick(controller.clock.getTime());
+        setReadySceneId(activeToken);
+      }
+    });
+  }, [controller, definition.id, handleClockTick]);
 
   const handleOverviewReady = useCallback(() => {
     setOverviewWebGLReady(true);
-    setIsSwitching(false);
+    setReadySceneId('overview');
   }, []);
 
   const handleFallbackError = useCallback(() => {
@@ -508,12 +493,7 @@ export function EngineeringIllustrationViewer({
         )}
         style={{ backgroundColor: ILLUSTRATION_PALETTE.bgOuter }}
       >
-        <div
-          className={cn(
-            'w-full h-full transition-opacity duration-300 ease-out',
-            isSwitching ? 'opacity-65' : 'opacity-100',
-          )}
-        >
+        <div className="w-full h-full">
           {canUseWebGL && hasEnteredViewport ? (
             <IllustrationErrorBoundary fallback={fallbackEl} onError={handleFallbackError}>
               <Canvas
@@ -694,6 +674,21 @@ export function EngineeringIllustrationViewer({
             )}
           >
             <OverviewFallbackSVG mode="loading" />
+          </div>
+        )}
+
+        {/* Instant matching discipline vector poster eliminating blank dark screen during scene swap */}
+        {!isOverview && canUseWebGL && (
+          <div
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute inset-0 z-[5] transition-opacity duration-150 ease-out',
+              readySceneId === `discipline:${definition.id}` && hasEnteredViewport
+                ? 'opacity-0'
+                : 'opacity-100',
+            )}
+          >
+            <IllustrationFallback definition={definition} mode="static" />
           </div>
         )}
 

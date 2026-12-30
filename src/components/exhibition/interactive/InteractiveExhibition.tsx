@@ -2,6 +2,10 @@ import { lazy, useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
 import { getIllustrationDefinition, IllustrationFallback } from '@/components/engineering-illustrations';
+import {
+  preloadAllIllustrationScenes,
+  preloadIllustrationScene,
+} from '@/components/engineering-illustrations/controller/illustrationPreloader';
 import { CHAPTER } from '@/config/event';
 import { cn } from '@/lib/cn';
 import { EXHIBITION_THEMES as zones } from './config/exhibitionThemes';
@@ -20,8 +24,28 @@ const Viewer = lazy(
 export function InteractiveExhibition() {
   const [index, setIndex] = useState<number>(0);
   const stripRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const active = zones[index];
   const definition = getIllustrationDefinition(active.id)!;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      preloadAllIllustrationScenes();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          preloadAllIllustrationScenes();
+          io.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px 600px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const rail = stripRef.current;
@@ -32,7 +56,7 @@ export function InteractiveExhibition() {
   }, [index]);
 
   return (
-    <div className="flex flex-col">
+    <div ref={sectionRef} className="flex flex-col">
       <span className="type-label text-red">{CHAPTER.exhibition} / Exhibition hall</span>
       <h2 id="explore-exhibition-heading" className="type-directory mt-3 mb-3">
         Engineering disciplines
@@ -55,6 +79,8 @@ export function InteractiveExhibition() {
               type="button"
               key={zone.id}
               aria-pressed={isSelected}
+              onMouseEnter={() => preloadIllustrationScene(zone.id)}
+              onFocus={() => preloadIllustrationScene(zone.id)}
               onClick={() => setIndex(i)}
               className={cn(
                 'shrink-0 min-h-[42px] inline-flex items-center gap-2 px-3.5 py-2 border rounded-[2px] type-label type-tabular cursor-pointer whitespace-nowrap transition-colors',
@@ -101,6 +127,8 @@ export function InteractiveExhibition() {
                   key={zone.id}
                   type="button"
                   aria-pressed={isSelected}
+                  onMouseEnter={() => preloadIllustrationScene(zone.id)}
+                  onFocus={() => preloadIllustrationScene(zone.id)}
                   onClick={() => setIndex(i)}
                   className={cn(
                     'group flex-1 w-full flex items-center justify-between gap-3 px-3 py-3 text-left border-0 border-l-[3px] rounded-none cursor-pointer transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-orange focus-visible:-outline-offset-2',
