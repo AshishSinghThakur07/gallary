@@ -1,10 +1,12 @@
 import { lazy, useCallback, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDownRight } from 'lucide-react';
+import { ArrowDownRight, Calendar, Layers, MapPin, Ticket } from 'lucide-react';
+import { InnovathonEmblem } from '@/components/brand';
 import { Container } from '@/components/layout';
 import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
 import { ResonanceFieldFallback, type ResonancePointerState } from '@/components/motion/resonance-field';
 import { EVENT } from '@/config/event';
+import { getVisibleSponsorsByCategory } from '@/config/sponsors';
 import { useRouteTransition } from '@/hooks/useRouteTransition';
 import './hero.css';
 
@@ -15,6 +17,10 @@ const ResonanceFieldViewer = lazy(() =>
 export function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
   const { hasEntranceSettled } = useRouteTransition();
+  const hostPartner = getVisibleSponsorsByCategory('host-institution')[0];
+  const mainPartner = getVisibleSponsorsByCategory('title-sponsor')[0];
+  const mainConfirmed =
+    mainPartner?.status === 'confirmed' && mainPartner.name !== 'Undisclosed';
   const pointerRef = useRef<ResonancePointerState>({
     nx: 0,
     ny: 0,
@@ -80,18 +86,104 @@ export function HeroSection() {
 
         <Container className="hero-content relative z-10 pointer-events-none">
           <div className="hero-copy pointer-events-auto">
-            <h1 id="hero-headline">
-              <span className="hero-line hero-line-1">Ideas</span>
-              <span className="hero-line hero-line-2">
-                <em className="type-editorial-italic text-red">Beyond</em>
+            <div
+              className="hero-partner-strip"
+              role="group"
+              aria-label="Host institution and upcoming main partner"
+            >
+              <span className="hero-partner-item">
+                {hostPartner?.logo ? (
+                  <img
+                    src={hostPartner.logo.src}
+                    alt={hostPartner.logo.alt || hostPartner.name}
+                    width={hostPartner.logo.width}
+                    height={hostPartner.logo.height}
+                    className="hero-partner-logo-img"
+                  />
+                ) : (
+                  <InnovathonEmblem size={24} className="hero-partner-emblem" />
+                )}
+                <span className="hero-partner-rrgi font-brand text-brand-rrgi">
+                  {hostPartner?.name ?? 'RRGI'}
+                </span>
               </span>
-              <span className="hero-line hero-line-3">Boundaries.</span>
+
+              <span className="hero-partner-divider" aria-hidden="true" />
+
+              <span className="hero-partner-item">
+                {mainConfirmed && mainPartner.logo ? (
+                  <img
+                    src={mainPartner.logo.src}
+                    alt={mainPartner.logo.alt || mainPartner.name}
+                    width={mainPartner.logo.width}
+                    height={mainPartner.logo.height}
+                    className="hero-partner-logo-img"
+                  />
+                ) : (
+                  <span className="hero-partner-slot" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="12" height="12" fill="none">
+                      <path
+                        d="M8 3.25v9.5M3.25 8h9.5"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                )}
+                <span className="hero-partner-meta">
+                  <span className="hero-partner-label">
+                    {mainConfirmed ? mainPartner.name : 'Main Partner'}
+                  </span>
+                  {!mainConfirmed && (
+                    <span className="hero-partner-status">Coming soon</span>
+                  )}
+                </span>
+              </span>
+            </div>
+
+            <h1 id="hero-headline">
+              <span className="hero-line hero-line-1 font-brand text-brand-rrgi">RRGI</span>
+              <span className="hero-line hero-line-2 font-brand">
+                <span className="text-brand-tech">TECH</span>{' '}
+                <span className="text-brand-expo">EXPO</span>
+              </span>
+              <span className="hero-line hero-line-year font-orbitron">2026</span>
+              <span className="hero-line hero-line-3">
+                Ideas <em className="type-editorial-italic text-red">Beyond</em> Boundaries.
+              </span>
             </h1>
             <p className="hero-desc">
-              Student projects across
-              <br />
-              seven engineering disciplines.
+              Student engineering projects and live demonstrations
+              <br className="hidden sm:inline" /> hosted by RRGI &amp; HACKLANCE across seven disciplines.
             </p>
+            <p className="hero-desc-accent">
+              Building prototypes, sharing research, and shaping what&apos;s next.
+            </p>
+
+            <div
+              className="hero-info-pills"
+              role="list"
+              aria-label="Exhibition quick facts"
+            >
+              <span role="listitem" className="hero-pill hero-pill-blue">
+                <Calendar size={14} strokeWidth={2} aria-hidden="true" />
+                <span>{EVENT.date === 'Announcing soon' ? 'Dates Revealing Soon' : EVENT.date}</span>
+              </span>
+              <span role="listitem" className="hero-pill hero-pill-amber">
+                <MapPin size={14} strokeWidth={2} aria-hidden="true" />
+                <span>{EVENT.venue}</span>
+              </span>
+              <span role="listitem" className="hero-pill hero-pill-green">
+                <Ticket size={14} strokeWidth={2} aria-hidden="true" />
+                <span>{EVENT.admission}</span>
+              </span>
+              <span role="listitem" className="hero-pill hero-pill-rose">
+                <Layers size={14} strokeWidth={2} aria-hidden="true" />
+                <span>7 Engineering Disciplines</span>
+              </span>
+            </div>
+
             <div className="hero-cta-wrap">
               <Link to="/#exhibition" className="hero-cta section-link">
                 Explore themes <ArrowDownRight size={19} aria-hidden />
