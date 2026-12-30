@@ -184,26 +184,25 @@ export function EntranceBranding({
           isCentered ? 'items-center' : 'items-start',
         )}
       >
-        {/* Primary editorial wordmark — single DOM occurrence, responsive stack */}
+        {/* Primary editorial wordmark — universal brand colors on crisp white plate */}
         <div
           className={cn(
-            'overflow-hidden flex flex-col sm:flex-row sm:items-baseline sm:gap-[0.3em]',
+            'overflow-hidden flex flex-col sm:flex-row sm:items-baseline sm:gap-[0.3em] bg-white px-4 py-2 rounded-[6px]',
             isCentered ? 'items-center' : 'items-start',
           )}
         >
           <span
             ref={prefixRef}
-            className="inline-block font-display font-bold uppercase tracking-[-0.03em] leading-[0.98] text-[clamp(1.2rem,3.6vw,3.15rem)] will-change-transform"
-            style={{ color: BRANDING_CONFIG.colors.primaryText }}
+            className="inline-block font-brand font-extrabold uppercase tracking-[-0.035em] leading-[0.98] text-[clamp(1.1rem,3.2vw,2.75rem)] will-change-transform text-brand-rrgi"
           >
             {BRANDING_CONFIG.copy.prefix}
           </span>
           <span
             ref={titleRef}
-            className="inline-block font-display font-bold uppercase tracking-[-0.03em] leading-[0.98] text-[clamp(1.2rem,3.6vw,3.15rem)] will-change-transform"
-            style={{ color: BRANDING_CONFIG.colors.accentRule }}
+            className="inline-block font-brand font-extrabold uppercase tracking-[-0.035em] leading-[0.98] text-[clamp(1.1rem,3.2vw,2.75rem)] will-change-transform"
           >
-            {BRANDING_CONFIG.copy.title}
+            <span className="text-brand-tech">TECH</span>
+            <span className="text-brand-expo">EXPO</span>
           </span>
         </div>
 

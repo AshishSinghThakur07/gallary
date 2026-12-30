@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { OrangeAsterisk } from '@/components/brand';
-import { SITE_BRAND } from '@/config/navigation';
+import { BrandWordmark, OrangeAsterisk } from '@/components/brand';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { GSAP_EASE } from '@/lib/motion';
 
@@ -103,9 +102,9 @@ export function LegacyBrandedEntrance({
           <div className="overflow-hidden">
             <span
               data-ent-wordmark
-              className="inline-block font-display font-bold uppercase tracking-[-0.03em] leading-[1.02] text-ivory text-[clamp(2rem,1.25rem+3.8vw,4.5rem)]"
+              className="inline-block font-brand font-extrabold uppercase tracking-[-0.03em] leading-[1.02] text-[clamp(1.65rem,1.1rem+3.2vw,3.9rem)]"
             >
-              {SITE_BRAND.fullName}
+              <BrandWordmark onDark />
             </span>
           </div>
         </div>

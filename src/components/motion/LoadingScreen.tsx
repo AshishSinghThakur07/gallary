@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { OrangeAsterisk } from '@/components/brand';
-import { SITE_BRAND } from '@/config/navigation';
+import { BrandWordmark, OrangeAsterisk } from '@/components/brand';
 import { cn } from '@/lib/cn';
 
 export interface LoadingScreenProps {
@@ -52,8 +51,8 @@ export function LoadingScreen({
     >
       <div className="flex flex-col items-center gap-6 w-full max-w-xs text-center">
         <OrangeAsterisk size={28} strokeWidth={2.5} className="motion-spin-slow" />
-        <span className="font-display font-bold text-[1.0625rem] tracking-[-0.02em]">
-          {SITE_BRAND.fullName}
+        <span className="font-brand font-bold text-[1rem] tracking-[-0.02em]">
+          <BrandWordmark onDark={isNavy} />
         </span>
         <div
           aria-hidden="true"
