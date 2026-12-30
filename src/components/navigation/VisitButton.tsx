@@ -95,7 +95,7 @@ export function VisitButton({
       onPointerCancel={handlePointerLeave}
       className={cn(
         'group inline-flex items-center justify-center whitespace-nowrap no-underline shrink-0',
-        'rounded-none bg-orange text-navy border border-orange',
+        'rounded-[var(--radius-sm)] bg-orange text-navy border border-orange',
         'font-sans font-semibold tracking-[0.01em]',
         'transition-[background-color,border-color,color,transform] duration-[var(--duration-button)] ease-[var(--ease-standard)]',
         'hover:bg-orange-hover hover:border-navy active:bg-orange-active active:scale-[0.985] active:duration-[90ms]',
