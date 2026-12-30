@@ -1,0 +1,251 @@
+/* Discipline-specific geometric loading spinners.
+ * Uses only GPU-composited transforms, opacity, and stroke-dashoffset.
+ * Automatically frozen under prefers-reduced-motion.
+ */
+
+@keyframes ds-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ds-spin-ccw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes ds-trace {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -104;
+  }
+}
+
+@keyframes ds-core-pulse {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ds-arm-base {
+  0%,
+  100% {
+    transform: rotate(-11deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes ds-arm-fore {
+  0%,
+  100% {
+    transform: rotate(12deg);
+  }
+  50% {
+    transform: rotate(-14deg);
+  }
+}
+
+@keyframes ds-rf-wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  28% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+
+@keyframes ds-bridge-load {
+  0% {
+    transform: translateX(-4px);
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(36px);
+    opacity: 0;
+  }
+}
+
+@keyframes ds-helix-node-a {
+  0% {
+    transform: translateX(-8.5px) scale(0.78);
+    opacity: 0.45;
+  }
+  25% {
+    transform: translateX(0px) scale(1.08);
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(8.5px) scale(0.78);
+    opacity: 0.45;
+  }
+  75% {
+    transform: translateX(0px) scale(0.62);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translateX(-8.5px) scale(0.78);
+    opacity: 0.45;
+  }
+}
+
+@keyframes ds-helix-node-b {
+  0% {
+    transform: translateX(8.5px) scale(0.78);
+    opacity: 0.45;
+  }
+  25% {
+    transform: translateX(0px) scale(0.62);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateX(-8.5px) scale(0.78);
+    opacity: 0.45;
+  }
+  75% {
+    transform: translateX(0px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(8.5px) scale(0.78);
+    opacity: 0.45;
+  }
+}
+
+@keyframes ds-helix-rung {
+  0%,
+  50%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.55;
+  }
+  25%,
+  75% {
+    transform: scaleX(0.08);
+    opacity: 0.18;
+  }
+}
+
+@keyframes ds-iso-trace {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+.ds-cpu-trace {
+  stroke-dasharray: 26 78;
+  animation: ds-trace 1.55s linear infinite;
+}
+
+.ds-cpu-core {
+  animation: ds-core-pulse 1.55s ease-in-out infinite;
+}
+
+.ds-robot-shoulder {
+  transform-origin: 25px 38px;
+  animation: ds-arm-base 2.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.ds-robot-elbow {
+  transform-origin: 18px 25px;
+  animation: ds-arm-fore 2.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Mathematically exact 12:8 gear ratio: 3.6s * (8 / 12) = 2.4s */
+.ds-gear-major {
+  transform-origin: 21px 28px;
+  animation: ds-spin-cw 3.6s linear infinite;
+}
+
+.ds-gear-minor {
+  transform-origin: 38.5px 28px;
+  animation: ds-spin-ccw 2.4s linear infinite;
+}
+
+.ds-rf-arc {
+  transform-origin: 28px 17px;
+  animation: ds-rf-wave 1.7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.ds-rf-arc-delay {
+  animation-delay: 0.85s;
+}
+
+.ds-bridge-car {
+  animation: ds-bridge-load 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ds-helix-a {
+  animation: ds-helix-node-a 1.8s linear infinite;
+}
+
+.ds-helix-b {
+  animation: ds-helix-node-b 1.8s linear infinite;
+}
+
+.ds-helix-rung {
+  transform-origin: 28px 28px;
+  animation: ds-helix-rung 1.8s linear infinite;
+}
+
+.ds-turbine-rotor {
+  transform-origin: 28px 22px;
+  animation: ds-spin-cw 2.0s linear infinite;
+}
+
+.ds-iso-loop {
+  stroke-dasharray: 28 72;
+  animation: ds-iso-trace 2.0s linear infinite;
+}
+
+.ds-eco-orbit {
+  transform-origin: 28px 28px;
+  animation: ds-spin-cw 7.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-cpu-trace,
+  .ds-cpu-core,
+  .ds-robot-shoulder,
+  .ds-robot-elbow,
+  .ds-gear-major,
+  .ds-gear-minor,
+  .ds-rf-arc,
+  .ds-bridge-car,
+  .ds-helix-a,
+  .ds-helix-b,
+  .ds-helix-rung,
+  .ds-turbine-rotor,
+  .ds-iso-loop,
+  .ds-eco-orbit {
+    animation: none !important;
+  }
+}
