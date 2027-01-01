@@ -102,3 +102,218 @@
   text-wrap: balance;
 }
 
+/* --------------------------------------------------------------------------
+   1. EVENT DATE — Miniature physical desk calendar (red & off-white)
+   -------------------------------------------------------------------------- */
+.hec-cal-scene {
+  position: relative;
+  width: 58px;
+  height: 54px;
+  perspective: 220px;
+  margin-top: 2px;
+}
+
+/* Soft grounded contact shadow beneath the A-frame easel */
+.hec-cal-ao {
+  position: absolute;
+  left: 3px;
+  right: 1px;
+  bottom: 0;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(16, 27, 53, 0.22) 0%, rgba(16, 27, 53, 0.08) 55%, rgba(16, 27, 53, 0) 80%);
+}
+
+/* Rear cardboard A-frame easel strut */
+.hec-cal-stand {
+  position: absolute;
+  left: 8px;
+  right: 4px;
+  top: 12px;
+  bottom: 4px;
+  border-radius: 3px 4px 4px 3px;
+  background: linear-gradient(155deg, #d7cfc2 0%, #bfb5a5 68%, #a69b89 100%);
+  transform: skewX(-6deg) translate(3px, 1px);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Stepped layered paper stack (visible thickness along bottom & right edge) */
+.hec-cal-stack {
+  position: absolute;
+  left: 5px;
+  right: 7px;
+  top: 14px;
+  bottom: 6px;
+  border-radius: 2px 2px 3px 3px;
+  background: linear-gradient(180deg, #fffdf9 0%, #f5f0e6 100%);
+  border: 1px solid rgba(16, 27, 53, 0.14);
+  box-shadow:
+    0 1.5px 0 #ebe5d8,
+    0 2.5px 0 rgba(16, 27, 53, 0.14),
+    0 4px 0 #e2dbcc,
+    0 5px 0 rgba(16, 27, 53, 0.13),
+    2px 0 0 #e8e1d4,
+    3px 1px 4px rgba(16, 27, 53, 0.12);
+  overflow: hidden;
+}
+
+.hec-cal-under-header {
+  height: 9px;
+  background: linear-gradient(180deg, #c6352f 0%, #a52420 100%);
+  border-bottom: 1px solid rgba(16, 27, 53, 0.1);
+}
+
+.hec-cal-under-grid {
+  padding: 5px 6px 4px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+
+.hec-cal-under-dot {
+  height: 3.5px;
+  border-radius: 1px;
+  background: rgba(16, 27, 53, 0.12);
+}
+
+.hec-cal-under-dot--accent {
+  background: rgba(220, 38, 38, 0.72);
+}
+
+.hec-cal-under-shadow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 27, 53, 0.28) 0%, rgba(16, 27, 53, 0.08) 55%, rgba(16, 27, 53, 0.02) 100%);
+  opacity: 0.35;
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* Front flipping paper leaf pivoting through the metallic binding rings */
+.hec-cal-leaf {
+  position: absolute;
+  left: 5px;
+  right: 7px;
+  top: 14px;
+  bottom: 6px;
+  transform-origin: 50% 2px;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg);
+  transition: transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 3;
+}
+
+.hec-cal-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 2px 3px 3px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.hec-cal-face--front {
+  background: linear-gradient(172deg, #fffefb 0%, #f7f3eb 100%);
+  border: 1px solid rgba(16, 27, 53, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.hec-cal-front-header {
+  height: 10px;
+  background: linear-gradient(180deg, #e02d2d 0%, #b91c1c 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 2px;
+  border-bottom: 1px solid rgba(110, 16, 16, 0.25);
+}
+
+.hec-cal-header-bar {
+  width: 22px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(255, 250, 245, 0.72);
+}
+
+.hec-cal-front-body {
+  padding: 5px 6px 4px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.5px 3px;
+}
+
+.hec-cal-cell {
+  height: 4px;
+  border-radius: 0.75px;
+  background: rgba(16, 27, 53, 0.14);
+}
+
+.hec-cal-cell--soft {
+  background: rgba(16, 27, 53, 0.08);
+}
+
+.hec-cal-cell--mark {
+  background: #dc2626;
+}
+
+.hec-cal-front-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 48%, rgba(16, 27, 53, 0.07) 100%);
+  pointer-events: none;
+}
+
+.hec-cal-face--back {
+  background: linear-gradient(180deg, #ede7db 0%, #dfd6c5 65%, #d5cbb8 100%);
+  border: 1px solid rgba(16, 27, 53, 0.14);
+  box-shadow: inset 0 -4px 8px rgba(16, 27, 53, 0.06);
+  transform: rotateX(180deg);
+}
+
+/* Twin-loop brushed metal binding rings positioned above leaf pivot */
+.hec-cal-rings {
+  position: absolute;
+  left: 9px;
+  right: 11px;
+  top: 9px;
+  height: 9px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.hec-cal-ring {
+  width: 5px;
+  height: 9px;
+  border-radius: 3px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#f5f7fa, #f5f7fa) padding-box,
+    linear-gradient(180deg, #eef2f6 0%, #8f98a6 48%, #47505e 100%) border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 1px 1.5px rgba(16, 27, 53, 0.28);
+  position: relative;
+}
+
+/* Cut out center of ring loop so red header shows underneath */
+.hec-cal-ring::after {
+  content: '';
+  position: absolute;
+  left: 0.7px;
+  right: 0.7px;
+  top: 1px;
+  bottom: 1.2px;
+  border-radius: 2px;
+  background: rgba(16, 27, 53, 0.16);
+}
+
+.hec-card--date:hover .hec-cal-leaf {
+  transform: rotateX(128deg);
+  transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hec-card--date:hover .hec-cal-under-shadow {
+  opacity: 0.04;
+}
+
