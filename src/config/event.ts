@@ -8,6 +8,11 @@ export const EVENT = {
   campusDay: null as string | null,
   venue: 'Main Campus Atrium',
   admission: 'Open Campus Showcase',
+  /** Hero material info card values (configurable without altering subpage defaults). */
+  heroDate: 'Revealing Soon',
+  heroVenue: 'RRGI, Lucknow',
+  registrationFee: 'Revealing Soon',
+  scope: 'PAN UTTAR PRADESH',
 } as const;
 
 export type SocialPlatform = 'instagram' | 'linkedin' | 'youtube' | 'x';
