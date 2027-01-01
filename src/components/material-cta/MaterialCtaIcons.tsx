@@ -114,3 +114,49 @@ export function TriFoldMapIcon() {
   );
 }
 
+/** Miniature perforated tear-off calendar slip for VisitPage Add to calendar (.ics). */
+export function TearOffCalendarIcon() {
+  return (
+    <span className="mcta-icon-stage" aria-hidden="true">
+      <svg className="mcta-tear-svg" viewBox="0 0 24 24" fill="none">
+        {/* Backing card */}
+        <rect x="3" y="4" width="18" height="16" rx="2" fill="#e6dfd2" stroke="#b3a997" strokeWidth="0.7" />
+        {/* Red binding header */}
+        <path d="M3,6 Q3,4 5,4 H19 Q21,4 21,6 V9 H3 Z" fill="#dc2626" />
+        <rect x="6.5" y="2.5" width="2.2" height="3.2" rx="1" fill="#8b95a5" stroke="#101b35" strokeWidth="0.45" />
+        <rect x="15.3" y="2.5" width="2.2" height="3.2" rx="1" fill="#8b95a5" stroke="#101b35" strokeWidth="0.45" />
+        {/* Perforated tear-off lower slip */}
+        <g className="mcta-tear-slip">
+          <rect x="3.2" y="9.2" width="17.6" height="10.8" rx="1.4" fill="#fffdf9" stroke="#aca292" strokeWidth="0.65" />
+          <line x1="4.4" y1="10.6" x2="19.6" y2="10.6" stroke="#b3a997" strokeWidth="0.65" strokeDasharray="1.5 1.5" />
+          <rect x="6.5" y="13" width="3.5" height="2" rx="0.5" fill="#dc2626" />
+          <rect x="11.2" y="13" width="3.5" height="2" rx="0.5" fill="#d0c8b9" />
+          <rect x="15.8" y="13" width="2.4" height="2" rx="0.5" fill="#d0c8b9" />
+          <rect x="6.5" y="16.2" width="3.5" height="2" rx="0.5" fill="#d0c8b9" />
+          <rect x="11.2" y="16.2" width="3.5" height="2" rx="0.5" fill="#d0c8b9" />
+        </g>
+      </svg>
+    </span>
+  );
+}
+
+/** Miniature manila submission folder + peeking slide card for VisitPage Submit your idea. */
+export function SubmissionTrayIcon() {
+  return (
+    <span className="mcta-icon-stage" aria-hidden="true">
+      <svg className="mcta-folder-svg" viewBox="0 0 26 22" fill="none">
+        {/* Back folder tab */}
+        <path d="M2,5 Q2,3.5 3.5,3.5 H10 L11.8,5.5 H22.5 Q24,5.5 24,7 V19 Q24,20.5 22.5,20.5 H3.5 Q2,20.5 2,19 Z" fill="#c9ae82" stroke="#9b7f54" strokeWidth="0.65" />
+        {/* Peeking pitch-deck slide card */}
+        <g className="mcta-folder-slide">
+          <rect x="5" y="6" width="16" height="11" rx="1" fill="#fffdf8" stroke="#b9ad97" strokeWidth="0.65" />
+          <rect x="6.8" y="7.8" width="12.4" height="2.2" rx="0.5" fill="#f97316" />
+          <line x1="6.8" y1="11.8" x2="15.2" y2="11.8" stroke="#8592a6" strokeWidth="0.8" strokeLinecap="round" />
+        </g>
+        {/* Front folder pocket */}
+        <path d="M1.5,11 Q1.5,9.8 2.8,9.8 H23.2 Q24.5,9.8 24.5,11 V19.2 Q24.5,20.5 23.2,20.5 H2.8 Q1.5,20.5 1.5,19.2 Z" fill="#e9d8bc" stroke="#a6895c" strokeWidth="0.65" />
+        <line x1="3" y1="10.7" x2="23" y2="10.7" stroke="#fffaf0" strokeOpacity="0.7" strokeWidth="0.6" />
+      </svg>
+    </span>
+  );
+}
