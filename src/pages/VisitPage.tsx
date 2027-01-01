@@ -1,6 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import { Container } from '@/components/layout';
+import {
+  SubmissionTrayIcon,
+  TearOffCalendarIcon,
+  TriFoldMapIcon,
+} from '@/components/material-cta/MaterialCtaIcons';
 import { EVENT } from '@/config/event';
 import { PROGRAMME_SUBMISSION_ACTIONS } from '@/config/programme';
 import { ACCESS, EXHIBITOR_FAQS, VISITOR_FAQS } from '@/config/visit';
@@ -48,11 +53,20 @@ export function VisitPage() {
           ))}
         </dl>
         <div className="mt-6 flex flex-wrap gap-3 items-center">
-          <Link className="inline-flex min-h-12 px-4 gap-2 items-center bg-orange text-navy no-underline font-semibold"
-            to="/#phase-03">Day 2 programme <ArrowUpRight size={17}/></Link>
+          <Link className="mcta-gate-pass" to="/#phase-03">
+            <span>Day 2 programme</span>
+            <span className="mcta-pass-stamp" aria-hidden="true">
+              <ArrowUpRight size={16} strokeWidth={2.2} />
+            </span>
+          </Link>
           {EVENT.campusDay && (
-            <a className="inline-flex min-h-11 items-center underline" href={calendarLink(EVENT.campusDay)} download="RRGI-TECHEXPO.ics">
-              Add to calendar
+            <a
+              className="mcta-chip mcta-dark-chip"
+              href={calendarLink(EVENT.campusDay)}
+              download="RRGI-TECHEXPO.ics"
+            >
+              <TearOffCalendarIcon />
+              <span>Add to calendar</span>
             </a>
           )}
         </div>
@@ -67,8 +81,19 @@ export function VisitPage() {
               <div key={label}><dt className="font-semibold">{label}</dt><dd className="m-0">{value}</dd></div>
             ))}
           </dl>
-          <div className="flex flex-wrap gap-x-6">
-            {ACCESS.mapUrl && <a className="inline-flex items-center min-h-[44px] py-2" href={ACCESS.mapUrl} target="_blank" rel="noopener noreferrer">Open campus map ↗</a>}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-4">
+            {ACCESS.mapUrl && (
+              <a
+                className="mcta-chip mcta-chip--compact"
+                href={ACCESS.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <TriFoldMapIcon />
+                <span>Open campus map</span>
+                <ArrowUpRight size={14} className="mcta-arrow" aria-hidden />
+              </a>
+            )}
             {ACCESS.accessibilityEmail && <a className="inline-flex items-center min-h-[44px] py-2" href={'mailto:' + ACCESS.accessibilityEmail}>Email accessibility support</a>}
             {ACCESS.contactEmail && <a className="inline-flex items-center min-h-[44px] py-2" href={'mailto:' + ACCESS.contactEmail}>Email the help desk</a>}
           </div>
@@ -87,11 +112,22 @@ export function VisitPage() {
               </details>
             ))}
             {group.day === 1 && (
-              <div className="flex flex-wrap gap-x-5">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 mt-4">
                 <Link to="/#phase-01" className="inline-flex items-center min-h-12 underline font-semibold">
                   Day 1 programme <ArrowUpRight size={17} aria-hidden />
                 </Link>
-                {submission && <a href={submission} target={/^https?:\/\//i.test(submission) ? '_blank' : undefined} rel={/^https?:\/\//i.test(submission) ? 'noopener noreferrer' : undefined} className="inline-flex items-center min-h-12 underline">Submit your idea</a>}
+                {submission && (
+                  <a
+                    href={submission}
+                    target={/^https?:\/\//i.test(submission) ? '_blank' : undefined}
+                    rel={/^https?:\/\//i.test(submission) ? 'noopener noreferrer' : undefined}
+                    className="mcta-chip"
+                  >
+                    <SubmissionTrayIcon />
+                    <span>Submit your idea</span>
+                    <ArrowUpRight size={15} className="mcta-arrow" aria-hidden />
+                  </a>
+                )}
               </div>
             )}
           </section>
