@@ -670,118 +670,185 @@ export function ExhibitionEvaluationAnimation() {
           {/* Grounded shadow under wide exhibition plinth */}
           <ellipse cx="182" cy="192" rx="158" ry="13" fill={`url(#${ids.shadow})`} />
 
-          {/* Main architectural stone exhibition slab */}
+          {/* Main architectural stone exhibition slab with expansion joints & bevel */}
           <g className="d04-floor">
             <rect x="20" y="176" width="320" height="12" fill={`url(#${ids.stoneSide})`} />
             <rect x="16" y="168" width="328" height="9" fill={`url(#${ids.stone})`} filter={`url(#${ids.grain})`} />
+            <line x1="16" y1="168.5" x2="344" y2="168.5" stroke="rgba(255,255,255,0.78)" strokeWidth="1" />
             <line x1="16" y1="177" x2="344" y2="177" stroke="#C8C0B2" strokeWidth="1" />
+            {[88, 156, 240, 300].map((jx) => (
+              <line key={jx} x1={jx} y1="169" x2={jx} y2="188" stroke="rgba(120,112,100,0.22)" strokeWidth="0.9" />
+            ))}
           </g>
 
-          {/* STATION 1 — Renewable Energy (Wind Turbine + Solar Array) */}
+          {/* STATION 1 — Renewable Energy (Wind Turbine + Strut-Mounted Solar Array) */}
           <g className="d04-mod d04-m1">
+            <rect x="27" y="167" width="56" height="2" fill="rgba(54,48,40,0.16)" />
             <rect x="26" y="148" width="58" height="20" fill={`url(#${ids.plinth})`} stroke="#D5CFC3" strokeWidth="0.9" />
-            <polygon points="40,148 44,148 43,72 41,72" fill={`url(#${ids.metal})`} stroke="#B2B6B8" strokeWidth="0.6" />
-            <rect x="38" y="68" width="9" height="6" rx="2" fill="#ECEAE4" stroke="#BFC2C4" strokeWidth="0.7" />
+            <line x1="27" y1="148.6" x2="83" y2="148.6" stroke="rgba(255,255,255,0.8)" strokeWidth="0.8" />
+            <text x="55" y="161" textAnchor="middle" fontSize="5.2" fontFamily="monospace" fontWeight="700" fill="#8A8378" letterSpacing="0.8">01</text>
+            {/* Turbine base flange & tapered mast */}
+            <rect x="37" y="145" width="10" height="3" rx="0.5" fill="#9EA3A6" />
+            <polygon points="39.5,145 44.5,145 43.2,72 40.8,72" fill={`url(#${ids.metal})`} stroke="#AEB3B6" strokeWidth="0.55" />
+            <rect x="37" y="67.5" width="11" height="7" rx="2.2" fill="#ECEAE4" stroke="#B6BABC" strokeWidth="0.7" />
+            <line x1="39" y1="70" x2="45.5" y2="70" stroke="#C5C8CA" strokeWidth="0.6" />
+            {/* Aerodynamic 3-blade rotor */}
             <g className="d04-turbine" style={{ transformOrigin: '42px 71px' }}>
-              <path d="M42 71 L39.5 34 L43.5 36 Z" fill="#FFFFFF" stroke="#C7C4BC" strokeWidth="0.6" />
-              <path d="M42 71 L73 88 L69 93 Z" fill="#FFFFFF" stroke="#C7C4BC" strokeWidth="0.6" />
-              <path d="M42 71 L11 88 L15 93 Z" fill="#FFFFFF" stroke="#C7C4BC" strokeWidth="0.6" />
+              <path d="M42 71 L39.2 35.5 Q41 32 42.6 34.8 L43.4 71 Z" fill="#FFFFFF" stroke="#BFC3C6" strokeWidth="0.55" />
+              <path d="M42 71 L73 88 Q74.5 91 71 92.2 L42 72.5 Z" fill="#F4F2ED" stroke="#BFC3C6" strokeWidth="0.55" />
+              <path d="M42 71 L11 88 Q9.5 91 13 92.2 L42 72.5 Z" fill="#ECE9E2" stroke="#BFC3C6" strokeWidth="0.55" />
             </g>
-            <circle cx="42" cy="71" r="3" fill="#BFC2C4" stroke="#8C9094" strokeWidth="0.7" />
-            <line x1="65" y1="148" x2="65" y2="136" stroke="#9EA2A5" strokeWidth="2" />
-            <polygon points="52,140 60,124 80,124 72,140" fill="#465C6E" stroke="#C2C5C7" strokeWidth="1" />
-            <line x1="66" y1="124" x2="58" y2="140" stroke="rgba(255,255,255,0.45)" strokeWidth="0.7" />
-            <line x1="73" y1="124" x2="65" y2="140" stroke="rgba(255,255,255,0.45)" strokeWidth="0.7" />
-            <line x1="56" y1="132" x2="76" y2="132" stroke="rgba(255,255,255,0.35)" strokeWidth="0.7" />
-            <circle cx="67" cy="145" r="1.8" fill="#E88A24" className="d04-solar-led" />
+            <circle cx="42" cy="71" r="3.4" fill="#E8E6E0" stroke="#8C9094" strokeWidth="0.75" />
+            <circle cx="42" cy="71" r="1.4" fill="#FF8500" />
+            {/* Grounded solar array with twin struts & glass sheen */}
+            <rect x="57" y="145.5" width="18" height="2.5" rx="0.5" fill="#9A9FA2" />
+            <line x1="61" y1="146" x2="63" y2="136" stroke="#8D9296" strokeWidth="1.5" />
+            <line x1="71" y1="146" x2="70" y2="134" stroke="#8D9296" strokeWidth="1.5" />
+            <polygon points="52,140.5 60,124 80.5,124 72.5,140.5" fill="#3B5166" stroke="#CFD4D7" strokeWidth="1.05" strokeLinejoin="round" />
+            <line x1="59.5" y1="124" x2="51.5" y2="140.5" stroke="#3B5166" strokeWidth="0.4" />
+            <line x1="66.5" y1="124" x2="58.5" y2="140.5" stroke="rgba(255,255,255,0.42)" strokeWidth="0.65" />
+            <line x1="73.5" y1="124" x2="65.5" y2="140.5" stroke="rgba(255,255,255,0.42)" strokeWidth="0.65" />
+            <line x1="56" y1="132.2" x2="76.5" y2="132.2" stroke="rgba(255,255,255,0.34)" strokeWidth="0.65" />
+            <polygon points="54,139.5 61.5,125 65,125 57.5,139.5" fill="rgba(255,255,255,0.16)" />
+            <rect x="64" y="142.8" width="6" height="3" rx="0.6" fill="#4A4E52" />
+            <circle cx="67" cy="144.3" r="1.2" fill="#E88A24" className="d04-solar-led" />
           </g>
 
-          {/* STATION 2 — Mechanical Engineering (Housing, Bearings & TRUE 12:8 Meshing Gears) */}
+          {/* STATION 2 — Mechanical Engineering (Bolted Housing, Pillow Bearings & TRUE 12:8 Gears) */}
           <g className="d04-mod d04-m2">
+            <rect x="93" y="167" width="58" height="2" fill="rgba(54,48,40,0.16)" />
             <rect x="92" y="144" width="60" height="24" fill={`url(#${ids.plinth})`} stroke="#D5CFC3" strokeWidth="0.9" />
-            <rect x="98" y="132" width="48" height="12" fill={`url(#${ids.metal})`} stroke="#AEB2B5" strokeWidth="0.8" />
-            <rect x="109" y="116" width="6" height="16" fill="#69645D" />
-            <rect x="128.5" y="116" width="5" height="16" fill="#69645D" />
+            <line x1="93" y1="144.6" x2="151" y2="144.6" stroke="rgba(255,255,255,0.8)" strokeWidth="0.8" />
+            <text x="122" y="159" textAnchor="middle" fontSize="5.2" fontFamily="monospace" fontWeight="700" fill="#8A8378" letterSpacing="0.8">02</text>
+            {/* Machined aluminium gearbox base with corner bolts & bevel */}
+            <rect x="98" y="131.5" width="48" height="12.5" rx="0.8" fill={`url(#${ids.metal})`} stroke="#9EA3A6" strokeWidth="0.8" />
+            <line x1="99" y1="132.4" x2="145" y2="132.4" stroke="rgba(255,255,255,0.72)" strokeWidth="0.8" />
+            <line x1="99" y1="140.5" x2="145" y2="140.5" stroke="rgba(80,86,90,0.22)" strokeWidth="0.7" />
+            {[101.5, 142.5].map((bx) => (
+              <circle key={bx} cx={bx} cy="137.5" r="1.2" fill="#7D8286" />
+            ))}
+            {/* Pillow-block bearing pedestals with flange feet */}
+            <rect x="106.5" y="129" width="11" height="2.8" rx="0.5" fill="#5D5953" />
+            <rect x="109" y="114" width="6" height="15.5" rx="1" fill="#6F6A63" stroke="#524E48" strokeWidth="0.5" />
+            <rect x="126.5" y="129" width="9" height="2.8" rx="0.5" fill="#5D5953" />
+            <rect x="128.5" y="114" width="5" height="15.5" rx="1" fill="#6F6A63" stroke="#524E48" strokeWidth="0.5" />
             {/* 12-tooth steel gear (CW 7.2s) */}
             <g className="d04-gear-a" style={{ transformOrigin: '112px 114px' }}>
-              <path d={EXPO_GEAR_A} fill={`url(#${ids.steel})`} stroke="#6B6F72" strokeWidth="0.75" strokeLinejoin="round" />
+              <path d={EXPO_GEAR_A} fill={`url(#${ids.steel})`} stroke="#666B6F" strokeWidth="0.75" strokeLinejoin="round" />
               <circle cx="112" cy="114" r="7.2" fill={`url(#${ids.metal})`} stroke="#8C9094" strokeWidth="0.6" />
               <circle cx="112" cy="114" r="3.2" fill="#242424" />
-              <circle cx="112" cy="114" r="1.2" fill="#BFC2C4" />
+              <circle cx="112" cy="114" r="1.25" fill="#D2D5D7" />
             </g>
             {/* 8-tooth brass gear (CCW 4.8s = exact 3:2 ratio) */}
             <g className="d04-gear-b" style={{ transformOrigin: '131px 114px' }}>
               <path d={EXPO_GEAR_B} fill={`url(#${ids.gold})`} stroke="#8C6D2E" strokeWidth="0.7" strokeLinejoin="round" />
-              <circle cx="131" cy="114" r="4.2" fill="#E8CE95" />
+              <circle cx="131" cy="114" r="4.2" fill="#E8CE95" stroke="#B6944E" strokeWidth="0.5" />
               <circle cx="131" cy="114" r="2.1" fill="#242424" />
+              <circle cx="131" cy="114" r="0.8" fill="#F2E2BA" />
             </g>
           </g>
 
-          {/* STATION 3 — Civil Engineering (Cable-Stayed Bridge Model + Gliding Miniature Vehicle) */}
+          {/* STATION 3 — Civil Engineering (Abutted Cable-Stayed Bridge + Gliding Miniature Vehicle) */}
           <g className="d04-mod d04-m3">
+            <rect x="161" y="167" width="74" height="2" fill="rgba(54,48,40,0.16)" />
             <rect x="160" y="140" width="76" height="28" fill={`url(#${ids.stone})`} stroke="#CFC9BD" strokeWidth="0.9" />
-            <rect x="176" y="120" width="8" height="24" fill="#DED9CF" stroke="#C4BEB2" strokeWidth="0.7" />
-            <rect x="212" y="120" width="8" height="24" fill="#DED9CF" stroke="#C4BEB2" strokeWidth="0.7" />
-            <rect x="178" y="68" width="4" height="54" fill="#EFEBE3" stroke="#C5BEB2" strokeWidth="0.7" />
-            <rect x="214" y="68" width="4" height="54" fill="#EFEBE3" stroke="#C5BEB2" strokeWidth="0.7" />
+            <line x1="161" y1="140.6" x2="235" y2="140.6" stroke="rgba(255,255,255,0.75)" strokeWidth="0.8" />
+            <text x="198" y="157" textAnchor="middle" fontSize="5.2" fontFamily="monospace" fontWeight="700" fill="#8A8378" letterSpacing="0.8">03</text>
+            {/* Concrete outer abutments anchoring deck ends firmly */}
+            <polygon points="160,140 160,116 168,116 168,140" fill="#CFC9BE" stroke="#B7B0A4" strokeWidth="0.6" />
+            <polygon points="228,140 228,116 236,116 236,140" fill="#CFC9BE" stroke="#B7B0A4" strokeWidth="0.6" />
+            {/* Concrete river piers */}
+            <rect x="176" y="120" width="8" height="20.5" fill="#DED9CF" stroke="#BDB6A9" strokeWidth="0.7" />
+            <rect x="212" y="120" width="8" height="20.5" fill="#DED9CF" stroke="#BDB6A9" strokeWidth="0.7" />
+            {/* Twin H-pylons with crossbeam ties & crimson aircraft caps */}
+            <rect x="178" y="67" width="4" height="53" fill="#EFEBE3" stroke="#BEB7AA" strokeWidth="0.65" />
+            <rect x="214" y="67" width="4" height="53" fill="#EFEBE3" stroke="#BEB7AA" strokeWidth="0.65" />
+            <rect x="177.2" y="66.5" width="5.6" height="2.6" rx="0.4" fill="#B3262D" />
+            <rect x="213.2" y="66.5" width="5.6" height="2.6" rx="0.4" fill="#B3262D" />
             <line x1="178" y1="84" x2="182" y2="84" stroke="#B3262D" strokeWidth="1.2" />
             <line x1="214" y1="84" x2="218" y2="84" stroke="#B3262D" strokeWidth="1.2" />
-            <path d="M180 72 L164 118 M180 80 L170 118 M180 72 L196 118 M216 72 L200 118 M216 80 L208 118 M216 72 L232 118" stroke="#9E988F" strokeWidth="0.75" />
+            {/* Fan stay cables */}
+            <path d="M180 71 L164 115.5 M180 79 L171 115.5 M180 71 L195 115.5 M216 71 L201 115.5 M216 79 L209 115.5 M216 71 L232 115.5" stroke="#9B9489" strokeWidth="0.72" />
             {/* Miniature traffic gliding steadily across deck */}
             <clipPath id={ids.clipB}>
-              <rect x="162" y="106" width="72" height="12" />
+              <rect x="162" y="106" width="72" height="11" />
             </clipPath>
             <g clipPath={`url(#${ids.clipB})`}>
               <g className="d04-vehicle">
-                <rect x="150" y="110.5" width="11" height="3.2" rx="1" fill="#2563EB" />
-                <rect x="152.2" y="108.7" width="6" height="2" rx="0.6" fill="#FFFFFF" opacity="0.85" />
-                <circle cx="152.5" cy="113.8" r="1.2" fill="#242424" />
-                <circle cx="158.5" cy="113.8" r="1.2" fill="#242424" />
+                <rect x="150" y="110.2" width="12" height="3.2" rx="1" fill="#2563EB" />
+                <path d="M152 110.4 L153.6 108.2 L158.6 108.2 L160 110.4 Z" fill="#1E40AF" />
+                <rect x="153.6" y="108.7" width="4.4" height="1.4" rx="0.3" fill="#E0EEFF" opacity="0.9" />
+                <circle cx="152.8" cy="113.8" r="1.25" fill="#1E2530" />
+                <circle cx="159.2" cy="113.8" r="1.25" fill="#1E2530" />
               </g>
             </g>
-            {/* Road deck */}
-            <rect x="162" y="116" width="72" height="5" fill="#7D7870" />
-            <line x1="162" y1="115" x2="234" y2="115" stroke="#EFEBE3" strokeWidth="1" />
+            {/* Steel-girder road deck with crisp parapet & lane stripe */}
+            <rect x="160" y="116" width="76" height="5" fill="#6F6A62" />
+            <line x1="160" y1="115.2" x2="236" y2="115.2" stroke="#F4F1EB" strokeWidth="1" />
+            <line x1="165" y1="118.5" x2="231" y2="118.5" stroke="rgba(255,255,255,0.42)" strokeWidth="0.65" strokeDasharray="3 3" />
           </g>
 
-          {/* STATION 4 — Robotics & Electronics (6-Axis Arm with phase-lagged elbow & pickup target) */}
+          {/* STATION 4 — Robotics & Electronics (Cast-Aluminum Arm + Parallel Gripper & PCB) */}
           <g className="d04-mod d04-m4">
+            <rect x="245" y="167" width="50" height="2" fill="rgba(54,48,40,0.16)" />
             <rect x="244" y="144" width="52" height="24" fill={`url(#${ids.plinth})`} stroke="#D5CFC3" strokeWidth="0.9" />
-            <rect x="252" y="132" width="18" height="12" rx="1" fill="#4A4743" />
-            <rect x="255" y="126" width="12" height="6" fill={`url(#${ids.metal})`} />
-            <g className="d04-arm-shoulder" style={{ transformOrigin: '261px 126px' }}>
-              <line x1="261" y1="126" x2="271" y2="90" stroke={`url(#${ids.metal})`} strokeWidth="5.5" strokeLinecap="round" />
-              <circle cx="261" cy="126" r="4.2" fill="#E88A24" stroke="#242424" strokeWidth="0.8" />
-              <g className="d04-arm-elbow" style={{ transformOrigin: '271px 90px' }}>
-                <line x1="271" y1="90" x2="291" y2="104" stroke="#E88A24" strokeWidth="4" strokeLinecap="round" />
-                <circle cx="271" cy="90" r="3.4" fill="#4A4743" />
-                <path d="M291 104 L297 101 M291 104 L296 109" stroke="#242424" strokeWidth="1.5" strokeLinecap="round" />
+            <line x1="245" y1="144.6" x2="295" y2="144.6" stroke="rgba(255,255,255,0.8)" strokeWidth="0.8" />
+            <text x="270" y="159" textAnchor="middle" fontSize="5.2" fontFamily="monospace" fontWeight="700" fill="#8A8378" letterSpacing="0.8">04</text>
+            {/* Machined rotary pedestal base */}
+            <rect x="251" y="133" width="19" height="11" rx="1" fill="#3E3C39" />
+            <line x1="252" y1="134.5" x2="269" y2="134.5" stroke="rgba(255,255,255,0.16)" strokeWidth="0.8" />
+            <rect x="254" y="126.5" width="13" height="6.5" rx="0.8" fill={`url(#${ids.metal})`} stroke="#9EA3A6" strokeWidth="0.6" />
+            <g className="d04-arm-shoulder" style={{ transformOrigin: '260.5px 126.5px' }}>
+              <path d="M257.5 126.5 L268.5 90 L273 91 L263.5 126.5 Z" fill={`url(#${ids.metal})`} stroke="#8F9599" strokeWidth="0.6" strokeLinejoin="round" />
+              <circle cx="260.5" cy="126.5" r="4.4" fill="#E88A24" stroke="#242424" strokeWidth="0.8" />
+              <circle cx="260.5" cy="126.5" r="1.7" fill="#242424" />
+              <g className="d04-arm-elbow" style={{ transformOrigin: '270.5px 90px' }}>
+                <path d="M268.5 89 L290.5 102 L288.5 106 L267 93 Z" fill="#E88A24" stroke="#A65E14" strokeWidth="0.6" strokeLinejoin="round" />
+                <circle cx="270.5" cy="90.5" r="3.6" fill="#3E3C39" stroke="#242424" strokeWidth="0.6" />
+                <circle cx="270.5" cy="90.5" r="1.4" fill="#CFC9BE" />
+                {/* Wrist collar + parallel mechanical gripper jaws */}
+                <circle cx="290" cy="104" r="2.2" fill="#3E3C39" />
+                <path d="M291.5 102.5 L296.5 99.5 L297.8 100.8" fill="none" stroke="#242424" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M291.5 105.5 L296 109 L297.5 107.6" fill="none" stroke="#242424" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
               </g>
             </g>
-            {/* Compact embedded PCB controller & target puck beside base */}
-            <rect x="274" y="134" width="18" height="10" fill="#5E7358" stroke="#475A42" strokeWidth="0.6" />
-            <rect x="278" y="129.5" width="7" height="4.5" rx="0.8" fill="#E88A24" opacity="0.9" />
-            <circle cx="288" cy="139" r="1.4" fill="#E88A24" className="d04-pcb-dot" />
+            {/* PCB controller fixture plate & orange target cube */}
+            <rect x="273" y="135" width="20" height="9" rx="0.7" fill="#4E664B" stroke="#394B37" strokeWidth="0.7" />
+            <line x1="275" y1="138" x2="283" y2="138" stroke="rgba(255,255,255,0.28)" strokeWidth="0.55" />
+            <rect x="277.5" y="129.5" width="7" height="5.5" rx="0.8" fill="#E88A24" stroke="#B6691A" strokeWidth="0.55" />
+            <circle cx="288.5" cy="139.5" r="1.5" fill="#FF9F38" className="d04-pcb-dot" />
           </g>
 
           {/* STATION 5 — Neutral Evaluation Clipboard */}
           <g className="d04-mod d04-m5">
+            <rect x="305" y="167" width="30" height="2" fill="rgba(54,48,40,0.16)" />
             <rect x="304" y="142" width="32" height="26" fill={`url(#${ids.plinth})`} stroke="#D5CFC3" strokeWidth="0.9" />
-            <rect x="311" y="114" width="18" height="26" rx="1.5" fill={`url(#${ids.wood})`} stroke="#BFA98A" strokeWidth="0.8" />
-            <rect x="313" y="118" width="14" height="20" fill="#FFFFFF" />
+            <line x1="305" y1="142.6" x2="335" y2="142.6" stroke="rgba(255,255,255,0.8)" strokeWidth="0.8" />
+            <text x="320" y="157" textAnchor="middle" fontSize="5.2" fontFamily="monospace" fontWeight="700" fill="#8A8378" letterSpacing="0.8">05</text>
+            {/* Clipboard with brushed brass clip & clean evaluation sheet */}
+            <rect x="310.5" y="113" width="19" height="27" rx="1.6" fill={`url(#${ids.wood})`} stroke="#B89E7C" strokeWidth="0.8" />
+            <rect x="316" y="110.5" width="8" height="4" rx="1" fill={`url(#${ids.gold})`} stroke="#987835" strokeWidth="0.6" />
+            <rect x="312.8" y="117" width="14.4" height="20.5" rx="0.4" fill="#FFFFFF" />
             {[0, 1, 2].map((i) => (
-              <rect key={i} x="315" y={122 + i * 5} width={i === 2 ? 7 : 10} height="1.8" fill="#69645D" opacity="0.65" />
+              <g key={i}>
+                <rect x="314.8" y={121 + i * 5.2} width="2" height="2" rx="0.3" fill="#718568" opacity="0.85" />
+                <rect x="318" y={121.2 + i * 5.2} width={i === 2 ? 5.8 : 7.5} height="1.5" rx="0.4" fill="#8C857B" opacity="0.7" />
+              </g>
             ))}
           </g>
 
           {/* Grounded evaluation checklist card rising cleanly above Station 5 */}
           <g className="d04-eval">
-            <line x1="320" y1="64" x2="320" y2="112" stroke="#DED9CF" strokeWidth="1" strokeDasharray="2 2" />
-            <rect x="274" y="20" width="66" height="44" rx="4" fill="#FFFFFF" stroke="#DED9CF" strokeWidth="1" />
+            <line x1="320" y1="64" x2="320" y2="110.5" stroke="#CFC9BD" strokeWidth="1" strokeDasharray="2 2.5" />
+            <circle cx="320" cy="64" r="1.8" fill="#FFFFFF" stroke="#B6B0A4" strokeWidth="0.8" />
+            <rect x="275" y="21" width="66" height="44" rx="4" fill="rgba(54,48,40,0.08)" />
+            <rect x="274" y="19" width="66" height="44" rx="4" fill="#FFFFFF" stroke="#D5CFC3" strokeWidth="1" />
+            <rect x="274" y="19" width="66" height="6.5" rx="3" fill="#F4F1EB" />
+            <rect x="274" y="23" width="66" height="2.5" fill="#F4F1EB" />
             {[0, 1, 2].map((i) => (
               <g key={i}>
-                <path d={`M283 ${31 + i * 11} l2 2 4-4`} fill="none" stroke="#718568" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={`d04-tick d04-tk${i + 1}`} />
-                <rect x="294" y={30 + i * 11} width={36 - i * 6} height="2.4" rx="0.6" fill="#A9A297" />
+                <path d={`M283 ${34 + i * 10.2} l2 2 4.2-4.2`} fill="none" stroke="#5E7B59" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" className={`d04-tick d04-tk${i + 1}`} />
+                <rect x="294" y={33 + i * 10.2} width={36 - i * 6} height="2.3" rx="0.6" fill="#9A9389" />
               </g>
             ))}
           </g>
@@ -808,82 +875,128 @@ export function LunchBreakAnimation() {
         <>
           <rect x="0" y="0" width="360" height="225" fill="#FDFBF7" />
 
-          {/* Soft sculptural pendant light (warm radial glow, zero triangular beam) */}
+          {/* Sculptural pendant lamp with canopy, brass collar & soft radial warmth */}
           <g className="d05-glow">
-            <ellipse cx="180" cy="64" rx="95" ry="42" fill={`url(#${ids.warmWash})`} />
-            <line x1="180" y1="0" x2="180" y2="34" stroke="#BFC2C4" strokeWidth="1.2" />
-            <path d="M158 46a22 13 0 0 1 44 0Z" fill="#EFEBE3" stroke="#D5CFC3" strokeWidth="1" />
-            <ellipse cx="180" cy="46" rx="22" ry="3.2" fill="#FFF8E8" stroke="#E0D8C8" strokeWidth="0.7" />
+            <ellipse cx="180" cy="78" rx="108" ry="50" fill={`url(#${ids.warmWash})`} />
+            <ellipse cx="180" cy="126" rx="80" ry="12" fill={`url(#${ids.warmWash})`} opacity="0.55" />
+            <rect x="172" y="0" width="16" height="4" rx="1" fill="#4E4A44" />
+            <line x1="180" y1="4" x2="180" y2="33" stroke="#6B665F" strokeWidth="1.2" />
+            <rect x="177.5" y="30" width="5" height="4" rx="1" fill={`url(#${ids.gold})`} />
+            <path d="M156 46a24 14 0 0 1 48 0Z" fill="#ECE7DC" stroke="#C5BEB0" strokeWidth="0.95" />
+            <path d="M161 44a19 10 0 0 1 18-8" fill="none" stroke="rgba(255,255,255,0.68)" strokeWidth="1.1" strokeLinecap="round" />
+            <ellipse cx="180" cy="46" rx="24" ry="3.2" fill="#FFF7E4" stroke="#B6944E" strokeWidth="0.85" />
           </g>
 
-          {/* Grounded shadow on travertine floor */}
-          <ellipse cx="180" cy="186" rx="134" ry="12" fill={`url(#${ids.shadow})`} />
+          {/* Travertine floor with subtle stone lip & contact shadows */}
+          <ellipse cx="180" cy="186" rx="140" ry="12" fill={`url(#${ids.shadow})`} />
           <rect x="30" y="176" width="300" height="10" fill={`url(#${ids.stone})`} filter={`url(#${ids.grain})`} />
+          <line x1="30" y1="176.5" x2="330" y2="176.5" stroke="rgba(255,255,255,0.75)" strokeWidth="0.9" />
+          {[61, 91, 118, 242, 269].map((cx) => (
+            <ellipse key={cx} cx={cx} cy="176.5" rx={cx === 61 ? 9 : 5} ry="1.4" fill="rgba(54,48,40,0.18)" />
+          ))}
 
-          {/* Minimal ceramic vase + natural greenery */}
+          {/* Fluted ceramic planter + 3-stem botanical greenery */}
           <g className="d05-plant">
-            <rect x="52" y="150" width="18" height="26" rx="4" fill="#E5E1D8" stroke="#CFC9BD" strokeWidth="0.9" />
-            <path d="M61 150 C52 134, 48 122, 58 112 C62 126, 64 138, 61 150 Z" fill="#718568" />
-            <path d="M61 150 C70 132, 74 122, 64 114 C62 128, 60 138, 61 150 Z" fill="#859A7B" />
+            <rect x="51" y="149" width="20" height="27" rx="3.5" fill="#E3DDD2" stroke="#C7C0B3" strokeWidth="0.9" />
+            <rect x="50" y="147.5" width="22" height="3.2" rx="1.2" fill="#EFEBE2" stroke="#C7C0B3" strokeWidth="0.7" />
+            {[56, 61, 66].map((fx) => (
+              <line key={fx} x1={fx} y1="151.5" x2={fx} y2="173" stroke="rgba(130,122,110,0.22)" strokeWidth="0.7" />
+            ))}
+            <path d="M61 148 C50 133, 45 121, 56 109 C62 123, 64 136, 61 148 Z" fill="#5F7657" />
+            <path d="M61 148 C72 132, 77 121, 66 111 C62 125, 60 136, 61 148 Z" fill="#7D9473" />
+            <path d="M61 148 C57 132, 57 119, 61.5 104 C65 119, 65 133, 61 148 Z" fill="#6F8666" opacity="0.92" />
+            <line x1="61" y1="147" x2="61.5" y2="112" stroke="rgba(255,255,255,0.25)" strokeWidth="0.6" />
           </g>
 
-          {/* Natural-oak dining table & upholstered beige chairs */}
+          {/* Natural-oak dining table & tailored upholstered chairs */}
           <g className="d05-table">
             {/* Left chair */}
-            <path d="M78 144 V123 C78 118, 84 116, 94 116 C99 116, 100 119, 100 123 V144 Z" fill="#E5E1D8" stroke="#CFC9BD" strokeWidth="0.9" />
-            <rect x="78" y="143" width="28" height="9" rx="2.5" fill="#EFEBE3" stroke="#CFC9BD" strokeWidth="0.8" />
-            <line x1="82" y1="152" x2="80" y2="176" stroke="#BFA98A" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="100" y1="152" x2="101" y2="176" stroke="#BFA98A" strokeWidth="2.5" strokeLinecap="round" />
-            {/* Right chair */}
-            <path d="M282 144 V123 C282 118, 276 116, 266 116 C261 116, 260 119, 260 123 V144 Z" fill="#E5E1D8" stroke="#CFC9BD" strokeWidth="0.9" />
-            <rect x="254" y="143" width="28" height="9" rx="2.5" fill="#EFEBE3" stroke="#CFC9BD" strokeWidth="0.8" />
-            <line x1="260" y1="152" x2="259" y2="176" stroke="#BFA98A" strokeWidth="2.5" strokeLinecap="round" />
-            <line x1="278" y1="152" x2="280" y2="176" stroke="#BFA98A" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M77 143 V122 C77 117, 83 114.5, 93 114.5 C99 114.5, 100.5 118, 100.5 122 V143 Z" fill="#DFD9CE" stroke="#C3BCB0" strokeWidth="0.9" />
+            <path d="M81 141 V123 C81 120, 86 118.5, 93 118.5 C96 118.5, 97 120, 97 123 V141 Z" fill="#ECE7DE" opacity="0.7" />
+            <rect x="76.5" y="142.5" width="29.5" height="9.5" rx="2.8" fill="#EFEBE3" stroke="#C5BEB2" strokeWidth="0.85" />
+            <line x1="78" y1="146.5" x2="104.5" y2="146.5" stroke="rgba(160,152,138,0.28)" strokeWidth="0.7" />
+            <line x1="82" y1="152" x2="79.5" y2="176" stroke="#B39A79" strokeWidth="2.8" strokeLinecap="round" />
+            <line x1="100.5" y1="152" x2="101.5" y2="176" stroke="#B39A79" strokeWidth="2.8" strokeLinecap="round" />
+            <line x1="81" y1="165" x2="101" y2="165" stroke="#BFA98A" strokeWidth="1.2" />
+            <rect x="78.2" y="174.2" width="2.8" height="2" rx="0.4" fill="#8C7139" />
+            <rect x="100.1" y="174.2" width="2.8" height="2" rx="0.4" fill="#8C7139" />
 
-            {/* Tapered oak table legs, tabletop & woven linen runner */}
-            <line x1="124" y1="142" x2="118" y2="176" stroke="#BFA98A" strokeWidth="3.8" strokeLinecap="round" />
-            <line x1="236" y1="142" x2="242" y2="176" stroke="#BFA98A" strokeWidth="3.8" strokeLinecap="round" />
-            <rect x="108" y="132" width="144" height="10" rx="2" fill={`url(#${ids.wood})`} stroke="#B89F7E" strokeWidth="0.9" />
-            {/* Subtle draped linen runner */}
-            <rect x="150" y="132" width="60" height="3" fill="#F8F6F0" />
-            <rect x="116" y="135" width="128" height="1" fill="rgba(255,250,240,0.45)" />
+            {/* Right chair */}
+            <path d="M283 143 V122 C283 117, 277 114.5, 267 114.5 C261 114.5, 259.5 118, 259.5 122 V143 Z" fill="#DFD9CE" stroke="#C3BCB0" strokeWidth="0.9" />
+            <path d="M279 141 V123 C279 120, 274 118.5, 267 118.5 C264 118.5, 263 120, 263 123 V141 Z" fill="#ECE7DE" opacity="0.7" />
+            <rect x="254" y="142.5" width="29.5" height="9.5" rx="2.8" fill="#EFEBE3" stroke="#C5BEB2" strokeWidth="0.85" />
+            <line x1="255.5" y1="146.5" x2="282" y2="146.5" stroke="rgba(160,152,138,0.28)" strokeWidth="0.7" />
+            <line x1="259.5" y1="152" x2="258.5" y2="176" stroke="#B39A79" strokeWidth="2.8" strokeLinecap="round" />
+            <line x1="278" y1="152" x2="280.5" y2="176" stroke="#B39A79" strokeWidth="2.8" strokeLinecap="round" />
+            <line x1="259" y1="165" x2="279" y2="165" stroke="#BFA98A" strokeWidth="1.2" />
+            <rect x="257.1" y="174.2" width="2.8" height="2" rx="0.4" fill="#8C7139" />
+            <rect x="279.1" y="174.2" width="2.8" height="2" rx="0.4" fill="#8C7139" />
+
+            {/* Recessed structural apron rail + tapered oak legs with brass glides */}
+            <rect x="122" y="141.5" width="116" height="4" fill="#9E8464" opacity="0.65" />
+            <line x1="124" y1="142" x2="117.5" y2="176" stroke="#B39A79" strokeWidth="4.2" strokeLinecap="round" />
+            <line x1="236" y1="142" x2="242.5" y2="176" stroke="#B39A79" strokeWidth="4.2" strokeLinecap="round" />
+            <rect x="115.6" y="173.8" width="4" height="2.4" rx="0.5" fill="#8C7139" />
+            <rect x="240.4" y="173.8" width="4" height="2.4" rx="0.5" fill="#8C7139" />
+            {/* Oak tabletop with bevel & stitched woven linen runner */}
+            <rect x="108" y="132" width="144" height="10" rx="2" fill={`url(#${ids.wood})`} stroke="#A98F6E" strokeWidth="0.9" />
+            <rect x="150" y="132" width="60" height="4" fill="#FAF7F2" stroke="#E0D8CC" strokeWidth="0.5" />
+            <line x1="150" y1="134.8" x2="210" y2="134.8" stroke="#B3262D" strokeWidth="0.6" opacity="0.32" />
+            <line x1="112" y1="134.2" x2="148" y2="134.2" stroke="rgba(255,250,240,0.52)" strokeWidth="0.9" />
+            <line x1="212" y1="134.2" x2="248" y2="134.2" stroke="rgba(255,250,240,0.52)" strokeWidth="0.9" />
           </g>
 
-          {/* Glazed white ceramic plates, flat brushed-steel cutlery, folded linen napkins & water glasses */}
+          {/* Glazed ceramic plates, cutlery, woven napkins & realistic meniscus water glasses */}
           <g className="d05-settings">
             {/* Left setting */}
-            <ellipse cx="132" cy="130.5" rx="14" ry="3.2" fill="#FFFFFF" stroke="#DED9CF" strokeWidth="0.8" />
-            <line x1="112" y1="130.5" x2="118" y2="130.5" stroke="#9EA2A5" strokeWidth="1.2" strokeLinecap="round" />
+            <ellipse cx="132" cy="131.5" rx="14.5" ry="2.2" fill="rgba(54,48,40,0.12)" />
+            <ellipse cx="132" cy="130.5" rx="14" ry="3.2" fill="#FFFFFF" stroke="#D5CFC3" strokeWidth="0.85" />
+            <ellipse cx="132" cy="130.3" rx="9.5" ry="1.8" fill="none" stroke="#EAE5DB" strokeWidth="0.65" />
+            <line x1="110.5" y1="130.5" x2="117.5" y2="130.5" stroke="#8C9196" strokeWidth="1.35" strokeLinecap="round" />
+            <line x1="110" y1="129.6" x2="112.5" y2="129.6" stroke="#8C9196" strokeWidth="0.7" />
             <path d="M121 128.5 L129 128.5 L130 131 L120 131 Z" fill="#F4EFE6" stroke="#CFC9BD" strokeWidth="0.55" />
-            <line x1="121.5" y1="129.8" x2="128.5" y2="129.8" stroke="#B3262D" strokeWidth="0.7" opacity="0.75" />
-            <rect x="148" y="114" width="8" height="16" rx="1.2" fill={`url(#${ids.glass})`} stroke="#BFC2C4" strokeWidth="0.8" />
-            <rect x="149" y="122" width="6" height="7" fill="rgba(130,175,205,0.28)" />
+            <line x1="121.5" y1="129.8" x2="128.5" y2="129.8" stroke="#B3262D" strokeWidth="0.7" opacity="0.78" />
+            <rect x="148" y="114" width="8.5" height="16.5" rx="1.2" fill={`url(#${ids.glass})`} stroke="#B8BDC0" strokeWidth="0.8" />
+            <ellipse cx="152.25" cy="114" rx="4.25" ry="1" fill="rgba(255,255,255,0.65)" stroke="#B8BDC0" strokeWidth="0.6" />
+            <rect x="149" y="121.5" width="6.5" height="8" fill="rgba(125,172,202,0.32)" />
+            <ellipse cx="152.25" cy="121.5" rx="3.25" ry="0.7" fill="rgba(255,255,255,0.68)" />
+            <line x1="149.8" y1="115.8" x2="149.8" y2="128.5" stroke="rgba(255,255,255,0.75)" strokeWidth="0.9" strokeLinecap="round" />
+
             {/* Right setting */}
-            <ellipse cx="228" cy="130.5" rx="14" ry="3.2" fill="#FFFFFF" stroke="#DED9CF" strokeWidth="0.8" />
-            <line x1="242" y1="130.5" x2="248" y2="130.5" stroke="#9EA2A5" strokeWidth="1.2" strokeLinecap="round" />
+            <ellipse cx="228" cy="131.5" rx="14.5" ry="2.2" fill="rgba(54,48,40,0.12)" />
+            <ellipse cx="228" cy="130.5" rx="14" ry="3.2" fill="#FFFFFF" stroke="#D5CFC3" strokeWidth="0.85" />
+            <ellipse cx="228" cy="130.3" rx="9.5" ry="1.8" fill="none" stroke="#EAE5DB" strokeWidth="0.65" />
+            <line x1="242.5" y1="130.5" x2="249.5" y2="130.5" stroke="#8C9196" strokeWidth="1.35" strokeLinecap="round" />
             <path d="M231 128.5 L239 128.5 L240 131 L230 131 Z" fill="#F4EFE6" stroke="#CFC9BD" strokeWidth="0.55" />
-            <line x1="231.5" y1="129.8" x2="238.5" y2="129.8" stroke="#B3262D" strokeWidth="0.7" opacity="0.75" />
-            <rect x="204" y="114" width="8" height="16" rx="1.2" fill={`url(#${ids.glass})`} stroke="#BFC2C4" strokeWidth="0.8" />
-            <rect x="205" y="122" width="6" height="7" fill="rgba(130,175,205,0.28)" />
+            <line x1="231.5" y1="129.8" x2="238.5" y2="129.8" stroke="#B3262D" strokeWidth="0.7" opacity="0.78" />
+            <rect x="203.5" y="114" width="8.5" height="16.5" rx="1.2" fill={`url(#${ids.glass})`} stroke="#B8BDC0" strokeWidth="0.8" />
+            <ellipse cx="207.75" cy="114" rx="4.25" ry="1" fill="rgba(255,255,255,0.65)" stroke="#B8BDC0" strokeWidth="0.6" />
+            <rect x="204.5" y="121.5" width="6.5" height="8" fill="rgba(125,172,202,0.32)" />
+            <ellipse cx="207.75" cy="121.5" rx="3.25" ry="0.7" fill="rgba(255,255,255,0.68)" />
+            <line x1="205.3" y1="115.8" x2="205.3" y2="128.5" stroke="rgba(255,255,255,0.75)" strokeWidth="0.9" strokeLinecap="round" />
           </g>
 
-          {/* Brushed stainless serving platter + plated gourmet dish + collision-free lifted cloche + steam */}
+          {/* Brushed stainless platter + plated gourmet dish + collision-free lifted cloche + steam */}
           <g className="d05-dish">
-            <rect x="156" y="127" width="48" height="5" rx="1" fill={`url(#${ids.steel})`} />
-            {/* Ceramic inner rim & warm gourmet entrée (no face-like dots) */}
-            <ellipse cx="180" cy="126.2" rx="17" ry="2.2" fill="#FAF8F4" stroke="#DDD6C9" strokeWidth="0.6" />
-            <path d="M166 126 C167 120.5, 193 120.5, 194 126 Z" fill="#E8D8B8" stroke="#CBB692" strokeWidth="0.6" />
-            <path d="M172 124.2 C175 119.5, 185 119.5, 188 124.2 Z" fill="#B98552" opacity="0.82" />
-            <path d="M178 120.5 Q182 117.8 186 119.8" fill="none" stroke="#627858" strokeWidth="1.2" strokeLinecap="round" />
+            <rect x="155" y="127" width="50" height="5" rx="1.2" fill={`url(#${ids.steel})`} stroke="#A6AAAC" strokeWidth="0.6" />
+            <ellipse cx="180" cy="126.2" rx="17.5" ry="2.2" fill="#FAF8F4" stroke="#DCD5C8" strokeWidth="0.65" />
+            {/* Refined culinary entrée & herb garnish */}
+            <path d="M165 126 C166.5 120.2, 193.5 120.2, 195 126 Z" fill="#E6D4B2" stroke="#C5B08A" strokeWidth="0.6" />
+            <path d="M171.5 124.2 C175 119, 185 119, 188.5 124.2 Z" fill="#B57E4A" opacity="0.88" />
+            <path d="M174 121.5 C177.5 119.5, 182.5 119.5, 186 121.5" fill="none" stroke="#E8CE95" strokeWidth="0.7" opacity="0.75" />
+            <path d="M178 120 Q182 117.2 186.5 119.4" fill="none" stroke="#5E7753" strokeWidth="1.35" strokeLinecap="round" />
             <g className="d05-cloche" style={{ transformOrigin: '180px 116px' }}>
-              <path d="M158 127a22 21 0 0 1 44 0Z" fill={`url(#${ids.metal})`} stroke="#A6AAAC" strokeWidth="0.8" />
-              <circle cx="180" cy="103" r="3.4" fill={`url(#${ids.gold})`} />
-              <circle cx="179" cy="102" r="1" fill="rgba(255,255,255,0.75)" />
+              <path d="M158 127a22 21 0 0 1 44 0Z" fill={`url(#${ids.metal})`} stroke="#9EA3A6" strokeWidth="0.85" />
+              <path d="M163 123a17 16 0 0 1 13-13" fill="none" stroke="rgba(255,255,255,0.72)" strokeWidth="1.8" strokeLinecap="round" />
+              <rect x="157" y="126" width="46" height="1.8" rx="0.9" fill="#B3B8BC" />
+              <rect x="178.2" y="104.5" width="3.6" height="2" rx="0.6" fill="#B6944E" />
+              <circle cx="180" cy="102.5" r="3.4" fill={`url(#${ids.gold})`} stroke="#9E7E38" strokeWidth="0.55" />
+              <circle cx="178.8" cy="101.4" r="1.05" fill="rgba(255,255,255,0.82)" />
             </g>
             {/* Subtle atmospheric steam curls */}
-            <path d="M171 116c-3-7 3-11 0-18" fill="none" stroke="rgba(140,132,120,0.48)" strokeWidth="1.2" strokeLinecap="round" className="d05-steam d05-st1" />
-            <path d="M180 114c-3-7 3-11 0-18" fill="none" stroke="rgba(140,132,120,0.42)" strokeWidth="1.2" strokeLinecap="round" className="d05-steam d05-st2" />
-            <path d="M189 116c-3-7 3-11 0-18" fill="none" stroke="rgba(140,132,120,0.48)" strokeWidth="1.2" strokeLinecap="round" className="d05-steam d05-st3" />
+            <path d="M171 116c-3-7 3-11 0-18" fill="none" stroke="rgba(140,132,120,0.44)" strokeWidth="1.2" strokeLinecap="round" className="d05-steam d05-st1" />
+            <path d="M180 114c-3-7 3-11 0-18" fill="none" stroke="rgba(140,132,120,0.38)" strokeWidth="1.2" strokeLinecap="round" className="d05-steam d05-st2" />
+            <path d="M189 116c-3-7 3-11 0-18" fill="none" stroke="rgba(140,132,120,0.44)" strokeWidth="1.2" strokeLinecap="round" className="d05-steam d05-st3" />
           </g>
         </>
       )}
