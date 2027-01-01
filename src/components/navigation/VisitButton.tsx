@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import '@/components/material-cta/materialCta.css';
 
 export interface VisitButtonProps {
   to: string;
@@ -94,23 +95,22 @@ export function VisitButton({
       onPointerLeave={handlePointerLeave}
       onPointerCancel={handlePointerLeave}
       className={cn(
-        'group inline-flex items-center justify-center whitespace-nowrap no-underline shrink-0',
-        'rounded-[var(--radius-sm)] bg-orange text-navy border border-orange',
-        'font-sans font-semibold tracking-[0.01em]',
-        'transition-[background-color,border-color,color,transform] duration-[var(--duration-button)] ease-[var(--ease-standard)]',
-        'hover:bg-orange-hover hover:border-navy active:bg-orange-active active:scale-[0.985] active:duration-[90ms]',
+        'mcta-visit-tag group inline-flex items-center justify-center whitespace-nowrap no-underline shrink-0',
+        'text-navy font-sans font-semibold tracking-[0.01em]',
         compact
-          ? 'min-h-[44px] px-3.5 py-2 text-[0.8125rem] gap-1.5'
-          : 'min-h-[44px] px-4 xl:px-5 py-2.5 text-[0.875rem] gap-2',
+          ? 'min-h-[44px] px-3.5 pt-[11px] pb-[7px] text-[0.8125rem] gap-1.5'
+          : 'min-h-[44px] px-4 xl:px-[1.125rem] pt-[12px] pb-[8px] text-[0.875rem] gap-2',
         active && 'underline decoration-2 underline-offset-4',
         className,
       )}
     >
+      <span aria-hidden="true" className="mcta-visit-eyelet" />
       <span>{label}</span>
+      <span aria-hidden="true" className="mcta-visit-stub" />
       <span ref={arrowRef} aria-hidden="true" className="inline-flex">
         <ArrowUpRight
           size={compact ? 15 : 16}
-          strokeWidth={2}
+          strokeWidth={2.1}
           className="transition-transform duration-[var(--duration-icon)] ease-[var(--ease-entrance)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
         />
       </span>
