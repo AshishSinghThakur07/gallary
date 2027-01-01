@@ -57,3 +57,54 @@ export function buildSpokeRingPositions(
   });
 }
 
+/* Precomputed 3-gear precision drive train inside portrait viewBox 0 0 320 390.
+   Module m = 3.2 -> R1 = 28.8 (18T), R2 = 19.2 (12T), R3 = 19.2 (12T).
+   Center-to-center distance d = R1 + R2 = 48.0. */
+const MODULE = 3.2;
+const Z_MAIN = 18;
+const Z_PINION = 12;
+const R_MAIN = (MODULE * Z_MAIN) / 2; // 28.8
+const R_PINION = (MODULE * Z_PINION) / 2; // 19.2
+const DIST = R_MAIN + R_PINION; // 48.0
+
+const MAIN_X = 160;
+const MAIN_Y = 82;
+
+const ANGLE_RIGHT = (-16 * Math.PI) / 180;
+const ANGLE_LEFT = (164 * Math.PI) / 180;
+
+export const MOBILE_GEAR_TRAIN = {
+  main: {
+    cx: MAIN_X,
+    cy: MAIN_Y,
+    pitchR: R_MAIN,
+    teeth: Z_MAIN,
+    path: buildSpurGearPath({ teeth: Z_MAIN, module: MODULE, phaseRad: ANGLE_RIGHT }),
+    holes: buildSpokeRingPositions(6, 15.8, Math.PI / 6),
+  },
+  right: {
+    cx: Number((MAIN_X + Math.cos(ANGLE_RIGHT) * DIST).toFixed(2)),
+    cy: Number((MAIN_Y + Math.sin(ANGLE_RIGHT) * DIST).toFixed(2)),
+    pitchR: R_PINION,
+    teeth: Z_PINION,
+    path: buildSpurGearPath({
+      teeth: Z_PINION,
+      module: MODULE,
+      phaseRad: ANGLE_RIGHT + Math.PI + Math.PI / Z_PINION,
+    }),
+    holes: buildSpokeRingPositions(4, 9.6, 0),
+  },
+  left: {
+    cx: Number((MAIN_X + Math.cos(ANGLE_LEFT) * DIST).toFixed(2)),
+    cy: Number((MAIN_Y + Math.sin(ANGLE_LEFT) * DIST).toFixed(2)),
+    pitchR: R_PINION,
+    teeth: Z_PINION,
+    path: buildSpurGearPath({
+      teeth: Z_PINION,
+      module: MODULE,
+      // ANGLE_LEFT = ANGLE_RIGHT + Math.PI, which is 9 tooth-pitches away on 18T (exact tooth!)
+      phaseRad: ANGLE_LEFT + Math.PI + Math.PI / Z_PINION,
+    }),
+    holes: buildSpokeRingPositions(4, 9.6, Math.PI / 4),
+  },
+} as const;
