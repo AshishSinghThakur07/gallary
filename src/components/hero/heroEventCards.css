@@ -370,3 +370,86 @@
   fill: #ffd89a;
 }
 
+/* --------------------------------------------------------------------------
+   3. REGISTRATION FEE — Layered ticket inside sleeve (orange, cream, gold)
+   -------------------------------------------------------------------------- */
+.hec-ticket-scene {
+  position: relative;
+  width: 68px;
+  height: 60px;
+  overflow: visible;
+}
+
+.hec-ticket-ao {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 2px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(16, 27, 53, 0.2) 0%, rgba(16, 27, 53, 0.06) 60%, rgba(16, 27, 53, 0) 85%);
+}
+
+/* Back inner wall of the heavyweight sleeve */
+.hec-sleeve-back {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 5px;
+  height: 36px;
+  border-radius: 3px 3px 4px 4px;
+  background: linear-gradient(180deg, #988161 0%, #c8b496 36%, #d9c7ab 100%);
+  border: 1px solid rgba(112, 82, 40, 0.28);
+  z-index: 1;
+}
+
+/* Sliding physical admission ticket */
+.hec-ticket-card {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 12px;
+  height: 38px;
+  z-index: 2;
+  transform-origin: 50% 100%;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 1px 2px rgba(72, 45, 16, 0.16));
+}
+
+.hec-ticket-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hec-ticket-holo {
+  transform: translateX(-16px);
+  opacity: 0.2;
+  transition:
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Front sleeve pocket with curved thumb-cut notch */
+.hec-sleeve-front {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 5px;
+  height: 29px;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(16, 27, 53, 0.1));
+}
+
+.hec-card--fee:hover .hec-ticket-card {
+  transform: translate3d(0, -9px, 0) rotate(-3deg);
+  transition: transform 620ms cubic-bezier(0.34, 1.38, 0.64, 1);
+}
+
+.hec-card--fee:hover .hec-ticket-holo {
+  transform: translateX(18px);
+  opacity: 0.62;
+}
+
