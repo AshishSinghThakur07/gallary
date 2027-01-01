@@ -649,3 +649,21 @@
   }
 }
 
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .hec-card,
+  .hec-cal-leaf,
+  .hec-cal-under-shadow,
+  .hec-pin-group,
+  .hec-pin-shadow,
+  .hec-entrance-glow,
+  .hec-door-window,
+  .hec-ticket-card,
+  .hec-ticket-holo,
+  .hec-up-ripple,
+  .hec-lucknow-halo,
+  .hec-lucknow-core {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}
