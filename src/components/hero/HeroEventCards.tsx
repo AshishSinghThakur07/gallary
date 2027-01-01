@@ -369,3 +369,201 @@ function TicketMiniature({ uid }: { uid: string }) {
   );
 }
 
+function ScopeMiniature({ uid }: { uid: string }) {
+  const topGrad = `${uid}-ut`;
+  const sideGrad = `${uid}-us`;
+  const clipId = `${uid}-uc`;
+  const rippleGrad = `${uid}-ur`;
+
+  return (
+    <svg
+      className="hec-scope-svg"
+      viewBox="0 0 88 64"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={topGrad} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f8fbff" />
+          <stop offset="52%" stopColor="#dce9fb" />
+          <stop offset="100%" stopColor="#b8d0f3" />
+        </linearGradient>
+        <linearGradient id={sideGrad} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#2563eb" />
+          <stop offset="100%" stopColor="#163c94" />
+        </linearGradient>
+        <radialGradient id={rippleGrad} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#f97316" stopOpacity="0.38" />
+          <stop offset="65%" stopColor="#2563eb" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#2563eb" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={clipId}>
+          <path d={UP_PATH} />
+        </clipPath>
+      </defs>
+
+      {/* Soft ground drop shadow */}
+      <path d={UP_PATH} transform="translate(1.8 6.4)" fill="#101b35" fillOpacity="0.15" />
+
+      {/* Layered raised relief thickness (3 subtle stepped slabs) */}
+      <path d={UP_PATH} transform="translate(0 4.4)" fill="#13327a" />
+      <path d={UP_PATH} transform="translate(0 2.9)" fill={`url(#${sideGrad})`} />
+      <path d={UP_PATH} transform="translate(0 1.4)" fill="#4c84ef" />
+
+      {/* Top geographic relief surface */}
+      <path
+        d={UP_PATH}
+        fill={`url(#${topGrad})`}
+        stroke="#2563eb"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+
+      {/* Clipped interior geography & hover ripple originating from Lucknow */}
+      <g clipPath={`url(#${clipId})`}>
+        {/* Subtle terrain contour washes (Doab / Purvanchal / Bundelkhand hint) */}
+        <ellipse cx="32" cy="24" rx="18" ry="12" fill="#ffffff" fillOpacity="0.45" />
+        <path
+          d="M21,11 C25,22 33,28 45,35 C52,39 58,42 66,44"
+          stroke="#6b9be8"
+          strokeOpacity="0.45"
+          strokeWidth="0.85"
+          strokeLinecap="round"
+          fill="none"
+        />
+        <path
+          d="M20,24 C27,31 37,38 51,43"
+          stroke="#7faae8"
+          strokeOpacity="0.34"
+          strokeWidth="0.65"
+          strokeLinecap="round"
+          fill="none"
+        />
+
+        {/* Soft expanding ripple rings from Lucknow (animated on hover only) */}
+        <g className="hec-up-ripple hec-up-ripple--3">
+          <circle cx={LUCKNOW_X} cy={LUCKNOW_Y} r="28" fill={`url(#${rippleGrad})`} />
+          <circle
+            cx={LUCKNOW_X}
+            cy={LUCKNOW_Y}
+            r="27"
+            stroke="#2563eb"
+            strokeOpacity="0.24"
+            strokeWidth="0.9"
+            fill="none"
+          />
+        </g>
+        <g className="hec-up-ripple hec-up-ripple--2">
+          <circle
+            cx={LUCKNOW_X}
+            cy={LUCKNOW_Y}
+            r="18"
+            stroke="#3b82f6"
+            strokeOpacity="0.38"
+            strokeWidth="1.05"
+            fill="none"
+          />
+        </g>
+        <g className="hec-up-ripple">
+          <circle
+            cx={LUCKNOW_X}
+            cy={LUCKNOW_Y}
+            r="9.5"
+            stroke="#f97316"
+            strokeOpacity="0.68"
+            strokeWidth="1.2"
+            fill="#f97316"
+            fillOpacity="0.12"
+          />
+        </g>
+
+        {/* Subtle top-left bevel sheen */}
+        <path
+          d="M16,6 L42,6 L28,36 L16,36 Z"
+          fill="#ffffff"
+          fillOpacity="0.16"
+        />
+      </g>
+
+      {/* Subtle regional anchor points (Noida, Agra, Varanasi, Gorakhpur, Prayagraj) */}
+      <circle cx="20.4" cy="20.4" r="1.05" fill="#2563eb" fillOpacity="0.55" />
+      <circle cx="24.6" cy="30.7" r="1.05" fill="#2563eb" fillOpacity="0.55" />
+      <circle cx="50.7" cy="44" r="1.05" fill="#2563eb" fillOpacity="0.55" />
+      <circle cx="58.4" cy="45" r="1.05" fill="#2563eb" fillOpacity="0.55" />
+      <circle cx="61.1" cy="33.9" r="1.05" fill="#2563eb" fillOpacity="0.55" />
+
+      {/* Illuminated Lucknow marker */}
+      <circle
+        className="hec-lucknow-halo"
+        cx={LUCKNOW_X}
+        cy={LUCKNOW_Y}
+        r="5.2"
+        fill="#f97316"
+        fillOpacity="0.28"
+      />
+      <g className="hec-lucknow-core">
+        <circle
+          cx={LUCKNOW_X}
+          cy={LUCKNOW_Y}
+          r="2.8"
+          fill="#f97316"
+          stroke="#ffffff"
+          strokeWidth="1.05"
+        />
+      </g>
+    </svg>
+  );
+}
+
+export function HeroEventCards() {
+  const uid = useId().replace(/:/g, '');
+
+  const cards = [
+    {
+      key: 'date',
+      label: 'Event Date',
+      value: EVENT.heroDate,
+      visual: <CalendarMiniature />,
+    },
+    {
+      key: 'venue',
+      label: 'Venue',
+      value: EVENT.heroVenue,
+      visual: <CampusMiniature uid={`${uid}-venue`} />,
+    },
+    {
+      key: 'fee',
+      label: 'Registration Fee',
+      value: EVENT.registrationFee,
+      visual: <TicketMiniature uid={`${uid}-fee`} />,
+    },
+    {
+      key: 'scope',
+      label: 'Event Scope',
+      value: EVENT.scope,
+      visual: <ScopeMiniature uid={`${uid}-scope`} />,
+    },
+  ] as const;
+
+  return (
+    <div
+      className="hero-event-cards"
+      role="list"
+      aria-label="Exhibition information"
+    >
+      {cards.map((card) => (
+        <div
+          key={card.key}
+          role="listitem"
+          className={`hec-card hec-card--${card.key}`}
+        >
+          <div className="hec-visual">{card.visual}</div>
+          <div className="hec-meta">
+            <span className="hec-label">{card.label}</span>
+            <span className="hec-value">{card.value}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
