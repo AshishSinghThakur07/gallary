@@ -412,3 +412,140 @@
   pointer-events: none;
 }
 
+/* Short mobile viewports (e.g. 320x568) */
+@media (max-height: 620px) {
+  .mpre-root {
+    padding-bottom: max(4rem, calc(env(safe-area-inset-bottom) + 3.25rem));
+  }
+  .mpre-stage {
+    gap: 0.75rem;
+  }
+  .mpre-svg-wrap {
+    max-height: 55svh;
+    width: min(100%, 16.5rem);
+  }
+}
+
+/* Keyframes (strictly transform & opacity + stroke-dashoffset) */
+@keyframes mpre-spin-cw-120 {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(120deg);
+  }
+}
+
+@keyframes mpre-spin-ccw-180 {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-180deg);
+  }
+}
+
+@keyframes mpre-part-in {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mpre-die-seat {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mpre-fade-only {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mpre-rise-mask {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mpre-rule-grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes mpre-led-on {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mpre-node-ignite {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mpre-pulse-bus {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes mpre-pulse-travel {
+  0% {
+    stroke-dashoffset: 186;
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* Reduced-motion safeguard */
+@media (prefers-reduced-motion: reduce) {
+  .mpre-gear-cluster,
+  .mpre-gear-main-spin,
+  .mpre-gear-right-spin,
+  .mpre-gear-left-spin,
+  .mpre-pcb-frame,
+  .mpre-socket-layer,
+  .mpre-die-layer,
+  .mpre-copper-layer,
+  .mpre-pulse,
+  .mpre-die-led,
+  .mpre-node-dot,
+  .mpre-branding,
+  .mpre-wordmark-plate,
+  .mpre-hairline,
+  .mpre-status {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .mpre-pulse {
+    opacity: 0 !important;
+  }
+}
