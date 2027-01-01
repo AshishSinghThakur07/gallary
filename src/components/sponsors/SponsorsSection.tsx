@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/layout';
+import { DossierEnvelopeIcon } from '@/components/material-cta/MaterialCtaIcons';
 import { getVisibleSponsorsByCategory, SPONSOR_CATEGORIES, type SponsorRecord } from '@/config/sponsors';
 import { PartnerEnquiryDialog } from './PartnerEnquiryDialog';
 
@@ -47,12 +48,12 @@ function Partner({ sponsor, category }: { sponsor: SponsorRecord; category: stri
           href={website}
           target={/^https?:\/\//i.test(website) ? '_blank' : undefined}
           rel={/^https?:\/\//i.test(website) ? 'noopener noreferrer' : undefined}
-          className="flex items-center gap-4 p-4 sm:p-5 min-h-[96px] no-underline text-inherit rounded-[var(--radius-lg)] focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
+          className="flex items-center gap-4 p-4 sm:px-6 sm:py-5 min-h-[96px] no-underline text-inherit rounded-[var(--radius-lg)] focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
         >
           {inner}
         </a>
       ) : (
-        <div className="flex items-center gap-4 p-4 sm:p-5 min-h-[96px]">{inner}</div>
+        <div className="flex items-center gap-4 p-4 sm:px-6 sm:py-5 min-h-[96px]">{inner}</div>
       )}
     </article>
   );
@@ -68,16 +69,23 @@ export function SponsorsSection() {
 
   return (
     <section id="sponsors" aria-labelledby="sponsors-heading">
-      <Container className="py-[var(--section-space)]">
+      <Container bleed className="py-[var(--section-space)] max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-7">
         <div className="section-masthead">
           <h2 id="sponsors-heading" className="type-section-arch">
             Our <span className="heading-accent">Partners</span>
           </h2>
-          <button className="section-link cursor-pointer" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-            Become a partner <ArrowUpRight size={17} aria-hidden />
+          <button
+            type="button"
+            className="mcta-chip"
+            aria-haspopup="dialog"
+            onClick={() => setOpen(true)}
+          >
+            <DossierEnvelopeIcon />
+            <span>Become a partner</span>
+            <ArrowUpRight size={15} className="mcta-arrow" aria-hidden />
           </button>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {partners}
         </div>
       </Container>
