@@ -258,3 +258,157 @@
   animation: mpre-part-in 380ms cubic-bezier(0.16, 1, 0.3, 1) 1620ms forwards;
 }
 
+/* Sliding gateway panels echoing ArchitecturalMask.tsx */
+.mpre-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mpre-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% + 1px);
+  background-color: #101b35;
+  will-change: transform;
+}
+
+.mpre-panel--left {
+  left: 0;
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 280ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.mpre-panel--right {
+  right: 0;
+  transform: translate3d(100%, 0, 0);
+  transition: transform 280ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.mpre-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1.5px;
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: center center;
+  background-color: #ff8500;
+  opacity: 0;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mpre-root[data-phase='closing'] .mpre-panel--left,
+.mpre-root[data-phase='closing'] .mpre-panel--right {
+  transform: translate3d(0, 0, 0);
+}
+
+.mpre-root[data-phase='closing'] .mpre-seam {
+  transform: translateX(-50%) scaleY(1);
+  opacity: 1;
+}
+
+.mpre-root[data-phase='opening'] {
+  background-color: transparent;
+}
+
+.mpre-root[data-phase='opening'] .mpre-grid,
+.mpre-root[data-phase='opening'] .mpre-vignette {
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+
+.mpre-root[data-phase='opening'] .mpre-panel--left {
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 420ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.mpre-root[data-phase='opening'] .mpre-panel--right {
+  transform: translate3d(100%, 0, 0);
+  transition: transform 420ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.mpre-root[data-phase='opening'] .mpre-seam {
+  transform: translateX(-50%) scaleY(0.92);
+  opacity: 0;
+}
+
+/* Bottom 2px Signature Orange progress hairline matching CinematicEntrance3D */
+.mpre-progress-track {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: rgba(247, 244, 236, 0.12);
+  z-index: 5;
+  pointer-events: none;
+  transition: opacity 180ms linear;
+}
+
+.mpre-root[data-phase='opening'] .mpre-progress-track {
+  opacity: 0;
+}
+
+.mpre-progress-fill {
+  height: 100%;
+  width: 100%;
+  background-color: #ff8500;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* Accessible bottom-right Skip Intro control mirroring SkipEntranceButton */
+.mpre-skip {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  z-index: 6;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid rgba(247, 244, 236, 0.25);
+  border-radius: 0;
+  background-color: rgba(16, 24, 39, 0.72);
+  backdrop-filter: blur(4px);
+  color: rgba(247, 244, 236, 0.92);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background-color 180ms ease,
+    opacity 180ms ease;
+}
+
+.mpre-skip:active {
+  border-color: rgba(255, 133, 0, 0.85);
+  color: #ff8500;
+}
+
+.mpre-skip:focus-visible {
+  outline: 2px solid #ff8500;
+  outline-offset: 2px;
+}
+
+.mpre-root[data-phase='closing'] .mpre-skip,
+.mpre-root[data-phase='opening'] .mpre-skip {
+  opacity: 0;
+  pointer-events: none;
+}
+
