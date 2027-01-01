@@ -13,6 +13,7 @@ import { AnimatedPrinterIcon } from './AnimatedPrinterIcon';
 import { DayTransitionDivider } from './DayTransitionDivider';
 import { ProgrammeStageSlot } from './ProgrammeStageSlot';
 import { detectProgrammeQuality } from './useStagePlayback';
+import '@/components/material-cta/materialCta.css';
 import './programme.css';
 import './programmeMaterials.css';
 
@@ -166,25 +167,26 @@ export function ProgrammeTimeline({ compact = false }: ProgrammeTimelineProps) {
             <h2 id="programme-heading" className="type-section-arch">
               Event <span className="heading-accent">Programme</span>
             </h2>
-            <div className="flex gap-5">
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
               {quality !== 'static' && (
                 <button
                   type="button"
                   aria-pressed={isPaused}
                   onClick={() => setIsPaused((p) => !p)}
-                  className="section-link cursor-pointer"
+                  className="mcta-key-btn"
                 >
-                  {isPaused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
-                  {isPaused ? 'Play motion' : 'Pause motion'}
+                  <span className="mcta-key-led" aria-hidden="true" />
+                  {isPaused ? <Play size={13} strokeWidth={2.2} aria-hidden /> : <Pause size={13} strokeWidth={2.2} aria-hidden />}
+                  <span>{isPaused ? 'Play motion' : 'Pause motion'}</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="prog-print-btn section-link cursor-pointer"
+                className="prog-print-btn mcta-key-btn"
               >
                 <AnimatedPrinterIcon />
-                Print
+                <span>Print</span>
               </button>
             </div>
           </header>
