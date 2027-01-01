@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ENGINEERING_INTRO_CONFIG } from '@/config/engineeringIntro';
 import { EngineeringJourneyPreloader } from './engineering-journey';
@@ -16,6 +16,16 @@ import { LegacyBrandedEntrance } from './LegacyBrandedEntrance';
 const LazyCinematic3D = lazy(
   () => import('./exhibition-entrance/runtime/CinematicEntrance3D'),
 );
+
+/**
+ * Isolated portrait-optimized mobile preloader chunk. Only fetched below
+ * 768px so desktop never downloads or executes mobile preloader assets.
+ */
+const LazyMobilePreloader = lazy(
+  () => import('./mobile-preloader/MobilePreloader'),
+);
+
+const MOBILE_PRELOADER_QUERY = '(max-width: 767px)';
 
 /**
  * Safe static branding placeholder shown while Experience B (Engineering Journey)
@@ -65,6 +75,11 @@ export function BrandedEntrance({ active, onComplete }: BrandedEntranceProps) {
   const { pathname } = useLocation();
   const completedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
+  const [isMobileViewport] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia(MOBILE_PRELOADER_QUERY).matches,
+  );
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -102,6 +117,22 @@ export function BrandedEntrance({ active, onComplete }: BrandedEntranceProps) {
   // One-flag rollback to legacy short entrance
   if (effectiveMode === 'legacy') {
     return <LegacyBrandedEntrance active={active} onComplete={finishOnce} />;
+  }
+
+  // Dedicated mobile preloader (leaves desktop EntranceController 100% untouched)
+  if (isMobileViewport && effectiveMode === 'exhibition-assembly') {
+    return (
+      <Suspense
+        fallback={
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 z-[var(--z-entrance)] bg-navy"
+          />
+        }
+      >
+        <LazyMobilePreloader active={active} onComplete={finishOnce} />
+      </Suspense>
+    );
   }
 
   // Preserved rollback to the original exhibition assembly 3D preloader
