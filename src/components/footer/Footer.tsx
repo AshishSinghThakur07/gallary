@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUp, MapPin } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, MapPin } from 'lucide-react';
 import { BrandWordmark, InnovathonEmblem } from '@/components/brand';
 import { Container } from '@/components/layout';
+import { TriFoldMapIcon } from '@/components/material-cta/MaterialCtaIcons';
 import { MORE_LINKS, SECTION_LINKS } from '@/config/navigation';
 import { EVENT, SOCIAL_LINKS, type SocialPlatform } from '@/config/event';
 import { ACCESS } from '@/config/visit';
@@ -226,6 +227,11 @@ export function Footer() {
                 <span className="font-display font-bold text-[0.9375rem] text-navy leading-snug break-words">
                   {EVENT.venue}
                 </span>
+                {ACCESS.directions && (
+                  <span className="font-sans text-[0.8125rem] leading-snug text-slate-ink break-words">
+                    {ACCESS.directions}
+                  </span>
+                )}
                 {ACCESS.helpDesk && (
                   <span className="font-sans text-[0.8125rem] text-slate-ink">
                     {ACCESS.helpDesk}
@@ -236,6 +242,18 @@ export function Footer() {
                 </span>
               </div>
             </div>
+            {ACCESS.mapUrl && (
+              <a
+                href={ACCESS.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mcta-chip mcta-chip--compact w-fit"
+              >
+                <TriFoldMapIcon />
+                <span>Open campus map</span>
+                <ArrowUpRight size={14} className="mcta-arrow" aria-hidden />
+              </a>
+            )}
             {email && (
               <a
                 className="mt-1 inline-flex items-center min-h-[44px] lg:min-h-0 text-[0.8125rem] font-semibold text-[#2563EB] hover:underline w-fit break-words"
@@ -262,21 +280,24 @@ export function Footer() {
             Built by <span className="text-[#2563EB]">Students</span>. Engineered for Tomorrow.
           </p>
 
-          <button
-            type="button"
-            data-launching={launching ? 'true' : 'false'}
-            onClick={handleBackToTop}
-            aria-label="Back to top"
-            title="Back to top"
-            className="order-2 md:order-3 justify-self-end ftr-btt group relative overflow-hidden inline-flex items-center justify-center w-11 h-11 lg:w-9 lg:h-9 rounded-[var(--radius-sm)] border border-white/80 bg-[#FAF8F4] shadow-[var(--neo-white-raised)] text-navy hover:text-[#2563EB] active:scale-[0.95] active:shadow-[var(--neo-ivory-inset)] active:duration-[90ms] transition-[box-shadow,color,transform] duration-[200ms] cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#2563EB] focus-visible:outline-offset-2"
-          >
-            <span aria-hidden="true" className="ftr-btt-trail" />
-            <ArrowUp
-              size={16}
-              aria-hidden="true"
-              className="ftr-btt-arrow relative z-[1] transition-transform duration-[200ms] ease-[var(--ease-entrance)] group-hover:-translate-y-[3px]"
-            />
-          </button>
+          <span className="order-2 md:order-3 justify-self-end ftr-btt-well">
+            <button
+              type="button"
+              data-launching={launching ? 'true' : 'false'}
+              onClick={handleBackToTop}
+              aria-label="Back to top"
+              title="Back to top"
+              className="ftr-btt ftr-btt-cap group relative overflow-hidden inline-flex items-center justify-center w-10 h-10 lg:w-9 lg:h-9 rounded-[7px] text-navy hover:text-[#2563EB] active:duration-[90ms] transition-[box-shadow,color,transform] duration-[180ms] cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#2563EB] focus-visible:outline-offset-2"
+            >
+              <span aria-hidden="true" className="ftr-btt-trail" />
+              <ArrowUp
+                size={16}
+                strokeWidth={2.2}
+                aria-hidden="true"
+                className="ftr-btt-arrow relative z-[1] transition-transform duration-[200ms] ease-[var(--ease-entrance)] group-hover:-translate-y-[3px]"
+              />
+            </button>
+          </span>
         </Container>
 
         <FooterWordmark revealed={revealed} />
