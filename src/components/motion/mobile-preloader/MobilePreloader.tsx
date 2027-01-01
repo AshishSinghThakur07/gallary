@@ -345,3 +345,77 @@ export default function MobilePreloader({
               <path d="M160 274 V300" stroke="#ff8500" strokeWidth="2" className="mpre-pulse mpre-pulse--bus" />
             </g>
 
+            {/* ── Central Socket & SMD Gull-Wing Leads ── */}
+            <g className="mpre-socket-layer">
+              {/* Socket recess contact shadow */}
+              <rect x="111" y="186" width="98" height="92" rx="9" fill="#080e1c" fillOpacity="0.72" />
+              {/* Perimeter tin-silver metallic leads */}
+              {[198, 208, 218, 228, 238, 248, 258].map((y) => (
+                <g key={`side-${y}`}>
+                  <rect x="108" y={y} width="10" height="3.2" rx="0.8" fill="#b4becd" />
+                  <rect x="202" y={y} width="10" height="3.2" rx="0.8" fill="#9aa5b6" />
+                </g>
+              ))}
+              {[128, 138, 148, 158, 168, 178, 188].map((x) => (
+                <g key={`tb-${x}`}>
+                  <rect x={x} y="180" width="3.2" height="10" rx="0.8" fill="#b4becd" />
+                  <rect x={x} y="270" width="3.2" height="10" rx="0.8" fill="#8f9bad" />
+                </g>
+              ))}
+              {/* Interposer substrate */}
+              <rect
+                x="116"
+                y="186"
+                width="88"
+                height="88"
+                rx="7"
+                fill="#19253d"
+                stroke="#495b7a"
+                strokeWidth="1"
+              />
+              {/* Pin-1 chamfer gold orientation mark */}
+              <polygon points="122,192 130,192 122,200" fill="#d39260" />
+            </g>
+
+            {/* ── Matte Silicon Die & Brushed Heat Spreader (seats downward) ── */}
+            <g className="mpre-die-layer">
+              {/* Die side bevel */}
+              <rect x="128" y="200" width="64" height="64" rx="5" fill="#0c1426" />
+              {/* Top brushed IHS lid */}
+              <rect
+                x="128"
+                y="197"
+                width="64"
+                height="64"
+                rx="5"
+                fill={`url(#${ihsGrad})`}
+                stroke="#7a88a0"
+                strokeWidth="1"
+              />
+              {/* Machined inner die recess */}
+              <rect
+                x="138"
+                y="207"
+                width="44"
+                height="44"
+                rx="3"
+                fill="#141e33"
+                stroke="#586780"
+                strokeWidth="0.8"
+              />
+              {/* Subtle die micro-circuit grid (replaces gibberish labels) */}
+              <path
+                d="M145 219 H175 M145 229 H175 M145 239 H175 M155 214 V244 M165 214 V244"
+                stroke="#f7f4ec"
+                strokeOpacity="0.14"
+                strokeWidth="0.7"
+              />
+              {/* Dual micro-accent bars matching desktop navy/orange/blue identity */}
+              <rect x="148" y="224" width="24" height="3.2" rx="1" fill="#ff8500" />
+              <rect x="148" y="230.5" width="16" height="2.4" rx="1" fill="#3b82f6" />
+              {/* Corner power indicator dot */}
+              <circle className="mpre-die-led" cx="182.5" cy="205.5" r="2.1" fill="#ff8500" />
+              {/* Top-left specular chamfer line */}
+              <path d="M133 198.2 H187" stroke="#f7f4ec" strokeOpacity="0.34" strokeWidth="0.9" strokeLinecap="round" />
+            </g>
+
