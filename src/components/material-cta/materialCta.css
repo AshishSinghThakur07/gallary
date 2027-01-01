@@ -541,3 +541,26 @@
     inset 0 1.5px 3px rgba(16, 27, 53, 0.14);
 }
 
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .mcta-chip,
+  .mcta-arrow,
+  .mcta-env-flap,
+  .mcta-env-letter,
+  .mcta-env-clip,
+  .mcta-print-back,
+  .mcta-print-front,
+  .mcta-map-fold-left,
+  .mcta-map-fold-right,
+  .mcta-map-pin,
+  .mcta-map-pin-dot,
+  .mcta-tear-slip,
+  .mcta-folder-slide,
+  .mcta-visit-tag,
+  .mcta-gate-pass,
+  .mcta-pass-stamp,
+  .mcta-key-btn,
+  .ftr-btt-cap {
+    transition-duration: 0.01ms !important;
+  }
+}
