@@ -19,7 +19,11 @@ interface CampusAccess {
   contactEmail?: string;
 }
 
-export const ACCESS: CampusAccess = {};
+export const ACCESS: CampusAccess = {
+  directions: 'NH-24, Sitapur Rd, Bakshi Ka Talab, Bhaisamau, Uttar Pradesh 226201',
+  mapUrl:
+    'https://www.google.com/maps?um=1&ie=UTF-8&fb=1&gl=in&sa=X&geocode=KdUnfwBzUZk5MdndFwCeD44N&daddr=NH-24,+Sitapur+Rd,+Bakshi+Ka+Talab,+Bhaisamau,+Uttar+Pradesh+226201',
+};
 
 export const VISITOR_FAQS: VisitorFaqItem[] = [
   { id: 'day', question: 'Which day should I visit?',
