@@ -68,7 +68,7 @@ export function VisitPage() {
             ))}
           </dl>
           <div className="flex flex-wrap gap-x-6">
-            {ACCESS.mapUrl && <a className="inline-flex items-center min-h-[44px] py-2" href={ACCESS.mapUrl}>Open campus map ↗</a>}
+            {ACCESS.mapUrl && <a className="inline-flex items-center min-h-[44px] py-2" href={ACCESS.mapUrl} target="_blank" rel="noopener noreferrer">Open campus map ↗</a>}
             {ACCESS.accessibilityEmail && <a className="inline-flex items-center min-h-[44px] py-2" href={'mailto:' + ACCESS.accessibilityEmail}>Email accessibility support</a>}
             {ACCESS.contactEmail && <a className="inline-flex items-center min-h-[44px] py-2" href={'mailto:' + ACCESS.contactEmail}>Email the help desk</a>}
           </div>
@@ -91,7 +91,7 @@ export function VisitPage() {
                 <Link to="/#phase-01" className="inline-flex items-center min-h-12 underline font-semibold">
                   Day 1 programme <ArrowUpRight size={17} aria-hidden />
                 </Link>
-                {submission && <a href={submission} className="inline-flex items-center min-h-12 underline">Submit your idea</a>}
+                {submission && <a href={submission} target={/^https?:\/\//i.test(submission) ? '_blank' : undefined} rel={/^https?:\/\//i.test(submission) ? 'noopener noreferrer' : undefined} className="inline-flex items-center min-h-12 underline">Submit your idea</a>}
               </div>
             )}
           </section>

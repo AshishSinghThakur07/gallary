@@ -45,6 +45,8 @@ function Partner({ sponsor, category }: { sponsor: SponsorRecord; category: stri
       {website ? (
         <a
           href={website}
+          target={/^https?:\/\//i.test(website) ? '_blank' : undefined}
+          rel={/^https?:\/\//i.test(website) ? 'noopener noreferrer' : undefined}
           className="flex items-center gap-4 p-4 sm:p-5 min-h-[96px] no-underline text-inherit rounded-[var(--radius-lg)] focus-visible:outline-2 focus-visible:outline-orange focus-visible:outline-offset-2"
         >
           {inner}

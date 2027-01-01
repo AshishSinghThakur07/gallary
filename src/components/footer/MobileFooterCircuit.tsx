@@ -31,22 +31,17 @@ function buildGearPath(teeth: number, modulePx: number, phaseRad = 0): string {
   return pts.join(' ');
 }
 
-// Single continuous 2-row circuit linking Row 01 (4 disciplines) -> Row 02 (3 disciplines)
-// Crossover sits cleanly at y=104 between Row 01 (y<=78) and Row 02 (y>=120).
-const CIRCUIT_PATH =
-  'M 18 78 L 342 78 L 342 104 L 18 104 L 18 190 L 342 190';
+// Single continuous horizontal circuit linking all seven disciplines in one row.
+const CIRCUIT_PATH = 'M 14 78 L 546 78';
 
-const ROW1_NODES: ReadonlyArray<{ x: number; id: string }> = [
-  { x: 48, id: 'energy' },
-  { x: 136, id: 'mechanical' },
-  { x: 224, id: 'civil' },
-  { x: 312, id: 'computing' },
-];
-
-const ROW2_NODES: ReadonlyArray<{ x: number; id: string }> = [
-  { x: 92, id: 'robotics' },
-  { x: 180, id: 'biotech' },
-  { x: 268, id: 'electronics' },
+const NODES: ReadonlyArray<{ x: number; id: string }> = [
+  { x: 40, id: 'energy' },
+  { x: 120, id: 'mechanical' },
+  { x: 200, id: 'civil' },
+  { x: 280, id: 'computing' },
+  { x: 360, id: 'robotics' },
+  { x: 440, id: 'biotech' },
+  { x: 520, id: 'electronics' },
 ];
 
 export interface MobileFooterCircuitProps {
@@ -55,9 +50,9 @@ export interface MobileFooterCircuitProps {
 }
 
 /**
- * Dedicated compact two-row seven-discipline engineering circuit for mobile (<768px).
+ * Dedicated compact single-row seven-discipline engineering circuit for mobile (<768px).
  * Fine warm-ivory linework, subtle navy fills, single orange energy pulse following
- * the exact connected path, and one shared rAF scheduler paused when offscreen.
+ * the continuous horizontal track, and one shared rAF scheduler paused when offscreen.
  */
 export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
   const reducedMotion = useReducedMotion();
@@ -186,7 +181,7 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
         arc.setAttribute('opacity', ((1 - p) * 0.72).toFixed(2));
       }
 
-      // Connected orange energy pulse traveling along the real 2-row path
+      // Connected orange energy pulse traveling along the single horizontal track
       const path = busPathRef.current;
       const dot = pulseDotRef.current;
       const trail = pulseTrailRef.current;
@@ -196,15 +191,14 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
         const pt = path.getPointAtLength(dist);
         dot.setAttribute('cx', pt.x.toFixed(2));
         dot.setAttribute('cy', pt.y.toFixed(2));
-        trail.setAttribute('stroke-dasharray', `48 ${total}`);
-        trail.setAttribute('stroke-dashoffset', (48 - dist).toFixed(2));
+        trail.setAttribute('stroke-dasharray', `56 ${total}`);
+        trail.setAttribute('stroke-dashoffset', (56 - dist).toFixed(2));
 
         // Subtle activation pulse when the signal crosses each station node
-        const nodeNodes = [...ROW1_NODES.map((n) => ({ x: n.x, y: 78 })), ...ROW2_NODES.map((n) => ({ x: n.x, y: 190 }))];
-        for (let i = 0; i < nodeNodes.length; i += 1) {
+        for (let i = 0; i < NODES.length; i += 1) {
           const el = nodePulseRef.current[i];
           if (!el) continue;
-          const near = Math.hypot(pt.x - nodeNodes[i].x, pt.y - nodeNodes[i].y) < 18;
+          const near = Math.abs(pt.x - NODES[i].x) < 20;
           el.setAttribute('fill', near ? '#FF8500' : '#F7F4EC');
           el.setAttribute('opacity', near ? '1' : '0.45');
         }
@@ -233,22 +227,22 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
 
   return (
     <div
-      className="md:hidden w-full bg-[#0D1729] border-t border-white/10 px-[clamp(14px,4.5vw,20px)] py-3"
+      className="md:hidden w-full bg-[#0D1729] border-t border-white/10 px-[clamp(10px,3vw,18px)] py-3.5"
       aria-label="Seven engineering disciplines connected circuit"
       role="region"
     >
       <svg
-        viewBox="0 0 360 206"
-        className="w-full max-w-[420px] mx-auto h-auto block"
+        viewBox="0 0 560 92"
+        className="w-full mx-auto h-auto block"
         fill="none"
         preserveAspectRatio="xMidYMid meet"
       >
-        {/* Continuous two-row engineering circuit trace */}
+        {/* Continuous single-row engineering circuit trace */}
         <path
           ref={busPathRef}
           d={CIRCUIT_PATH}
           stroke="rgba(247, 244, 236, 0.22)"
-          strokeWidth="1"
+          strokeWidth="1.2"
           strokeLinejoin="round"
           strokeLinecap="round"
         />
@@ -256,15 +250,15 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
           ref={pulseTrailRef}
           d={CIRCUIT_PATH}
           stroke="#FF8500"
-          strokeWidth="1.75"
+          strokeWidth="2"
           strokeLinejoin="round"
           strokeLinecap="round"
-          opacity="0.88"
+          opacity="0.9"
         />
-        <circle ref={pulseDotRef} cx="18" cy="78" r="2.6" fill="#FF8500" />
+        <circle ref={pulseDotRef} cx="14" cy="78" r="2.8" fill="#FF8500" />
 
         {/* Connection nodes */}
-        {ROW1_NODES.map((n, i) => (
+        {NODES.map((n, i) => (
           <circle
             key={n.id}
             ref={(el) => {
@@ -272,28 +266,14 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
             }}
             cx={n.x}
             cy="78"
-            r="2.4"
-            fill="#F7F4EC"
-            opacity="0.45"
-          />
-        ))}
-        {ROW2_NODES.map((n, i) => (
-          <circle
-            key={n.id}
-            ref={(el) => {
-              nodePulseRef.current[ROW1_NODES.length + i] = el;
-            }}
-            cx={n.x}
-            cy="190"
-            r="2.4"
+            r="2.6"
             fill="#F7F4EC"
             opacity="0.45"
           />
         ))}
 
-        {/* ── ROW 01 ────────────────────────────────────────── */}
         {/* 01. Energy — Wind Turbine */}
-        <g transform="translate(48, 0)" role="img" aria-label="Energy wind turbine">
+        <g transform="translate(40, 0)" role="img" aria-label="Energy wind turbine">
           <title>Energy</title>
           <rect x="-10" y="70" width="20" height="4" fill="#1A2B48" stroke="#F7F4EC" strokeWidth="0.9" />
           <path d="M -3.5 70 L -1.5 34 L 1.5 34 L 3.5 70 Z" fill="#101B35" stroke="#F7F4EC" strokeWidth="1.1" />
@@ -313,7 +293,7 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
         </g>
 
         {/* 02. Mechanical — Meshing 12T:8T Gears */}
-        <g transform="translate(136, 0)" role="img" aria-label="Mechanical meshing gears">
+        <g transform="translate(120, 0)" role="img" aria-label="Mechanical meshing gears">
           <title>Mechanical</title>
           <g transform="translate(-8, 50)">
             <g ref={gearARef}>
@@ -330,7 +310,7 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
         </g>
 
         {/* 03. Civil — Cable-Stayed Bridge & Vehicle */}
-        <g transform="translate(224, 0)" role="img" aria-label="Civil cable-stayed bridge">
+        <g transform="translate(200, 0)" role="img" aria-label="Civil cable-stayed bridge">
           <title>Civil</title>
           <g stroke="rgba(247,244,236,0.55)" strokeWidth="0.7">
             <line x1="-14" y1="30" x2="-28" y2="57" />
@@ -349,7 +329,7 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
         </g>
 
         {/* 04. Computing & AI — Processor Socket & Pathways */}
-        <g transform="translate(312, 0)" role="img" aria-label="Computing and AI processor">
+        <g transform="translate(280, 0)" role="img" aria-label="Computing and AI processor">
           <title>Computing &amp; AI</title>
           <rect x="-20" y="34" width="40" height="34" rx="2" fill="#1A2B48" stroke="#F7F4EC" strokeWidth="1" />
           <g ref={cpuTracesRef} strokeWidth="1" strokeLinecap="round">
@@ -362,9 +342,8 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
           <rect ref={cpuGlowRef} x="-5" y="46" width="10" height="10" fill="#FF8500" />
         </g>
 
-        {/* ── ROW 02 (optically centered) ───────────────────── */}
         {/* 05. Robotics — Articulated Arm */}
-        <g transform="translate(92, 112)" role="img" aria-label="Robotics articulated arm">
+        <g transform="translate(360, 0)" role="img" aria-label="Robotics articulated arm">
           <title>Robotics</title>
           <rect x="-18" y="68" width="36" height="4" fill="#1A2B48" stroke="#F7F4EC" strokeWidth="0.9" />
           <rect x="-12" y="60" width="12" height="8" fill="#F7F4EC" />
@@ -383,7 +362,7 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
         </g>
 
         {/* 06. Biotechnology — Rotating DNA Double Helix */}
-        <g transform="translate(180, 112)" role="img" aria-label="Biotechnology DNA double helix">
+        <g transform="translate(440, 0)" role="img" aria-label="Biotechnology DNA double helix">
           <title>Biotechnology</title>
           <rect x="-12" y="68" width="24" height="4" fill="#1A2B48" stroke="#F7F4EC" strokeWidth="0.9" />
           {Array.from({ length: 6 }, (_, i) => (
@@ -422,7 +401,7 @@ export function MobileFooterCircuit({ inView }: MobileFooterCircuitProps) {
         </g>
 
         {/* 07. Electronics — Communication Tower & Signals */}
-        <g transform="translate(268, 112)" role="img" aria-label="Electronics communication tower">
+        <g transform="translate(520, 0)" role="img" aria-label="Electronics communication tower">
           <title>Electronics</title>
           {[0, 1, 2].map((i) => (
             <circle

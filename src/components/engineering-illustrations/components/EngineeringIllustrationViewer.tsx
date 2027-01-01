@@ -90,6 +90,8 @@ export interface EngineeringIllustrationViewerProps {
   onReturnOverview?: () => void;
   /** Gesture-only minimal frame: zero visible buttons/controls/captions, hold to pause, double-tap to fullscreen, single complete loop per visit/switch. */
   minimal?: boolean;
+  /** Compact mobile feed card matching the ZONE header + square dark 3D viewport + top-left badge + live annotations (no playback controls or caption). */
+  cardPreview?: boolean;
   className?: string;
 }
 
@@ -109,6 +111,7 @@ export function EngineeringIllustrationViewer({
   onSelectDiscipline,
   onReturnOverview,
   minimal = false,
+  cardPreview = false,
   className,
 }: EngineeringIllustrationViewerProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -516,8 +519,9 @@ export function EngineeringIllustrationViewer({
         className={cn(
           'overflow-hidden touch-pan-y touch-pinch-zoom',
           !isAnyFullscreen && 'relative w-full',
-          !minimal && 'aspect-square sm:aspect-[16/10] sm:min-h-[300px] max-h-[540px] rounded-[var(--radius-lg)] border border-navy/10',
-          !minimal && !isOverview && 'aspect-[4/3] min-h-[250px]',
+          !minimal && !cardPreview && 'aspect-square sm:aspect-[16/10] sm:min-h-[300px] max-h-[540px] rounded-[var(--radius-lg)] border border-navy/10',
+          !minimal && !isOverview && !cardPreview && 'aspect-[4/3] min-h-[250px]',
+          cardPreview && 'aspect-square rounded-[var(--radius-lg)] border border-navy/10',
           minimal && 'flex-1 min-h-0 cursor-pointer select-none',
           isAnyFullscreen &&
             'fixed inset-0 z-[var(--z-menu)] h-[100dvh] w-screen max-h-none aspect-auto rounded-none border-0 p-[env(safe-area-inset-top)_env(safe-area-inset-right)_env(safe-area-inset-bottom)_env(safe-area-inset-left)]',
@@ -773,8 +777,8 @@ export function EngineeringIllustrationViewer({
         )}
       </div>
 
-      {/* Minimal playback bar & caption (omitted in gesture-only minimal mode) */}
-      {!minimal && (isOverview ? (
+      {/* Minimal playback bar & caption (omitted in minimal and cardPreview modes) */}
+      {!minimal && !cardPreview && (isOverview ? (
         <div
           role="group"
           aria-label="Ecosystem overview playback controls"
@@ -860,7 +864,7 @@ export function EngineeringIllustrationViewer({
         />
       ))}
 
-      {!minimal && (
+      {!minimal && !cardPreview && (
         <figcaption className="mt-auto pt-2.5 border-t border-[#ECE9E2] font-sans text-[0.75rem] leading-[1.5] text-[#59626E]">
           {isOverview
             ? 'Conceptual interdisciplinary visualization — all seven engineering disciplines connected around a central computing hub on a continuous 24-second cycle.'
