@@ -1,0 +1,104 @@
+/* ==========================================================================
+   RRGI TECHEXPO — Hero Material Event Info Cards
+   Four independent, non-clickable tactile cards with object-specific
+   hover micro-interactions (reversing smoothly on mouse leave).
+   ========================================================================== */
+
+.hero-event-cards {
+  margin-top: clamp(1.35rem, 3.2svh, 2.25rem);
+  width: min(100%, 71rem);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9375rem;
+}
+
+.hec-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+  min-height: 92px;
+  padding: 0.72rem 0.95rem 0.72rem 0.75rem;
+  border-radius: 14px;
+  border: 1px solid rgba(16, 27, 53, 0.085);
+  background: linear-gradient(168deg, #fffdf9 0%, #f8f4ec 62%, #f1ece2 100%);
+  box-shadow:
+    0 1px 1px rgba(16, 27, 53, 0.045),
+    0 4px 10px -2px rgba(16, 27, 53, 0.075),
+    0 12px 24px -10px rgba(16, 27, 53, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(16, 27, 53, 0.045);
+  text-align: left;
+  cursor: default;
+  overflow: visible;
+  transition:
+    border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Subtle paper grain overlay strictly on card face */
+.hec-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--texture-paper);
+  opacity: 0.028;
+  pointer-events: none;
+}
+
+.hec-card:hover {
+  border-color: rgba(16, 27, 53, 0.13);
+  box-shadow:
+    0 1px 2px rgba(16, 27, 53, 0.055),
+    0 6px 14px -3px rgba(16, 27, 53, 0.095),
+    0 16px 30px -12px rgba(16, 27, 53, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(16, 27, 53, 0.06);
+}
+
+.hec-visual {
+  position: relative;
+  width: 72px;
+  height: 62px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.hec-meta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.28rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.hec-label {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.625rem;
+  line-height: 1.1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--palette-slate-ink);
+  white-space: nowrap;
+}
+
+.hec-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.8125rem, 0.56rem + 0.34vw, 0.9375rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--palette-navy);
+  text-wrap: balance;
+}
+
