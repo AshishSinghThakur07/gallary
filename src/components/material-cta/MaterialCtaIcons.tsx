@@ -77,3 +77,40 @@ export function PhotoPrintsIcon() {
   );
 }
 
+/** Mini tri-fold paper map swatch that flattens slightly with a rising orange pin. */
+export function TriFoldMapIcon() {
+  return (
+    <span className="mcta-icon-stage" aria-hidden="true">
+      <svg className="mcta-map-svg" viewBox="0 0 26 22" fill="none">
+        {/* Left fold */}
+        <g className="mcta-map-fold-left">
+          <rect x="1.5" y="5" width="7.6" height="14" rx="0.5" fill="#e8eff8" stroke="#99acc9" strokeWidth="0.65" />
+          <path d="M2,13.5 C4.5,12 6.8,10.5 9.1,9.5" stroke="#2563eb" strokeOpacity="0.6" strokeWidth="1" fill="none" />
+          <line x1="3.5" y1="5" x2="5.5" y2="19" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="0.7" />
+        </g>
+        {/* Center panel */}
+        <rect x="9.1" y="5" width="7.8" height="14" fill="#f9fbff" stroke="#8fa3c4" strokeWidth="0.65" />
+        <path d="M9.1,9.5 C12,11 14,13 16.9,14" stroke="#2563eb" strokeOpacity="0.7" strokeWidth="1.05" fill="none" />
+        <path d="M11.2,18.5 L14.5,5.5" stroke="#d9d1c2" strokeWidth="0.75" />
+        {/* Right fold */}
+        <g className="mcta-map-fold-right">
+          <rect x="16.9" y="5" width="7.6" height="14" rx="0.5" fill="#dde7f4" stroke="#99acc9" strokeWidth="0.65" />
+          <path d="M16.9,14 C19.5,13 21.5,11 24.1,10.2" stroke="#2563eb" strokeOpacity="0.55" strokeWidth="1" fill="none" />
+        </g>
+        {/* Ground shadow under pin */}
+        <ellipse className="mcta-map-pin-dot" cx="13" cy="12.6" rx="2.1" ry="0.9" fill="#101b35" />
+        {/* Tiny raised orange location pin */}
+        <g className="mcta-map-pin">
+          <path
+            d="M13,2.2 C10.9,2.2 9.4,3.8 9.4,5.8 C9.4,8.6 13,12.2 13,12.2 C13,12.2 16.6,8.6 16.6,5.8 C16.6,3.8 15.1,2.2 13,2.2 Z"
+            fill="#ff8500"
+            stroke="#101b35"
+            strokeWidth="0.65"
+          />
+          <circle cx="13" cy="5.7" r="1.45" fill="#fffdf8" />
+        </g>
+      </svg>
+    </span>
+  );
+}
+
