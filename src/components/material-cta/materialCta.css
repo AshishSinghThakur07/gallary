@@ -197,3 +197,90 @@
   transform: translateY(-2.5px);
 }
 
+/* ── 2. Stacked Matte Photo Prints (GalleryPreviewSection) ───────────────── */
+.mcta-prints-svg {
+  width: 27px;
+  height: 25px;
+  overflow: visible;
+}
+
+.mcta-print-back {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transform: rotate(-4deg) translate(-1px, 0);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mcta-print-front {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transform: rotate(2deg) translate(1px, 0);
+  transition: transform 420ms cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+
+.mcta-chip:hover .mcta-print-back,
+.mcta-chip:focus-visible .mcta-print-back {
+  transform: rotate(-9deg) translate(-2.6px, 0.5px);
+}
+
+.mcta-chip:hover .mcta-print-front,
+.mcta-chip:focus-visible .mcta-print-front {
+  transform: rotate(6.5deg) translate(2.8px, -1.6px);
+}
+
+/* ── 3. Tri-Fold Paper Map & Raised Pin (Footer campus map) ──────────────── */
+.mcta-map-svg {
+  width: 25px;
+  height: 22px;
+  overflow: visible;
+}
+
+.mcta-map-fold-left {
+  transform-box: fill-box;
+  transform-origin: right center;
+  transform: skewY(-6deg) scaleX(0.92);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mcta-map-fold-right {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: skewY(6deg) scaleX(0.92);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mcta-map-pin {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transform: translateY(0);
+  transition: transform 400ms cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+.mcta-map-pin-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.45;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease;
+}
+
+.mcta-chip:hover .mcta-map-fold-left,
+.mcta-chip:focus-visible .mcta-map-fold-left {
+  transform: skewY(-1deg) scaleX(1.03);
+}
+
+.mcta-chip:hover .mcta-map-fold-right,
+.mcta-chip:focus-visible .mcta-map-fold-right {
+  transform: skewY(1deg) scaleX(1.03);
+}
+
+.mcta-chip:hover .mcta-map-pin,
+.mcta-chip:focus-visible .mcta-map-pin {
+  transform: translateY(-3px);
+}
+
+.mcta-chip:hover .mcta-map-pin-dot,
+.mcta-chip:focus-visible .mcta-map-pin-dot {
+  transform: scale(0.62);
+  opacity: 0.25;
+}
+
