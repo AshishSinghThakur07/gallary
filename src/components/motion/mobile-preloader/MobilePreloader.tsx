@@ -252,3 +252,96 @@ export default function MobilePreloader({
               </radialGradient>
             </defs>
 
+            {/* ── PCB Substrate Plate (portrait center-lower deck) ── */}
+            <g className="mpre-pcb-frame">
+              {/* Soft contact shadow beneath board */}
+              <ellipse cx="160" cy="318" rx="108" ry="11" fill={`url(#${shadowSoft})`} />
+              {/* Lower PCB bevel edge thickness */}
+              <rect x="44" y="156" width="232" height="160" rx="14" fill="#0a1222" />
+              {/* Main board surface */}
+              <rect
+                x="44"
+                y="150"
+                width="232"
+                height="160"
+                rx="14"
+                fill={`url(#${pcbGrad})`}
+                stroke="#32466b"
+                strokeWidth="1.2"
+              />
+              {/* Crisp top-left light rim highlight */}
+              <path
+                d="M58 151 H262 A12.5 12.5 0 0 1 274.5 163.5"
+                stroke="#f7f4ec"
+                strokeOpacity="0.16"
+                strokeWidth="1"
+              />
+              {/* Subtle inner silkscreen courtyard outline */}
+              <rect
+                x="56"
+                y="162"
+                width="208"
+                height="136"
+                rx="8"
+                stroke="#f7f4ec"
+                strokeOpacity="0.1"
+                strokeWidth="0.8"
+                strokeDasharray="4 4"
+              />
+              {/* Four corner mounting holes with copper annular rings */}
+              {[[59, 165], [261, 165], [59, 295], [261, 295]].map(([cx, cy]) => (
+                <g key={`${cx}-${cy}`}>
+                  <circle cx={cx} cy={cy} r="5.2" fill="#0d1729" stroke={`url(#${copperGrad})`} strokeWidth="1.5" />
+                  <circle cx={cx} cy={cy} r="2.2" fill="#101b35" />
+                </g>
+              ))}
+              {/* Subtle SMD decoupling capacitors along bottom-left / bottom-right */}
+              {[[76, 268], [88, 268], [220, 268], [232, 268]].map(([x, y]) => (
+                <g key={`${x}-${y}`}>
+                  <rect x={x} y={y} width="8" height="12" rx="1.2" fill="#2c3a52" stroke="#6c788e" strokeWidth="0.6" />
+                  <rect x={x} y={y} width="8" height="2.4" rx="0.6" fill="#c7d0dc" />
+                  <rect x={x} y={y + 9.6} width="8" height="2.4" rx="0.6" fill="#c7d0dc" />
+                </g>
+              ))}
+            </g>
+
+            {/* ── Copper PCB Traces & Mechanical-to-Electronic Torque Bus ── */}
+            <g className="mpre-copper-layer">
+              {/* Vertical central bus linking main gear bearing down to CPU socket */}
+              <path d="M156 112 V186" stroke={`url(#${copperGrad})`} strokeWidth="2" />
+              <path d="M164 112 V186" stroke={`url(#${copperGrad})`} strokeWidth="2" />
+              {/* Left flanking traces */}
+              <path d="M114 214 H86 L74 202 V184" stroke={`url(#${copperGrad})`} strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M114 230 H76 L64 242 V258" stroke={`url(#${copperGrad})`} strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M114 246 H86 L80 252 V268" stroke={`url(#${copperGrad})`} strokeWidth="1.6" strokeLinejoin="round" />
+              {/* Right flanking traces */}
+              <path d="M206 214 H234 L246 202 V184" stroke={`url(#${copperGrad})`} strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M206 230 H244 L256 242 V258" stroke={`url(#${copperGrad})`} strokeWidth="1.8" strokeLinejoin="round" />
+              <path d="M206 246 H234 L240 252 V268" stroke={`url(#${copperGrad})`} strokeWidth="1.6" strokeLinejoin="round" />
+              {/* Bottom output array traces */}
+              <path d="M142 274 V288 L128 298" stroke={`url(#${copperGrad})`} strokeWidth="1.7" strokeLinejoin="round" />
+              <path d="M160 274 V300" stroke={`url(#${copperGrad})`} strokeWidth="1.9" />
+              <path d="M178 274 V288 L192 298" stroke={`url(#${copperGrad})`} strokeWidth="1.7" strokeLinejoin="round" />
+
+              {/* Copper via terminal pads */}
+              <g className="mpre-node-dot">
+                <circle cx="74" cy="184" r="3.2" fill="#ff8500" fillOpacity="0.28" stroke="#ff8500" strokeWidth="1.2" />
+                <circle cx="246" cy="184" r="3.2" fill="#3b82f6" fillOpacity="0.3" stroke="#60a5fa" strokeWidth="1.2" />
+              </g>
+              <g className="mpre-node-dot mpre-node-dot--late">
+                <circle cx="64" cy="258" r="3.2" fill="#3b82f6" fillOpacity="0.3" stroke="#60a5fa" strokeWidth="1.2" />
+                <circle cx="256" cy="258" r="3.2" fill="#ff8500" fillOpacity="0.28" stroke="#ff8500" strokeWidth="1.2" />
+                <circle cx="160" cy="300" r="3.4" fill="#ff8500" fillOpacity="0.32" stroke="#ff8500" strokeWidth="1.2" />
+              </g>
+
+              {/* Synchronized electrical pulses travelling inside copper pathways */}
+              <path d="M156 112 V186" stroke="#ff8500" strokeWidth="2.1" className="mpre-pulse mpre-pulse--bus" />
+              <path d="M164 112 V186" stroke="#60a5fa" strokeWidth="2.1" className="mpre-pulse mpre-pulse--bus" />
+
+              <path d="M114 214 H86 L74 202 V184" stroke="#ff8500" strokeWidth="2" className="mpre-pulse mpre-pulse--orange-a" />
+              <path d="M206 214 H234 L246 202 V184" stroke="#60a5fa" strokeWidth="2" className="mpre-pulse mpre-pulse--blue-a" />
+              <path d="M114 230 H76 L64 242 V258" stroke="#60a5fa" strokeWidth="2" className="mpre-pulse mpre-pulse--blue-b" />
+              <path d="M206 230 H244 L256 242 V258" stroke="#ff8500" strokeWidth="2" className="mpre-pulse mpre-pulse--orange-b" />
+              <path d="M160 274 V300" stroke="#ff8500" strokeWidth="2" className="mpre-pulse mpre-pulse--bus" />
+            </g>
+
