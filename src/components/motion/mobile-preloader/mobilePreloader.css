@@ -92,3 +92,62 @@
   overflow: visible;
 }
 
+/* Gear train entrance & continuous interlocking rotation
+   18T main turns +120 deg (6 teeth); 12T pinions turn -180 deg (6 teeth).
+   Exact integer tooth match -> zero jump on loop reset. */
+.mpre-gear-cluster {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0) scale(0.95);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mpre-part-in 480ms cubic-bezier(0.16, 1, 0.3, 1) 40ms forwards;
+}
+
+.mpre-gear-main-spin {
+  transform-origin: 0 0;
+  animation: mpre-spin-cw-120 3600ms linear infinite;
+}
+
+.mpre-gear-right-spin {
+  transform-origin: 0 0;
+  animation: mpre-spin-ccw-180 3600ms linear infinite;
+}
+
+.mpre-gear-left-spin {
+  transform-origin: 0 0;
+  animation: mpre-spin-ccw-180 3600ms linear infinite;
+}
+
+/* PCB substrate controlled assembly */
+.mpre-pcb-frame {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0) scale(0.94);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mpre-part-in 520ms cubic-bezier(0.16, 1, 0.3, 1) 260ms forwards;
+}
+
+/* SMD metallic pins & interposer lock in */
+.mpre-socket-layer {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mpre-part-in 460ms cubic-bezier(0.16, 1, 0.3, 1) 520ms forwards;
+}
+
+/* Central matte silicon die + brushed heat spreader seats downward into socket */
+.mpre-die-layer {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0) scale(1.03);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mpre-die-seat 560ms cubic-bezier(0.16, 1, 0.3, 1) 740ms forwards;
+}
+
+/* Copper traces reveal cleanly before pulses travel */
+.mpre-copper-layer {
+  opacity: 0;
+  animation: mpre-fade-only 420ms cubic-bezier(0.16, 1, 0.3, 1) 620ms forwards;
+}
+
