@@ -1,6 +1,4 @@
 import { lazy, useCallback, useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowDownRight, Calendar, Layers, MapPin, Ticket } from 'lucide-react';
 import { InnovathonEmblem } from '@/components/brand';
 import { Container } from '@/components/layout';
 import { DeferredScene } from '@/components/internal-exhibition/DeferredScene';
@@ -8,6 +6,7 @@ import { ResonanceFieldFallback, type ResonancePointerState } from '@/components
 import { EVENT } from '@/config/event';
 import { getVisibleSponsorsByCategory } from '@/config/sponsors';
 import { useRouteTransition } from '@/hooks/useRouteTransition';
+import { HeroEventCards } from './HeroEventCards';
 import './hero.css';
 
 const ResonanceFieldViewer = lazy(() =>
@@ -153,64 +152,13 @@ export function HeroSection() {
                 Ideas <em className="type-editorial-italic text-red">Beyond</em> Boundaries.
               </span>
             </h1>
-            <p className="hero-desc">
-              Student engineering projects and live demonstrations
-              <br className="hidden sm:inline" /> hosted by RRGI &amp; HACKLANCE across seven disciplines.
-            </p>
             <p className="hero-desc-accent">
               <span className="hero-accent-rule" aria-hidden="true" />
               <span>Building prototypes, sharing research, and shaping what&apos;s next.</span>
               <span className="hero-accent-rule" aria-hidden="true" />
             </p>
 
-            <div
-              className="hero-spec-bar"
-              role="list"
-              aria-label="Exhibition quick facts"
-            >
-              <div role="listitem" className="hero-spec-cell">
-                <span className="hero-spec-label">
-                  <Calendar size={11} strokeWidth={2.2} className="text-[#2563EB]" aria-hidden="true" />
-                  <span>01 · Dates</span>
-                </span>
-                <span className="hero-spec-value">
-                  {EVENT.date === 'Announcing soon' ? 'Revealing Soon' : EVENT.date}
-                </span>
-              </div>
-
-              <div role="listitem" className="hero-spec-cell">
-                <span className="hero-spec-label">
-                  <MapPin size={11} strokeWidth={2.2} className="text-[#F97316]" aria-hidden="true" />
-                  <span>02 · Venue</span>
-                </span>
-                <span className="hero-spec-value">{EVENT.venue}</span>
-              </div>
-
-              <div role="listitem" className="hero-spec-cell">
-                <span className="hero-spec-label">
-                  <Ticket size={11} strokeWidth={2.2} className="text-[#2563EB]" aria-hidden="true" />
-                  <span>03 · Access</span>
-                </span>
-                <span className="hero-spec-value">{EVENT.admission}</span>
-              </div>
-
-              <div role="listitem" className="hero-spec-cell">
-                <span className="hero-spec-label">
-                  <Layers size={11} strokeWidth={2.2} className="text-[#F97316]" aria-hidden="true" />
-                  <span>04 · Scope</span>
-                </span>
-                <span className="hero-spec-value">7 Disciplines</span>
-              </div>
-            </div>
-
-            <div className="hero-cta-wrap">
-              <Link to="/#exhibition" className="hero-cta">
-                <span>Explore themes</span>
-                <span className="hero-cta-badge" aria-hidden="true">
-                  <ArrowDownRight size={16} strokeWidth={2.3} />
-                </span>
-              </Link>
-            </div>
+            <HeroEventCards />
           </div>
         </Container>
       </div>
