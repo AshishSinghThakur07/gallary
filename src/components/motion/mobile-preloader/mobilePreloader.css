@@ -151,3 +151,51 @@
   animation: mpre-fade-only 420ms cubic-bezier(0.16, 1, 0.3, 1) 620ms forwards;
 }
 
+/* Synchronized blue (#3b82f6) and orange (#ff8500) signal pulses inside copper traces */
+.mpre-pulse {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 26 160;
+  stroke-dashoffset: 186;
+  opacity: 0;
+}
+
+.mpre-pulse--bus {
+  stroke-dasharray: 20 80;
+  stroke-dashoffset: 100;
+  animation: mpre-pulse-bus 1500ms cubic-bezier(0.4, 0, 0.2, 1) 820ms infinite;
+}
+
+.mpre-pulse--orange-a {
+  animation: mpre-pulse-travel 1750ms cubic-bezier(0.4, 0, 0.2, 1) 960ms infinite;
+}
+
+.mpre-pulse--blue-a {
+  animation: mpre-pulse-travel 1750ms cubic-bezier(0.4, 0, 0.2, 1) 1140ms infinite;
+}
+
+.mpre-pulse--orange-b {
+  animation: mpre-pulse-travel 1750ms cubic-bezier(0.4, 0, 0.2, 1) 1320ms infinite;
+}
+
+.mpre-pulse--blue-b {
+  animation: mpre-pulse-travel 1750ms cubic-bezier(0.4, 0, 0.2, 1) 1500ms infinite;
+}
+
+/* Micro power LED indicator activates once die seats */
+.mpre-die-led {
+  opacity: 0.2;
+  animation: mpre-led-on 360ms cubic-bezier(0.16, 1, 0.3, 1) 1240ms forwards;
+}
+
+/* Via node power rings illuminate as pulses arrive */
+.mpre-node-dot {
+  opacity: 0.35;
+  animation: mpre-node-ignite 520ms cubic-bezier(0.16, 1, 0.3, 1) 1180ms forwards;
+}
+
+.mpre-node-dot--late {
+  animation-delay: 1420ms;
+}
+
