@@ -419,3 +419,115 @@ export default function MobilePreloader({
               <path d="M133 198.2 H187" stroke="#f7f4ec" strokeOpacity="0.34" strokeWidth="0.9" strokeLinecap="round" />
             </g>
 
+            {/* ── Upper Precision Interlocking Gear Train (exact involute pitch) ── */}
+            <g className="mpre-gear-cluster">
+              {/* Machined steel mounting yoke bracket tying gear centers together */}
+              <path
+                d={`M${left.cx} ${left.cy} L${main.cx} ${main.cy} L${right.cx} ${right.cy}`}
+                stroke="#1c2a46"
+                strokeWidth="12"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d={`M${left.cx} ${left.cy} L${main.cx} ${main.cy} L${right.cx} ${right.cy}`}
+                stroke="#32466b"
+                strokeWidth="1"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              {/* Torque bridge housing down to top of PCB */}
+              <rect x="150" y="106" width="20" height="46" rx="3" fill="#18243c" stroke="#32466b" strokeWidth="0.9" />
+              <line x1="154" y1="112" x2="154" y2="148" stroke="#c48458" strokeOpacity="0.55" strokeWidth="1" />
+              <line x1="166" y1="112" x2="166" y2="148" stroke="#c48458" strokeOpacity="0.55" strokeWidth="1" />
+
+              {/* Soft ambient shadow behind gears */}
+              <ellipse cx={main.cx} cy={main.cy + 5} rx="36" ry="34" fill={`url(#${shadowSoft})`} />
+
+              {/* Left 12T Pinion (counter-clockwise around exact local shaft 0,0) */}
+              <g transform={`translate(${left.cx} ${left.cy})`}>
+                <g className="mpre-gear-left-spin">
+                  <path d={left.path} fill={`url(#${metalPinion})`} stroke="#1b263b" strokeWidth="0.8" strokeLinejoin="round" />
+                  <circle r="14.2" fill="none" stroke="#f7f4ec" strokeOpacity="0.16" strokeWidth="0.8" />
+                  {left.holes.map((h, i) => (
+                    <circle key={i} cx={h.x} cy={h.y} r="3" fill="#101b35" stroke="#5b677c" strokeWidth="0.7" />
+                  ))}
+                  <circle r="5.6" fill="#2c3b55" stroke="#9aa6b8" strokeWidth="0.9" />
+                  <circle r="2.3" fill="#ff8500" />
+                </g>
+              </g>
+
+              {/* Right 12T Pinion (counter-clockwise around exact local shaft 0,0) */}
+              <g transform={`translate(${right.cx} ${right.cy})`}>
+                <g className="mpre-gear-right-spin">
+                  <path d={right.path} fill={`url(#${metalPinion})`} stroke="#1b263b" strokeWidth="0.8" strokeLinejoin="round" />
+                  <circle r="14.2" fill="none" stroke="#f7f4ec" strokeOpacity="0.16" strokeWidth="0.8" />
+                  {right.holes.map((h, i) => (
+                    <circle key={i} cx={h.x} cy={h.y} r="3" fill="#101b35" stroke="#5b677c" strokeWidth="0.7" />
+                  ))}
+                  <circle r="5.6" fill="#2c3b55" stroke="#9aa6b8" strokeWidth="0.9" />
+                  <circle r="2.3" fill="#3b82f6" />
+                </g>
+              </g>
+
+              {/* Central 18T Brushed Steel Main Drive Gear (clockwise around exact local shaft 0,0) */}
+              <g transform={`translate(${main.cx} ${main.cy})`}>
+                <g className="mpre-gear-main-spin">
+                  <path d={main.path} fill={`url(#${metalMain})`} stroke="#1c273c" strokeWidth="0.9" strokeLinejoin="round" />
+                  <circle r="23.4" fill="none" stroke="#ffffff" strokeOpacity="0.32" strokeWidth="0.9" />
+                  <circle r="21" fill="none" stroke="#101b35" strokeOpacity="0.24" strokeWidth="0.8" />
+                  {main.holes.map((h, i) => (
+                    <circle key={i} cx={h.x} cy={h.y} r="3.6" fill="#101b35" stroke="#b9c3d1" strokeWidth="0.75" />
+                  ))}
+                  {/* Signature Orange precision bearing collar */}
+                  <circle r="9.4" fill="#1d2c4b" stroke="#ff8500" strokeWidth="2.1" />
+                  <circle r="4.6" fill="#eef2f6" stroke="#101b35" strokeWidth="0.8" />
+                  <circle r="1.8" fill="#101b35" />
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        {/* Desktop-inspired crisp white branding plate & single orange datum rule */}
+        <div className="mpre-branding" aria-hidden="true">
+          <div className="mpre-wordmark-mask">
+            <span className="mpre-wordmark-plate">
+              <span className="text-brand-rrgi">RRGI</span>
+              <span>
+                <span className="text-brand-tech">TECH</span>
+                <span className="text-brand-expo">EXPO</span>
+              </span>
+            </span>
+          </div>
+          <span className="mpre-hairline" />
+          <p className="mpre-status">Initializing exhibition</p>
+        </div>
+      </div>
+
+      {/* Sliding Deep Navy gateway panels with Signature Orange center seam */}
+      <div className="mpre-mask" aria-hidden="true">
+        <div className="mpre-panel mpre-panel--left" />
+        <div className="mpre-panel mpre-panel--right" />
+        <span className="mpre-seam" />
+      </div>
+
+      {/* Bottom 2px Signature Orange progress hairline */}
+      <div className="mpre-progress-track" aria-hidden="true">
+        <div ref={progressFillRef} className="mpre-progress-fill" />
+      </div>
+
+      {/* Accessible bottom-right Skip Intro button */}
+      <button
+        type="button"
+        onClick={() => finalize('skipped')}
+        data-mobile-preloader-skip
+        className="mpre-skip"
+      >
+        <span>{ENTRANCE_POLICY.skipButtonLabel}</span>
+        <ArrowRight size={13} strokeWidth={1.8} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
