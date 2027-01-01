@@ -207,3 +207,165 @@ function CampusMiniature({ uid }: { uid: string }) {
   );
 }
 
+function TicketMiniature({ uid }: { uid: string }) {
+  const paperGrad = `${uid}-tp`;
+  const stripeGrad = `${uid}-ts`;
+  const holoGrad = `${uid}-th`;
+  const sleeveGrad = `${uid}-sg`;
+  const clipId = `${uid}-tc`;
+
+  return (
+    <div className="hec-ticket-scene" aria-hidden="true">
+      <span className="hec-ticket-ao" />
+      <span className="hec-sleeve-back" />
+
+      {/* Sliding layered admission ticket */}
+      <div className="hec-ticket-card">
+        <svg className="hec-ticket-svg" viewBox="0 0 60 44" fill="none">
+          <defs>
+            <linearGradient id={paperGrad} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#fffdf7" />
+              <stop offset="60%" stopColor="#f8efdc" />
+              <stop offset="100%" stopColor="#ecdbb8" />
+            </linearGradient>
+            <linearGradient id={stripeGrad} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#e86f12" />
+              <stop offset="55%" stopColor="#f5922e" />
+              <stop offset="100%" stopColor="#c59a4a" />
+            </linearGradient>
+            <linearGradient id={holoGrad} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+              <stop offset="35%" stopColor="#f6d899" stopOpacity="0.45" />
+              <stop offset="52%" stopColor="#fffdf5" stopOpacity="0.72" />
+              <stop offset="68%" stopColor="#f7b267" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+            </linearGradient>
+            <clipPath id={clipId}>
+              <path d="M3,2 H57 Q58,2 58,3 V18 A3.2,3.2 0 0,0 58,24.4 V41 Q58,42 57,42 H3 Q2,42 2,41 V24.4 A3.2,3.2 0 0,0 2,18 V3 Q2,2 3,2 Z" />
+            </clipPath>
+          </defs>
+
+          <g clipPath={`url(#${clipId})`}>
+            {/* Cream textured ticket stock */}
+            <rect x="0" y="0" width="60" height="44" fill={`url(#${paperGrad})`} />
+
+            {/* Top orange & muted gold header strip */}
+            <rect x="0" y="2" width="60" height="9.5" fill={`url(#${stripeGrad})`} />
+            <line x1="2" y1="11.5" x2="58" y2="11.5" stroke="#a67c32" strokeWidth="0.65" />
+
+            {/* Subtle horizontal security hairlines */}
+            <line x1="7" y1="16" x2="40" y2="16" stroke="#c8ad7c" strokeWidth="0.5" strokeOpacity="0.55" />
+            <line x1="7" y1="36" x2="40" y2="36" stroke="#c8ad7c" strokeWidth="0.5" strokeOpacity="0.55" />
+
+            {/* Fine vertical perforation divider */}
+            <line
+              x1="44.5"
+              y1="4"
+              x2="44.5"
+              y2="40"
+              stroke="#9c7a44"
+              strokeWidth="0.7"
+              strokeDasharray="1.8 1.9"
+              strokeOpacity="0.75"
+            />
+
+            {/* Minimal stub detail lines */}
+            <rect x="47.5" y="15.5" width="7.5" height="1.5" rx="0.7" fill="#c59a4a" fillOpacity="0.55" />
+            <rect x="47.5" y="19" width="5.5" height="1.5" rx="0.7" fill="#a8844c" fillOpacity="0.4" />
+            <rect x="47.5" y="23.5" width="7.5" height="7.5" rx="1" stroke="#b98f46" strokeWidth="0.6" strokeOpacity="0.5" />
+
+            {/* Tactile embossed Rupee (₹) emblem */}
+            <g transform="translate(23, 25.5)">
+              <circle cx="0" cy="0" r="8.6" fill="#f3e5c7" stroke="#c49a52" strokeWidth="0.7" />
+              <circle cx="0" cy="0" r="7.1" fill="none" stroke="#fffaf0" strokeWidth="0.55" />
+              {/* Recessed top-left bevel */}
+              <text
+                x="-0.45"
+                y="4.25"
+                textAnchor="middle"
+                fontSize="12.5"
+                fontWeight="700"
+                fontFamily="system-ui, -apple-system, sans-serif"
+                fill="#7d5218"
+                fillOpacity="0.45"
+              >
+                ₹
+              </text>
+              {/* Raised bottom-right highlight */}
+              <text
+                x="0.45"
+                y="4.95"
+                textAnchor="middle"
+                fontSize="12.5"
+                fontWeight="700"
+                fontFamily="system-ui, -apple-system, sans-serif"
+                fill="#fffdf8"
+                fillOpacity="0.92"
+              >
+                ₹
+              </text>
+              {/* Metallic gold-orange embossed face */}
+              <text
+                x="0"
+                y="4.6"
+                textAnchor="middle"
+                fontSize="12.5"
+                fontWeight="700"
+                fontFamily="system-ui, -apple-system, sans-serif"
+                fill="#b86b15"
+              >
+                ₹
+              </text>
+            </g>
+
+            {/* Restrained holographic pearl-gold reflection band */}
+            <g className="hec-ticket-holo">
+              <polygon points="-4,0 18,0 6,44 -16,44" fill={`url(#${holoGrad})`} />
+            </g>
+
+            {/* Inner crisp paper bevel border */}
+            <rect x="3.5" y="3.5" width="53" height="37" rx="1" fill="none" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.6" />
+          </g>
+
+          {/* Outer ticket hairline contour */}
+          <path
+            d="M3,2 H57 Q58,2 58,3 V18 A3.2,3.2 0 0,0 58,24.4 V41 Q58,42 57,42 H3 Q2,42 2,41 V24.4 A3.2,3.2 0 0,0 2,18 V3 Q2,2 3,2 Z"
+            fill="none"
+            stroke="#b68c48"
+            strokeOpacity="0.65"
+            strokeWidth="0.7"
+          />
+        </svg>
+      </div>
+
+      {/* Heavyweight front supporting sleeve with curved thumb-notch */}
+      <svg className="hec-sleeve-front" viewBox="0 0 58 29" fill="none">
+        <defs>
+          <linearGradient id={sleeveGrad} x1="0" y1="0" x2="0.15" y2="1">
+            <stop offset="0%" stopColor="#f4ead7" />
+            <stop offset="55%" stopColor="#e6d6bc" />
+            <stop offset="100%" stopColor="#d4bf9e" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M1,2 H19 C22,2 23.5,8 29,8 C34.5,8 36,2 39,2 H57 Q58,2 58,3 V26 Q58,28.5 55.5,28.5 H2.5 Q0,28.5 0,26 V3 Q0,2 1,2 Z"
+          fill={`url(#${sleeveGrad})`}
+          stroke="#b39a74"
+          strokeOpacity="0.6"
+          strokeWidth="0.7"
+        />
+        {/* Crisp light bevel along upper sleeve lip */}
+        <path
+          d="M2,2.7 H18.5 C21.8,2.7 23.3,8.6 29,8.6 C34.7,8.6 36.2,2.7 39.5,2.7 H56"
+          stroke="#fffaf0"
+          strokeOpacity="0.8"
+          strokeWidth="0.65"
+          fill="none"
+        />
+        {/* Muted gold decorative blind-embossed rule on sleeve front */}
+        <line x1="9" y1="22.5" x2="49" y2="22.5" stroke="#b6914c" strokeOpacity="0.45" strokeWidth="0.7" />
+      </svg>
+    </div>
+  );
+}
+
