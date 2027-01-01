@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { Container } from '@/components/layout';
+import { PhotoPrintsIcon } from '@/components/material-cta/MaterialCtaIcons';
 import { GALLERY_PLATES } from '@/config/gallery';
 import { GalleryLightbox } from './GalleryLightbox';
 import { PhotoGrid } from './PhotoGrid';
@@ -16,8 +17,10 @@ export function GalleryPreviewSection() {
           <h2 id="gallery-heading" className="type-section-arch">
             Visual <span className="heading-accent">Gallery</span>
           </h2>
-          <Link to="/gallery" className="section-link">
-            Full gallery <ArrowUpRight size={18} aria-hidden />
+          <Link to="/gallery" className="mcta-chip">
+            <PhotoPrintsIcon />
+            <span>Full gallery</span>
+            <ArrowUpRight size={15} className="mcta-arrow" aria-hidden />
           </Link>
         </div>
         <PhotoGrid photos={GALLERY_PLATES} onOpen={setCurrent} preview />
